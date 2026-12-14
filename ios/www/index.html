@@ -545,6 +545,15 @@ h2.panetitle{text-shadow:0 3px 0 rgba(0,0,0,.4),0 0 26px color-mix(in srgb,var(-
 code.cmd{display:block;background:rgba(0,0,0,.4);border:1px solid var(--line2);
  border-radius:10px;padding:10px 12px;margin:8px 0;font-size:14px;
  word-break:break-all;color:var(--accent)}
+
+/* hudfx: aegis HUD polish */
+.card{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.card:active{transform:scale(.985)}
+nav button{transition:color .18s ease,transform .18s ease}
+nav button.on{transform:translateY(-2px)}
+.orbwrap::after{content:"";position:absolute;inset:-18px;border-radius:50%;border:1px solid var(--accent);opacity:.14;animation:hudhalo 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes hudhalo{0%,100%{transform:scale(.96);opacity:.08}50%{transform:scale(1.04);opacity:.22}}
+@media (prefers-reduced-motion:reduce){.orbwrap::after{animation:none}}
 </style>
 </head>
 <body data-theme="aegis">
@@ -568,12 +577,16 @@ code.cmd{display:block;background:rgba(0,0,0,.4);border:1px solid var(--line2);
     <ol class="gatesteps">
       <li>At the PC, tell Nova: <b>pair phone</b></li>
       <li>He shows a <b>6-digit code</b> + QR (10 minutes)</li>
-      <li>Type it here and tap <b>Pair this phone</b></li>
+      <li>Tap <b>Scan QR code</b> and point the camera at it — or type the code</li>
     </ol>
     <label class="flabel" for="gateCode">Pairing code from the PC</label>
     <input type="text" id="gateCode" inputmode="numeric"
       autocomplete="one-time-code" autocapitalize="off"
       maxlength="7" placeholder="000 000">
+    <button class="btn primary" id="gateScan" type="button"
+      style="width:100%;margin-top:14px;padding:14px;font-size:16px">&#128247; Scan QR code with camera</button>
+    <video id="gateScanVideo" playsinline muted
+      style="display:none;width:100%;border-radius:14px;margin-top:10px"></video>
     <button class="btn primary" id="gatePair" type="button"
       style="width:100%;margin-top:14px;padding:14px;font-size:16px">Pair this phone</button>
     <p class="small" id="gatePairAddr"></p>
@@ -952,11 +965,13 @@ code.cmd{display:block;background:rgba(0,0,0,.4);border:1px solid var(--line2);
     </div>
     <div class="card glass" id="patchCard">
       <h3>What&rsquo;s new in Nova</h3>
-      <p class="small"><b>Update patch &middot; aegis altstore-alerts</b>
+      <p class="small"><b>Update patch &middot; aegis hud-fx</b>
       &middot; Dec 13, 2026</p>
       <p class="small"><b>New</b></p>
       <ul class="small" style="margin:4px 0 8px 18px;padding:0">
+        <li><b>App route fix:</b> say &ldquo;make nova an app&rdquo; on the PC and Nova sets up his own icon/shortcuts instead of making a coding skeleton.</li>
         <li>AltStore alerts: call Answer/Decline, message Reply/Open, foreground banners, background PC checks when iOS allows. Instant closed-app push still needs HTTPS Home Screen or paid APNs.</li>
+        <li><b>Mission Control:</b> say “new mission” plus a goal; Nova keeps steps, real percent, evidence, blockers and next action on PC + phone.</li>
         <li>Nova is on <b>AltStore</b> now: a real iPhone app build. Add the source <b>goldkid1000.github.io/altstore/source.json</b> in AltStore &rarr; Sources, install Nova, pair once. Free Apple ID = refresh in AltStore every 7 days.</li>
         <li>No more &ldquo;Updating in 3, 2, 1&rdquo; &mdash; approving an update starts it straight away.</li>
         <li>Approve / Decline pops up big in the middle of Nova's window and in the middle of this app whenever he needs your yes &mdash; updates included.</li>
@@ -975,6 +990,7 @@ code.cmd{display:block;background:rgba(0,0,0,.4);border:1px solid var(--line2);
       </ul>
       <p class="small"><b>Bug patches</b></p>
       <ul class="small" style="margin:4px 0 8px 18px;padding:0">
+        <li>Fixed &ldquo;make nova an app&rdquo; being mistaken for a coding request.</li>
         <li>Removed the 3-2-1 countdown before an update starts.</li>
         <li>Fixed Approve/Decline not showing during an update.</li>
         <li>Fixed the loading bar not showing when an update was about to start, and jumping backwards at download.</li>
@@ -1002,6 +1018,13 @@ code.cmd{display:block;background:rgba(0,0,0,.4);border:1px solid var(--line2);
       what he learned here. Full plan: <b>NOVA-MASTER-BRIEF.md</b> and
       <b>PROJECT-CHECKLIST.md</b> in the Nova folder &mdash; or say
       &ldquo;project checklist&rdquo; to Nova.</p>
+    </div>
+    <div class="card glass" id="missionCard">
+      <h3>Mission Control</h3>
+      <div id="missionBody" class="small">Loading missions from your PC…</div>
+      <p class="small">Start one in chat: <b>new mission build a kart racing game</b>.
+      Then: <b>mission done 1</b>, <b>mission block 1 waiting</b>,
+      <b>mission resume 1</b>.</p>
     </div>
     <div class="card glass" id="overviewCard">
       <h3>Nova at a glance</h3>
@@ -2281,12 +2304,41 @@ function renderLearnedPatch(patch){
   window._patchBootDone=true;
 }
 
+function renderMissions(board){
+  var el=$('missionBody');if(!el)return;
+  var missions=(board&&board.missions)||[];
+  if(!missions.length){el.textContent='No missions yet. '+
+    'Say “new mission” plus a goal in chat and Nova will '+
+    'break it into steps with one clear next action.';return;}
+  var html='<b>'+(board.active||0)+' active · '+
+    (board.total||missions.length)+' total</b>';
+  missions.forEach(function(m){
+    html+='<div style="margin-top:10px"><b>'+
+      escHtml(m.number+'. ['+m.status+'] '+m.goal)+
+      '</b> · '+escHtml(m.percent)+'% ('+
+      escHtml(m.done_steps)+'/'+escHtml(m.total_steps)+
+      ' steps)<div style="height:8px;border-radius:6px;'+
+      'background:rgba(255,255,255,.12);margin:5px 0;'+
+      'overflow:hidden"><div style="height:100%;width:'+
+      Math.max(0,Math.min(100,m.percent||0))+
+      '%;border-radius:6px;background:linear-gradient('+
+      '90deg,#ff7a18,#ffc233,#5aa7ff)"></div></div>';
+    if(m.status==='blocked')html+='<div>Blocked: '+
+      escHtml(m.blocked_reason||'waiting')+'</div>';
+    else if(m.next_step)html+='<div>Next: '+
+      escHtml(m.next_step)+
+      (m.approval_needed?' (needs your approval)':'')+
+      '</div>';
+    html+='</div>';});
+  el.innerHTML=html;
+}
+
 function refreshTraining(){
   var body=$('trainBody');
   fetch(base()+'/api/training',{headers:headers()})
    .then(function(r){if(!r.ok)throw 0;return r.json();})
    .then(function(d){
-     renderLockdown(d);renderLearnedPatch(d.patch);var b=d.brain||{},bench=d.benchmark||{},latest=bench.latest;
+     renderLockdown(d);renderLearnedPatch(d.patch);renderMissions(d.missions);var b=d.brain||{},bench=d.benchmark||{},latest=bench.latest;
      var pr=d.progress||{},pw=$('trainProgress');
      if(pw){if(pr.active&&pr.percent!=null){
        pw.style.display='block';
@@ -3040,6 +3092,75 @@ function pairWithCode(code){
 }
 $('gatePair').addEventListener('click',function(){
   pairWithCode($('gateCode').value);});
+/* ---------- QR pairing: camera scan inside the app ----------
+   The AltStore app starts with NO PC address (nova:// shell),
+   so a typed code alone had nowhere to go — "won't pair".
+   The QR carries address + code together; scanning it here
+   fills both and pairs by itself. Native app: real iOS
+   camera scanner via the novaScanQR bridge. Browser: camera
+   + BarcodeDetector where available. */
+function handleScannedPairText(text){
+  text=String(text||'').trim();
+  var out=$('gateResult');
+  if(!text){out.textContent='QR scan came back empty — try again.';return;}
+  var p=parsePastedLink(text);
+  var code=($('gateCode').value||'').replace(/\D/g,'');
+  if(p.token){$('gateToken').value=text;
+    out.textContent='QR scanned — testing connection…';
+    $('gateGo').click();return;}
+  if(p.addr&&code.length===6){
+    out.textContent='QR scanned — pairing with '+p.addr+'…';
+    pairWithCode(code);return;}
+  if(code.length===6){pairWithCode(code);return;}
+  out.textContent='That QR is not a Nova pairing code. '+
+    'At the PC tell Nova: pair phone, then scan the fresh QR.';}
+window.addEventListener('nova-qr-scanned',function(e){
+  var d=(e&&e.detail)||{};
+  if(d.error){$('gateResult').textContent=d.error;return;}
+  handleScannedPairText(d.text);});
+var scanStream=null,scanTimer=null;
+function stopWebScan(){
+  if(scanTimer){clearInterval(scanTimer);scanTimer=null;}
+  if(scanStream){scanStream.getTracks().forEach(function(t){
+    try{t.stop();}catch(e){}});scanStream=null;}
+  var v=$('gateScanVideo');if(v){v.style.display='none';
+    try{v.srcObject=null;}catch(e){}}}
+function webScan(){
+  var out=$('gateResult');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||
+     !('BarcodeDetector' in window)){
+    out.textContent='Camera QR scanning needs the AltStore '+
+      'Nova app (or Safari over the Tailscale https link). '+
+      'Here: type the 6-digit code + PC address, or paste '+
+      'the link Nova printed at the PC.';return;}
+  var det;
+  try{det=new BarcodeDetector({formats:['qr_code']});}
+  catch(e){out.textContent='QR scanning is not available in '+
+    'this browser — type the code instead.';return;}
+  navigator.mediaDevices.getUserMedia(
+    {video:{facingMode:'environment'}}).then(function(stream){
+    scanStream=stream;
+    var v=$('gateScanVideo');v.srcObject=stream;
+    v.style.display='block';v.play();
+    out.textContent='Point the camera at the QR Nova shows at the PC…';
+    scanTimer=setInterval(function(){
+      det.detect(v).then(function(codes){
+        if(codes&&codes.length&&codes[0].rawValue){
+          var text=codes[0].rawValue;stopWebScan();
+          handleScannedPairText(text);}
+      }).catch(function(){});
+    },350);
+  }).catch(function(){
+    out.textContent='Camera was blocked. Allow camera for '+
+      'Nova in Settings, or type the 6-digit code instead.';});}
+$('gateScan').addEventListener('click',function(){
+  if(window.NovaNative&&window.webkit&&
+     window.webkit.messageHandlers&&
+     window.webkit.messageHandlers.novaScanQR){
+    $('gateResult').textContent='Opening camera…';
+    window.webkit.messageHandlers.novaScanQR.postMessage({});
+    return;}
+  webScan();});
 $('gateCode').addEventListener('keydown',function(e){
   if(e.key==='Enter')$('gatePair').click();});
 $('gateCode').addEventListener('input',function(){
@@ -4947,7 +5068,7 @@ ids.forEach(function(id){$(id).addEventListener('change',update);});load();})();
 (function(){
 var btn=document.getElementById('patchCheckBtn');
 var state=document.getElementById('patchState');
-var VERSION='aegis altstore-alerts';
+var VERSION='aegis hud-fx';
 try{
   var seen=localStorage.getItem('nova_patch_seen');
   if(seen&&seen!==VERSION){

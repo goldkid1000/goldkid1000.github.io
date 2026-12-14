@@ -1,10 +1,10 @@
 {
-  "seq": 15,
-  "build": "build 2026-12-13 \u00b7 aegis app-route",
+  "seq": 16,
+  "build": "build 2026-12-13 \u00b7 aegis hud-fx",
   "notes": "Bug patch list: More > What's new in Nova.",
-  "package_file": "nova-update-15.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-15.zip",
-  "sha256": "30d03d8e966e2cde7417731392b22603ac4769045540aa66cb6335e843baaa06",
-  "size": 3290402,
-  "signature": "cd61cade324a24459b438f6098b7de079317e779c74b37917446ca27c8b5529983359d7e91b7eb70d100ff7183d1385f0a27dc9b881ed0d314a9d8ea0319a506"
+  "package_file": "nova-update-16.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-16.zip",
+  "sha256": "51e4397b4e18820039db54d31a228c3b2b2060c71a063667177532b2c4aff9eb",
+  "size": 3312418,
+  "signature": "a45f79ff4e2347e320f763a763d9f747b8ed25883d070d2994f2de76db5bac9c33babc4e7d70adb66ce12c1000c756c9da9168818cd2673023c8da09d6b90407"
 }
