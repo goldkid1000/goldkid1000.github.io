@@ -1,10 +1,10 @@
 {
-  "seq": 60,
-  "build": "aegis telegram-404",
-  "notes": "Telegram 404 plain token wrong/revoked, red step 1, allow replaces wrong pairing (delta from 59)",
-  "package_file": "nova-update-60.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-60.zip",
-  "sha256": "14598b3e8676318ec4f9ee03e15f977df1ce59f88f576dc2e905d65f271d88df",
-  "size": 2370678,
-  "signature": "e521faa636e2b8dcf9bee9ae39cb7657f4a11ad8a1d84c2190b255cedb0ef2991039f441f2a60e8949900e8f7ddc782b16b22ed16f2ce45d9efaacd705399600"
+  "seq": 62,
+  "build": "aegis grok-merge",
+  "notes": "Grok merge modules training",
+  "package_file": "nova-update-62.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-62.zip",
+  "sha256": "face7db25c5e53ece178bf752ba1e35b4534e24ff58ddd86d406ebe184b61722",
+  "size": 3289110,
+  "signature": "02dde619d1df088e1b705123e37f94fabc42209f702cbbf049c75a2a835d5ef8591c90989f47033719dccbf4c3fed7372b9ba55251d53de018c0aaffd659b701"
 }
