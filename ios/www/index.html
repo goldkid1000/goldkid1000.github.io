@@ -3076,8 +3076,10 @@ function pairWithCode(code){
          (tried.join(' or ')||cands.join(' or '))+'. ')+
         'Check: PC on with Nova running; at the PC say '+
         'pair phone for a fresh code (10 minutes); iPhone '+
-        'on the same Wi-Fi (not guest Wi-Fi); Windows '+
-        'Firewall allows Python on private networks. '+
+        'on the same Wi-Fi (not guest Wi-Fi). Update '+
+        'Nova on the PC first — new Nova allows himself '+
+        'through Windows Firewall when you say pair '+
+        'phone. '+
         (tried.length>1?'Nova tried the Wi-Fi and '+
          'Tailscale addresses from the QR — neither '+
          'answered. ':'')+
