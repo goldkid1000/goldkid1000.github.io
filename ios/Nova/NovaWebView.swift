@@ -19,6 +19,8 @@ struct NovaWebView: UIViewRepresentable {
         let bridge = context.coordinator
         config.userContentController.add(bridge, name: "novaNotify")
         config.userContentController.add(bridge, name: "novaConfig")
+        config.userContentController.add(bridge, name: "novaScanQR")
+        NovaQRScanner.shared.coordinator = bridge
         NovaNotifications.shared.webView = bridge
         config.userContentController.addUserScript(WKUserScript(
             source: Coordinator.bridgeScript,
@@ -93,6 +95,9 @@ struct NovaWebView: UIViewRepresentable {
         ) {
             guard let dict = message.body as? [String: Any]
             else { return }
+            if message.name == "novaScanQR" {
+                NovaQRScanner.shared.present(); return
+            }
             if message.name == "novaConfig" {
                 NovaNotifications.shared.saveConfig(dict); return
             }

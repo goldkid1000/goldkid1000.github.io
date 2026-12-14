@@ -23,7 +23,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Nova uses the camera only when you start a video call or take a photo for him.</string>
+	<string>Nova uses the camera only when you scan his pairing QR code, start a video call, or take a photo for him.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Nova uses the microphone only when you talk to him or start a call.</string>
 	<key>NSLocalNetworkUsageDescription</key>
