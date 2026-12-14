@@ -18,11 +18,14 @@ struct NovaWebView: UIViewRepresentable {
         config.mediaTypesRequiringUserActionForPlayback = []
         let bridge = context.coordinator
         config.userContentController.add(bridge, name: "novaNotify")
+        config.userContentController.add(bridge, name: "novaConfig")
+        NovaNotifications.shared.webView = bridge
         config.userContentController.addUserScript(WKUserScript(
             source: Coordinator.bridgeScript,
             injectionTime: .atDocumentStart,
             forMainFrameOnly: true))
         let web = WKWebView(frame: .zero, configuration: config)
+        bridge.webView = web
         web.navigationDelegate = bridge
         web.uiDelegate = bridge
         web.allowsBackForwardNavigationGestures = true
@@ -33,10 +36,6 @@ struct NovaWebView: UIViewRepresentable {
         if let url = URL(string: "nova://app/index.html") {
             web.load(URLRequest(url: url))
         }
-        UNUserNotificationCenter.current()
-            .requestAuthorization(options: [.alert, .sound, .badge]) {
-                _, _ in
-            }
         return web
     }
 
@@ -44,6 +43,24 @@ struct NovaWebView: UIViewRepresentable {
 
     final class Coordinator: NSObject, WKNavigationDelegate,
         WKUIDelegate, WKScriptMessageHandler {
+        weak var webView: WKWebView?
+        func deliverPendingAction() {
+            guard let payload = UserDefaults.standard
+                    .dictionary(forKey: "nova.pendingAction"),
+                  let data = try? JSONSerialization.data(
+                    withJSONObject: payload),
+                  let json = String(data: data, encoding: .utf8)
+            else { return }
+            UserDefaults.standard.removeObject(
+                forKey: "nova.pendingAction")
+            webView?.evaluateJavaScript(
+                "window.dispatchEvent(new CustomEvent(" +
+                "'nova-native-action',{detail:\(json)}))")
+        }
+        func webView(_ webView: WKWebView,
+                     didFinish navigation: WKNavigation!) {
+            deliverPendingAction()
+        }
         // Notification shim: the web app calls new Notification()
         // and Notification.requestPermission(); route those to
         // real iOS local notifications. Push (closed-app) still
@@ -74,19 +91,16 @@ struct NovaWebView: UIViewRepresentable {
             _ userContentController: WKUserContentController,
             didReceive message: WKScriptMessage
         ) {
-            guard message.name == "novaNotify",
-                  let dict = message.body as? [String: Any]
+            guard let dict = message.body as? [String: Any]
             else { return }
-            let content = UNMutableNotificationContent()
-            content.title = dict["title"] as? String ?? "Nova"
-            content.body = dict["body"] as? String ?? ""
-            content.sound = .default
-            let req = UNNotificationRequest(
-                identifier: UUID().uuidString,
-                content: content,
-                trigger: UNTimeIntervalNotificationTrigger(
-                    timeInterval: 0.5, repeats: false))
-            UNUserNotificationCenter.current().add(req)
+            if message.name == "novaConfig" {
+                NovaNotifications.shared.saveConfig(dict); return
+            }
+            guard message.name == "novaNotify" else { return }
+            NovaNotifications.shared.notify(
+                title: dict["title"] as? String ?? "Nova",
+                body: dict["body"] as? String ?? "",
+                kind: dict["kind"] as? String ?? "update")
         }
 
         // Mic/camera for in-app calls: grant when the page asks

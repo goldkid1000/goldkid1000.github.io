@@ -952,10 +952,11 @@ code.cmd{display:block;background:rgba(0,0,0,.4);border:1px solid var(--line2);
     </div>
     <div class="card glass" id="patchCard">
       <h3>What&rsquo;s new in Nova</h3>
-      <p class="small"><b>Update patch &middot; aegis altstore</b>
+      <p class="small"><b>Update patch &middot; aegis altstore-alerts</b>
       &middot; Dec 13, 2026</p>
       <p class="small"><b>New</b></p>
       <ul class="small" style="margin:4px 0 8px 18px;padding:0">
+        <li>AltStore alerts: call Answer/Decline, message Reply/Open, foreground banners, background PC checks when iOS allows. Instant closed-app push still needs HTTPS Home Screen or paid APNs.</li>
         <li>Nova is on <b>AltStore</b> now: a real iPhone app build. Add the source <b>goldkid1000.github.io/altstore/source.json</b> in AltStore &rarr; Sources, install Nova, pair once. Free Apple ID = refresh in AltStore every 7 days.</li>
         <li>No more &ldquo;Updating in 3, 2, 1&rdquo; &mdash; approving an update starts it straight away.</li>
         <li>Approve / Decline pops up big in the middle of Nova's window and in the middle of this app whenever he needs your yes &mdash; updates included.</li>
@@ -1823,6 +1824,12 @@ $('chat').addEventListener('submit',function(e){e.preventDefault();
   var t=box.value.trim();if(!t)return;box.value='';sendChat(t);});
 window.addEventListener('online',function(){
   refreshStatus();flushQueue();});
+window.addEventListener('nova-native-action',function(e){
+  var d=e.detail||{};
+  if(d.action==='answer-call')incomingCall(d.body||'Nova wants to talk.');
+  else if(d.action==='decline-call')endCall();
+  else if(d.action==='reply'&&d.text)sendChat(d.text);
+  else showTab('phone');});
 document.addEventListener('visibilitychange',function(){
   if(!document.hidden){touchActivity();flushQueue();
     pollUpdates();}});
@@ -2060,13 +2067,13 @@ function inQuietHours(){
   function m(t){var p=t.split(':');return (+p[0])*60+(+p[1]);}
   return m(s)<m(e)?(mins>=m(s)&&mins<m(e))
                   :(mins>=m(s)||mins<m(e));}
-function notify(title,body,force){
+function notify(title,body,force,kind){
   if(!force&&(!prefs.notify||inQuietHours()))return false;
   if(!('Notification' in window)||Notification.permission!=='granted')
     return false;
   var opts={body:body,icon:'icons/icon-192.png',
     badge:'icons/icon-192.png',tag:'nova-update-'+Date.now(),
-    renotify:true,data:{url:'./index.html?tab=phone'}};
+    renotify:true,kind:kind||'update',data:{url:'./index.html?tab=phone'}};
   /* iPhone home-screen apps reject new Notification(); the
      service-worker registration is the supported path. */
   if('serviceWorker' in navigator&&navigator.serviceWorker.ready){
@@ -2084,7 +2091,7 @@ function incomingCall(reason){
   $('callReason').textContent=callReason;
   $('call').style.display='flex';
   if(navigator.vibrate)navigator.vibrate([400,200,400,200,400]);
-  notify('Nova is calling',callReason,true);}
+  notify('Nova is calling',callReason,true,'call');}
 function endCall(){$('call').style.display='none';
   if(navigator.vibrate)navigator.vibrate(0);}
 $('decline').addEventListener('click',function(){endCall();
@@ -2144,14 +2151,14 @@ function pollUpdates(){
    var tests=plain.filter(function(u){
      return /test notification/i.test(u.title||'');});
    tests.forEach(function(u){
-     notify(u.title||'Nova test notification',u.body||'',true);
+     notify(u.title||'Nova test notification',u.body||'',true,'message');
      toast('Test notification received');});
    plain=plain.filter(function(u){return tests.indexOf(u)<0;});
    if(plain.length&&document.hidden){
      if(plain.length>3)notify('Nova',
        plain.length+' updates from Nova on your PC');
      else plain.forEach(function(u){
-       notify(u.title||'Nova update',u.body||'');});}
+       notify(u.title||'Nova update',u.body||'',false,u.kind||'message');});}
    else if(plain.length>1&&!feedOpen)
      toast(plain.length+' updates from Nova — see More');
    renderPhoneFeed();pushConfigToWorker();})
@@ -2521,6 +2528,12 @@ function urlB64ToBytes(s){var pad='='.repeat((4-s.length%4)%4);
   var out=new Uint8Array(raw.length);
   for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out;}
 function pushConfigToWorker(){
+  try{if(window.webkit&&window.webkit.messageHandlers&&
+      window.webkit.messageHandlers.novaConfig)
+    window.webkit.messageHandlers.novaConfig.postMessage({
+      base:base(),token:store.get('token')||'',lastId:lastId,
+      notify:!!prefs.notify,quietStart:prefs.quietStart||'',
+      quietEnd:prefs.quietEnd||''});}catch(e){}
   if(!('serviceWorker' in navigator))return;
   navigator.serviceWorker.ready.then(function(reg){
     var target=reg.active||navigator.serviceWorker.controller;
@@ -4934,7 +4947,7 @@ ids.forEach(function(id){$(id).addEventListener('change',update);});load();})();
 (function(){
 var btn=document.getElementById('patchCheckBtn');
 var state=document.getElementById('patchState');
-var VERSION='aegis altstore';
+var VERSION='aegis altstore-alerts';
 try{
   var seen=localStorage.getItem('nova_patch_seen');
   if(seen&&seen!==VERSION){

@@ -1,10 +1,10 @@
 {
-  "seq": 12,
-  "build": "build 2026-12-13 \u00b7 aegis pc-app",
+  "seq": 13,
+  "build": "build 2026-12-13 \u00b7 aegis altstore-alerts",
   "notes": "Bug patch list: More > What's new in Nova.",
-  "package_file": "nova-update-12.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-12.zip",
-  "sha256": "de1ed62c066e6f5392495181d7cfc9eba54b4f1b595cc007a5ee405c82a039d5",
-  "size": 2370326,
-  "signature": "f5eb1cf5176c7b35926e1f1efc0205cbe9ce39959df848eeb7a267c7b43f32aef349c0acc06261f79a7c7e5a5781b46992d7223e90cf5fc58d645ea97b3ff101"
+  "package_file": "nova-update-13.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-13.zip",
+  "sha256": "8a02c97c136bebc2274235672d967caa2b5008529456f5b72e2f874169c6be85",
+  "size": 608136,
+  "signature": "d8a9baf0f3ebfe162ecd1486e453146f5d75b9f403937b29e678898367560afa9c8ec27fa1f9281b67f676a5bc73bd5a953e3c3e50369fe975859c38e693ff07"
 }

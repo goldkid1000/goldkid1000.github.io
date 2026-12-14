@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct NovaApp: App {
+    init() { NovaNotifications.shared.start() }
     var body: some Scene {
         WindowGroup {
             ContentView()
