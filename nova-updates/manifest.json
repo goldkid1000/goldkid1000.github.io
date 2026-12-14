@@ -1,10 +1,10 @@
 {
-  "seq": 36,
-  "build": "aegis training-fix",
-  "notes": "Fix exact-duration training crash, stale lock, plain crashed line, watchdog",
-  "package_file": "nova-update-36.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-36.zip",
-  "sha256": "afc2b1700e64157a40d2d56f6ba5db0ba82930fe9f4667439c402c63d100413e",
+  "seq": 37,
+  "build": "aegis training-fix2",
+  "notes": "Training crash fix + short plain wording",
+  "package_file": "nova-update-37.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-37.zip",
+  "sha256": "9711a6b475eb2fa15330913df5f5a180e8e94bb4f9aed9ee83d01a26fc2db27e",
   "size": 4021782,
-  "signature": "b2937b4f650af404e631c82e6b781dad1c2bd41ddce59fa934482a84302fb15625e5f5851c4bf97ee2e7a3127c1f6e14f814bb500b7a1bf839622a57c3512306"
+  "signature": "3055c5581faf9e4ca0b0a3dd7bf6c096d59e1c7b2caf9638a461f095e1f358aa6c45086978d22af22b9652d45f84d66fca5fb9837bb1f8977e4b7ba5d4798205"
 }
