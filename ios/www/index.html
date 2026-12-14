@@ -979,6 +979,7 @@ nav button.on{transform:translateY(-2px)}
       &middot; Dec 14, 2026</p>
       <p class="small"><b>New</b></p>
       <ul class="small" style="margin:4px 0 8px 18px;padding:0">
+        <li><b>Update 32:</b> lockdown screen clears itself when training finishes; Training status answers on the red screen; say &ldquo;train for 5 hours&rdquo; (1-12 hours) with stay-on/power-off choice; phone gets a Training done notification with report status — not sent to Muse until you upload the zip.</li>
         <li><b>Update 31:</b> big red TRAINING IN PROCESS lockdown screen on PC + phone during any training; reports for Muse after training (zip on the PC, you upload it); Growth panel in More with the same charts Muse sees; self-repair loop; Nova as one Windows app identity (say &ldquo;make nova an app&rdquo; on the PC); power-off only after real long training you chose it for, with a big Cancel button here and on the PC — never on instant exit or already-done training.</li>
         <li><b>One-approval fix update 29:</b> only one Approve/Decline popup shows at a time, PC and phone.</li>
         <li><b>Pair-origin fix update 28:</b> AltStore app pairing no longer dies at the browser security check before the code is read.</li>
@@ -1084,7 +1085,7 @@ nav button.on{transform:translateY(-2px)}
       <canvas id="growthLoss" width="640" height="220" style="width:100%;margin-top:10px;border-radius:10px;background:rgba(255,255,255,.05)" aria-label="Loss chart"></canvas>
       <canvas id="growthSkills" width="640" height="220" style="width:100%;margin-top:10px;border-radius:10px;background:rgba(255,255,255,.05)" aria-label="Skill scores chart"></canvas>
       <canvas id="growthSteps" width="640" height="180" style="width:100%;margin-top:10px;border-radius:10px;background:rgba(255,255,255,.05)" aria-label="Steps chart"></canvas>
-      <div style="margin-top:10px"><button class="btn smallbtn" id="growthRefresh" type="button">Refresh growth</button></div>
+      <div style="margin-top:10px"><button class="btn smallbtn" id="growthRefresh" type="button">Refresh growth</button> <button class="btn smallbtn" id="reportUploaded" type="button">I uploaded the report to Muse</button></div>
     </div>
     <h3 style="color:var(--accent);letter-spacing:.18em;font-size:13px;margin:16px 2px 10px">UPDATES FROM NOVA</h3>
     <div id="feed"><div id="feedList"></div>
@@ -2386,7 +2387,7 @@ function renderLockdown(d){
       Math.floor(pr.eta_seconds/3600)+'h '+
       Math.floor(pr.eta_seconds%3600/60)+'m':
       Math.max(1,Math.round(pr.eta_seconds/60))+'m')+' left'):'';
-    var fin=pr.finish_at?(' · finishes ~'+new Date(pr.finish_at*1000)
+    var fin=(pr.finish_at&&pr.finish_at*1000>Date.now())?(' · finishes ~'+new Date(pr.finish_at*1000)
       .toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})):'';
     $('lockdownBar').style.width=Math.max(0,Math.min(100,pct))+'%';
     var lp=$('lockdownPct');if(lp)lp.textContent=pct.toFixed(1)+'%';
@@ -2529,7 +2530,11 @@ function refreshGrowth(){
        g.mistakes_count+' mistake(s) · '+g.repairs_count+
        ' self-repair(s) · '+g.creations_count+
        ' creation(s) · reporting '+(g.reporting_on?'on':'off')+
-       '<br>Latest report: '+escHtml((g.latest_report||{}).zip||'none yet');
+       '<br>Latest report: '+escHtml((g.latest_report||{}).zip||'none yet')+
+       ((g.latest_report||{}).at?'<br>Built: '+escHtml(g.latest_report.at):'')+
+       ((g.latest_report||{}).steps_done!=null?'<br>Steps: '+num(g.latest_report.steps_done):'')+
+       ((g.latest_report||{}).where_next?'<br>Where to work next: '+escHtml(g.latest_report.where_next):'')+
+       '<br><b>'+escHtml((g.latest_report||{}).status_text||'Not sent to Muse yet — upload the report zip to Muse.')+'</b>';
      (g.skills||[]).forEach(function(s){
        html+='<br>'+escHtml(s.area)+': '+
          (s.score==null?'not measured':Math.round(s.score*100)+'%')+
@@ -2549,7 +2554,10 @@ function refreshGrowth(){
    .catch(function(){el.textContent='Could not load growth from the PC. Check Nova is running, then Refresh growth.';});
 }
 (function(){var b=$('growthRefresh');
-  if(b)b.addEventListener('click',refreshGrowth);})();
+  if(b)b.addEventListener('click',refreshGrowth);
+  var u=$('reportUploaded');
+  if(u)u.addEventListener('click',function(){
+    sendChat('report uploaded');setTimeout(refreshGrowth,1500);});})();
 
 function refreshTraining(){
   var body=$('trainBody');
@@ -2569,7 +2577,7 @@ function refreshTraining(){
        var left=(pr.percent_left!=null?pr.percent_left:
          Math.max(0,100-pr.percent));
        var finish='';
-       if(pr.finish_at){var fd=new Date(pr.finish_at*1000);
+       if(pr.finish_at&&pr.finish_at*1000>Date.now()){var fd=new Date(pr.finish_at*1000);
          finish=' · finishes ~'+fd.toLocaleTimeString([],
            {hour:'numeric',minute:'2-digit'});}
        var line='<b>Training '+pr.percent.toFixed(1)+
