@@ -1,10 +1,10 @@
 {
-  "seq": 31,
-  "build": "aegis reports",
-  "notes": "Big red lockdown, reports for Muse, growth, self-repair, Windows app identity, power-off safety",
-  "package_file": "nova-update-31.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-31.zip",
-  "sha256": "9d52f86c2a88bc1c1af10da3cb8c9540bf7914b52db3282faeca7b1a5b812ba4",
+  "seq": 32,
+  "build": "aegis lockdown-clear",
+  "notes": "Lockdown clears at 100%, inline training status, train for 5 hours, phone Training done + report status",
+  "package_file": "nova-update-32.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-32.zip",
+  "sha256": "b8cb25941b4159b29fab4459b80378c58363fa842d540f9733225ec5b08de560",
   "size": 3819071,
-  "signature": "eabe7cfde8a1a34a492cf10fa79ffae90fa0e340cebb7b928080fade1a4839e90176d728b6dd1fa37e683a4b8b20415519c45dac0dbe090d41cbdcd0af05dc0a"
+  "signature": "1d28523f8b3b66f9499daf572c6dae1093f7592249b737d9b6e80b82cb9164177286ba99909fc78d1cc283d905f0fe325c1702f12e5e7f6be01c8559ac644b08"
 }
