@@ -77,7 +77,7 @@ final class NovaQRScanner: NSObject,
         preview.videoGravity = .resizeAspectFill
         preview.frame = vc.view.bounds
         preview.autoresizingMask = [
-            .flexibleWidth, .flexibleHeight]
+            .layerWidthSizable, .layerHeightSizable]
         vc.view.layer.addSublayer(preview)
 
         let label = UILabel()
