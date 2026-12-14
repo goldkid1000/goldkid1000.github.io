@@ -569,11 +569,9 @@ nav button.on{transform:translateY(-2px)}
     <h1>NOVA</h1>
     <div class="priv">Private &middot; owner only</div>
     <p>This app talks only to Nova on <b>your</b> computer.
-    Pair it once and this phone stays signed in — it only
-    signs out after about 30 days unused, or when you tap
-    Lock / log out. No token to type, and never send the
-    token in chat. QR won't scan? Type the link or code
-    Nova prints at the PC — same result.</p>
+    Pair once with the QR or 6-digit code and this phone
+    stays signed in — about 30 days unused signs it out.
+    Token links no longer work, on purpose.</p>
     <ol class="gatesteps">
       <li>At the PC, tell Nova: <b>pair phone</b></li>
       <li>He shows a <b>6-digit code</b> + QR (10 minutes)</li>
@@ -592,19 +590,9 @@ nav button.on{transform:translateY(-2px)}
     <p class="small" id="gatePairAddr"></p>
     <button class="btn primary" id="gateEnterAfterPair" type="button"
       style="display:none;width:100%;margin-top:10px;padding:14px;font-size:16px">Enter Nova</button>
-    <div class="gateor">OR PASTE THE LINK / TOKEN</div>
-    <label class="flabel" for="gateAddr">PC / Tailscale address</label>
+    <label class="flabel" for="gateAddr">PC address (only if the QR/code has none)</label>
     <input type="text" id="gateAddr" autocapitalize="off" autocomplete="off"
       placeholder="https://your-pc.tailnet.ts.net  or  http://192.168.1.20:8766">
-    <label class="flabel" for="gateToken">Paste the whole app link, or just the token</label>
-    <input type="password" id="gateToken" autocapitalize="off"
-      autocomplete="off" placeholder="paste link or token">
-    <div class="row">
-      <button class="btn" id="gatePaste" type="button">Paste</button>
-      <button class="btn" id="gateShow" type="button">Show</button>
-    </div>
-    <button class="btn primary" id="gateGo" type="button">Test connection &amp; enter</button>
-    <button class="btn" id="gateEnterAnyway" type="button">Save &amp; enter anyway (PC may be off)</button>
     <p class="small" id="gateResult" role="status" aria-live="polite"></p>
     <p class="small">Same Wi-Fi works with the PC's local address.
     Away from home use your private Tailscale address — never
@@ -653,9 +641,17 @@ nav button.on{transform:translateY(-2px)}
         <div id="lockdown" class="glass" style="display:none;margin:8px 12px;padding:14px;border-radius:14px;border:1px solid var(--accent)">
       <div style="font-weight:700">&#128274; Nova is on lockdown — currently training</div>
       <div id="lockdownText" class="small" style="margin-top:6px">Chat is paused so training isn't interrupted.</div>
-      <div style="height:12px;border-radius:6px;background:rgba(255,255,255,.12);margin-top:8px;overflow:hidden">
-        <div id="lockdownBar" style="height:100%;width:0%;border-radius:6px;background:var(--accent)"></div></div>
-      <div class="small" style="margin-top:6px">You can watch status here. Nova will be back to normal when training finishes.</div>
+      <div style="position:relative;height:22px;border-radius:11px;background:rgba(255,255,255,.12);margin-top:8px;overflow:hidden">
+        <div id="lockdownBar" style="height:100%;width:0%;border-radius:11px;background:linear-gradient(90deg,var(--accent2),var(--accent))"></div>
+        <span id="lockdownPct" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px">0%</span></div>
+      <div class="small" style="margin-top:6px">Watch status here. Nova is back to normal when training finishes.</div>
+      <button class="btn danger" id="lockdownStop" type="button" style="width:100%;margin-top:10px;padding:13px;background:#7a1616;border-color:#ff5a4e;color:#fff;font-weight:800">&#9632; Emergency Stop training</button>
+      <p class="small" id="lockdownStopState"></p>
+    </div>
+    <div id="crashNotice" class="glass" style="display:none;margin:8px 12px;padding:12px;border-radius:14px;border:1px solid #ff5a4e">
+      <div style="font-weight:700">Training crashed — chat unlocked</div>
+      <div class="small" id="crashNoticeText" style="margin-top:4px">Nova is back to normal. Checkpoints are safe.</div>
+      <button class="btn smallbtn" id="crashNoticeOk" type="button" style="margin-top:8px">Got it</button>
     </div>
     <div id="learnedPatch" class="glass" style="display:none;margin:8px 12px;padding:12px;border-radius:14px">
       <div style="font-weight:700">&#10024; What Nova learned</div>
@@ -690,7 +686,7 @@ nav button.on{transform:translateY(-2px)}
     </div>
     <div id="activityCard" class="glass" role="status" aria-live="polite">
       <div class="actrow"><span class="actdot" aria-hidden="true"></span>
-        <span class="actstage" id="actStage">Thinking…</span>
+        <span class="actstage" id="actStage">Working…</span>
         <span class="actelapsed" id="actElapsed">0s</span>
         <button class="btn smallbtn danger" id="actCancel" type="button">Cancel</button></div>
       <div class="actdetail" id="actDetail"></div>
@@ -886,6 +882,8 @@ nav button.on{transform:translateY(-2px)}
       Approve or Decline. First answer wins; no answer in
       10 minutes counts as No.</p>
       <div id="approvalsList"></div>
+      <h4 style="margin:14px 0 6px">Recent decisions</h4>
+      <div id="approvalsHistory" class="small">No decisions yet.</div>
     </div>
     <div class="card glass" id="gamingCard"><h3>Gaming Agent — AFK only</h3><p class="small" id="gamingState">Not armed. Fortnite and Warframe are observe/coach only — Nova never sends them input.</p></div>
     <div class="card glass" id="mirrorCard">
@@ -941,14 +939,12 @@ nav button.on{transform:translateY(-2px)}
       <p class="small"><b>Best path (free, today):</b> the HTTPS
       address above &rarr; Add to Home Screen. That is the
       installable app — icon, full screen, push, voice.</p>
-      <p class="small"><b>Native iPhone app (.ipa):</b> scaffolded
-      in <b>nova-mobile-app/</b> on the PC, but Apple requires
-      signing with your Apple ID on a Mac (Xcode; free signing
-      lasts 7 days) or sideloading with AltStore / SideStore.
-      There is no unsigned .ipa an iPhone will install — anyone
-      promising one is not being straight with you. Android can
-      build free with Android Studio. Steps:
-      <b>nova-mobile-app/README.md</b> on the PC.</p>
+      <p class="small"><b>Native iPhone app (.ipa):</b> install
+      the Nova.ipa Muse sends through AltStore
+      (My Apps &rarr; +), pair once with the QR. Free Apple ID
+      = refresh in AltStore every 7 days. Closed-app alerts:
+      background checks when iOS allows; instant push needs
+      the HTTPS Home Screen app or paid Apple push.</p>
     </div>
   </section>
 
@@ -965,10 +961,13 @@ nav button.on{transform:translateY(-2px)}
     </div>
     <div class="card glass" id="patchCard">
       <h3>What&rsquo;s new in Nova</h3>
-      <p class="small"><b>Update patch &middot; aegis mic-fix</b>
-      &middot; Dec 13, 2026</p>
+      <p class="small"><b>Update patch &middot; aegis roadmap</b>
+      &middot; Dec 14, 2026</p>
       <p class="small"><b>New</b></p>
       <ul class="small" style="margin:4px 0 8px 18px;padding:0">
+        <li><b>Roadmap update 27:</b> pairing check lines on the PC, one lockdown screen with percent inside the bar + red Emergency Stop, crash unlocks chat, approvals show why/risk/who + history.</li>
+        <li><b>Safer sign-in:</b> QR/code pairing only, token links no longer work, native token in iOS Keychain, padlock locks with Face ID/PIN, Tailscale HTTPS preferred.</li>
+        <li><b>Nova systems:</b> opt-in local feedback + preference pairs, sub-agent task reports, coding plan/edit/test/debug/report, held-out evaluation status, guardrails, roadmap training lessons. Say “roadmap” on the PC.</li>
         <li><b>Mic fix:</b> Nova now opens the microphone at the rate/channels it actually accepts (44.1/48 kHz, stereo) and tries every input — tap the mic button or say listen on the PC to talk.</li>
         <li><b>One Nova only:</b> opening Nova again on the PC brings the open Nova to the front instead of opening a second tab/window.</li>
         <li><b>QR pairing fixed:</b> the QR now tries your Wi-Fi address first and Tailscale as backup, so pairing works at home even with Tailscale off on the phone.</li>
@@ -993,6 +992,10 @@ nav button.on{transform:translateY(-2px)}
       </ul>
       <p class="small"><b>Bug patches</b></p>
       <ul class="small" style="margin:4px 0 8px 18px;padding:0">
+        <li>Update check no longer says “no new update” when the manifest was stale or unreachable.</li>
+        <li>Pairing failure now lists exact checks in order, including iPhone Local Network permission.</li>
+        <li>Training crash no longer leaves chat locked; emergency stop works from the phone.</li>
+        <li>Padlock now locks instead of signing out; sign out is separate.</li>
         <li><b>Plate voice:</b> NOVA plate sits inside the orb and moves while he speaks.</li>
         <li><b>HUD hunt:</b> stray orange brackets gone (frame lines were never cleared), CPU/GPU/RAM frame hugs the text, NOVA/LISTENING/learning no longer crossed by orb rings, top pills centered.</li>
         <li>Fixed &ldquo;make nova an app&rdquo; being mistaken for a coding request.</li>
@@ -1064,8 +1067,8 @@ nav button.on{transform:translateY(-2px)}
       or Tailscale. Address and token are stored only on this phone.</p>
       <label class="flabel" for="setAddr">PC address (blank = same address as this page)</label>
       <input type="text" id="setAddr" placeholder="http://192.168.1.20:8766" autocapitalize="off">
-      <label class="flabel" for="setToken">Web token</label>
-      <input type="password" id="setToken" placeholder="paste token" autocapitalize="off">
+      <p class="small">Sign-in is by QR / 6-digit pairing code
+      only. Token links and pasted tokens no longer work.</p>
       <label class="flabel">Theme (matches the PC HUD)</label>
       <div class="themeswatches" id="themeSwatches">
         <button class="swatch sw-aegis" type="button" data-theme-pick="aegis"><i></i>Aegis</button>
@@ -1107,12 +1110,29 @@ nav button.on{transform:translateY(-2px)}
       </div>
       <p class="small" id="setResult"></p>
     </div>
+    <div class="card glass" id="appLockCard">
+      <h3>App lock</h3>
+      <p class="small" id="appLockState">Checking app lock…</p>
+      <label class="flabel" for="setPin">PIN (4–6 numbers, web app; native app uses Face ID / passcode)</label>
+      <input type="password" id="setPin" inputmode="numeric" maxlength="6" placeholder="Set a PIN" autocapitalize="off">
+      <div class="row">
+        <button class="btn" id="pinSave" type="button">Save PIN</button>
+        <button class="btn" id="pinClear" type="button">Remove PIN</button>
+        <button class="btn primary" id="lockNow" type="button">Lock now</button>
+      </div>
+      <p class="small">The padlock at the top locks Nova. It does
+      not sign you out. Sign out is in Private access below.</p>
+    </div>
     <div class="card glass" id="contactCard">
       <h3>My contact (only me)</h3>
       <p class="small">Type your own number here in the app — never in chat.
       It is stored only on this phone, never in GitHub. Nova asks before
       any call or text. Real phone-network calls/texts need a paid provider
       you approve; app calls and notifications work over Wi-Fi/Tailscale.</p>
+      <p class="small"><b>Real calls/texts (Twilio): off.</b> Not
+      signed up, no cost. Turning it on needs your separate
+      approval, a rented number, and per-call/text charges —
+      ask Muse to set it up only if you want that.</p>
       <label class="flabel" for="contactName">Your name</label>
       <input type="text" id="contactName" autocomplete="name" placeholder="Your name">
       <label class="flabel" for="contactNumber">Your phone number</label>
@@ -1131,13 +1151,13 @@ nav button.on{transform:translateY(-2px)}
       <h3>Private access</h3>
       <p class="small">Only you can open this app. This phone
       stays signed in while you use it; it signs out by itself
-      after about 30 days unused. Lock / log out signs out
-      right now and revokes this phone's session on the PC —
-      pair again to get back in.</p>
+      after about 30 days unused. The padlock locks the app
+      (Face ID / PIN to reopen). Sign out below revokes this
+      phone's session on the PC — pair again to get back in.</p>
       <p class="small" id="sessionState">Checking sign-in…</p>
       <div class="row">
         <button class="btn" id="phoneDiagBtn" type="button">Phone diagnostics</button>
-        <button class="btn danger" id="lockBtn2" type="button">Lock / log out</button>
+        <button class="btn danger" id="lockBtn2" type="button">Sign out</button>
       </div>
       <p class="small" id="phoneDiagResult"></p>
     </div>
@@ -1152,6 +1172,16 @@ nav button.on{transform:translateY(-2px)}
   <button id="tabPhone" type="button" data-tab="phone"><span class="ic">&#128222;</span>Phone</button>
   <button id="tabMore" type="button" data-tab="more"><span class="badge" id="badge"></span><span class="ic">&#8943;</span>More</button>
 </nav>
+<div id="appLock" role="dialog" aria-label="Nova is locked" style="display:none;position:fixed;inset:0;z-index:120;background:rgba(5,6,8,.96);padding:24px;align-items:center;justify-content:center">
+  <div class="glass" style="width:min(420px,100%);padding:22px;border-radius:20px;text-align:center">
+    <div style="font-size:42px">&#128274;</div>
+    <h2 style="margin:8px 0">Nova is locked</h2>
+    <p class="small" id="appLockText">Unlock with Face ID / passcode, or your PIN.</p>
+    <input type="password" id="appLockPin" inputmode="numeric" maxlength="6" placeholder="PIN" autocapitalize="off" style="width:100%;margin:10px 0;text-align:center;font-size:20px">
+    <button class="btn primary" id="appLockUnlock" type="button" style="width:100%;padding:14px">Unlock Nova</button>
+    <p class="small" id="appLockError"></p>
+  </div>
+</div>
 <div id="approvalBanner" class="glass" role="alertdialog" aria-live="assertive" style="display:none;position:fixed;z-index:90;left:50%;transform:translate(-50%,-50%);top:42%;width:min(520px,calc(100% - 20px));padding:14px;border-radius:18px;border:1px solid var(--accent)"></div>
 <div id="trainPopup" class="glass" role="status" aria-live="polite" style="display:none;position:fixed;z-index:55;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 22px + env(safe-area-inset-bottom));width:min(520px,calc(100% - 20px));padding:12px 14px;border-radius:18px;border:1px solid var(--accent)">
   <div style="display:flex;align-items:center;gap:8px">
@@ -1197,20 +1227,28 @@ var reduced=window.matchMedia&&
    way. Note Safari and the installed Home-Screen app
    have SEPARATE storage on iOS: pair once in each. */
 var storeMem={};
-var store={get:function(k){try{var v=localStorage.getItem('nova_'+k);
+if(window.__novaSecureToken)storeMem.token=String(window.__novaSecureToken);
+if(window.NovaNative){try{localStorage.removeItem('nova_token');}catch(e){}}
+function nativePost(name,obj){try{if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers[name]){window.webkit.messageHandlers[name].postMessage(obj||{});return true;}}catch(e){}return false;}
+var store={get:function(k){if(k==='token'&&window.NovaNative)return storeMem.token||'';
+    try{var v=localStorage.getItem('nova_'+k);
       if(v!==null&&v!==undefined)return v;}catch(e){}
     return storeMem[k]||''},
   set:function(k,v){storeMem[k]=String(v==null?'':v);
+    if(k==='token'&&window.NovaNative){
+      try{localStorage.removeItem('nova_token');}catch(e){}
+      return nativePost('novaSecure',{action:storeMem[k]?'store':'clear',token:storeMem[k],addr:storeMem.addr||''});}
     try{localStorage.setItem('nova_'+k,storeMem[k]);
       return localStorage.getItem('nova_'+k)===storeMem[k];
     }catch(e){return false;}},
-  persistent:function(k){try{
-      return localStorage.getItem('nova_'+k)===
-        (storeMem[k]||'');}catch(e){return false;}}};
+  persistent:function(k){if(k==='token'&&window.NovaNative)return !!storeMem.token;
+    try{return localStorage.getItem('nova_'+k)===(storeMem[k]||'');}catch(e){return false;}}};
 var params=new URLSearchParams(location.search);
-if(params.get('token')){store.set('token',params.get('token'));}
 var pairFromLink=(params.get('pair')||'').replace(/\D/g,'');
-if(params.get('token')||pairFromLink||params.get('tab')){
+var altsFromLink=params.getAll('alt');
+if(altsFromLink.length){window._pairAlts=altsFromLink;
+  try{store.set('altAddrs',JSON.stringify(altsFromLink));}catch(e){}}
+if(params.get('token')||pairFromLink||altsFromLink.length||params.get('tab')){
   history.replaceState(null,'',location.pathname);}
 function pageOrigin(){var o=location.origin||'';
   return /^https?:\/\//i.test(o)?o:'';}
@@ -1402,7 +1440,7 @@ function actRender(){
   var cancelling=!!(p&&(p.cancel_requested||actCancelSent));
   if(p){
     var base=cancelling?'Cancelling':
-      (actStageBase(p)||'Thinking');
+      (actStageBase(p)||'Working');
     var dots=reduced?'\u2026':'.'.repeat(1+Math.floor(now/400)%3);
     var detail=(typeof p.detail==='string'&&p.detail.trim())
       ?p.detail.trim()
@@ -2265,7 +2303,21 @@ function num(v){return typeof v==='number'?
 function renderLockdown(d){
   var lock=d.lockdown||{},pr=lock.progress||d.progress||{};
   var on=!!lock.active,el=$('lockdown');
+  window._lockdownActive=on;
   if(el)el.style.display=on?'block':'none';
+  if(on){var th=$('trainHome');if(th)th.style.display='none';
+    var tp=$('trainPopup');if(tp)tp.style.display='none';}
+  var crash=$('crashNotice');
+  if(crash&&lock.crashed&&!on){
+    var key=String(lock.crash_at||lock.crash_notice||'crash');
+    if(store.get('crash_seen')!==key){
+      crash.style.display='block';
+      $('crashNoticeText').textContent=(lock.crash_notice||'Training crashed — chat unlocked')+'. Checkpoints are safe.';
+      if(window._crashBootDone)notify('Nova training crashed','Training crashed — chat unlocked. Checkpoints are safe.',true);
+      $('crashNoticeOk').onclick=function(){store.set('crash_seen',key);crash.style.display='none';};
+    } else crash.style.display='none';
+  } else if(crash)crash.style.display='none';
+  window._crashBootDone=true;
   ['box','send','attach','mic'].forEach(function(id){
     var n=$(id);if(n)n.disabled=on;});
   Array.prototype.forEach.call(
@@ -2281,6 +2333,7 @@ function renderLockdown(d){
     var fin=pr.finish_at?(' · finishes ~'+new Date(pr.finish_at*1000)
       .toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})):'';
     $('lockdownBar').style.width=Math.max(0,Math.min(100,pct))+'%';
+    var lp=$('lockdownPct');if(lp)lp.textContent=pct.toFixed(1)+'%';
     $('lockdownText').innerHTML='<b>'+pct.toFixed(1)+'% done · '+
       left.toFixed(1)+'% left</b> · '+(pr.stage||'training')+
       ' stage · '+num(pr.steps_done)+'/'+num(pr.steps_total)+
@@ -2405,14 +2458,14 @@ function refreshTraining(){
          num(pr.steps_left)+' left)':'')+eta+finish;
        $('trainProgressText').innerHTML=line;
        var th=$('trainHome');
-       if(th){th.style.display='block';
+       if(th&&!window._lockdownActive){th.style.display='block';
          $('trainHomeBar').style.width=
            Math.max(0,Math.min(100,pr.percent))+'%';
          $('trainHomeText').innerHTML=line;}
        /* Training popup: ONLY while training is active. */
        var tp=$('trainPopup'),runKey=String(pr.run||'')+'|'+
          String(pr.steps_total||'');
-       if(tp&&window._trainPopupHidden!==runKey){
+       if(tp&&!window._lockdownActive&&window._trainPopupHidden!==runKey){
          tp.style.display='block';
          $('trainPopupBar').style.width=
            Math.max(0,Math.min(100,pr.percent))+'%';
@@ -2584,7 +2637,6 @@ function openSettings(quiet){
      silently did nothing (Dec 13, 2026). */
   quiet=quiet===true;
   $('setAddr').value=store.get('addr');
-  $('setToken').value=store.get('token');
   $('setTheme').value=prefs.theme;$('setFont').value=prefs.font;
   $('setSpoken').checked=prefs.spoken;fillVoices();
   $('setVoice').value=prefs.voice;
@@ -2686,7 +2738,6 @@ $('notifyBtn').addEventListener('click',function(){
 $('setSave').addEventListener('click',function(){
   store.set('addr',normalizeAddr($('setAddr').value));
   $('setAddr').value=store.get('addr');
-  store.set('token',$('setToken').value.trim());
   prefs.theme=$('setTheme').value;prefs.font=$('setFont').value;
   prefs.spoken=$('setSpoken').checked;prefs.voice=$('setVoice').value;
   prefs.notify=$('setNotify').checked;
@@ -2932,11 +2983,9 @@ function showGate(){
   locked=true;document.body.classList.add('locked');
   $('gate').classList.add('on');
   $('gateAddr').value=store.get('addr');
-  $('gateToken').value='';
   $('gateResult').textContent='';
   $('gateEnterAfterPair').style.display='none';
   $('gatePair').textContent='Pair this phone';
-  $('gateEnterAnyway').style.display='none';
   syncGatePairAddr();}
 function hideGate(){
   locked=false;document.body.classList.remove('locked');
@@ -2973,90 +3022,42 @@ function enterApp(addr,token,verified){
 $('gateEnterAfterPair').addEventListener('click',function(){
   if(pendingEnter){var p=pendingEnter;pendingEnter=null;
     enterApp(p.addr,p.token,true);}});
-$('gateGo').addEventListener('click',function(){
-  var pasted=parsePastedLink($('gateToken').value);
-  var token=pasted.token||$('gateToken').value.trim();
-  if(pasted.addr)$('gateAddr').value=pasted.addr;
-  var out=$('gateResult');
-  if(!token){out.textContent='Pair with the 6-digit code above, or paste the app link / token from the PC. Never send the token in chat.';return;}
-  var cands=pairCandidates();
-  if(pasted.addr){cands=[pasted.addr].concat(
-    cands.filter(function(a){return a!==pasted.addr;}));}
-  $('gateGo').disabled=true;
-  out.textContent='Testing connection to your PC…';
-  (function tryNext(i){
-    if(i>=cands.length){
-      $('gateGo').disabled=false;
-      $('gateEnterAnyway').style.display='block';
-      out.textContent='Could not reach Nova at '+
-        (cands.join(' or ')||'that address')+'. PC on, '+
-        'Nova running, iPhone on the same Wi-Fi (not '+
-        'guest), Windows Firewall allowing Python on '+
-        'private networks? Easiest: at the PC tell Nova '+
-        'pair phone and open the fresh link. You can '+
-        'still save and enter — messages queue.';
-      return;}
-    var addr=cands[i];
-    if(mixedContentBlocked(addr)){tryNext(i+1);return;}
-    testConnection(addr,token).then(function(){
-      $('gateGo').disabled=false;
-      $('gateAddr').value=addr;
-      enterApp(addr,token,true);
-    }).catch(function(e){
-      if(e&&e.message==='auth'){
-        $('gateGo').disabled=false;
-        $('gateEnterAnyway').style.display='block';
-        out.textContent='Nova answered at '+addr+' but '+
-          'refused that token. Easiest fix: at the PC '+
-          'tell Nova pair phone, then use the 6-digit '+
-          'code above.';
-        return;}
-      tryNext(i+1);});
-  })(0);});
-$('gateEnterAnyway').addEventListener('click',function(){
-  var pasted=parsePastedLink($('gateToken').value);
-  var token=pasted.token||$('gateToken').value.trim();
-  if(!token){$('gateResult').textContent='Pair with the code, or paste the link / token first.';return;}
-  enterApp(pasted.addr||$('gateAddr').value,token,false);});
-$('gateToken').addEventListener('keydown',function(e){
-  if(e.key==='Enter')$('gateGo').click();});
 $('gateAddr').addEventListener('input',syncGatePairAddr);
 
 /* ---------- pairing: code from PC, paste link/token ---------- */
 function parsePastedLink(text){
-  /* Accept the whole app link Nova printed, or a bare
-     token. Returns {addr, token} — either may be ''. */
   text=String(text||'').trim();
-  var out={addr:'',token:'',alts:[]};
+  var out={addr:'',token:'',alts:[],hadToken:false};
   var m=text.match(/https?:\/\/[^\s"'<>]+/i);
   if(m){
     try{var u=new URL(m[0]);
       out.addr=normalizeAddr(u.origin);
-      out.token=u.searchParams.get('token')||'';
-      var pc=(u.searchParams.get('pair')||'')
-        .replace(/\D/g,'');
-      if(pc&&!out.token)$('gateCode').value=
-        pc.slice(0,3)+' '+pc.slice(3,6);
-      out.alts=u.searchParams.getAll('alt')
-        .map(normalizeAddr).filter(Boolean);
-      if(out.alts.length){window._pairAlts=out.alts;
-        store.set('altAddrs',JSON.stringify(out.alts));}
-      if(out.addr){$('gateAddr').value=out.addr;
-        syncGatePairAddr();}
+      out.hadToken=!!u.searchParams.get('token');
+      var pc=(u.searchParams.get('pair')||'').replace(/\D/g,'');
+      if(pc)$('gateCode').value=pc.slice(0,3)+' '+pc.slice(3,6);
+      out.alts=u.searchParams.getAll('alt').map(normalizeAddr).filter(Boolean);
+      if(out.alts.length){window._pairAlts=out.alts;store.set('altAddrs',JSON.stringify(out.alts));}
+      if(out.addr){$('gateAddr').value=out.addr;syncGatePairAddr();}
     }catch(e){}
-    return out;
   }
-  if(text&&text.indexOf(' ')<0)out.token=text;
   return out;
 }
+function preferHttpsAfterPair(cands,current){
+  var https=(cands||[]).filter(function(a){return /^https:\/\//i.test(a)&&a!==current;});
+  if(!https.length||/^https:\/\//i.test(current))return;
+  fetchTimeout(https[0]+'/api/status',{headers:headers()},5000)
+   .then(function(r){if(!r.ok)throw 0;return r.json();})
+   .then(function(){store.set('addr',https[0]);
+     store.set('altAddrs',JSON.stringify([current].concat((cands||[]).filter(function(a){return a!==https[0]&&a!==current;}))));
+     nativePost('novaSecure',{action:'store',token:store.get('token'),addr:https[0]});
+     toast('Switched to secure Tailscale HTTPS address');refreshStatus();})
+   .catch(function(){});}
 function pairWithCode(code){
   code=String(code||'').replace(/\D/g,'');
   var out=$('gateResult');
   if(code.length!==6){out.textContent=
     'Type the 6-digit code Nova showed at the PC '+
     '(tell him: pair phone).';return;}
-  /* A pasted pairing link in the token box also counts. */
-  parsePastedLink($('gateToken').value);
   var cands=pairCandidates();
   if(!cands.length){out.textContent=
     'No PC address to pair with. At the PC tell Nova: '+
@@ -3070,22 +3071,14 @@ function pairWithCode(code){
       $('gatePair').disabled=false;
       $('gatePair').textContent='Try pairing again';
       out.textContent=(mixed
-        ?'Safari blocks an https page from calling the '+
-         'PC\u2019s http Wi-Fi address. Open the link Nova '+
-         'shows at the PC directly in Safari, or use '+
-         'the Tailscale https address. '
-        :'Could not reach Nova at '+
-         (tried.join(' or ')||cands.join(' or '))+'. ')+
-        'Check: PC on with Nova running; at the PC say '+
-        'pair phone for a fresh code (10 minutes); iPhone '+
-        'on the same Wi-Fi (not guest Wi-Fi). Update '+
-        'Nova on the PC first — new Nova allows himself '+
-        'through Windows Firewall when you say pair '+
-        'phone. '+
-        (tried.length>1?'Nova tried the Wi-Fi and '+
-         'Tailscale addresses from the QR — neither '+
-         'answered. ':'')+
-        'Then tap Try pairing again.';
+        ?'Safari blocks an https page from calling the PC http Wi-Fi address. Open the link Nova shows at the PC directly in Safari, or use the Tailscale https address. '
+        :'Could not reach Nova at '+(tried.join(' or ')||cands.join(' or '))+'. ')+
+        'Check in this order: 1) PC on, Nova running, update Nova on the PC. '+
+        '2) At the PC say pair phone and read the Pairing check lines (listening address + firewall result). '+
+        '3) iPhone on the same Wi-Fi, not guest Wi-Fi. '+
+        '4) iPhone Settings > Nova > Local Network ON. '+
+        '5) Tailscale address only works with the Tailscale app ON. '+
+        'Never port-forward. Then tap Try pairing again.';
       return;}
     var addr=cands[i];
     if(mixedContentBlocked(addr)){mixed=true;
@@ -3099,8 +3092,8 @@ function pairWithCode(code){
     .then(function(r){return r.json().catch(function(){
       return {};}).then(function(d){return {r:r,d:d};});})
     .then(function(x){
-      if(x.r.ok&&(x.d.session_token||x.d.token)){
-        var signInToken=x.d.session_token||x.d.token;
+      if(x.r.ok&&x.d.session_token){
+        var signInToken=x.d.session_token;
         $('gatePair').disabled=false;
         $('gatePair').textContent='Pair this phone';
         $('gateCode').value='';
@@ -3131,6 +3124,7 @@ function pairWithCode(code){
           $('gateEnterAfterPair').style.display='block';
           return;}
         enterApp(addr,signInToken,true);
+        preferHttpsAfterPair(cands,addr);
         toast('Paired — this phone remembers Nova');
         return;}
       if(x.d&&x.d.error){
@@ -3169,9 +3163,9 @@ function handleScannedPairText(text){
   if(!text){out.textContent='QR scan came back empty — try again.';return;}
   var p=parsePastedLink(text);
   var code=($('gateCode').value||'').replace(/\D/g,'');
-  if(p.token){$('gateToken').value=text;
-    out.textContent='QR scanned — testing connection…';
-    $('gateGo').click();return;}
+  if(p.hadToken&&code.length!==6){
+    out.textContent='That QR is an old token link — token links no longer work. At the PC tell Nova: pair phone, then scan the fresh QR.';
+    return;}
   if(p.addr&&code.length===6){
     out.textContent='QR scanned — pairing with '+p.addr+'…';
     pairWithCode(code);return;}
@@ -3195,8 +3189,7 @@ function webScan(){
      !('BarcodeDetector' in window)){
     out.textContent='Camera QR scanning needs the AltStore '+
       'Nova app (or Safari over the Tailscale https link). '+
-      'Here: type the 6-digit code + PC address, or paste '+
-      'the link Nova printed at the PC.';return;}
+      'Here: type the 6-digit code + PC address.';return;}
   var det;
   try{det=new BarcodeDetector({formats:['qr_code']});}
   catch(e){out.textContent='QR scanning is not available in '+
@@ -3230,38 +3223,77 @@ $('gateCode').addEventListener('keydown',function(e){
 $('gateCode').addEventListener('input',function(){
   var v=$('gateCode').value.replace(/\D/g,'').slice(0,6);
   $('gateCode').value=v.length>3?v.slice(0,3)+' '+v.slice(3):v;});
-$('gatePaste').addEventListener('click',function(){
-  if(navigator.clipboard&&navigator.clipboard.readText){
-    navigator.clipboard.readText().then(function(t){
-      if(t){$('gateToken').value=t.trim();
-        var p=parsePastedLink(t);
-        $('gateResult').textContent=p.addr&&
-          $('gateCode').value
-          ?'Link pasted — tap Pair this phone.'
-          :'Pasted — tap Test connection & enter.';}
-    }).catch(function(){$('gateToken').focus();
-      $('gateResult').textContent=
-        'Tap the box and choose Paste.';});
-  }else{$('gateToken').focus();
-    $('gateResult').textContent='Tap the box and choose Paste.';}
-});
-$('gateShow').addEventListener('click',function(){
-  var f=$('gateToken');
-  f.type=f.type==='password'?'text':'password';
-  $('gateShow').textContent=f.type==='password'?'Show':'Hide';});
-function lockApp(){
-  /* Clear the pairing cookie on the PC too, or the
-     cookie probe on next open would walk straight back
-     in and locking would be theatre. */
-  try{fetchTimeout(base()+'/api/logout',{method:'POST',
-    headers:headers(),body:'{}'},4000).catch(function(){});}
-  catch(e){}
+(function(){var b=$('lockdownStop');if(!b)return;
+ b.addEventListener('click',function(){
+  if(!window.confirm('Emergency stop training? Chat unlocks. Checkpoints stay safe. The PC will not power off.'))return;
+  b.disabled=true;$('lockdownStopState').textContent='Stopping training…';
+  fetchTimeout(base()+'/api/training/emergency-stop',{method:'POST',headers:headers(),body:JSON.stringify({by:'phone'})},10000)
+   .then(function(r){return r.json().catch(function(){return{};}).then(function(d){return{r:r,d:d};});})
+   .then(function(x){b.disabled=false;
+     $('lockdownStopState').textContent=x.r.ok?'Emergency stop sent — chat unlocks in a moment.':('Stop refused: '+((x.d&&x.d.error)||x.r.status));
+     setTimeout(refreshTraining,1200);})
+   .catch(function(){b.disabled=false;$('lockdownStopState').textContent='Could not reach the PC. At the PC say: stop training.';});
+ });})();
+function signOutApp(){
+  try{fetchTimeout(base()+'/api/logout',{method:'POST',headers:headers(),body:'{}'},4000).catch(function(){});}catch(e){}
   store.set('token','');store.set('lastActive','');
-  appData=null;pendingEnter=null;
-  pushConfigToWorker();showGate();
+  appData=null;pendingEnter=null;pushConfigToWorker();showGate();
   toast('Signed out — this phone must pair again');}
-$('lockBtn').addEventListener('click',lockApp);
-$('lockBtn2').addEventListener('click',lockApp);
+/* App lock: padlock locks, Face ID/passcode (native) or PIN
+   (web) unlocks. Locking never signs out. */
+var appLocked=false,_authWaiters={};
+function pinHash(pin){var h=5381,str='nova-pin:'+pin;
+  for(var i=0;i<str.length;i++)h=((h*33)^str.charCodeAt(i))>>>0;
+  return 'h'+h.toString(16);}
+function hasPin(){return !!store.get('pinHash');}
+function lockEnabled(){return !!window.NovaNative||hasPin();}
+function refreshAppLockState(){var el=$('appLockState');if(!el)return;
+  el.textContent=window.NovaNative?'Native app: padlock locks Nova; Face ID or your iPhone passcode unlocks it. Sign-in token is kept in the iOS Keychain.':hasPin()?'PIN is set. The padlock locks Nova; your PIN unlocks it.':'No PIN set yet. Set one below so the padlock can lock Nova.';}
+function showAppLock(){appLocked=true;var el=$('appLock');
+  el.style.display='flex';$('appLockPin').style.display=hasPin()?'block':'none';
+  $('appLockPin').value='';$('appLockError').textContent='';
+  $('appLockText').textContent=window.NovaNative?'Unlock with Face ID or your iPhone passcode.':'Enter your PIN to unlock Nova.';
+  if(window.NovaNative)nativeAuth('unlock','Unlock Nova');}
+function hideAppLock(){appLocked=false;$('appLock').style.display='none';}
+function lockNow(){if(!store.get('token')){showGate();return;}
+  if(!lockEnabled()){toast('Set a PIN in More > App lock first');showTab('more');return;}
+  showAppLock();}
+function nativeAuth(id,reason){return new Promise(function(resolve){
+  if(!window.NovaNative||!nativePost('novaLock',{action:'auth',id:id,reason:reason||'Unlock Nova'})){resolve(false);return;}
+  _authWaiters[id]=resolve;
+  setTimeout(function(){if(_authWaiters[id]){delete _authWaiters[id];resolve(false);}},60000);});}
+window.addEventListener('nova-auth-result',function(e){var d=(e&&e.detail)||{};
+  var w=_authWaiters[d.id];if(w){delete _authWaiters[d.id];w(!!d.ok);}
+  if(d.id==='unlock'){if(d.ok)hideAppLock();
+    else $('appLockError').textContent='Face ID / passcode did not unlock. Tap Unlock Nova to try again.';}});
+window.addEventListener('nova-lock-now',function(){if(store.get('token')&&lockEnabled())showAppLock();});
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden&&store.get('token')&&lockEnabled()&&!locked)showAppLock();});
+function requireAuthForRisk(risk){
+  if(risk!=='high')return Promise.resolve(true);
+  if(window.NovaNative)return nativeAuth('approve-'+Date.now(),'Approve a high-risk Nova action');
+  if(hasPin()){var pin=window.prompt('High-risk approval — enter your Nova PIN:','');
+    return Promise.resolve(!!pin&&pinHash(pin)===store.get('pinHash'));}
+  return Promise.resolve(window.confirm('High-risk approval. No PIN is set on this phone. Approve anyway?'));}
+window.__novaRequireAuth=requireAuthForRisk;
+$('appLockUnlock').addEventListener('click',function(){
+  if(window.NovaNative){nativeAuth('unlock','Unlock Nova');return;}
+  if(hasPin()&&pinHash($('appLockPin').value)===store.get('pinHash'))hideAppLock();
+  else $('appLockError').textContent='Wrong PIN — try again.';});
+$('appLockPin').addEventListener('keydown',function(e){if(e.key==='Enter')$('appLockUnlock').click();});
+$('pinSave').addEventListener('click',function(){var pin=$('setPin').value.replace(/\\D/g,'');
+  if(pin.length<4||pin.length>6){toast('PIN must be 4 to 6 numbers');return;}
+  store.set('pinHash',pinHash(pin));$('setPin').value='';refreshAppLockState();toast('PIN saved — padlock now locks Nova');});
+$('pinClear').addEventListener('click',function(){
+  if(hasPin()){var pin=window.prompt('Enter current PIN to remove it:','');
+    if(!pin||pinHash(pin)!==store.get('pinHash')){toast('Wrong PIN');return;}}
+  store.set('pinHash','');refreshAppLockState();toast('PIN removed');});
+$('lockNow').addEventListener('click',lockNow);
+refreshAppLockState();
+if(store.get('token')&&lockEnabled())showAppLock();
+$('lockBtn').addEventListener('click',lockNow);
+$('lockBtn2').addEventListener('click',function(){
+  if(window.confirm('Sign out this phone? You will need a fresh pairing code to get back in.'))signOutApp();});
 
 /* ---------- /api/app: world + agents + autonomy + creations ----------
    Contract (PC side): GET /api/app, token-gated, returns
@@ -5132,7 +5164,7 @@ ids.forEach(function(id){$(id).addEventListener('change',update);});load();})();
 (function(){
 var btn=document.getElementById('patchCheckBtn');
 var state=document.getElementById('patchState');
-var VERSION='aegis hud-hunt';
+var VERSION='aegis roadmap · update 27';
 try{
   var seen=localStorage.getItem('nova_patch_seen');
   if(seen&&seen!==VERSION){
@@ -5214,58 +5246,61 @@ tick();
   function esc(t){var d=document.createElement('div');
     d.textContent=String(t||'');return d.innerHTML;}
   var lastKey='';
-  function render(list){
-    var key=(list||[]).map(function(a){return a.id+'|'+a.question;}).join('~');
+  function meta(a){
+    var mins=Math.max(1,Math.round((a.seconds_left||0)/60));
+    return '<p class="small">Why: '+esc(a.why||'Nova needs your yes before doing this.')+
+    '<br>Risk: <b>'+esc(a.risk||'medium')+'</b> · Asked by: '+esc(a.who||'Nova')+
+    '<br>About '+mins+' minute(s) left — no answer counts as No.</p>';}
+  function render(list,history){
+    var key=(list||[]).map(function(a){return a.id+'|'+a.question;}).join('~')+
+      '#'+(history||[]).length+'#'+((history||[])[0]&&history[0].id||'');
     if(key===lastKey&&key)return; lastKey=key;
     var box=document.getElementById('approvalsList'),
         st=document.getElementById('approvalsState');
+    var hist=document.getElementById('approvalsHistory');
+    if(hist){hist.innerHTML=(history&&history.length)?history.slice(0,20).map(function(h){
+      return '<div style="margin:6px 0"><b>'+esc(h.decision||(h.approved?'Approved':'Declined'))+'</b> · '+esc(h.question||'')+
+      '<br><span style="opacity:.8">Risk '+esc(h.risk||'medium')+' · '+esc(h.who||'Nova')+
+      ((h.decided_at||h.at)?' · '+esc(new Date((h.decided_at||h.at)*1000).toLocaleString()):'')+'</span></div>';}).join(''):'No decisions yet.';}
     if(!box)return;
     var banner=document.getElementById('approvalBanner');
     if(!list||!list.length){box.innerHTML='';
       if(banner){banner.style.display='none';banner.innerHTML='';}
-      st.textContent='Nothing waiting. When Nova asks Yes or '+
-      'No at the PC, it shows here too.';return;}
+      st.textContent='Nothing waiting. When Nova asks Yes or No at the PC, it shows here too.';return;}
     st.textContent=list.length+' waiting for your answer:';
     box.innerHTML=list.map(function(a){
-      var mins=Math.max(1,Math.round((a.seconds_left||0)/60));
       return '<div class="card glass" style="margin:8px 0">'+
-      '<p class="small"><b>'+esc(a.question)+'</b></p>'+
-      '<p class="small">About '+mins+' minute(s) left — '+
-      'no answer counts as No.</p><div class="row">'+
-      '<button class="btn primary" data-approve="'+esc(a.id)+
-      '" type="button">Approve</button>'+
-      '<button class="btn" data-deny="'+esc(a.id)+
-      '" type="button">Decline</button></div></div>';}).join('');
+      '<p class="small"><b>'+esc(a.question)+'</b></p>'+meta(a)+
+      '<div class="row"><button class="btn primary" data-approve="'+esc(a.id)+'" data-risk="'+esc(a.risk||'medium')+'" type="button">Approve</button>'+
+      '<button class="btn" data-deny="'+esc(a.id)+'" type="button">Decline</button></div></div>';}).join('');
     if(banner){var a=list[0];
       banner.innerHTML='<p class="small"><b>Nova needs your approval</b></p>'+
-      '<p class="small"><b>'+esc(a.question)+'</b></p>'+
-      '<p class="small">No answer counts as No.</p><div class="row">'+
-      '<button class="btn primary" data-approve="'+esc(a.id)+'" type="button">Approve</button>'+
+      '<p class="small"><b>'+esc(a.question)+'</b></p>'+meta(a)+
+      '<div class="row"><button class="btn primary" data-approve="'+esc(a.id)+'" data-risk="'+esc(a.risk||'medium')+'" type="button">Approve</button>'+
       '<button class="btn" data-deny="'+esc(a.id)+'" type="button">Decline</button></div>';
       banner.style.display='block';
       if(navigator.vibrate)navigator.vibrate([80,40,80]);}
     document.querySelectorAll('#approvalsList [data-approve],#approvalsList [data-deny],#approvalBanner [data-approve],#approvalBanner [data-deny]')
-    .forEach(function(btn){btn.addEventListener('click',
-      function(){
-        var id=btn.getAttribute('data-approve')||
-               btn.getAttribute('data-deny');
+    .forEach(function(btn){btn.addEventListener('click',function(){
+        var id=btn.getAttribute('data-approve')||btn.getAttribute('data-deny');
         var yes=btn.hasAttribute('data-approve');
+        var risk=btn.getAttribute('data-risk')||'medium';
         btn.disabled=true;
-        fetch(base()+'/api/approvals/decide',{method:'POST',
-          headers:headers(),body:JSON.stringify(
-            {id:id,approved:yes})})
+        var go=function(){fetch(base()+'/api/approvals/decide',{method:'POST',headers:headers(),body:JSON.stringify({id:id,approved:yes})})
         .then(function(r){return r.json();})
-        .then(function(d){toast(d.ok?(yes?'Approved — Nova '+
-          'is on it.':'Declined — Nova stopped that.'):
-          'Already answered or expired.');poll();})
-        .catch(function(){toast('Could not reach the PC.');});
+        .then(function(d){toast(d.ok?(yes?'Approved — Nova is on it.':'Declined — Nova stopped that.'):'Already answered or expired.');lastKey='';poll();})
+        .catch(function(){btn.disabled=false;toast('Could not reach the PC.');});};
+        if(yes&&risk==='high'&&window.__novaRequireAuth){
+          window.__novaRequireAuth(risk).then(function(ok){
+            if(ok)go();else{btn.disabled=false;toast('Not approved — Face ID / PIN check failed.');}});
+        }else go();
       });});
   }
   function poll(){
     if(!store.get('token'))return;
     fetch(base()+'/api/approvals',{headers:headers()})
     .then(function(r){return r.json();})
-    .then(function(d){render(d.approvals||[]);})
+    .then(function(d){render(d.approvals||[],d.history||[]);})
     .catch(function(){});
   }
   setInterval(poll,2000);poll();
@@ -5292,9 +5327,7 @@ tick();
     if(window.isSecureContext){el.textContent=
       'This address is secure (HTTPS) — voice and real push '+
       'can work here. Turn on push in More.';return;}
-    el.textContent='This page is plain HTTP, so the iPhone '+
-      'blocks the mic and real push. Tap Turn on HTTPS for '+
-      'me below, or dictate with the keyboard mic meanwhile.';
+    el.textContent='Warning: plain HTTP address. Voice and push are blocked here. Prefer the Tailscale HTTPS address — tap Turn on HTTPS for me below.';
     if(store.get('token'))fetch(base()+'/api/tailscale/https',
       {headers:headers()}).then(function(r){return r.json();})
       .then(function(d){if(d&&d.next_step)
