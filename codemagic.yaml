@@ -29,6 +29,12 @@ workflows:
         script: |
           brew install xcodegen
           cd ios && xcodegen generate
+          # Guard: xcodegen must not have overwritten the real
+          # Info.plist (info: block did that in builds 1-6).
+          grep -q NSCameraUsageDescription Nova/Info.plist
+          grep -q NSLocalNetworkUsageDescription Nova/Info.plist
+          grep -q 'MARKETING_VERSION' Nova/Info.plist
+          echo "Info.plist survived xcodegen generate"
       - name: Build unsigned app
         script: |
           cd ios
