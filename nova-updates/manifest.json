@@ -1,10 +1,10 @@
 {
-  "seq": 11,
-  "build": "build 2026-12-13 \u00b7 aegis no-countdown",
+  "seq": 12,
+  "build": "build 2026-12-13 \u00b7 aegis pc-app",
   "notes": "Bug patch list: More > What's new in Nova.",
-  "package_file": "nova-update-11.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-11.zip",
-  "sha256": "b85b1e7636ba59e25a0782b93d813c4ea8e3a779336a89671afdd6b0775bea9e",
-  "size": 2569096,
-  "signature": "39acd5be7ef88f8c89b279b5ec116039a155fc5fe6332db5ecc7d53560432fadd3e73130e7af6c24b0fbf1527034bb94a3fa3e8b4c5142e973c113352bd3bd08"
+  "package_file": "nova-update-12.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-12.zip",
+  "sha256": "de1ed62c066e6f5392495181d7cfc9eba54b4f1b595cc007a5ee405c82a039d5",
+  "size": 2370326,
+  "signature": "f5eb1cf5176c7b35926e1f1efc0205cbe9ce39959df848eeb7a267c7b43f32aef349c0acc06261f79a7c7e5a5781b46992d7223e90cf5fc58d645ea97b3ff101"
 }
