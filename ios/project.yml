@@ -15,19 +15,20 @@ targets:
       - path: Nova
       - path: www
         type: folder
+    # Path only, NO properties: with properties set, XcodeGen
+    # regenerates Info.plist from scratch and drops the real
+    # file's keys (ATS local networking, background modes,
+    # BGTask id, display name) and hardcodes version 1.0/1,
+    # ignoring MARKETING_VERSION/CURRENT_PROJECT_VERSION.
+    # That shipped in Codemagic builds 1-5 (Dec 13, 2026).
     info:
       path: Nova/Info.plist
-      properties:
-        NSCameraUsageDescription: Nova uses the camera only when you scan his pairing QR code, start a video call, or take a photo for him.
-        NSMicrophoneUsageDescription: Nova uses the microphone only when you talk to him or start a call.
-        NSLocalNetworkUsageDescription: Nova connects to your own PC on your Wi-Fi so you can chat, approve, and see training.
-        UILaunchScreen: {}
-        UIApplicationSceneManifest:
-          UIApplicationSupportsMultipleScenes: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.goldkid1000.nova
         PRODUCT_NAME: Nova
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: "NO"
         INFOPLIST_FILE: Nova/Info.plist
         INFOPLIST_KEY_NSCameraUsageDescription: Nova uses the camera only when you scan his pairing QR code, start a video call, or take a photo for him.

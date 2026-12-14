@@ -35,10 +35,17 @@ def main() -> None:
     ipa = Path(sys.argv[1])
     out = Path(sys.argv[2])
     info = ipa_info(ipa)
-    version = (sys.argv[3] if len(sys.argv) > 3
-               else info.get("CFBundleShortVersionString", "1.0.0"))
-    build = (sys.argv[4] if len(sys.argv) > 4
-             else str(info.get("CFBundleVersion", "1")))
+    version = info.get("CFBundleShortVersionString", "1.0.0")
+    build = str(info.get("CFBundleVersion", "1"))
+    # Args may confirm, never override: a source claiming a
+    # version the IPA does not carry makes AltStore reject
+    # the install. Fail the build instead (Dec 13, 2026).
+    if len(sys.argv) > 3 and sys.argv[3] != version:
+        raise SystemExit(
+            f"version arg {sys.argv[3]} != IPA plist {version}")
+    if len(sys.argv) > 4 and sys.argv[4] != build:
+        raise SystemExit(
+            f"build arg {sys.argv[4]} != IPA plist {build}")
     notes = (sys.argv[5] if len(sys.argv) > 5
              else "Nova phone app, AltStore build.")
     bundle = info.get("CFBundleIdentifier", BUNDLE_ID)

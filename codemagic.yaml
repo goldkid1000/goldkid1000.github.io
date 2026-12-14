@@ -23,6 +23,7 @@ workflows:
         script: |
           for f in $(find ios -name '*.png.b64'); do
             base64 -D -i "$f" -o "${f%.b64}"
+            rm "$f"
           done
       - name: Install XcodeGen and generate project
         script: |
@@ -47,14 +48,39 @@ workflows:
           rm -rf Payload altstore
           mkdir -p Payload altstore
           cp -R "$APP" Payload/
-          /usr/bin/ditto -c -k --sequesterRsrc --keepParent Payload altstore/Nova.ipa
+          find Payload -name '.DS_Store' -delete
+          find Payload -name '*.b64' -delete
+          /usr/bin/ditto -c -k --norsrc --keepParent Payload altstore/Nova.ipa
           cp ios/www/icons/icon-512.png altstore/icon-512.png
           python3 ios/scripts/make_altstore_source.py \
             altstore/Nova.ipa altstore/source.json \
             1.0.$BUILD_NUMBER $BUILD_NUMBER \
             "Nova phone app for AltStore (Codemagic build $BUILD_NUMBER)."
           ls -la altstore
-          python3 -c "import zipfile,plistlib,sys; z=zipfile.ZipFile('altstore/Nova.ipa'); d=plistlib.loads(z.read('Payload/Nova.app/Info.plist')); print(d); sys.exit(0 if d.get('NSCameraUsageDescription') else 1)"
+          BUILD_NUMBER="$BUILD_NUMBER" python3 - <<'PYEOF'
+          import os, plistlib, sys, zipfile
+          z = zipfile.ZipFile('altstore/Nova.ipa')
+          names = z.namelist()
+          assert not any(n.endswith('.b64') or '__MACOSX' in n
+                         for n in names), names
+          assert 'Payload/Nova.app/Nova' in names
+          d = plistlib.loads(z.read('Payload/Nova.app/Info.plist'))
+          print(d)
+          for k in ('NSCameraUsageDescription',
+                    'NSMicrophoneUsageDescription',
+                    'NSLocalNetworkUsageDescription',
+                    'CFBundleDisplayName'):
+              assert d.get(k), k
+          assert d['NSAppTransportSecurity'][
+              'NSAllowsLocalNetworking'] is True
+          assert 'fetch' in d.get('UIBackgroundModes', [])
+          assert 'com.goldkid1000.nova.refresh' in d.get(
+              'BGTaskSchedulerPermittedIdentifiers', [])
+          n = os.environ['BUILD_NUMBER']
+          assert d['CFBundleShortVersionString'] == '1.0.' + n, d
+          assert str(d['CFBundleVersion']) == n, d
+          print('IPA packaging check ok', d['CFBundleShortVersionString'])
+          PYEOF
       - name: Publish IPA + source to Pages (auto-update)
         script: |
           if [ -z "$GITHUB_TOKEN" ]; then
