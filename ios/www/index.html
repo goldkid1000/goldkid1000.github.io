@@ -961,10 +961,11 @@ nav button.on{transform:translateY(-2px)}
     </div>
     <div class="card glass" id="patchCard">
       <h3>What&rsquo;s new in Nova</h3>
-      <p class="small"><b>Update patch &middot; aegis roadmap</b>
+      <p class="small"><b>Update patch &middot; aegis pair-origin</b>
       &middot; Dec 14, 2026</p>
       <p class="small"><b>New</b></p>
       <ul class="small" style="margin:4px 0 8px 18px;padding:0">
+        <li><b>Pair-origin fix update 28:</b> AltStore app pairing no longer dies at the browser security check before the code is read.</li>
         <li><b>Roadmap update 27:</b> pairing check lines on the PC, one lockdown screen with percent inside the bar + red Emergency Stop, crash unlocks chat, approvals show why/risk/who + history.</li>
         <li><b>Safer sign-in:</b> QR/code pairing only, token links no longer work, native token in iOS Keychain, padlock locks with Face ID/PIN, Tailscale HTTPS preferred.</li>
         <li><b>Nova systems:</b> opt-in local feedback + preference pairs, sub-agent task reports, coding plan/edit/test/debug/report, held-out evaluation status, guardrails, roadmap training lessons. Say “roadmap” on the PC.</li>
@@ -5164,7 +5165,7 @@ ids.forEach(function(id){$(id).addEventListener('change',update);});load();})();
 (function(){
 var btn=document.getElementById('patchCheckBtn');
 var state=document.getElementById('patchState');
-var VERSION='aegis roadmap · update 27';
+var VERSION='aegis pair-origin · update 28';
 try{
   var seen=localStorage.getItem('nova_patch_seen');
   if(seen&&seen!==VERSION){

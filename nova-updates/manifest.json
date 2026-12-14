@@ -1,10 +1,10 @@
 {
-  "seq": 27,
-  "build": "aegis roadmap",
+  "seq": 28,
+  "build": "aegis pair-origin",
   "notes": "Bug patch list: More > What's new in Nova.",
-  "package_file": "nova-update-27.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-27.zip",
-  "sha256": "a85e66781fcd37ae2f6af92a0e5babb48553519512673fda29daaa8bef8929c1",
-  "size": 3877142,
-  "signature": "4c183bf7a2e978a5a57d2e3776fdd9ac664b5c02da60df8094095176bf0cd3d4744c9f5250760d95b0133bd7fe482c9eee74f1817562daf2cba5eeb2cbe10b04"
+  "package_file": "nova-update-28.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-28.zip",
+  "sha256": "a4c766dd42d67e0b6f61a18c665976b9f1361a3504325ba7b37b064b89149811",
+  "size": 3877469,
+  "signature": "20a4e2e2b6ee8f54b8922cfcfc9721035bcb029067084cabc4a54a6ad4fb18242c04f205b08130455abd52848106d5537dfc40f941fa006eaa61dafa4e67f006"
 }
