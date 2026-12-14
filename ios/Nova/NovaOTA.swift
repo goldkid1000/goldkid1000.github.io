@@ -20,7 +20,7 @@ import Foundation
 // localStorage, the Keychain token and settings all persist.
 enum NovaOTA {
     // Bump when a new IPA ships with newer bundled www.
-    static let bundledWwwSeq = 43
+    static let bundledWwwSeq = 44
     // Bump only when native Swift changes in a way old shells
     // cannot run new www with. Manifest min_native gates that.
     static let nativeVersion = 1
@@ -51,7 +51,7 @@ enum NovaOTA {
         let size: Int
         let min_native: Int
     }
-    struct Bundle: Decodable {
+    struct OTABundle: Decodable {
         let seq: Int
         let files: [String: String]  // path -> base64
     }
@@ -225,7 +225,7 @@ enum NovaOTA {
                   SHA256.hash(data: data).hexString
                     == payload.sha256.lowercased(),
                   let bundle = try? JSONDecoder().decode(
-                    Bundle.self, from: data),
+                    OTABundle.self, from: data),
                   bundle.seq == payload.seq,
                   bundle.files["index.html"] != nil,
                   bundle.files.keys.allSatisfy({
@@ -253,7 +253,7 @@ enum NovaOTA {
         session.dataTask(with: req).resume()
     }
 
-    private static func install(_ bundle: Bundle) -> Bool {
+    private static func install(_ bundle: OTABundle) -> Bool {
         guard let root = otaRoot(),
               let dest = dir(forSeq: bundle.seq)
         else { return false }

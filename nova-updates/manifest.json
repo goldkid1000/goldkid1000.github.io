@@ -1,10 +1,10 @@
 {
-  "seq": 43,
-  "build": "aegis phone-ota",
-  "notes": "Phone OTA + notifications + Watch live fixed; one last IPA",
-  "package_file": "nova-update-43.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-43.zip",
-  "sha256": "52cb06e0fdcd40fad20a9c2bf9ac5483afdd027a6842daf65ea6fea2086f41f4",
+  "seq": 44,
+  "build": "aegis ota-fix",
+  "notes": "Fixed iPhone OTA build error; phone updates over the air after one IPA",
+  "package_file": "nova-update-44.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-44.zip",
+  "sha256": "3a70e439acfc277436f09641ebf05d9a553f47457db03c90464b5df2739c5693",
   "size": 4072836,
-  "signature": "53063e2b3eb04089ab795b0575e9a2f6b81a4b5afa187866e3ac8c57269258693ee54d41cdd8fec60372765794ed7bcdd43c33d0577c0738d398ccb86f659809"
+  "signature": "41e7b6a52f51131e9544a7635275739df0292bacaa02b3145311bcf9d50741204213799ea90253cc0f18cfaaf078d4fb6cec87da8d5e38378d56dfbebbd7c70a"
 }
