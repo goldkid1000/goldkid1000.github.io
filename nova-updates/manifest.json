@@ -1,10 +1,10 @@
 {
-  "seq": 38,
-  "build": "aegis timebox",
-  "notes": "Train N hours ends at N hours; Emergency Stop fixed; messages from Muse",
-  "package_file": "nova-update-38.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-38.zip",
-  "sha256": "bde9557927f03c9b142781bc8aaefe0503d09c587fe5b625087706637a1e1b51",
+  "seq": 39,
+  "build": "aegis no-auto-train",
+  "notes": "Training never restarts on its own; Emergency Stop stops whole tree; stale lockdown clears at startup",
+  "package_file": "nova-update-39.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-39.zip",
+  "sha256": "94509448d9462b0f3e171ef2512e8faeab171bf03f543f286fa01d2ecbce8d0a",
   "size": 4021782,
-  "signature": "9c27c4d7f6af7ef59aaf0fbb9b2d84667dff746f34494af75ed72d5d6171fc00daaef4d34cfd682c15e5bd419c13ac08537010b2c16a38860ffbdcd38dbd1806"
+  "signature": "f9e28594b5f8cb8a58496658c026dfbcccd4221f81904bb325d32b0d9d6842b739ca4ae1b4fb1f1a1717157ee7991b407c0355fed366bb7360f61f67bff2ae04"
 }
