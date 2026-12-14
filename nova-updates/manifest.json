@@ -1,10 +1,10 @@
 {
-  "seq": 52,
-  "build": "aegis telegram-reports",
-  "notes": "Reports sent to you on Telegram too + bot report command",
-  "package_file": "nova-update-52.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-52.zip",
-  "sha256": "224e34f5641a32b8a2d09e95b5b133a3d86cbed593335909dd973f96d63c6a00",
-  "size": 4133982,
-  "signature": "8708d68b5d1e9adaf9708fdc57773f3794a9cdf360589805b0529967ae445c5d63c7463accc8be6ea86dff9964014ce47ab9bdfa903f36df7a388a3a67e99306"
+  "seq": 53,
+  "build": "aegis conn-pill",
+  "notes": "Connection pill, Scan QR fallback, button feedback",
+  "package_file": "nova-update-53.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-53.zip",
+  "sha256": "4be203e6e82b9abba013242331e74d48bf899e2e3b2050e6079823b3a33a1d96",
+  "size": 4133998,
+  "signature": "a17da9a7d3be0bdc0fa63827a29a9caca411b399b8f35d443315e2bd9abc828dcc148633dc79166de195bebf894213a67bdab86896377de7de88a86edf89d406"
 }

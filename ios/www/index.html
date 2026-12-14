@@ -719,6 +719,15 @@ nav#bottomNav button{transition:transform .22s var(--ease-back),color .2s var(--
 .quietcol{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:13px}
 .quietcol input[type=time]{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
 @media(max-width:360px){.quietrow{grid-template-columns:minmax(0,1fr)}}
+
+/* seq53 connection pill + button feedback + quiet hours */
+#connPill{flex:1;min-width:0;min-height:44px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:inherit;font-weight:800;font-size:13px;padding:6px 10px;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+#connPill.on{border-color:#3ddc97;color:#3ddc97}
+#connPill.warn{border-color:#e0a030;color:#e0a030}
+#connPill.off{border-color:#ff5a4e;color:#ff8a7e}
+button:active,.btn:active,.chip:active{transform:scale(.97);filter:brightness(1.25)}
+button.tapped{outline:2px solid #e0a030;outline-offset:1px}
+.quietcol input[type=time]{min-height:44px;font-size:16px}
 </style>
 </head>
 <body data-theme="aegis">
@@ -771,7 +780,7 @@ nav#bottomNav button{transition:transform .22s var(--ease-back),color .2s var(--
 <header>
   <div class="brand"><span class="dot" aria-hidden="true"></span>
     <span><b>NOVA</b><small>Private agent</small></span></div>
-  <button id="statusDot" type="button" aria-label="Connection status. Tap for details"><i></i></button><div class="pills" aria-hidden="true">
+  <button id="connPill" type="button" class="warn" aria-label="Connection. Tap to test or reconnect">Connecting…</button><div class="pills" aria-hidden="true">
     <span class="pill" id="pillOnline">PC ?</span>
     <span class="pill" id="pillBrain">Brain ?</span>
     <span class="pill" id="pillWeb">Web ?</span>
@@ -1040,8 +1049,8 @@ nav#bottomNav button{transition:transform .22s var(--ease-back),color .2s var(--
       <h3>Notifications + calls checklist</h3>
       <p class="small" id="notifPermState">Checking notification permission…</p>
       <div id="phoneChecklist"></div>
-      <p class="small">Silent switch / Focus: if your iPhone is on silent or a Focus (Do Not Disturb) is on, alerts may be quiet or held by iPhone. Silent switch: Nova alerts can still show a banner and buzz (if Notifications for Nova allow Sounds/Badges in iPhone Settings), but the sound stays muted until silent is off. That is iPhone, not Nova.</p>
-      <p class="small"><b>Honest limits:</b> free sideloading (Sideloadly/AltStore) cannot ring instantly when the app is fully closed (no Apple push/VoIP). Background refresh checks when iOS allows. Reliable closed-app alerts = Tailscale HTTPS Home Screen app + Web Push (web version). Real phone-network calls/texts need a paid provider you approve separately — Nova never claims those.</p>
+      <p class="small">Silent switch / Focus can mute or hold alerts — that's iPhone, not Nova.</p>
+      <p class="small">Fully closed app may not ring instantly (free sideloading limit).</p>
       <div class="row"><button class="btn primary" id="notifPermBtn" type="button">Allow notifications</button>
       <button class="btn" id="notifSettingsBtn" type="button">Open iPhone Settings for Nova</button></div>
       <h4 style="margin:14px 0 4px">Delivery log</h4>
@@ -1152,8 +1161,9 @@ nav#bottomNav button{transition:transform .22s var(--ease-back),color .2s var(--
       <button class="chip" type="button" id="otaApply" style="display:none">Restart to apply update</button></div></div>
     <div class="card glass" id="patchCard">
       <h3>What&rsquo;s new in Nova</h3>
-      <p class="small"><b>Update 52 &middot; telegram reports</b> &middot; Dec 14, 2026</p>
+      <p class="small"><b>Update 53 &middot; connection pill</b> &middot; Dec 14, 2026</p>
       <ul class="small" style="margin:4px 0 8px 18px;padding:0">
+        <li><b>Update 53:</b> clear Connected/Home/Away pill up top, shorter notification wording, every button answers, Scan QR fallback.</li>
         <li><b>Update 52:</b> reports sent to you on Telegram too (summary + file); bot 'report' sends latest.</li>
         <li><b>Update 51:</b> Telegram pairing + phone update check fixed.</li>
         <li><b>Update 50:</b> app lock removed, far-range calls checklist, Scan QR to reconnect.</li>
@@ -1246,7 +1256,7 @@ nav#bottomNav button{transition:transform .22s var(--ease-back),color .2s var(--
       <select id="setVoice"><option value="">Phone default</option></select>
       <label class="switch"><input type="checkbox" id="setNotify" checked>
         Notifications from Nova</label>
-      <div class="row"><button class="btn" id="notifyBtn" type="button">Turn on push notifications</button></div>
+      <div class="row"><button class="btn" id="notifyBtn" type="button">Turn on notifications</button><button class="btn" id="notifySettingsBtn" type="button">Open iPhone Settings</button></div>
       <p class="small" id="notifyState"></p>
       <label class="flabel">Quiet hours (Nova holds non-urgent updates)</label>
       <div class="quietrow">
@@ -6087,6 +6097,90 @@ var lock=$('lockBtn');if(lock)lock.addEventListener('click',function(){
   }
   if(window.NovaNative){show(window.__novaWwwSeq,null,'checking…');setTimeout(webCheck,6000);}
   else webCheck();
+})();
+</script>
+
+<script>
+/* seq53: connection pill, button feedback, QR fallback, plain notif state */
+(function(){
+function $(id){return document.getElementById(id);}
+function toast53(t){try{toast(t);}catch(e){}}
+/* every button: instant visible feedback */
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('button,.btn'):null;
+  if(!b)return;b.classList.add('tapped');
+  setTimeout(function(){b.classList.remove('tapped');},350);
+},true);
+/* connection pill */
+var pill=$('connPill');
+function pillUpdate(){
+  if(!pill)return;
+  var c=window.conn||{},st=c.state||'unknown';
+  if(st==='connected'){
+    var kind='Home';try{kind=addrKind(base())==='away'?'Away':'Home';}catch(e){}
+    pill.textContent='\u25cf Connected \u00b7 '+kind;pill.className='on';}
+  else if(st==='reconnecting'||st==='unknown'){
+    pill.textContent='\u25cf Connecting\u2026';pill.className='warn';}
+  else{
+    var when=c.lastSeen?new Date(c.lastSeen).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'never';
+    pill.textContent='\u25cf Not connected \u00b7 last seen '+when+' \u00b7 tap to reconnect';
+    pill.className='off';}
+}
+setInterval(pillUpdate,1000);pillUpdate();
+if(pill)pill.addEventListener('click',function(){
+  var c=window.conn||{};
+  if(c.state==='connected'){toast53('Connected. Testing again\u2026');
+    try{refreshStatus();}catch(e){} setTimeout(pillUpdate,600);return;}
+  toast53('Not connected \u2014 opening reconnect. Scan QR or type the 6-digit code.');
+  try{showGate();}catch(e){}
+  var code=$('gateCode');if(code)setTimeout(function(){code.focus();},250);
+});
+/* QR: capture-phase, never silence */
+function qrTap(e){
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  toast53('Opening camera\u2026');
+  try{showGate();}catch(err){}
+  var out=$('gateResult');
+  var native=window.NovaNative&&window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.novaScanQR;
+  if(native){
+    try{window.webkit.messageHandlers.novaScanQR.postMessage({});
+      if(out)out.textContent='Opening camera\u2026 point it at the QR Nova shows at the PC (pair phone).';
+      return;}catch(err){}
+  }
+  if(out)out.textContent='Camera scanner not available in this copy. Fix: install the newest Nova IPA, or type the 6-digit code below (PC: pair phone). Camera denied? iPhone Settings \u2192 Nova \u2192 Camera ON.';
+  toast53('No camera scanner here \u2014 type the 6-digit code');
+  var code=$('gateCode');if(code)setTimeout(function(){code.focus();},200);
+}
+Array.prototype.forEach.call(document.querySelectorAll('.scanReconnect,#gateScan'),
+  function(b){b.addEventListener('click',qrTap,true);});
+/* plain notification permission state + settings button */
+function permPlain(){
+  var raw='';
+  if(window.NovaNative)raw=String(window.__novaNotifPerm||'');
+  else if('Notification' in window)raw=Notification.permission;
+  if(/granted|allowed|authorized/i.test(raw))return 'On';
+  if(/denied|off/i.test(raw))return 'Off';
+  return 'Not asked yet';
+}
+function notifPlain(){
+  var state=permPlain();
+  var ps=$('notifPermState');
+  if(ps)ps.textContent='Notifications: '+state+(state==='On'?' \u2014 alerts can show.':state==='Off'?' \u2014 tap Open iPhone Settings, turn on Allow + Sounds + Badges.':' \u2014 tap Allow notifications.');
+  var ns=$('notifyState');
+  if(ns&&!ns.dataset.keep)ns.textContent='Notifications: '+state+'.';
+}
+setInterval(notifPlain,2000);notifPlain();
+var osb=$('notifySettingsBtn');
+if(osb)osb.addEventListener('click',function(){
+  toast53('Opening iPhone Settings for Nova\u2026');
+  try{window.webkit.messageHandlers.novaNotify.postMessage({action:'open-settings'});return;}catch(e){}
+  var ns=$('notifyState');if(ns)ns.textContent='Web version: browser site settings \u2192 Notifications \u2192 Allow.';
+});
+/* Save & test: plain result (wrap existing by observing) */
+var save=$('setSave');
+if(save)save.addEventListener('click',function(){
+  var r=$('setResult');if(r)r.textContent='Saving + testing\u2026';},true);
+window.__novaConnPill=pillUpdate;
 })();
 </script>
 </body>
