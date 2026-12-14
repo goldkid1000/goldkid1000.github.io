@@ -1,10 +1,10 @@
 {
-  "seq": 49,
-  "build": "aegis mobile-cleanup",
-  "notes": "Phone cleanup, lockdown graphs, animation polish, notifications",
-  "package_file": "nova-update-49.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-49.zip",
-  "sha256": "654f04162e4d43310602f0b11c47e5a2e9cec2a64425e4bdd9a8c844f192930e",
-  "size": 4097560,
-  "signature": "3634974646f7c0b294e2ab479a1b4ee0f1b7491b4697eda5e8f148f3058001e3e69646b133a2142d36b8e599ee11718a64230dbe2dd13b1669285c8a17a85601"
+  "seq": 50,
+  "build": "aegis mobile-unlock",
+  "notes": "App lock removed, far-range checklist, Scan QR reconnect",
+  "package_file": "nova-update-50.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-50.zip",
+  "sha256": "062d18747bb9d5f75a624f3892ed9629be0f077b978509fb511c45f79b9425fc",
+  "size": 4098480,
+  "signature": "7f812369912e9c7794ccb15acb46d521687f997e4731af60140b3d10b9955ea9a41fb91edd7acd0000270935ce68bf127f38e789ffc4b2649618dd404d6e8003"
 }

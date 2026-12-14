@@ -781,7 +781,6 @@ nav#bottomNav button{transition:transform .22s var(--ease-back),color .2s var(--
     <button id="modeChat" type="button" class="sel">Chat</button>
     <button id="modeCommand" type="button">Command</button>
   </div>
-  <button class="topbtn" id="lockBtn" aria-label="Lock Nova" title="Lock">&#128274;</button>
   <button class="topbtn" id="gear" aria-label="Settings" title="Settings">&#9881;</button>
 <div id="statusPop" class="glass" role="status"></div></header>
 
@@ -827,6 +826,8 @@ nav#bottomNav button{transition:transform .22s var(--ease-back),color .2s var(--
       <div style="font-weight:700">Nova's PC is offline</div>
       <div class="small" style="margin-top:6px">Nova runs on your home PC. Check the PC is on, Nova is running, and Tailscale is on (away) or you're on home Wi-Fi. I keep trying your home and Tailscale addresses.</div>
       <button class="btn" id="pcOfflineRetry" type="button" style="width:100%;margin-top:10px;padding:13px;font-weight:800">Retry</button>
+      <button class="btn primary scanReconnect" type="button" style="width:100%;margin-top:10px;padding:16px;font-size:17px;font-weight:900">Scan QR to reconnect</button>
+      <p class="small">At the PC tell Nova: <b>pair phone</b>, then scan. Camera denied? iPhone Settings → Nova → Camera ON — or type the 6-digit code on the reconnect screen.</p>
     </div>
     <div id="crashNotice" class="glass" style="display:none;margin:8px 12px;padding:12px;border-radius:14px;border:1px solid #ff5a4e">
       <div style="font-weight:700">Training crashed — chat unlocked</div>
@@ -1048,6 +1049,14 @@ nav#bottomNav button{transition:transform .22s var(--ease-back),color .2s var(--
       <h4 style="margin:14px 0 4px">Call log</h4>
       <div id="callLog" class="small">No calls yet.</div>
     </div>
+    <div class="card glass" id="farRangeCard">
+      <h3>Far-range calls (free)</h3>
+      <p class="small">Talk to Nova from anywhere free over your private Tailscale connection — no paid service. All checks green = far-range calls should work.</p>
+      <div id="farRangeChecks">Checking…</div>
+      <div class="row"><button class="btn primary" id="farTestCall" type="button">Test far-range call</button>
+      <button class="btn" id="farRecheck" type="button">Re-check</button></div>
+      <p class="small">Honest limit: free sideloading cannot ring instantly when the app is fully closed. Keep Nova open or in background; notifications alert you when iOS allows.</p>
+    </div>
     <div class="card glass">
       <h3>Call Nova</h3>
       <p class="small" id="phoneCallState">Tap the green button
@@ -1143,8 +1152,9 @@ nav#bottomNav button{transition:transform .22s var(--ease-back),color .2s var(--
       <button class="chip" type="button" id="otaApply" style="display:none">Restart to apply update</button></div></div>
     <div class="card glass" id="patchCard">
       <h3>What&rsquo;s new in Nova</h3>
-      <p class="small"><b>Update 49 &middot; mobile cleanup</b> &middot; Dec 14, 2026</p>
+      <p class="small"><b>Update 50 &middot; mobile unlock</b> &middot; Dec 14, 2026</p>
       <ul class="small" style="margin:4px 0 8px 18px;padding:0">
+        <li><b>Update 50:</b> app lock removed, far-range calls checklist, Scan QR to reconnect.</li>
         <li><b>Update 49:</b> one Phone app updates card and one Check button (duplicates removed), words no longer spill outside boxes, stale install/brief cards and old patch list trimmed.</li>
         <li><b>Update 48:</b> robot wave visibly waves, try again replays, comma commands run in order, pictures show inline in chat.</li>
         <li><b>Update 47:</b> phone send fixed — typing always shows the send arrow, mic only when empty.</li>
@@ -1249,19 +1259,6 @@ nav#bottomNav button{transition:transform .22s var(--ease-back),color .2s var(--
       </div>
       <p class="small" id="setResult"></p>
     </div>
-    <div class="card glass" id="appLockCard">
-      <h3>App lock</h3>
-      <p class="small" id="appLockState">Checking app lock…</p>
-      <label class="flabel" for="setPin">PIN (4–6 numbers, web app; native app uses Face ID / passcode)</label>
-      <input type="password" id="setPin" inputmode="numeric" maxlength="6" placeholder="Set a PIN" autocapitalize="off">
-      <div class="row">
-        <button class="btn" id="pinSave" type="button">Save PIN</button>
-        <button class="btn" id="pinClear" type="button">Remove PIN</button>
-        <button class="btn primary" id="lockNow" type="button">Lock now</button>
-      </div>
-      <p class="small">The padlock at the top locks Nova. It does
-      not sign you out. Sign out is in Private access below.</p>
-    </div>
     <div class="card glass" id="contactCard">
       <h3>My contact (only me)</h3>
       <p class="small">Type your own number here in the app — never in chat.
@@ -1290,11 +1287,12 @@ nav#bottomNav button{transition:transform .22s var(--ease-back),color .2s var(--
       <h3>Private access</h3>
       <p class="small">Only you can open this app. This phone
       stays signed in while you use it; it signs out by itself
-      after about 30 days unused. The padlock locks the app
-      (Face ID / PIN to reopen). Sign out below revokes this
+      after about 30 days unused. No app lock — Nova opens
+      straight up. Sign out below revokes this
       phone's session on the PC — pair again to get back in.</p>
       <p class="small" id="sessionState">Checking sign-in…</p>
       <div class="row">
+        <button class="btn primary scanReconnect" type="button" style="width:100%;padding:16px;font-size:16px;font-weight:900">Scan QR to reconnect</button>
         <button class="btn" id="phoneDiagBtn" type="button">Phone diagnostics</button>
         <button class="btn danger" id="lockBtn2" type="button">Sign out</button>
       </div>
@@ -1311,16 +1309,6 @@ nav#bottomNav button{transition:transform .22s var(--ease-back),color .2s var(--
   <button id="tabPhone" aria-label="Phone" type="button" data-tab="phone"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></span>Phone</button>
   <button id="tabMore" aria-label="More" type="button" data-tab="more"><span class="badge" id="badge"></span><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01" stroke-width="2.6"/></svg></span>More</button>
 </nav>
-<div id="appLock" role="dialog" aria-label="Nova is locked" style="display:none;position:fixed;inset:0;z-index:120;background:rgba(5,6,8,.96);padding:24px;align-items:center;justify-content:center">
-  <div class="glass" style="width:min(420px,100%);padding:22px;border-radius:20px;text-align:center">
-    <div style="font-size:42px">&#128274;</div>
-    <h2 style="margin:8px 0">Nova is locked</h2>
-    <p class="small" id="appLockText">Unlock with Face ID / passcode, or your PIN.</p>
-    <input type="password" id="appLockPin" inputmode="numeric" maxlength="6" placeholder="PIN" autocapitalize="off" style="width:100%;margin:10px 0;text-align:center;font-size:20px">
-    <button class="btn primary" id="appLockUnlock" type="button" style="width:100%;padding:14px">Unlock Nova</button>
-    <p class="small" id="appLockError"></p>
-  </div>
-</div>
 <div id="approvalBanner" class="glass" role="alertdialog" aria-live="assertive" style="display:none;position:fixed;z-index:90;left:50%;transform:translate(-50%,-50%);top:42%;width:min(520px,calc(100% - 20px));padding:14px;border-radius:18px;border:1px solid var(--accent)"></div>
 <div id="trainPopup" class="glass" role="status" aria-live="polite" style="display:none;position:fixed;z-index:55;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 22px + env(safe-area-inset-bottom));width:min(520px,calc(100% - 20px));padding:12px 14px;border-radius:18px;border:1px solid var(--accent)">
   <div style="display:flex;align-items:center;gap:8px">
@@ -3561,8 +3549,7 @@ function webScan(){
       }).catch(function(){});
     },350);
   }).catch(function(){
-    out.textContent='Camera was blocked. Allow camera for '+
-      'Nova in Settings, or type the 6-digit code instead.';});}
+    out.textContent='Camera denied. Fix: iPhone Settings → Nova → Camera ON, come back and tap Scan QR again — or type the 6-digit code above instead.';});}
 $('gateScan').addEventListener('click',function(){
   if(window.NovaNative&&window.webkit&&
      window.webkit.messageHandlers&&
@@ -3615,15 +3602,11 @@ function pinHash(pin){var h=5381,str='nova-pin:'+pin;
   for(var i=0;i<str.length;i++)h=((h*33)^str.charCodeAt(i))>>>0;
   return 'h'+h.toString(16);}
 function hasPin(){return !!store.get('pinHash');}
-function lockEnabled(){return !!window.NovaNative||hasPin();}
+function lockEnabled(){return false;} /* seq50 app lock removed */
 function refreshAppLockState(){var el=$('appLockState');if(!el)return;
   el.textContent=window.NovaNative?'Native app: padlock locks Nova; Face ID or your iPhone passcode unlocks it. Sign-in token is kept in the iOS Keychain.':hasPin()?'PIN is set. The padlock locks Nova; your PIN unlocks it.':'No PIN set yet. Set one below so the padlock can lock Nova.';}
-function showAppLock(){appLocked=true;var el=$('appLock');
-  el.style.display='flex';$('appLockPin').style.display=hasPin()?'block':'none';
-  $('appLockPin').value='';$('appLockError').textContent='';
-  $('appLockText').textContent=window.NovaNative?'Unlock with Face ID or your iPhone passcode.':'Enter your PIN to unlock Nova.';
-  if(window.NovaNative)nativeAuth('unlock','Unlock Nova');}
-function hideAppLock(){appLocked=false;$('appLock').style.display='none';}
+function showAppLock(){appLocked=false;} /* removed seq50 */
+function hideAppLock(){appLocked=false;}
 function lockNow(){if(!store.get('token')){showGate();return;}
   if(!lockEnabled()){toast('Set a PIN in More > App lock first');showTab('more');return;}
   showAppLock();}
@@ -3635,27 +3618,24 @@ window.addEventListener('nova-auth-result',function(e){var d=(e&&e.detail)||{};
   var w=_authWaiters[d.id];if(w){delete _authWaiters[d.id];w(!!d.ok);}
   if(d.id==='unlock'){if(d.ok)hideAppLock();
     else $('appLockError').textContent='Face ID / passcode did not unlock. Tap Unlock Nova to try again.';}});
-window.addEventListener('nova-lock-now',function(){if(store.get('token')&&lockEnabled())showAppLock();});
-document.addEventListener('visibilitychange',function(){
-  if(document.hidden&&store.get('token')&&lockEnabled()&&!locked)showAppLock();});
+/* seq50: no auto-lock, no lock-now */
 function requireAuthForRisk(risk){
   if(risk!=='high')return Promise.resolve(true);
   if(window.NovaNative)return nativeAuth('approve-'+Date.now(),'Approve a high-risk Nova action');
   return Promise.resolve(false);} /* seq41 inline PIN dialog overrides below */
 window.__novaRequireAuth=requireAuthForRisk;window.__novaNativeAuth=nativeAuth;
-$('appLockUnlock').addEventListener('click',function(){
+(function(){var _e=document.getElementById('appLockUnlock');if(_e)_e.addEventListener('click',function(){
   if(window.NovaNative){nativeAuth('unlock','Unlock Nova');return;}
   if(hasPin()&&pinHash($('appLockPin').value)===store.get('pinHash'))hideAppLock();
-  else $('appLockError').textContent='Wrong PIN — try again.';});
-$('appLockPin').addEventListener('keydown',function(e){if(e.key==='Enter')$('appLockUnlock').click();});
-$('pinSave').addEventListener('click',function(){var pin=$('setPin').value.replace(/\\D/g,'');
+  else toast('App lock removed');});})();
+(function(){var _e=document.getElementById('appLockPin');if(_e)_e.addEventListener('keydown',function(e){if(e.key==='Enter')toast('App lock removed');});})();
+(function(){var _e=document.getElementById('pinSave');if(_e)_e.addEventListener('click',function(){var pin=$('setPin').value.replace(/\\D/g,'');
   if(pin.length<4||pin.length>6){toast('PIN must be 4 to 6 numbers');return;}
-  store.set('pinHash',pinHash(pin));$('setPin').value='';refreshAppLockState();toast('PIN saved — padlock now locks Nova');});
+  store.set('pinHash',pinHash(pin));$('setPin').value='';toast('App lock removed');});})();
 /* pinClear rewired seq41 inline PIN dialog */
-$('lockNow').addEventListener('click',lockNow);
-refreshAppLockState();
-if(store.get('token')&&lockEnabled())showAppLock();
-$('lockBtn').addEventListener('click',lockNow);
+(function(){var _e=document.getElementById('lockNow');if(_e)_e.addEventListener('click',lockNow);})();
+/* seq50 no startup lock */
+(function(){var _e=document.getElementById('lockBtn');if(_e)_e.addEventListener('click',lockNow);})();
 /* lockBtn2 rewired seq41 two-tap sign out */
 
 /* ---------- /api/app: world + agents + autonomy + creations ----------
@@ -5920,6 +5900,35 @@ var bc=$('bigCallBtn');if(bc)bc.addEventListener('click',function(){
   var b=$('phoneCallBtn');if(b)b.click();});
 var bt=$('bigTextBtn');if(bt)bt.addEventListener('click',function(){
   showTab('nova');setTimeout(function(){if(box)box.focus();},200);});
+
+function refreshFarRange(){
+  var el=$('farRangeChecks');if(!el)return;
+  var addr='';try{addr=base();}catch(e){}
+  var away=/\.ts\.net|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(addr);
+  var paired=false;try{paired=!!store.get('token');}catch(e){}
+  var perm=permState();
+  var mic='unknown';
+  function draw(){
+    var rows=[
+      [away,'Tailscale address in use ('+(addr||'none')+')','Fix: turn Tailscale ON on phone + PC, then Scan QR to reconnect so Nova saves the Tailscale address.'],
+      [paired,'Paired to Nova','Fix: PC say “pair phone”, tap Scan QR to reconnect.'],
+      [perm==='allowed'||perm==='granted','Notifications allowed ('+perm+')','Fix: tap Allow notifications above; if denied, iPhone Settings → Nova → Notifications → Allow, Sounds, Badges.'],
+      [mic==='granted','Microphone allowed ('+mic+')','Fix: iPhone Settings → Nova → Microphone ON, then tap Re-check.'],
+      [typeof conn!=='undefined'&&conn.state==='connected','PC online / reachable','Fix: PC on, Nova running, Tailscale connected on both. Then Retry.']];
+    el.innerHTML=rows.map(function(r){
+      return '<div class="checkrow '+(r[0]?'done':'')+'"><span class="mark">'+(r[0]?'✓':'○')+'</span><span>'+r[1]+(r[0]?'':'<br><span class="small">'+r[2]+'</span>')+'</span></div>';}).join('');}
+  draw();
+  if(navigator.permissions&&navigator.permissions.query){
+    navigator.permissions.query({name:'microphone'}).then(function(st){
+      mic=st.state;draw();}).catch(function(){});}}
+window.__novaFarRange=refreshFarRange;
+var fr=$('farRecheck');if(fr)fr.addEventListener('click',refreshFarRange);
+var ft=$('farTestCall');if(ft)ft.addEventListener('click',function(){
+  refreshFarRange();var b=$('testCallBtn');if(b)b.click();});
+Array.prototype.forEach.call(document.querySelectorAll('.scanReconnect'),
+  function(b){b.addEventListener('click',function(){
+    showGate();var g=$('gateScan');if(g)g.click();});});
+setInterval(refreshFarRange,8000);refreshFarRange();
 renderCallLog();refreshChecklist();setInterval(refreshChecklist,5000);
 /* filters (Agents/Create) — visual, keeps all cards */
 function addFilters(paneId,labels){
