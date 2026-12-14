@@ -1,10 +1,10 @@
 {
-  "seq": 24,
-  "build": "aegis firewall-pair",
+  "seq": 25,
+  "build": "aegis one-nova",
   "notes": "Bug patch list: More > What's new in Nova.",
-  "package_file": "nova-update-24.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-24.zip",
-  "sha256": "789f306a81d3916bed44f1686968ae46f659db50d184967b1181e98cbbb124d2",
-  "size": 3364953,
-  "signature": "ef1a9fa00b210e94fa12d6e71a002dee265194c1d4d0167a1b020f92b2412886427939ad17c2be3376132c84e6263a2a0276c34492b11a9aa0a340f9d58a2408"
+  "package_file": "nova-update-25.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-25.zip",
+  "sha256": "64aae6b2374ce39d2281b908d69caf20f982b4dbedcb2d582578892cf4840ec8",
+  "size": 3418705,
+  "signature": "2d1e86a560668ff8d15e59efd87990261814dd76b6433931f0345a25881936df687337aeda85d8429d64d58c2749fe921b28ace25b26d678a91b6782c29c480e"
 }
