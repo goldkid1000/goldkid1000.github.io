@@ -5,7 +5,7 @@ import UserNotifications
 
 // Native AltStore notification/call/message support.
 //
-// Honest iOS limit: a free-Apple-ID sideloaded app cannot use
+// Honest iOS limit: a free-Apple-ID sideloaded (Sideloadly/AltStore) app cannot use
 // APNs/VoIP PushKit/CallKit incoming-call push. Nova therefore
 // uses (1) real local notifications while running, (2) iOS
 // Background App Refresh to poll Nova on the user's PC when iOS
@@ -59,9 +59,67 @@ final class NovaNotifications: NSObject,
     }
 
     func requestPermission() {
-        UNUserNotificationCenter.current().requestAuthorization(
-            options: [.alert, .sound, .badge]) { [weak self] _, _ in
-            self?.reportPermission()
+        // iOS only prompts once. If already denied, asking again
+        // shows nothing — open Nova's Settings page instead and
+        // say so plainly (seq43).
+        UNUserNotificationCenter.current()
+            .getNotificationSettings { [weak self] settings in
+            switch settings.authorizationStatus {
+            case .denied:
+                DispatchQueue.main.async {
+                    self?.webView?.deliverNotifResult(
+                        "Notifications are OFF for Nova. Opening "
+                        + "iPhone Settings — turn on Allow "
+                        + "Notifications, Sounds and Badges, "
+                        + "then come back to Nova.")
+                    self?.openSettings()
+                }
+                self?.reportPermission()
+            case .authorized, .provisional, .ephemeral:
+                DispatchQueue.main.async {
+                    self?.webView?.deliverNotifResult(
+                        "Notifications already allowed for Nova.")
+                }
+                self?.reportPermission()
+            default:
+                UNUserNotificationCenter.current()
+                    .requestAuthorization(
+                        options: [.alert, .sound, .badge]) {
+                        [weak self] granted, _ in
+                        DispatchQueue.main.async {
+                            self?.webView?.deliverNotifResult(
+                                granted
+                                ? "Notifications allowed. Tap Test "
+                                  + "notification to check."
+                                : "Notifications not allowed. Tap "
+                                  + "Open iPhone Settings for Nova "
+                                  + "and turn them on.")
+                        }
+                        self?.reportPermission()
+                    }
+            }
+        }
+    }
+    func testNotification() {
+        UNUserNotificationCenter.current()
+            .getNotificationSettings { [weak self] settings in
+            guard settings.authorizationStatus == .authorized
+                    || settings.authorizationStatus == .provisional
+            else {
+                DispatchQueue.main.async {
+                    self?.webView?.deliverNotifResult(
+                        "Test not sent: notifications are not "
+                        + "allowed yet. Tap Allow iPhone "
+                        + "notifications, or Open iPhone Settings "
+                        + "for Nova.")
+                }
+                self?.reportPermission(); return
+            }
+            self?.notify(
+                title: "Nova test",
+                body: "Notifications work on this iPhone.",
+                kind: "update",
+                identifier: "nova-test-\(UUID().uuidString)")
         }
     }
     func reportPermission() {
@@ -70,7 +128,14 @@ final class NovaNotifications: NSObject,
             let state: String
             switch settings.authorizationStatus {
             case .authorized, .provisional, .ephemeral:
-                state = "allowed"
+                var parts = ["allowed"]
+                if settings.alertSetting != .enabled {
+                    parts.append("banners OFF in Settings") }
+                if settings.soundSetting != .enabled {
+                    parts.append("sounds OFF in Settings") }
+                if settings.badgeSetting != .enabled {
+                    parts.append("badges OFF in Settings") }
+                state = parts.joined(separator: ", ")
             case .denied: state = "denied"
             default: state = "not asked yet"
             }
@@ -138,7 +203,21 @@ final class NovaNotifications: NSObject,
             identifier: identifier, content: content,
             trigger: UNTimeIntervalNotificationTrigger(
                 timeInterval: 0.5, repeats: false))
-        UNUserNotificationCenter.current().add(request)
+        UNUserNotificationCenter.current().add(request) {
+            [weak self] error in
+            DispatchQueue.main.async {
+                if let error = error {
+                    self?.webView?.deliverNotifResult(
+                        "Notification failed: "
+                        + error.localizedDescription)
+                } else if identifier.hasPrefix("nova-test-") {
+                    self?.webView?.deliverNotifResult(
+                        "Test sent — banner should show now "
+                        + "(sound unless silent switch is on). "
+                        + "Badge counts on the Nova icon.")
+                }
+            }
+        }
     }
 
     private func handleRefresh(_ task: BGAppRefreshTask) {

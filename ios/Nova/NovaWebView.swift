@@ -22,6 +22,8 @@ struct NovaWebView: UIViewRepresentable {
         config.userContentController.add(bridge, name: "novaScanQR")
         config.userContentController.add(bridge, name: "novaSecure")
         config.userContentController.add(bridge, name: "novaLock")
+        config.userContentController.add(bridge, name: "novaOTA")
+        NovaOTA.activatePendingOnLaunch()
         NovaQRScanner.shared.coordinator = bridge
         NovaNotifications.shared.webView = bridge
         config.userContentController.addUserScript(WKUserScript(
@@ -31,6 +33,10 @@ struct NovaWebView: UIViewRepresentable {
         NotificationCenter.default.addObserver(
             bridge, selector: #selector(Coordinator.appBackgrounded),
             name: UIApplication.didEnterBackgroundNotification,
+            object: nil)
+        NotificationCenter.default.addObserver(
+            bridge, selector: #selector(Coordinator.appForegrounded),
+            name: UIApplication.didBecomeActiveNotification,
             object: nil)
         let web = WKWebView(frame: .zero, configuration: config)
         bridge.webView = web
@@ -52,7 +58,50 @@ struct NovaWebView: UIViewRepresentable {
     final class Coordinator: NSObject, WKNavigationDelegate,
         WKUIDelegate, WKScriptMessageHandler {
         weak var webView: WKWebView?
+        @objc func appForegrounded() {
+            checkOTA()
+            // Back from iPhone Settings: permission may have
+            // just changed — re-report it (seq43).
+            NovaNotifications.shared.reportPermission()
+            NovaNotifications.shared.scheduleRefresh()
+        }
+        func deliverNotifResult(_ words: String) {
+            let safe = words.replacingOccurrences(
+                of: "'", with: "")
+            webView?.evaluateJavaScript(
+                "window.dispatchEvent(new CustomEvent(" +
+                "'nova-notif-result',{detail:{words:'" +
+                safe + "'}}))")
+        }
+        func checkOTA() {
+            NovaOTA.check(progress: { [weak self] pct, words in
+                DispatchQueue.main.async {
+                    let safe = words.replacingOccurrences(
+                        of: "'", with: "")
+                    self?.webView?.evaluateJavaScript(
+                        "window.dispatchEvent(new CustomEvent(" +
+                        "'nova-ota-progress',{detail:{pct:" +
+                        "\(Int(pct)),words:'" + safe + "'}}))")
+                }
+            }) { [weak self] status, ready, latest in
+                DispatchQueue.main.async {
+                    guard let self = self else { return }
+                    let safe = status.replacingOccurrences(
+                        of: "'", with: "")
+                    self.webView?.evaluateJavaScript(
+                        "window.dispatchEvent(new CustomEvent(" +
+                        "'nova-ota-status',{detail:{status:'" +
+                        safe + "',seq:" +
+                        "\(NovaOTA.activeSeq),ready:" +
+                        (ready.map(String.init) ?? "null") +
+                        ",latest:" +
+                        (latest.map(String.init) ?? "null") +
+                        "}}))")
+                }
+            }
+        }
         @objc func appBackgrounded() {
+            NovaNotifications.shared.scheduleRefresh()
             webView?.evaluateJavaScript(
                 "window.dispatchEvent(new Event('nova-lock-now'))")
         }
@@ -128,6 +177,7 @@ struct NovaWebView: UIViewRepresentable {
         func webView(_ webView: WKWebView,
                      didFinish navigation: WKNavigation!) {
             deliverPendingAction()
+            checkOTA()
             NovaNotifications.shared.reportPermission()
             UIApplication.shared.applicationIconBadgeNumber = 0
         }
@@ -143,6 +193,8 @@ struct NovaWebView: UIViewRepresentable {
                 .replacingOccurrences(of: "'", with: "\\'")
             return """
         window.NovaNative = 'ios-altstore';
+        window.__novaWwwSeq = \(NovaOTA.activeSeq);
+        window.__novaNativeVersion = \(NovaOTA.nativeVersion);
         window.__novaSecureToken = '\(escaped)';
         (function () {
           function post(title, body) {
@@ -170,6 +222,22 @@ struct NovaWebView: UIViewRepresentable {
         ) {
             guard let dict = message.body as? [String: Any]
             else { return }
+            if message.name == "novaOTA" {
+                switch dict["action"] as? String {
+                case "check": checkOTA()
+                case "apply":
+                    if NovaOTA.applyPending() {
+                        webView?.load(URLRequest(url: URL(
+                            string: "nova://app/index.html")!))
+                    }
+                case "rollback":
+                    _ = NovaOTA.rollback()
+                    webView?.load(URLRequest(url: URL(
+                        string: "nova://app/index.html")!))
+                default: break
+                }
+                return
+            }
             if message.name == "novaScanQR" {
                 NovaQRScanner.shared.present(); return
             }
@@ -201,6 +269,10 @@ struct NovaWebView: UIViewRepresentable {
             }
             if (dict["action"] as? String) == "open-settings" {
                 NovaNotifications.shared.openSettings(); return
+            }
+            if (dict["action"] as? String) == "test" {
+                NovaNotifications.shared.testNotification()
+                return
             }
             NovaNotifications.shared.notify(
                 title: dict["title"] as? String ?? "Nova",
@@ -239,7 +311,9 @@ struct NovaWebView: UIViewRepresentable {
     }
 }
 
-// Serves the bundled www/ folder at nova://app/...
+// Serves www at nova://app/... — OTA copy when newer (seq43),
+// bundled www as fallback. Origin never changes, so pairing
+// (localStorage + Keychain) survives every OTA update.
 final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
     func webView(_ webView: WKWebView,
                  start urlSchemeTask: WKURLSchemeTask) {
@@ -252,10 +326,7 @@ final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
         if path.isEmpty || path == "/" { path = "/index.html" }
         let rel = String(path.dropFirst())
         guard !rel.contains(".."),
-              let root = Bundle.main.resourceURL?
-                .appendingPathComponent("www"),
-              let data = try? Data(contentsOf:
-                root.appendingPathComponent(rel))
+              let data = NovaOTA.data(forRelPath: rel)
         else {
             urlSchemeTask.didFailWithError(
                 URLError(.fileDoesNotExist))

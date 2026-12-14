@@ -974,7 +974,7 @@ nav#bottomNav button.sel::after{bottom:1px;width:4px;height:4px}
       <p class="small" id="notifPermState">Checking notification permission…</p>
       <div id="phoneChecklist"></div>
       <p class="small">Silent switch: if your iPhone is on silent, Nova alerts can still show a banner and buzz (if Notifications for Nova allow Sounds/Badges in iPhone Settings), but the sound stays muted until silent is off. That is iPhone, not Nova.</p>
-      <p class="small"><b>Honest limits:</b> free AltStore cannot ring instantly when the app is fully closed (no Apple push/VoIP). Background refresh checks when iOS allows. Reliable closed-app alerts = Tailscale HTTPS Home Screen app + Web Push (web version). Real phone-network calls/texts need a paid provider you approve separately — Nova never claims those.</p>
+      <p class="small"><b>Honest limits:</b> free sideloading (Sideloadly/AltStore) cannot ring instantly when the app is fully closed (no Apple push/VoIP). Background refresh checks when iOS allows. Reliable closed-app alerts = Tailscale HTTPS Home Screen app + Web Push (web version). Real phone-network calls/texts need a paid provider you approve separately — Nova never claims those.</p>
       <div class="row"><button class="btn primary" id="notifPermBtn" type="button">Allow notifications</button>
       <button class="btn" id="notifSettingsBtn" type="button">Open iPhone Settings for Nova</button></div>
       <h4 style="margin:14px 0 4px">Delivery log</h4>
@@ -1078,10 +1078,15 @@ nav#bottomNav button.sel::after{bottom:1px;width:4px;height:4px}
     <h2 class="panetitle">More</h2>
     <p class="panesub">Updates, training, notifications, themes and
     settings — all private, all yours.</p>
-    <div class="card glass" id="developerCard"><h3>Developer</h3>
-      <p class="small">Training lockdown test and diagnostics live here, off the home screen.</p>
-      <div class="row"><button class="chip" type="button" data-cmd="test lockdown">Test lockdown</button>
-      <button class="chip" type="button" data-cmd="phone diagnostics">Phone diagnostics</button></div></div>
+    <div class="card glass" id="otaCard"><h3>Phone app updates</h3>
+      <p class="small" id="otaStatus">Checking for phone updates…</p>
+      <p class="small">Screen updates arrive over the air — no new
+      IPA to install. A new IPA is only needed when the native
+      shell changes (camera, notifications, Face ID), and free
+      signing still needs a re-install about every 7 days.
+      Pairing and settings are kept through every update.</p>
+      <div id="otaProgressWrap" style="display:none;margin:8px 0"><div style="height:12px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden"><div id="otaProgressFill" style="height:100%;width:0%;background:#2e7d52;transition:width .2s"></div></div><p class="small" id="otaProgressText">Checking…</p></div><div class="row"><button class="chip" type="button" id="otaCheck">Check for update now</button>
+      <button class="chip" type="button" id="otaApply" style="display:none">Restart to apply update</button></div></div>
     <div class="card glass" id="installCard">
       <h3>Put Nova on this iPhone</h3>
       <div id="installBody" class="small">Checking how Nova is running…</div>
@@ -1094,7 +1099,7 @@ nav#bottomNav button.sel::after{bottom:1px;width:4px;height:4px}
       &middot; Dec 14, 2026</p>
       <p class="small"><b>New</b></p>
       <ul class="small" style="margin:4px 0 8px 18px;padding:0">
-        <li><b>Update 35:</b> mobile redesign — full-width growing message bar above keyboard, compact header with status dot, orb steps aside so chat gets the screen, matching line tab icons, Watch live asks approval on the PC and Take PC back always works, notifications/calls checklist with delivery log. Native app uses iPhone notifications, not Web Push.</li><li><b>Update 32:</b> lockdown screen clears itself when training finishes; Training status answers on the red screen; say &ldquo;train for 5 hours&rdquo; (1-12 hours) with stay-on/power-off choice; phone gets a Training done notification with report status — not sent to Muse until you upload the zip.</li>
+        <li><b>Update 43:</b> phone screens update over the air — signed, checked, pairing kept; new IPA only for native changes (one last IPA turns this on). Free signing still re-installs about every 7 days. Notifications fixed: real permission status, Allow, Open iPhone Settings for Nova, plain test result. Watch live/Take PC back show real states and errors.</li><li><b>Update 35:</b> mobile redesign — full-width growing message bar above keyboard, compact header with status dot, orb steps aside so chat gets the screen, matching line tab icons, Watch live asks approval on the PC and Take PC back always works, notifications/calls checklist with delivery log. Native app uses iPhone notifications, not Web Push.</li><li><b>Update 32:</b> lockdown screen clears itself when training finishes; Training status answers on the red screen; say &ldquo;train for 5 hours&rdquo; (1-12 hours) with stay-on/power-off choice; phone gets a Training done notification with report status — not sent to Muse until you upload the zip.</li>
         <li><b>Update 31:</b> big red TRAINING IN PROCESS lockdown screen on PC + phone during any training; reports for Muse after training (zip on the PC, you upload it); Growth panel in More with the same charts Muse sees; self-repair loop; Nova as one Windows app identity (say &ldquo;make nova an app&rdquo; on the PC); power-off only after real long training you chose it for, with a big Cancel button here and on the PC — never on instant exit or already-done training.</li>
         <li><b>One-approval fix update 29:</b> only one Approve/Decline popup shows at a time, PC and phone.</li>
         <li><b>Pair-origin fix update 28:</b> AltStore app pairing no longer dies at the browser security check before the code is read.</li>
@@ -2944,7 +2949,7 @@ function enablePush(){
     savePrefsLocal();pushConfigToWorker();
     try{window.webkit.messageHandlers.novaNotify.postMessage(
       {action:'request-permission'});}catch(e){}
-    st.textContent='iPhone notifications: Nova asked iOS for permission. If no prompt appeared, tap Open iPhone Settings for Nova in Phone tab and turn on Allow Notifications, Sounds and Badges. Background refresh checks when iOS allows — free AltStore cannot ring instantly closed.';
+    st.textContent='iPhone notifications: Nova asked iOS for permission. If no prompt appeared, tap Open iPhone Settings for Nova in Phone tab and turn on Allow Notifications, Sounds and Badges. Background refresh checks when iOS allows — free sideloading (Sideloadly/AltStore) cannot ring instantly closed.';
     if(window.__novaRefreshChecklist)window.__novaRefreshChecklist();
     return;}
   if(!window.isSecureContext){st.textContent=
@@ -3095,7 +3100,19 @@ function phoneTest(kind){
 $('testCallBtn').addEventListener('click',function(){
   phoneTest('call');});
 $('testNotifyBtn').addEventListener('click',function(){
+  if(window.NovaNative){
+    var out=$('testResult');
+    if(out)out.textContent='Sending a test notification from this iPhone…';
+    try{window.webkit.messageHandlers.novaNotify.postMessage(
+      {action:'test'});}catch(e){
+      if(out)out.textContent='Test failed: native bridge missing — install the newest Nova IPA (Sideloadly).';}
+    return;}
   phoneTest('notification');});
+window.addEventListener('nova-notif-result',function(e){
+  var d=e.detail||{},out=$('testResult');
+  if(out&&d.words)out.textContent=d.words;
+  if(d.words)toast(d.words);
+  if(window.__novaRefreshChecklist)window.__novaRefreshChecklist();});
 $('phoneAnswerSend').addEventListener('click',function(){
   var t=$('phoneAnswer').value.trim();
   if(!t){$('phoneAnswerState').textContent=
@@ -5627,64 +5644,108 @@ function statusSync(){
 if(dot)dot.addEventListener('click',function(){statusSync();
   if(pop)pop.classList.toggle('on');});
 setInterval(statusSync,2000);statusSync();
-/* Watch live / Take back (banner + Phone card) */
+/* Watch live / Take back (seq43 end-to-end states/errors) */
 var banner=$('livePcHome'),bState=$('livePcState'),bImg=$('livePcImg'),
-    mState=$('mirrorState'),mImg=$('mirrorImg'),watchTimer=null,imgUrl=null,lastState='';
+    mState=$('mirrorState'),mImg=$('mirrorImg'),watchTimer=null,imgUrl=null,lastState='',
+    watchBusy=false,frameFails=0;
 function setImgs(src,show){
   [bImg,mImg].forEach(function(im){if(!im)return;
     if(show&&src){im.src=src;im.style.display='block';}
     else im.style.display='none';});}
+function watchButtons(){
+  var watching=lastState==='watching'||lastState==='controlling',
+      waiting=lastState==='waiting';
+  ['livePcWatch','mirrorWatchBtn'].forEach(function(id){var b=$(id);
+    if(b){b.disabled=watchBusy||watching||waiting;
+      b.textContent=waiting?'Waiting for PC approval…':watching?'Watching live':'Watch live';}});
+  ['livePcTakeBack','mirrorStopBtn'].forEach(function(id){var b=$(id);
+    if(b)b.disabled=watchBusy;});}
 function watchRender(s){
-  lastState=s.state||'';
+  lastState=s.state||'off';frameFails=0;
   var show=s.controlling||s.watching||s.waiting||s.state==='denied';
   if(banner)banner.classList.toggle('on',!!show);
   var line=s.controlling?('Nova is using your PC'+(s.task?': '+s.task:'')+' · Watch / Take back')
-    :s.watching?'Watching your PC live · Take back stops it'
-    :s.waiting?'Waiting for approval on the PC…'
+    :s.watching?('Watching your PC live'+(s.watch_seconds_left?' · '+Math.ceil(s.watch_seconds_left/60)+' min left':'')+' · Take PC back stops it')
+    :s.waiting?'Waiting for approval on the PC — tap Approve in the Nova popup on the PC.'
     :(s.note||'Nova is not controlling your PC.');
   if(bState)bState.textContent=line;
-  if(mState)mState.textContent=s.note||line;
+  if(mState)mState.textContent=s.note&&s.state!=='watching'?s.note:line;
   if(!s.live)setImgs(null,false);
+  watchButtons();
 }
+function watchError(msg,keepBanner){
+  if(mState)mState.textContent=msg;
+  if(bState&&keepBanner)bState.textContent=msg;
+  if(banner&&!keepBanner)banner.classList.remove('on');
+  setImgs(null,false);watchButtons();}
+function fetchT(url,opts,ms){
+  opts=opts||{};var ctl=('AbortController' in window)?new AbortController():null;
+  if(ctl){opts.signal=ctl.signal;setTimeout(function(){try{ctl.abort();}catch(e){}},ms||8000);}
+  return fetch(url,opts);}
+function mirrorFail(r){
+  if(r.status===401||r.status===403)return 'Pairing expired or refused by the PC — pair again (PC: say “pair phone”, scan QR), then Watch live.';
+  return 'PC answered '+r.status+' — Nova on the PC may need updating to update 43.';}
 function watchTick(){
+  clearTimeout(watchTimer);
   if(document.hidden){watchTimer=setTimeout(watchTick,2500);return;}
-  fetch(base()+'/api/mirror/status',{headers:headers()})
-   .then(function(r){return r.json();})
+  if(!base()){watchError('Not paired yet — on the PC say “pair phone”, scan the QR, then Watch live.');
+    watchTimer=setTimeout(watchTick,5000);return;}
+  fetchT(base()+'/api/mirror/status',{headers:headers()},8000)
+   .then(function(r){if(!r.ok)throw {http:r.status};return r.json();})
    .then(function(s){watchRender(s);
-     if(!s.live){watchTimer=setTimeout(watchTick,s.waiting?1200:3500);return;}
-     return fetch(base()+'/api/mirror.jpg',{headers:headers()})
-      .then(function(r){if(!r.ok)throw 0;return r.blob();})
+     if(!s.live){watchTimer=setTimeout(watchTick,s.waiting?1200:4000);return;}
+     return fetchT(base()+'/api/mirror.jpg',{headers:headers()},6000)
+      .then(function(r){if(!r.ok)throw {frame:r.status};return r.blob();})
       .then(function(b){var u=URL.createObjectURL(b);setImgs(u,true);
-        if(imgUrl)URL.revokeObjectURL(imgUrl);imgUrl=u;
-        watchTimer=setTimeout(watchTick,650);});})
-   .catch(function(){
-     if(mState)mState.textContent='PC offline — cannot watch. Check Nova is running on the PC, same Wi-Fi or Tailscale on.';
-     if(banner)banner.classList.remove('on');
-     watchTimer=setTimeout(watchTick,4000);});
+        if(imgUrl)URL.revokeObjectURL(imgUrl);imgUrl=u;frameFails=0;
+        watchTimer=setTimeout(watchTick,650);})
+      .catch(function(e){frameFails++;
+        var msg='Approved, but the PC screen picture failed'+(e&&e.frame?' (PC answered '+e.frame+')':'')+
+          '. Nova may be on a locked/secure screen, or screen capture is blocked. Take PC back, unlock the PC, try again.';
+        if(mState)mState.textContent=msg;if(bState)bState.textContent=msg;
+        watchTimer=setTimeout(watchTick,frameFails>4?4000:1500);});})
+   .catch(function(e){
+     watchError(e&&e.http?mirrorFail({status:e.http}):
+       'PC offline — cannot watch. Check Nova is running on the PC, same Wi-Fi or Tailscale on, then tap Watch live.');
+     watchTimer=setTimeout(watchTick,5000);});
 }
 function watchAsk(){
-  haptic();toast('Asking the PC… approve in the Nova popup on the PC');
+  if(watchBusy||lastState==='watching'||lastState==='waiting')return;
+  if(!base()){toast('Pair first: PC say “pair phone”');watchTick();return;}
+  watchBusy=true;watchButtons();haptic();
+  toast('Asking the PC… approve in the Nova popup on the PC');
+  lastState='waiting';
   if(mState)mState.textContent='Waiting for approval on the PC — tap Approve in the Nova popup on the PC.';
   if(banner)banner.classList.add('on');
   if(bState)bState.textContent='Waiting for approval on the PC…';
-  fetch(base()+'/api/mirror/watch',{method:'POST',headers:headers(),body:'{}'})
-   .then(function(r){return r.json();}).then(watchRender)
-   .catch(function(){toast('Could not reach the PC');});
+  watchButtons();
+  fetchT(base()+'/api/mirror/watch',{method:'POST',headers:headers(),body:'{}'},10000)
+   .then(function(r){if(!r.ok)throw {http:r.status};return r.json();})
+   .then(function(s){watchBusy=false;watchRender(s);watchTick();})
+   .catch(function(e){watchBusy=false;lastState='off';
+     var msg=e&&e.http?mirrorFail({status:e.http}):'Could not reach the PC — Nova running? Same Wi-Fi or Tailscale on?';
+     toast(msg);watchError(msg);watchTick();});
 }
 function takeBack(){
-  haptic();
-  fetch(base()+'/api/mirror/stop',{method:'POST',headers:headers(),body:'{}'})
-   .then(function(r){return r.json();})
-   .then(function(d){setImgs(null,false);
+  if(watchBusy)return;watchBusy=true;watchButtons();haptic();
+  if(mState)mState.textContent='Stopping — giving the PC back…';
+  fetchT(base()+'/api/mirror/stop',{method:'POST',headers:headers(),body:'{}'},10000)
+   .then(function(r){if(!r.ok)throw {http:r.status};return r.json();})
+   .then(function(d){watchBusy=false;lastState='off';setImgs(null,false);
      if(banner)banner.classList.remove('on');
      if(mState)mState.textContent=d.words||'Stopped. The PC is yours again.';
-     toast(d.words||'PC is yours again');})
-   .catch(function(){toast('Take back did not reach the PC — try again');});
+     toast(d.words||'PC is yours again');watchButtons();watchTick();})
+   .catch(function(e){watchBusy=false;
+     var msg=e&&e.http?mirrorFail({status:e.http}):
+       'Take back did not reach the PC — if Nova is controlling it, press Emergency Stop on the PC, then try again here.';
+     toast(msg);watchError(msg,true);watchButtons();});
 }
 ['livePcWatch','mirrorWatchBtn'].forEach(function(id){
   var b=$(id);if(b)b.addEventListener('click',watchAsk);});
 ['livePcTakeBack','mirrorStopBtn'].forEach(function(id){
   var b=$(id);if(b)b.addEventListener('click',takeBack);});
+document.addEventListener('visibilitychange',function(){
+  if(!document.hidden)watchTick();});
 watchTick();
 /* notifications checklist / delivery / call log */
 function permState(){
@@ -5753,12 +5814,13 @@ window.__novaRefreshChecklist=refreshChecklist;
 var pb=$('notifPermBtn');
 if(pb)pb.addEventListener('click',function(){
   if(native){try{window.webkit.messageHandlers.novaNotify.postMessage({action:'request-permission'});}catch(e){}
-    toast('Check iPhone Settings → Nova → Notifications if no prompt');}
+    toast('Asking iOS… if already denied, Nova opens the right Settings page');}
   else if('Notification' in window)Notification.requestPermission().then(refreshChecklist);
   setTimeout(refreshChecklist,800);});
 var sb=$('notifSettingsBtn');
 if(sb)sb.addEventListener('click',function(){
-  if(native){try{window.webkit.messageHandlers.novaNotify.postMessage({action:'open-settings'});}catch(e){}}
+  if(native){toast('Opening iPhone Settings for Nova — turn on Allow Notifications, Sounds, Badges, then come back');
+    try{window.webkit.messageHandlers.novaNotify.postMessage({action:'open-settings'});}catch(e){}}
   else toast('Web version: use browser site settings for notifications');});
 var bc=$('bigCallBtn');if(bc)bc.addEventListener('click',function(){
   var b=$('phoneCallBtn');if(b)b.click();});
@@ -5839,11 +5901,6 @@ rewire('pinClear',function(){
     if(pin&&pinHash(pin)===store.get('pinHash')){
       store.set('pinHash','');refreshAppLockState();toast('PIN removed');}
     else if(pin!==null)toast('Wrong PIN — PIN kept');});});
-/* Watch live: instant feedback + no double taps */
-['livePcWatch','mirrorWatchBtn'].forEach(function(id){var b=$(id);if(!b)return;
-  b.addEventListener('click',function(){
-    b.disabled=true;var old=b.textContent;b.textContent='Asking PC\u2026';
-    setTimeout(function(){b.disabled=false;b.textContent=old;},4000);});});
 /* chips + tabs + lock/gear/mode: plain toast feedback */
 document.querySelectorAll('.quickchips .chip').forEach(function(b){
   b.addEventListener('click',function(){
@@ -5852,6 +5909,63 @@ document.querySelectorAll('.quickchips .chip').forEach(function(b){
 var gear=$('gear');if(gear)gear.addEventListener('click',function(){toast('Settings — More tab');});
 var lock=$('lockBtn');if(lock)lock.addEventListener('click',function(){
   if(!window.NovaNative&&!(store.get('pinHash')))toast('Set a PIN in More \u2192 App lock first');});
+})();
+</script>
+<div id="otaBanner" role="status" style="display:none;position:fixed;left:12px;right:12px;bottom:76px;z-index:95;background:#123524;border:1px solid #2e7d52;color:#eafff2;border-radius:14px;padding:12px 14px;font-size:15px">
+<span id="otaBannerText"></span>
+<button type="button" id="otaBannerBtn" style="float:right;background:#2e7d52;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:15px">Restart</button></div>
+<script>
+/* seq43 phone OTA: native shell downloads signed www updates;
+   this only shows status/banner and asks it to apply. */
+(function(){
+  var st=document.getElementById('otaStatus'),
+      apply=document.getElementById('otaApply'),
+      check=document.getElementById('otaCheck'),
+      banner=document.getElementById('otaBanner'),
+      btext=document.getElementById('otaBannerText'),
+      bbtn=document.getElementById('otaBannerBtn');
+  function post(action){try{window.webkit.messageHandlers.novaOTA.postMessage({action:action});}catch(e){}}
+  function show(seq,ready,status){
+    if(st)st.textContent='Phone update '+(seq||window.__novaWwwSeq||'?')+
+      (status?' — '+status:'');
+    var has=!!ready;
+    if(apply)apply.style.display=has?'':'none';
+    if(banner){banner.style.display=has?'block':'none';
+      if(has&&btext)btext.textContent='Nova phone update '+ready+' ready. Pairing stays.';}
+  }
+  window.addEventListener('nova-ota-status',function(e){
+    var d=e.detail||{};show(d.seq,d.ready,d.status);});
+  var pwrap=document.getElementById('otaProgressWrap'),
+      pfill=document.getElementById('otaProgressFill'),
+      ptext=document.getElementById('otaProgressText'),checking=false;
+  function progress(pct,words){
+    if(pwrap)pwrap.style.display='block';
+    if(pfill)pfill.style.width=Math.max(0,Math.min(100,pct))+'%';
+    if(ptext)ptext.textContent=words;}
+  window.addEventListener('nova-ota-progress',function(e){
+    var d=e.detail||{};progress(d.pct||0,d.words||'Downloading update…');});
+  if(check)check.addEventListener('click',function(){
+    if(checking)return;
+    if(!window.NovaNative){if(st)st.textContent='Web version — refresh the page for the newest screens. OTA lives in the iPhone app.';return;}
+    checking=true;check.disabled=true;check.textContent='Checking…';
+    if(st)st.textContent='Checking… you are on phone update '+(window.__novaWwwSeq||'?')+'.';
+    progress(5,'Checking for the latest phone update…');
+    post('check');
+    setTimeout(function(){if(checking){checking=false;check.disabled=false;
+      check.textContent='Check for update now';
+      if(st)st.textContent='Check timed out — no answer. Internet on? Try again.';
+      progress(0,'Check timed out.');}},45000);});
+  window.addEventListener('nova-ota-status',function(e){
+    var d=e.detail||{};checking=false;
+    if(check){check.disabled=false;check.textContent='Check for update now';}
+    if(d.ready)progress(100,'Downloaded phone update '+d.ready+' — tap Restart to apply.');
+    else if(pwrap)pwrap.style.display='none';
+    if(st&&d.latest)st.textContent='You are on phone update '+(d.seq||window.__novaWwwSeq||'?')+
+      ' · latest is '+d.latest+(d.status?' — '+d.status:'');});
+  if(apply)apply.addEventListener('click',function(){post('apply');});
+  if(bbtn)bbtn.addEventListener('click',function(){post('apply');});
+  if(window.NovaNative)show(window.__novaWwwSeq,null,'checking…');
+  else if(st)st.textContent='Web version — refresh for newest screens. The iPhone app updates its screens over the air.';
 })();
 </script>
 </body>

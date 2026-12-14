@@ -35,6 +35,8 @@ workflows:
           grep -q NSLocalNetworkUsageDescription Nova/Info.plist
           grep -q NSFaceIDUsageDescription Nova/Info.plist
           test -f www/sw.js
+          grep -q NovaOTA Nova/NovaOTA.swift
+          grep -q otaCard www/index.html
           test -f www/icons/splash-1170x2532.png
           grep -q 'MARKETING_VERSION' Nova/Info.plist
           echo "Info.plist survived xcodegen generate"

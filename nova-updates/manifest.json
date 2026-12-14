@@ -1,10 +1,10 @@
 {
-  "seq": 42,
-  "build": "aegis training-bar",
-  "notes": "Training bar % matches clock/steps, never resets per chunk",
-  "package_file": "nova-update-42.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-42.zip",
-  "sha256": "9f02ffa345773e38acb24994c45536fea3451c6cd4ae184df5d26a13e43157b9",
-  "size": 4021782,
-  "signature": "d3e552744e482901954431b038cf3615e7f1b298a0664c219ee5b38c2685365e4851ba6a0fd397cb01e972646b4217f60dcdf07a3771a954fc0e51298b729a03"
+  "seq": 43,
+  "build": "aegis phone-ota",
+  "notes": "Phone OTA + notifications + Watch live fixed; one last IPA",
+  "package_file": "nova-update-43.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-43.zip",
+  "sha256": "52cb06e0fdcd40fad20a9c2bf9ac5483afdd027a6842daf65ea6fea2086f41f4",
+  "size": 4072836,
+  "signature": "53063e2b3eb04089ab795b0575e9a2f6b81a4b5afa187866e3ac8c57269258693ee54d41cdd8fec60372765794ed7bcdd43c33d0577c0738d398ccb86f659809"
 }
