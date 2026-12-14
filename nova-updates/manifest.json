@@ -1,10 +1,10 @@
 {
-  "seq": 8,
-  "build": "build 2026-12-13 \u00b7 aegis loading-bar",
+  "seq": 9,
+  "build": "build 2026-12-13 \u00b7 aegis patch-version",
   "notes": "Bug patch list: More > What's new in Nova.",
-  "package_file": "nova-update-8.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-8.zip",
-  "sha256": "5bc15a250fef6f431fc03fc25b2982f405db8b21aae105ad0ed3c7ddbb44b0a2",
-  "size": 2516882,
-  "signature": "03e1101fc5e7bfab550e5a4e1949fec55fffc4819bae61a340a29ae7a4ba7d292747cc77cea8157bc9dbc395d60c7614dcbae54cb5f8e601e7b290229377440d"
+  "package_file": "nova-update-9.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-9.zip",
+  "sha256": "bfa2882f244f24d4154166eca0a28c6c549d556aaa78f8eebabc56dcdd959d4d",
+  "size": 2519698,
+  "signature": "075d47c0176641040957e5aafbc7b0fd9a96bc3ca84da96b0c44e7a5e51c9bb8b2333ecef5ae002f92fd1b8d5ba3a2d88d57d153fecc42267ce67b47891cbc0f"
 }
