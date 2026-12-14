@@ -636,6 +636,7 @@ nav button.on{transform:translateY(-2px)}
         <button class="chip" type="button" data-cmd="goals">Goals</button>
         <button class="chip" type="button" data-cmd="proposals">Proposals</button>
         <button class="chip" type="button" data-cmd="list creations">Creations</button>
+        <button class="chip" type="button" data-cmd="test lockdown">Test lockdown</button>
       </div>
     </div>
         <div id="lockdown" class="glass" style="display:none;margin:8px 12px;padding:14px;border-radius:14px;border:1px solid var(--accent)">
@@ -647,6 +648,11 @@ nav button.on{transform:translateY(-2px)}
       <div class="small" style="margin-top:6px">Watch status here. Nova is back to normal when training finishes.</div>
       <button class="btn danger" id="lockdownStop" type="button" style="width:100%;margin-top:10px;padding:13px;background:#7a1616;border-color:#ff5a4e;color:#fff;font-weight:800">&#9632; Emergency Stop training</button>
       <p class="small" id="lockdownStopState"></p>
+    </div>
+    <div id="pcOffline" class="glass" style="display:none;margin:8px 12px;padding:14px;border-radius:14px;border:1px solid #ff5a4e">
+      <div style="font-weight:700">Nova's PC is offline</div>
+      <div class="small" style="margin-top:6px">Nova runs on your home PC. Check the PC is on, Nova is running, and Tailscale is on (away) or you're on home Wi-Fi. I keep trying your home and Tailscale addresses.</div>
+      <button class="btn" id="pcOfflineRetry" type="button" style="width:100%;margin-top:10px;padding:13px;font-weight:800">Retry</button>
     </div>
     <div id="crashNotice" class="glass" style="display:none;margin:8px 12px;padding:12px;border-radius:14px;border:1px solid #ff5a4e">
       <div style="font-weight:700">Training crashed — chat unlocked</div>
@@ -1817,17 +1823,34 @@ function saveQueue(){store.set('queue',JSON.stringify(queue));
   p.style.display=queue.length?'':'none';
   p.textContent=queue.length?queue.length+' queued':'';
   p.className='pill warn';}
-var conn={state:'unknown',lastSeen:0,backoff:5000,timer:null};
+var conn={state:'unknown',lastSeen:0,backoff:5000,timer:null,fails:0};
+function addrKind(a){
+  try{var h=new URL(a).hostname.toLowerCase();
+    if(/\.ts\.net$/.test(h))return 'away';
+    var m=h.match(/^(\d+)\.(\d+)\./);
+    if(m&&+m[1]===100&&+m[2]>=64&&+m[2]<=127)return 'away';
+    return 'home';}catch(e){return 'home';}}
 function setConn(s){
   conn.state=s;var p=$('pillOnline');
   if(s==='connected'){conn.lastSeen=Date.now();conn.backoff=5000;
-    p.textContent='PC connected';p.className='pill on';}
+    conn.fails=0;
+    var off=$('pcOffline');if(off)off.style.display='none';
+    p.textContent='Connected from '+addrKind(base());
+    p.className='pill on';}
   else if(s==='reconnecting'){p.textContent='Reconnecting…';
     p.className='pill warn';}
-  else{var when=conn.lastSeen?
+  else{conn.fails=(conn.fails||0)+1;
+    if(conn.fails>=2&&!locked){var off2=$('pcOffline');
+      if(off2)off2.style.display='block';}
+    var when=conn.lastSeen?
       new Date(conn.lastSeen).toLocaleTimeString([],
         {hour:'numeric',minute:'2-digit'}):'never';
     p.textContent='Offline · last seen '+when;p.className='pill off';}}
+document.addEventListener('click',function(e){
+  if(e.target&&e.target.id==='pcOfflineRetry'){
+    conn.fails=0;var o=$('pcOffline');
+    if(o)o.style.display='none';
+    tryAltAddr();refreshStatus();pollUpdates();}});
 function chatRequest(text){
   actBegin();
   return fetch(base()+'/api/chat',{method:'POST',headers:headers(),
@@ -2141,7 +2164,10 @@ var altTrying=false;
 function tryAltAddr(){
   if(altTrying||locked)return;
   var alts=storedAlts().filter(function(a){
-    return a&&a!==base()&&!mixedContentBlocked(a);});
+    return a&&a!==base()&&!mixedContentBlocked(a);})
+    .sort(function(a,b){
+      return (addrKind(b)==='away'?1:0)-
+             (addrKind(a)==='away'?1:0);});
   if(!alts.length)return;
   altTrying=true;
   (function next(i){
@@ -2961,7 +2987,10 @@ function pairCandidates(){
      Tailscale https after — if one road is down (Tailscale
      off on the phone), pairing falls through to the next
      instead of dying on the first address. */
-  var alts=(window._pairAlts||[]).concat(storedAlts());
+  var alts=(window._pairAlts||[]).concat(storedAlts())
+    .sort(function(a,b){
+      return (addrKind(b)==='away'?1:0)-
+             (addrKind(a)==='away'?1:0);});
   var list=isNovaishAddr(origin)
     ?[origin,typed].concat(alts,[stored])
     :[typed].concat(alts,[stored,origin]);
