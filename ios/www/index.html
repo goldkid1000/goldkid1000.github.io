@@ -597,6 +597,17 @@ form#chat .iconbtn{position:absolute;bottom:5px;width:44px;height:44px;min-heigh
 #send{position:absolute;right:5px;bottom:5px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:20px;display:none;z-index:2}
 form#chat.has-text #send{display:block}
 form#chat.has-text #mic{display:none}
+/* seq47 send-fix: send arrow shows whenever the box has text,
+   even if a JS input event is missed (dictation/autocorrect/
+   restored draft on iOS). :placeholder-shown is pure CSS. */
+form#chat:has(#box:not(:placeholder-shown)) #send,
+form#chat.has-attachment #send{display:block!important}
+form#chat:has(#box:not(:placeholder-shown)) #mic,
+form#chat.has-attachment #mic{display:none!important}
+#mic svg,#send svg{width:22px;height:22px;display:block;margin:auto;
+ stroke:currentColor;fill:none;stroke-width:1.8;
+ stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#send svg{stroke:#17102a;stroke-width:2.4}
 body.kb-open nav#bottomNav{display:none!important}
 body.kb-open #pane-nova{padding-bottom:6px}
 nav#bottomNav{bottom:calc(6px + env(safe-area-inset-bottom));padding:5px;border-radius:20px;background:rgba(18,20,25,.88);backdrop-filter:blur(18px);border-top:1px solid var(--line2)}
@@ -811,10 +822,10 @@ nav#bottomNav button.sel::after{bottom:1px;width:4px;height:4px}
     <form id="chat">
       <button type="button" class="iconbtn" id="attach" aria-label="Attach file or photo">+</button>
       <input id="file" type="file" hidden>
-      <textarea id="box" rows="1" maxlength="2000" placeholder="Message Nova…" aria-label="Message Nova" autocorrect="on" autocapitalize="sentences" spellcheck="true" enterkeyhint="enter"></textarea>
+      <textarea id="box" rows="1" maxlength="2000" placeholder="Message Nova…" aria-label="Message Nova" autocorrect="on" autocapitalize="sentences" spellcheck="true" enterkeyhint="send"></textarea>
       <button type="button" class="iconbtn" id="mic"
-        aria-label="Speak: tap to talk, hold to talk">&#127908;</button>
-      <button id="send" type="submit" aria-label="Send message">&#8593;</button>
+        aria-label="Speak: tap to talk, hold to talk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
+      <button id="send" type="submit" aria-label="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></button>
     </form>
   </section>
 
@@ -1099,7 +1110,7 @@ nav#bottomNav button.sel::after{bottom:1px;width:4px;height:4px}
       &middot; Dec 14, 2026</p>
       <p class="small"><b>New</b></p>
       <ul class="small" style="margin:4px 0 8px 18px;padding:0">
-        <li><b>Update 46:</b> project-review fixes (power-off proof, face crash, no borrowed-brain adapter, exam honesty, web token rate limit).</li><li><b>Update 45:</b> training survives one failed stage (skipped with the real error shown, rest keep training), old checkpoints pruned so training cannot fill the disk, no curiosity questions during training lockdown, update-held line once per run, chat-basics lessons added.</li><li><b>Update 43:</b> phone screens update over the air — signed, checked, pairing kept; new IPA only for native changes (one last IPA turns this on). Free signing still re-installs about every 7 days. Notifications fixed: real permission status, Allow, Open iPhone Settings for Nova, plain test result. Watch live/Take PC back show real states and errors.</li><li><b>Update 35:</b> mobile redesign — full-width growing message bar above keyboard, compact header with status dot, orb steps aside so chat gets the screen, matching line tab icons, Watch live asks approval on the PC and Take PC back always works, notifications/calls checklist with delivery log. Native app uses iPhone notifications, not Web Push.</li><li><b>Update 32:</b> lockdown screen clears itself when training finishes; Training status answers on the red screen; say &ldquo;train for 5 hours&rdquo; (1-12 hours) with stay-on/power-off choice; phone gets a Training done notification with report status — not sent to Muse until you upload the zip.</li>
+        <li><b>Update 47:</b> phone send fixed — typing always shows the send arrow, mic only when empty, Enter sends.</li><li><b>Update 46:</b> project-review fixes (power-off proof, face crash, no borrowed-brain adapter, exam honesty, web token rate limit).</li><li><b>Update 45:</b> training survives one failed stage (skipped with the real error shown, rest keep training), old checkpoints pruned so training cannot fill the disk, no curiosity questions during training lockdown, update-held line once per run, chat-basics lessons added.</li><li><b>Update 43:</b> phone screens update over the air — signed, checked, pairing kept; new IPA only for native changes (one last IPA turns this on). Free signing still re-installs about every 7 days. Notifications fixed: real permission status, Allow, Open iPhone Settings for Nova, plain test result. Watch live/Take PC back show real states and errors.</li><li><b>Update 35:</b> mobile redesign — full-width growing message bar above keyboard, compact header with status dot, orb steps aside so chat gets the screen, matching line tab icons, Watch live asks approval on the PC and Take PC back always works, notifications/calls checklist with delivery log. Native app uses iPhone notifications, not Web Push.</li><li><b>Update 32:</b> lockdown screen clears itself when training finishes; Training status answers on the red screen; say &ldquo;train for 5 hours&rdquo; (1-12 hours) with stay-on/power-off choice; phone gets a Training done notification with report status — not sent to Muse until you upload the zip.</li>
         <li><b>Update 31:</b> big red TRAINING IN PROCESS lockdown screen on PC + phone during any training; reports for Muse after training (zip on the PC, you upload it); Growth panel in More with the same charts Muse sees; self-repair loop; Nova as one Windows app identity (say &ldquo;make nova an app&rdquo; on the PC); power-off only after real long training you chose it for, with a big Cancel button here and on the PC — never on instant exit or already-done training.</li>
         <li><b>One-approval fix update 29:</b> only one Approve/Decline popup shows at a time, PC and phone.</li>
         <li><b>Pair-origin fix update 28:</b> AltStore app pairing no longer dies at the browser security check before the code is read.</li>
@@ -2068,7 +2079,21 @@ function queueMessage(text,el,alreadyShown){
   toast('Offline — message queued');
   scheduleStatus(3000);}
 $('chat').addEventListener('submit',function(e){e.preventDefault();
-  var t=box.value.trim();if(!t)return;box.value='';sendChat(t);});
+  var t=box.value.trim();
+  if(!t){if(staged)$('stageSend').click();return;}
+  if(!store.get('token')||!base()){
+    toast('Not paired yet — on the PC say "pair phone", scan the QR, then send. Your message is kept in the box.');
+    add('Nova','Not paired yet, so I cannot get that message. On the PC say "pair phone", scan the QR with this app, then tap send again. Your words stay in the box.','nova');
+    return;}
+  box.value='';box.dispatchEvent(new Event('input',{bubbles:true}));
+  sendChat(t);});
+/* Enter sends (Shift+Enter = new line) */
+box.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){
+    e.preventDefault();
+    if(box.value.trim()||staged)
+      $('chat').dispatchEvent(new Event('submit',
+        {bubbles:true,cancelable:true}));}});
 window.addEventListener('online',function(){
   refreshStatus();flushQueue();});
 window.addEventListener('nova-native-action',function(e){
@@ -2228,6 +2253,7 @@ $('file').addEventListener('change',function(){
     return;}
   clearStage();staged=f;
   $('stage').style.display='flex';
+  $('chat').classList.add('has-attachment');
   $('stageName').textContent=f.name+' · '+fmtSize(f.size);
   $('stageState').textContent='Ready — tap Send, or ✕ to remove.';
   $('stageBar').style.width='0';
@@ -2237,7 +2263,8 @@ $('file').addEventListener('change',function(){
   else img.style.display='none';});
 function clearStage(){
   if(staged&&$('stageImg').src)URL.revokeObjectURL($('stageImg').src);
-  staged=null;$('stage').style.display='none';}
+  staged=null;$('stage').style.display='none';
+  $('chat').classList.remove('has-attachment');}
 $('stageRemove').addEventListener('click',function(){
   clearStage();toast('Removed — not sent');});
 $('stageSend').addEventListener('click',function(){
@@ -5596,14 +5623,33 @@ function haptic(){try{if(navigator.vibrate)navigator.vibrate(12);}catch(e){}}
 var box=$('box'),form=$('chat');
 function composerSync(){
   if(!box||!form)return;
+  var has=!!box.value.trim()||
+    form.classList.contains('has-attachment');
   form.classList.toggle('has-text',!!box.value.trim());
+  /* Inline display too: class/CSS alone left the mic showing
+     over typed text on the phone (Dec 14 screenshot). */
+  var snd=$('send'),mic=$('mic');
+  if(snd)snd.style.display=has?'block':'none';
+  if(mic)mic.style.display=has?'none':'block';
   box.style.height='auto';
   box.style.height=Math.min(132,Math.max(48,box.scrollHeight))+'px';
   try{localStorage.setItem('nova-draft',box.value);}catch(e){}
 }
+window.__novaComposerSync=composerSync;
 if(box){
   try{var d=localStorage.getItem('nova-draft');if(d&&!box.value)box.value=d;}catch(e){}
-  box.addEventListener('input',composerSync);
+  ['input','keyup','change','compositionend','paste','cut',
+   'focus','blur'].forEach(function(ev){
+    box.addEventListener(ev,function(){
+      setTimeout(composerSync,0);});});
+  /* Poll fallback: dictation/autocorrect/restored drafts can
+     change the value without an input event on iOS. */
+  setInterval(function(){
+    var has=!!box.value.trim()||
+      form.classList.contains('has-attachment');
+    var snd=$('send');
+    if(snd&&(snd.style.display==='block')!==has)composerSync();
+  },400);
   box.addEventListener('focus',function(){document.body.classList.add('kb-open');
     setTimeout(function(){var l=$('log');if(l)l.scrollTop=l.scrollHeight;},250);});
   box.addEventListener('blur',function(){setTimeout(function(){

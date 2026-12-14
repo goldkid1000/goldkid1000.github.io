@@ -7,7 +7,7 @@
 // from the PC with the stored token, and shows the notification.
 // Push + service workers need a secure context (HTTPS/localhost);
 // plain LAN HTTP cannot register them — polling still works there.
-const CACHE = 'nova-phone-v58';
+const CACHE = 'nova-phone-v59';
 const CONFIG_CACHE = 'nova-phone-config';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
                './icons/icon-180.png', './icons/icon-192.png',
