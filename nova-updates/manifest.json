@@ -1,10 +1,10 @@
 {
-  "seq": 30,
-  "build": "aegis lockdown-test",
-  "notes": "Lockdown test, talk from anywhere, desktop tidy",
-  "package_file": "nova-update-30.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-30.zip",
-  "sha256": "4c006caa6c91d93cacb8ab51111cb0803f2dbcf4319b5af2bb9ef9e853e4b7a6",
-  "size": 4069320,
-  "signature": "afa1e7f6ebcd0cea8a5e6b9ed5f3fe91e24fa8c19c3e5230539a2dcc240cb7341768804b18328adad3d66036dfd8db5fab25949019dcbf377d1c92a06e735a01"
+  "seq": 31,
+  "build": "aegis reports",
+  "notes": "Big red lockdown, reports for Muse, growth, self-repair, Windows app identity, power-off safety",
+  "package_file": "nova-update-31.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-31.zip",
+  "sha256": "9d52f86c2a88bc1c1af10da3cb8c9540bf7914b52db3282faeca7b1a5b812ba4",
+  "size": 3819071,
+  "signature": "eabe7cfde8a1a34a492cf10fa79ffae90fa0e340cebb7b928080fade1a4839e90176d728b6dd1fa37e683a4b8b20415519c45dac0dbe090d41cbdcd0af05dc0a"
 }
