@@ -38,7 +38,7 @@
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array><string>com.goldkid1000.nova.refresh</string></array>
 	<key>UIBackgroundModes</key>
-	<array><string>fetch</string><string>remote-notification</string></array>
+	<array><string>fetch</string></array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
