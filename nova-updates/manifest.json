@@ -1,10 +1,10 @@
 {
-  "seq": 37,
-  "build": "aegis training-fix2",
-  "notes": "Training crash fix + short plain wording",
-  "package_file": "nova-update-37.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-37.zip",
-  "sha256": "9711a6b475eb2fa15330913df5f5a180e8e94bb4f9aed9ee83d01a26fc2db27e",
+  "seq": 38,
+  "build": "aegis timebox",
+  "notes": "Train N hours ends at N hours; Emergency Stop fixed; messages from Muse",
+  "package_file": "nova-update-38.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-38.zip",
+  "sha256": "bde9557927f03c9b142781bc8aaefe0503d09c587fe5b625087706637a1e1b51",
   "size": 4021782,
-  "signature": "3055c5581faf9e4ca0b0a3dd7bf6c096d59e1c7b2caf9638a461f095e1f358aa6c45086978d22af22b9652d45f84d66fca5fb9837bb1f8977e4b7ba5d4798205"
+  "signature": "9c27c4d7f6af7ef59aaf0fbb9b2d84667dff746f34494af75ed72d5d6171fc00daaef4d34cfd682c15e5bd419c13ac08537010b2c16a38860ffbdcd38dbd1806"
 }
