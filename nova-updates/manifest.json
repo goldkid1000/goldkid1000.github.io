@@ -1,10 +1,10 @@
 {
-  "seq": 5,
-  "build": "build 2026-12-13 \u00b7 aegis update-alert",
+  "seq": 6,
+  "build": "build 2026-12-13 \u00b7 aegis floating-mind",
   "notes": "Bug patch list: More > What's new in Nova.",
-  "package_file": "nova-update-5.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-5.zip",
-  "sha256": "609b05e4b851a7230e1b252bade2e0068f51a09d43a3378ad712b21317ef8f82",
-  "size": 1311510,
-  "signature": "8e4aac6505f301618ddac3481c80ae8349cff943d41d378ce5436a4f7338f2b533604bc7746b27dcac4a8b9d1e14b06e9d467d418ccdf486ad65e56443e7500a"
+  "package_file": "nova-update-6.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-6.zip",
+  "sha256": "b7b1196cc188935787fee2767e344fca62c758e1838d29585646c60f56115e21",
+  "size": 1180203,
+  "signature": "ad3140693d4c562fd7e5fd6861af899716def1473542c08e4f1bd2ad7a3b6549489ef728f8345bd016119c360158a0fe61a25d4af3b8b6934b98c6a623ddec0d"
 }
