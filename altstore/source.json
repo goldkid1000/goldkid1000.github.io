@@ -1,0 +1,51 @@
+{
+  "name": "Nova",
+  "identifier": "com.goldkid1000.nova.source",
+  "subtitle": "Your own AI, on your iPhone",
+  "description": "Nova's phone app for AltStore. Talks to Nova on your PC; pair once inside the app (PC: pair phone).",
+  "iconURL": "https://goldkid1000.github.io/altstore/icon-512.png",
+  "website": "https://goldkid1000.github.io/",
+  "tintColor": "ff7a1a",
+  "featuredApps": [
+    "com.goldkid1000.nova"
+  ],
+  "apps": [
+    {
+      "name": "Nova",
+      "bundleIdentifier": "com.goldkid1000.nova",
+      "developerName": "goldkid1000",
+      "subtitle": "Your own AI, on your iPhone",
+      "localizedDescription": "Chat, approvals, training status, calls and notifications for Nova running on your PC. Pair once inside the app (on the PC say 'pair phone'). Free Apple ID installs last 7 days; refresh in AltStore > My Apps.",
+      "iconURL": "https://goldkid1000.github.io/altstore/icon-512.png",
+      "tintColor": "ff7a1a",
+      "category": "utilities",
+      "versions": [
+        {
+          "version": "1.0",
+          "buildVersion": "1",
+          "date": "2026-12-14T02:40:51Z",
+          "localizedDescription": "Nova phone app for AltStore (Codemagic build 1).",
+          "downloadURL": "https://goldkid1000.github.io/altstore/Nova.ipa",
+          "size": 824572,
+          "sha256": "c4798c746aa4cfa6847b781d0e1ba0f1740f2bb2ebd76a011f25a650492fd0cd",
+          "minOSVersion": "16.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    }
+  ],
+  "news": [
+    {
+      "title": "Nova 1.0 for AltStore",
+      "identifier": "nova-1.0-1",
+      "caption": "Nova phone app for AltStore (Codemagic build 1).",
+      "date": "2026-12-14T02:40:51Z",
+      "tintColor": "ff7a1a",
+      "appID": "com.goldkid1000.nova",
+      "notify": true
+    }
+  ]
+}

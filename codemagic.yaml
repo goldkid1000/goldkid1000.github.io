@@ -3,6 +3,19 @@ workflows:
     name: Nova iOS AltStore IPA
     instance_type: mac_mini_m2
     max_build_duration: 30
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+      cancel_previous_builds: true
+    when:
+      changeset:
+        includes:
+          - 'ios/**'
+          - 'codemagic.yaml'
     environment:
       xcode: latest
     scripts:
@@ -41,6 +54,17 @@ workflows:
             1.0.$BUILD_NUMBER $BUILD_NUMBER \
             "Nova phone app for AltStore (Codemagic build $BUILD_NUMBER)."
           ls -la altstore
+      - name: Publish IPA + source to Pages (auto-update)
+        script: |
+          if [ -z "$GITHUB_TOKEN" ]; then
+            echo "GITHUB_TOKEN not set in Codemagic env vars - skipping publish, artifacts only."
+            exit 0
+          fi
+          git config user.name "nova-ci"
+          git config user.email "nova-ci@users.noreply.github.com"
+          git add altstore/Nova.ipa altstore/source.json altstore/icon-512.png
+          git commit -m "Nova AltStore IPA build $BUILD_NUMBER [skip ci]" || exit 0
+          git push "https://x-access-token:$GITHUB_TOKEN@github.com/goldkid1000/goldkid1000.github.io.git" HEAD:main
     artifacts:
       - altstore/Nova.ipa
       - altstore/source.json
