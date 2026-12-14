@@ -1,10 +1,10 @@
 {
-  "seq": 14,
-  "build": "build 2026-12-13 \u00b7 aegis mission-control",
+  "seq": 15,
+  "build": "build 2026-12-13 \u00b7 aegis app-route",
   "notes": "Bug patch list: More > What's new in Nova.",
-  "package_file": "nova-update-14.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-14.zip",
-  "sha256": "99d3871def56ef114bb7280595e1ab749933797c9ac60bc8323efdde56f4ee05",
+  "package_file": "nova-update-15.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-15.zip",
+  "sha256": "30d03d8e966e2cde7417731392b22603ac4769045540aa66cb6335e843baaa06",
   "size": 3290402,
-  "signature": "5babac9f6366b25b559eeb75d666045deb236f4d7c92005b0af7e35261efcfae350d5134fab10ff5a1437920ba9412a9b1ec660dbbbdcb4bdf5c01143f69fe08"
+  "signature": "cd61cade324a24459b438f6098b7de079317e779c74b37917446ca27c8b5529983359d7e91b7eb70d100ff7183d1385f0a27dc9b881ed0d314a9d8ea0319a506"
 }
