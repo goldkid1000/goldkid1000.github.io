@@ -1,10 +1,10 @@
 {
-  "seq": 58,
-  "build": "aegis stable-popup",
-  "notes": "Approve popup stable no flicker",
-  "package_file": "nova-update-58.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-58.zip",
-  "sha256": "6d75dcd522d3ff074b5a2f9f371e4bdf5544c63023b8597835cc799106141498",
-  "size": 4139542,
-  "signature": "9dda4e9c643cdfc116632e71d354c63358d3a1691e45e12fdc74b7ff92b1c4e678ca498add293d8e41ec156f88f6f7df00b2540179e9da2492e8ef54b34ef808"
+  "seq": 59,
+  "build": "aegis pair-once",
+  "notes": "Telegram pair once + guided setup card",
+  "package_file": "nova-update-59.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-59.zip",
+  "sha256": "dc2eb2460859dd2eccb0cc41a2df6b20cae0bf6560cfd2f4314fbb83837c6031",
+  "size": 4204970,
+  "signature": "a12a48de50f6a104781538b9b1805f013a0e6eee41ab52b439b2de2ba9be1b7b83cc6fd28366c64fbb2feb6729f34cb919359c8a69f2c21c6756ad2e0c83fe09"
 }
