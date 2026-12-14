@@ -1,10 +1,10 @@
 {
-  "seq": 56,
-  "build": "aegis qr-pair-steps",
-  "notes": "QR pairing visible steps home+Tailscale",
-  "package_file": "nova-update-56.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-56.zip",
-  "sha256": "3de8d6815cdb7eec3436beaac8b130398ce63b15f02b7b180be0dbb3d8d77d70",
-  "size": 4139372,
-  "signature": "ce5020b60aa3b0d2548d9981db21dbfdcad9634659b324e8d126e90edc53db34386953787da61dfd5eb7726b14712bb9f923890b115cbd18fa9c41a650e6cb08"
+  "seq": 57,
+  "build": "aegis pill-connected",
+  "notes": "Pill green on connect, Connecting timeout",
+  "package_file": "nova-update-57.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-57.zip",
+  "sha256": "aace1c0abf9968e47869e63442651e5aeca4ec27c92c55b6b40b7f422caaf2bf",
+  "size": 4139352,
+  "signature": "b79aac726592c6ed77727e05fb108f3c1becf37ad9127583e53369955c1fb711e98620ed92f8f4b79ecb44d150c436e44b1f6c9c58a8d3630c9628f3e5fc6f0b"
 }
