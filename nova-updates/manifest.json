@@ -1,10 +1,10 @@
 {
-  "seq": 29,
-  "build": "aegis one-approval",
-  "notes": "Bug patch list: More > What's new in Nova.",
-  "package_file": "nova-update-29.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-29.zip",
-  "sha256": "27cf0fb08dfd0c8694acc75d61e37ef81f002f64899d2a1f60be9466c51d0ac4",
-  "size": 3877747,
-  "signature": "5ad9f987fb1beac8a0f285e2c5211801a16404403e94b6d7397dc47258e4a8c918c915dd00d3513aba2d7d3c24e981e1b127b37c4412a1cc314c96f4062bec07"
+  "seq": 30,
+  "build": "aegis lockdown-test",
+  "notes": "Lockdown test, talk from anywhere, desktop tidy",
+  "package_file": "nova-update-30.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-30.zip",
+  "sha256": "4c006caa6c91d93cacb8ab51111cb0803f2dbcf4319b5af2bb9ef9e853e4b7a6",
+  "size": 4069320,
+  "signature": "afa1e7f6ebcd0cea8a5e6b9ed5f3fe91e24fa8c19c3e5230539a2dcc240cb7341768804b18328adad3d66036dfd8db5fab25949019dcbf377d1c92a06e735a01"
 }
