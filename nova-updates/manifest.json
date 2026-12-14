@@ -1,10 +1,10 @@
 {
-  "seq": 55,
-  "build": "aegis telegram-bot-id",
-  "notes": "Telegram paired ID was bot itself: auto-clear, not paired yet, hi + telegram allow re-pairs real user",
-  "package_file": "nova-update-55.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-55.zip",
-  "sha256": "9136fad05ecbc91358d2c510ed6fe7d7f4f0091fad7c5cf373c5dd32ce9732fb",
-  "size": 4139102,
-  "signature": "ec75397cb327e2b6153e04a6931d9efebf02045296a96547a3a3379a1be5f6a8b089fafb62f92fd8eb53be804f315211d83e1960531654e57e0add3721f03908"
+  "seq": 56,
+  "build": "aegis qr-pair-steps",
+  "notes": "QR pairing visible steps home+Tailscale",
+  "package_file": "nova-update-56.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-56.zip",
+  "sha256": "3de8d6815cdb7eec3436beaac8b130398ce63b15f02b7b180be0dbb3d8d77d70",
+  "size": 4139372,
+  "signature": "ce5020b60aa3b0d2548d9981db21dbfdcad9634659b324e8d126e90edc53db34386953787da61dfd5eb7726b14712bb9f923890b115cbd18fa9c41a650e6cb08"
 }
