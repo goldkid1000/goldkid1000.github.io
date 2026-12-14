@@ -154,7 +154,13 @@ h2.panetitle span{color:var(--accent)}
  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .msg.queued{opacity:.65;border-style:dashed}
 .who{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);margin-bottom:3px}
-.msg img{max-width:100%;border-radius:10px;display:block;margin-top:6px}
+.msg img{max-width:100%;border-radius:10px;display:block;margin-top:6px;cursor:pointer}
+/* seq48 picture lightbox: tap inline image to enlarge */
+#imgLightbox{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(0,0,0,.92);padding:16px}
+#imgLightbox.on{display:flex}
+#imgLightbox img{max-width:100%;max-height:78vh;border-radius:12px}
+#imgLightbox .row{display:flex;gap:10px;margin-top:14px}
+#imgLightbox a,#imgLightbox button{min-height:44px;padding:10px 18px;border-radius:999px;background:#23262e;color:#fff;border:1px solid var(--line2);font-size:15px;text-decoration:none}
 .qtag{font-size:11px;color:var(--warn);margin-top:4px}
 #interim{display:none;flex:none;padding:8px 14px;border:1px dashed var(--accent2);
  border-radius:12px;color:var(--dim);font-style:italic;margin:4px 0 0}
@@ -1110,7 +1116,7 @@ nav#bottomNav button.sel::after{bottom:1px;width:4px;height:4px}
       &middot; Dec 14, 2026</p>
       <p class="small"><b>New</b></p>
       <ul class="small" style="margin:4px 0 8px 18px;padding:0">
-        <li><b>Update 47:</b> phone send fixed — typing always shows the send arrow, mic only when empty, Enter sends.</li><li><b>Update 46:</b> project-review fixes (power-off proof, face crash, no borrowed-brain adapter, exam honesty, web token rate limit).</li><li><b>Update 45:</b> training survives one failed stage (skipped with the real error shown, rest keep training), old checkpoints pruned so training cannot fill the disk, no curiosity questions during training lockdown, update-held line once per run, chat-basics lessons added.</li><li><b>Update 43:</b> phone screens update over the air — signed, checked, pairing kept; new IPA only for native changes (one last IPA turns this on). Free signing still re-installs about every 7 days. Notifications fixed: real permission status, Allow, Open iPhone Settings for Nova, plain test result. Watch live/Take PC back show real states and errors.</li><li><b>Update 35:</b> mobile redesign — full-width growing message bar above keyboard, compact header with status dot, orb steps aside so chat gets the screen, matching line tab icons, Watch live asks approval on the PC and Take PC back always works, notifications/calls checklist with delivery log. Native app uses iPhone notifications, not Web Push.</li><li><b>Update 32:</b> lockdown screen clears itself when training finishes; Training status answers on the red screen; say &ldquo;train for 5 hours&rdquo; (1-12 hours) with stay-on/power-off choice; phone gets a Training done notification with report status — not sent to Muse until you upload the zip.</li>
+        <li><b>Update 48:</b> robot wave visibly waves in the panel, try again replays, comma commands run in order, pictures show inline in chat.</li><li><b>Update 47:</b> phone send fixed — typing always shows the send arrow, mic only when empty, Enter sends.</li><li><b>Update 46:</b> project-review fixes (power-off proof, face crash, no borrowed-brain adapter, exam honesty, web token rate limit).</li><li><b>Update 45:</b> training survives one failed stage (skipped with the real error shown, rest keep training), old checkpoints pruned so training cannot fill the disk, no curiosity questions during training lockdown, update-held line once per run, chat-basics lessons added.</li><li><b>Update 43:</b> phone screens update over the air — signed, checked, pairing kept; new IPA only for native changes (one last IPA turns this on). Free signing still re-installs about every 7 days. Notifications fixed: real permission status, Allow, Open iPhone Settings for Nova, plain test result. Watch live/Take PC back show real states and errors.</li><li><b>Update 35:</b> mobile redesign — full-width growing message bar above keyboard, compact header with status dot, orb steps aside so chat gets the screen, matching line tab icons, Watch live asks approval on the PC and Take PC back always works, notifications/calls checklist with delivery log. Native app uses iPhone notifications, not Web Push.</li><li><b>Update 32:</b> lockdown screen clears itself when training finishes; Training status answers on the red screen; say &ldquo;train for 5 hours&rdquo; (1-12 hours) with stay-on/power-off choice; phone gets a Training done notification with report status — not sent to Muse until you upload the zip.</li>
         <li><b>Update 31:</b> big red TRAINING IN PROCESS lockdown screen on PC + phone during any training; reports for Muse after training (zip on the PC, you upload it); Growth panel in More with the same charts Muse sees; self-repair loop; Nova as one Windows app identity (say &ldquo;make nova an app&rdquo; on the PC); power-off only after real long training you chose it for, with a big Cancel button here and on the PC — never on instant exit or already-done training.</li>
         <li><b>One-approval fix update 29:</b> only one Approve/Decline popup shows at a time, PC and phone.</li>
         <li><b>Pair-origin fix update 28:</b> AltStore app pairing no longer dies at the browser security check before the code is read.</li>
@@ -1926,7 +1932,11 @@ function add(who,text,cls,img,queued,stream){
       if(shown>=tokens.length)clearInterval(reveal);},40);
   }else b.textContent=text;
   if(img){var im=document.createElement('img');im.src=img;
-    im.alt='preview';w.appendChild(im);}
+    im.alt='preview';im.title='Tap to enlarge';
+    im.addEventListener('click',function(){
+      if(window.openImgLightbox)
+        openImgLightbox(img,'nova-picture.png');});
+    w.appendChild(im);}
   if(queued){var q=document.createElement('div');q.className='qtag';
     q.textContent='Queued — sends when the PC is reachable';
     w.appendChild(q);}
@@ -2014,9 +2024,39 @@ function chatRequest(text){
          function(e){actEnd();throw e;});}
 function handleReply(d){
   var reply=(d&&d.reply)||'(no reply)';
-  add('Nova',reply,'nova',null,false,true);
+  var imgs=(d&&d.images)||[];
+  var first=imgs.length&&imgs[0].data_url?imgs[0].data_url:null;
+  var el=add('Nova',reply,'nova',first,false,true);
+  if(first)wireChatImage(el,imgs[0]);
+  for(var i=1;i<imgs.length;i++){
+    if(imgs[i].data_url){
+      var e2=add('Nova',imgs[i].caption||'Picture','nova',
+        imgs[i].data_url);
+      wireChatImage(e2,imgs[i]);}}
   maybePreviewFromReply(reply);
   if(prefs.spoken)speak(reply);}
+function wireChatImage(el,item){
+  var im=el&&el.querySelector('img');if(!im)return;
+  im.alt=item.caption||'Nova picture';
+  im.title='Tap to enlarge';
+  im.addEventListener('click',function(){
+    openImgLightbox(item.data_url,item.name||'nova-picture.png');});}
+function openImgLightbox(src,name){
+  var box=document.getElementById('imgLightbox');
+  if(!box){
+    box=document.createElement('div');box.id='imgLightbox';
+    box.innerHTML='<img alt="Nova picture"><div class="row">'+
+      '<a id="imgDownload" download>Download</a>'+
+      '<button type="button" id="imgClose">Close</button></div>';
+    document.body.appendChild(box);
+    box.addEventListener('click',function(e){
+      if(e.target===box)box.classList.remove('on');});
+    box.querySelector('#imgClose').addEventListener(
+      'click',function(){box.classList.remove('on');});}
+  box.querySelector('img').src=src;
+  var dl=box.querySelector('#imgDownload');
+  dl.href=src;dl.setAttribute('download',name);
+  box.classList.add('on');}
 var flushing=false,queueRetryTimer=null;
 function queueTagText(item){
   return 'Queued — sends when the PC is reachable'+

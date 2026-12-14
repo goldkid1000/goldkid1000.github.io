@@ -1,10 +1,10 @@
 {
-  "seq": 47,
-  "build": "aegis send-fix",
-  "notes": "Phone send fixed: typing always shows send arrow, mic only when empty, Enter sends, unpaired says so plainly",
-  "package_file": "nova-update-47.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-47.zip",
-  "sha256": "1c8839f42cd0b781c2910da7de661bcf5954498f6c20e363af5dd9d8a7acc337",
-  "size": 4224032,
-  "signature": "9fda5ecc2734af3742d41fde07d5c58330e662ad31174ca08491ae50426588419f3f7489513979bf1976aefe43c59fc3945ccba9e924018198d02ac55562ad09"
+  "seq": 48,
+  "build": "aegis wave-picture",
+  "notes": "Robot wave visibly in panel, try again replays, comma commands in order, pictures inline in PC+phone chat, includes send fix",
+  "package_file": "nova-update-48.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-48.zip",
+  "sha256": "7b85c53980c75245fdde78d2d6e4ed6bdc48c95748e41fa4dde81281cd08b4c4",
+  "size": 3961622,
+  "signature": "82662b480ed8a8bcc6c1653ffa137df7dac355a1c46ac646d76388067efa59d62eebb363512380639e525a296e324f4196f7dd5c0dd755a6640ba57039500003"
 }
