@@ -1,10 +1,10 @@
 {
-  "seq": 33,
-  "build": "aegis one-finish",
-  "notes": "One finish message, date from clock, open report folder; includes seq32 lockdown-clear 5h training notify",
-  "package_file": "nova-update-33.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-33.zip",
-  "sha256": "48dd86d5b40c3780967b7b50ad33abb81947543232737f001cb28d2742d18109",
-  "size": 3884690,
-  "signature": "38ee262ee815202687c5004e244b762cd5375f96646e185c2468db1b2da9db048aaaba2b5da1fc0e14c8603b9d23c279f83d6ace4427733cafdc5a4feda1c00f"
+  "seq": 34,
+  "build": "aegis auto-send",
+  "notes": "Reports auto-send to private nova-reports repo, skill audit, weakest-weighted curriculum; includes seq32-33",
+  "package_file": "nova-update-34.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-34.zip",
+  "sha256": "9658ada37eff03c1aa8566b94467e199498c0d9e1041b252b406835ede415d67",
+  "size": 3884822,
+  "signature": "61a2ddc6e94d35fdee63dc8a25043b548946a6e4288e3c20367130cf607f17219a9de4a4d11deecc247f98c7a21419ca3821bdadd745170a50357824bfa88d02"
 }
