@@ -1,0 +1,31 @@
+# XcodeGen spec for the Nova iOS wrapper (AltStore build).
+# CI: brew install xcodegen && xcodegen generate, then
+# xcodebuild archive with code signing OFF -> unsigned .ipa.
+# AltStore re-signs it with your Apple ID at install time.
+name: Nova
+options:
+  bundleIdPrefix: com.goldkid1000
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  Nova:
+    type: application
+    platform: iOS
+    sources:
+      - path: Nova
+      - path: www
+        type: folder
+    info:
+      path: Nova/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.goldkid1000.nova
+        PRODUCT_NAME: Nova
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""

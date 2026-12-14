@@ -1,0 +1,168 @@
+import SwiftUI
+import WebKit
+import UserNotifications
+
+// Nova iOS wrapper: the same phone app (www/index.html) in a
+// native shell, for AltStore sideloading. The page is served
+// over a custom nova:// scheme so localStorage (pairing,
+// settings) persists like a real app, and it talks to Nova on
+// the user's PC exactly like the web app does. No cloud.
+struct NovaWebView: UIViewRepresentable {
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> WKWebView {
+        let config = WKWebViewConfiguration()
+        config.setURLSchemeHandler(
+            BundleSchemeHandler(), forURLScheme: "nova")
+        config.allowsInlineMediaPlayback = true
+        config.mediaTypesRequiringUserActionForPlayback = []
+        let bridge = context.coordinator
+        config.userContentController.add(bridge, name: "novaNotify")
+        config.userContentController.addUserScript(WKUserScript(
+            source: Coordinator.bridgeScript,
+            injectionTime: .atDocumentStart,
+            forMainFrameOnly: true))
+        let web = WKWebView(frame: .zero, configuration: config)
+        web.navigationDelegate = bridge
+        web.uiDelegate = bridge
+        web.allowsBackForwardNavigationGestures = true
+        web.isOpaque = false
+        web.backgroundColor = UIColor(
+            red: 0.05, green: 0.06, blue: 0.07, alpha: 1)
+        web.scrollView.backgroundColor = web.backgroundColor
+        if let url = URL(string: "nova://app/index.html") {
+            web.load(URLRequest(url: url))
+        }
+        UNUserNotificationCenter.current()
+            .requestAuthorization(options: [.alert, .sound, .badge]) {
+                _, _ in
+            }
+        return web
+    }
+
+    func updateUIView(_ uiView: WKWebView, context: Context) {}
+
+    final class Coordinator: NSObject, WKNavigationDelegate,
+        WKUIDelegate, WKScriptMessageHandler {
+        // Notification shim: the web app calls new Notification()
+        // and Notification.requestPermission(); route those to
+        // real iOS local notifications. Push (closed-app) still
+        // needs APNs + a paid developer account, so this covers
+        // alerts while Nova is running/recently used.
+        static let bridgeScript = """
+        window.NovaNative = 'ios-altstore';
+        (function () {
+          function post(title, body) {
+            try {
+              window.webkit.messageHandlers.novaNotify
+                .postMessage({ title: String(title || 'Nova'),
+                               body: String(body || '') });
+            } catch (e) {}
+          }
+          function NovaNotification(title, opts) {
+            post(title, opts && opts.body);
+          }
+          NovaNotification.permission = 'granted';
+          NovaNotification.requestPermission = function () {
+            return Promise.resolve('granted');
+          };
+          try { window.Notification = NovaNotification; } catch (e) {}
+        })();
+        """
+
+        func userContentController(
+            _ userContentController: WKUserContentController,
+            didReceive message: WKScriptMessage
+        ) {
+            guard message.name == "novaNotify",
+                  let dict = message.body as? [String: Any]
+            else { return }
+            let content = UNMutableNotificationContent()
+            content.title = dict["title"] as? String ?? "Nova"
+            content.body = dict["body"] as? String ?? ""
+            content.sound = .default
+            let req = UNNotificationRequest(
+                identifier: UUID().uuidString,
+                content: content,
+                trigger: UNTimeIntervalNotificationTrigger(
+                    timeInterval: 0.5, repeats: false))
+            UNUserNotificationCenter.current().add(req)
+        }
+
+        // Mic/camera for in-app calls: grant when the page asks
+        // (iOS still shows its own system permission prompt).
+        func webView(
+            _ webView: WKWebView,
+            requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+            initiatedByFrame frame: WKFrameInfo,
+            type: WKMediaCaptureType,
+            decisionHandler: @escaping (WKPermissionDecision) -> Void
+        ) {
+            decisionHandler(.grant)
+        }
+
+        func webView(
+            _ webView: WKWebView,
+            decidePolicyFor navigationAction: WKNavigationAction,
+            decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+        ) {
+            guard let url = navigationAction.request.url else {
+                decisionHandler(.allow)
+                return
+            }
+            if ["tel", "sms", "mailto"].contains(url.scheme ?? "") {
+                UIApplication.shared.open(url)
+                decisionHandler(.cancel)
+                return
+            }
+            decisionHandler(.allow)
+        }
+    }
+}
+
+// Serves the bundled www/ folder at nova://app/...
+final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
+    func webView(_ webView: WKWebView,
+                 start urlSchemeTask: WKURLSchemeTask) {
+        guard let url = urlSchemeTask.request.url else {
+            urlSchemeTask.didFailWithError(
+                URLError(.badURL))
+            return
+        }
+        var path = url.path
+        if path.isEmpty || path == "/" { path = "/index.html" }
+        let rel = String(path.dropFirst())
+        guard !rel.contains(".."),
+              let root = Bundle.main.resourceURL?
+                .appendingPathComponent("www"),
+              let data = try? Data(contentsOf:
+                root.appendingPathComponent(rel))
+        else {
+            urlSchemeTask.didFailWithError(
+                URLError(.fileDoesNotExist))
+            return
+        }
+        let mime: String
+        switch (rel as NSString).pathExtension.lowercased() {
+        case "html": mime = "text/html"
+        case "js": mime = "text/javascript"
+        case "css": mime = "text/css"
+        case "png": mime = "image/png"
+        case "jpg", "jpeg": mime = "image/jpeg"
+        case "svg": mime = "image/svg+xml"
+        case "webmanifest": mime = "application/manifest+json"
+        case "json": mime = "application/json"
+        default: mime = "application/octet-stream"
+        }
+        let response = URLResponse(
+            url: url, mimeType: mime,
+            expectedContentLength: data.count,
+            textEncodingName: "utf-8")
+        urlSchemeTask.didReceive(response)
+        urlSchemeTask.didReceive(data)
+        urlSchemeTask.didFinish()
+    }
+
+    func webView(_ webView: WKWebView,
+                 stop urlSchemeTask: WKURLSchemeTask) {}
+}
