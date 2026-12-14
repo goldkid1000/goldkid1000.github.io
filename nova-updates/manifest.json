@@ -1,10 +1,10 @@
 {
-  "seq": 57,
-  "build": "aegis pill-connected",
-  "notes": "Pill green on connect, Connecting timeout",
-  "package_file": "nova-update-57.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-57.zip",
-  "sha256": "aace1c0abf9968e47869e63442651e5aeca4ec27c92c55b6b40b7f422caaf2bf",
-  "size": 4139352,
-  "signature": "b79aac726592c6ed77727e05fb108f3c1becf37ad9127583e53369955c1fb711e98620ed92f8f4b79ecb44d150c436e44b1f6c9c58a8d3630c9628f3e5fc6f0b"
+  "seq": 58,
+  "build": "aegis stable-popup",
+  "notes": "Approve popup stable no flicker",
+  "package_file": "nova-update-58.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-58.zip",
+  "sha256": "6d75dcd522d3ff074b5a2f9f371e4bdf5544c63023b8597835cc799106141498",
+  "size": 4139542,
+  "signature": "9dda4e9c643cdfc116632e71d354c63358d3a1691e45e12fdc74b7ff92b1c4e678ca498add293d8e41ec156f88f6f7df00b2540179e9da2492e8ef54b34ef808"
 }
