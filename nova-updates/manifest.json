@@ -1,10 +1,10 @@
 {
-  "seq": 25,
-  "build": "aegis one-nova",
+  "seq": 26,
+  "build": "aegis mic-fix",
   "notes": "Bug patch list: More > What's new in Nova.",
-  "package_file": "nova-update-25.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-25.zip",
-  "sha256": "64aae6b2374ce39d2281b908d69caf20f982b4dbedcb2d582578892cf4840ec8",
-  "size": 3418705,
-  "signature": "2d1e86a560668ff8d15e59efd87990261814dd76b6433931f0345a25881936df687337aeda85d8429d64d58c2749fe921b28ace25b26d678a91b6782c29c480e"
+  "package_file": "nova-update-26.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-26.zip",
+  "sha256": "5a937e0848690b3797b5e6233c70726bd9d6b6bad60153368b238537c22d980b",
+  "size": 3627542,
+  "signature": "9f80b326c9771125f707609e845cff792c1e38edf7a6175308b6deb9791846848d23580561e9eb84dbb080d8c60d291fd2484c62c91612a452b5a7fcb1f9420c"
 }
