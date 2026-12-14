@@ -1,10 +1,10 @@
 {
-  "seq": 13,
-  "build": "build 2026-12-13 \u00b7 aegis altstore-alerts",
+  "seq": 14,
+  "build": "build 2026-12-13 \u00b7 aegis mission-control",
   "notes": "Bug patch list: More > What's new in Nova.",
-  "package_file": "nova-update-13.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-13.zip",
-  "sha256": "8a02c97c136bebc2274235672d967caa2b5008529456f5b72e2f874169c6be85",
-  "size": 608136,
-  "signature": "d8a9baf0f3ebfe162ecd1486e453146f5d75b9f403937b29e678898367560afa9c8ec27fa1f9281b67f676a5bc73bd5a953e3c3e50369fe975859c38e693ff07"
+  "package_file": "nova-update-14.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-14.zip",
+  "sha256": "99d3871def56ef114bb7280595e1ab749933797c9ac60bc8323efdde56f4ee05",
+  "size": 3290402,
+  "signature": "5babac9f6366b25b559eeb75d666045deb236f4d7c92005b0af7e35261efcfae350d5134fab10ff5a1437920ba9412a9b1ec660dbbbdcb4bdf5c01143f69fe08"
 }
