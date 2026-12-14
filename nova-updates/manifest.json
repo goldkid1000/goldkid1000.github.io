@@ -1,10 +1,10 @@
 {
-  "seq": 50,
-  "build": "aegis mobile-unlock",
-  "notes": "App lock removed, far-range checklist, Scan QR reconnect",
-  "package_file": "nova-update-50.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-50.zip",
-  "sha256": "062d18747bb9d5f75a624f3892ed9629be0f077b978509fb511c45f79b9425fc",
-  "size": 4098480,
-  "signature": "7f812369912e9c7794ccb15acb46d521687f997e4731af60140b3d10b9955ea9a41fb91edd7acd0000270935ce68bf127f38e789ffc4b2649618dd404d6e8003"
+  "seq": 51,
+  "build": "aegis telegram-ota-fix",
+  "notes": "Telegram pairing reply + phone OTA check fixed",
+  "package_file": "nova-update-51.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-51.zip",
+  "sha256": "78a49b8607e77242c0933bc4b4ec4b53ec22a80020d545ab8ce479a83408f083",
+  "size": 4133910,
+  "signature": "72ec9865db8bb47dd938c60174edc6c4c366da5bb6b72b0893360927a5b7b068f9524d5dd9cc937ac39d6019ba2022b78df06a23b8ab6c93a30eb4c39fda1b01"
 }
