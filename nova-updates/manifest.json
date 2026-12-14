@@ -1,10 +1,10 @@
 {
-  "seq": 7,
-  "build": "build 2026-12-13 \u00b7 aegis self-restart",
+  "seq": 8,
+  "build": "build 2026-12-13 \u00b7 aegis loading-bar",
   "notes": "Bug patch list: More > What's new in Nova.",
-  "package_file": "nova-update-7.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-7.zip",
-  "sha256": "f6367d3994c2ba9a1b33d4f032f16d002c6c63328f94bbd0fb6a51d8319502c3",
-  "size": 2720377,
-  "signature": "8ca2d3250ec2f5a440112fe846659b35103b7354c581cb0a4a466a5e88403f241b58fec4c8873b2de6dc88061c0b410c19a0e2774351e9d5436778b1ad42210d"
+  "package_file": "nova-update-8.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-8.zip",
+  "sha256": "5bc15a250fef6f431fc03fc25b2982f405db8b21aae105ad0ed3c7ddbb44b0a2",
+  "size": 2516882,
+  "signature": "03e1101fc5e7bfab550e5a4e1949fec55fffc4819bae61a340a29ae7a4ba7d292747cc77cea8157bc9dbc395d60c7614dcbae54cb5f8e601e7b290229377440d"
 }
