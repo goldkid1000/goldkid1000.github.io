@@ -1,10 +1,10 @@
 {
-  "seq": 4,
-  "build": "build 2026-12-13 \u00b7 aegis quiet-patch",
+  "seq": 5,
+  "build": "build 2026-12-13 \u00b7 aegis update-alert",
   "notes": "Bug patch list: More > What's new in Nova.",
-  "package_file": "nova-update-4.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-4.zip",
-  "sha256": "3d7a7971ae2e28b38f8e5548ce93f32065ea3b21275f7d25aeca5a8cd7b023f2",
-  "size": 1262380,
-  "signature": "a5850884d2d78c598e4fb14a410dd172cb9b4a293bbcdb247cee1664021d8e607bae3007554cccb4e9fa78ad93c05c3bde83122d12a30bb3568cb02670c70d0c"
+  "package_file": "nova-update-5.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-5.zip",
+  "sha256": "609b05e4b851a7230e1b252bade2e0068f51a09d43a3378ad712b21317ef8f82",
+  "size": 1311510,
+  "signature": "8e4aac6505f301618ddac3481c80ae8349cff943d41d378ce5436a4f7338f2b533604bc7746b27dcac4a8b9d1e14b06e9d467d418ccdf486ad65e56443e7500a"
 }
