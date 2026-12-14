@@ -1,10 +1,10 @@
 {
-  "seq": 51,
-  "build": "aegis telegram-ota-fix",
-  "notes": "Telegram pairing reply + phone OTA check fixed",
-  "package_file": "nova-update-51.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-51.zip",
-  "sha256": "78a49b8607e77242c0933bc4b4ec4b53ec22a80020d545ab8ce479a83408f083",
-  "size": 4133910,
-  "signature": "72ec9865db8bb47dd938c60174edc6c4c366da5bb6b72b0893360927a5b7b068f9524d5dd9cc937ac39d6019ba2022b78df06a23b8ab6c93a30eb4c39fda1b01"
+  "seq": 52,
+  "build": "aegis telegram-reports",
+  "notes": "Reports sent to you on Telegram too + bot report command",
+  "package_file": "nova-update-52.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-52.zip",
+  "sha256": "224e34f5641a32b8a2d09e95b5b133a3d86cbed593335909dd973f96d63c6a00",
+  "size": 4133982,
+  "signature": "8708d68b5d1e9adaf9708fdc57773f3794a9cdf360589805b0529967ae445c5d63c7463accc8be6ea86dff9964014ce47ab9bdfa903f36df7a388a3a67e99306"
 }

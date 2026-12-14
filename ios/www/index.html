@@ -1152,8 +1152,10 @@ nav#bottomNav button{transition:transform .22s var(--ease-back),color .2s var(--
       <button class="chip" type="button" id="otaApply" style="display:none">Restart to apply update</button></div></div>
     <div class="card glass" id="patchCard">
       <h3>What&rsquo;s new in Nova</h3>
-      <p class="small"><b>Update 50 &middot; mobile unlock</b> &middot; Dec 14, 2026</p>
+      <p class="small"><b>Update 52 &middot; telegram reports</b> &middot; Dec 14, 2026</p>
       <ul class="small" style="margin:4px 0 8px 18px;padding:0">
+        <li><b>Update 52:</b> reports sent to you on Telegram too (summary + file); bot 'report' sends latest.</li>
+        <li><b>Update 51:</b> Telegram pairing + phone update check fixed.</li>
         <li><b>Update 50:</b> app lock removed, far-range calls checklist, Scan QR to reconnect.</li>
         <li><b>Update 49:</b> one Phone app updates card and one Check button (duplicates removed), words no longer spill outside boxes, stale install/brief cards and old patch list trimmed.</li>
         <li><b>Update 48:</b> robot wave visibly waves, try again replays, comma commands run in order, pictures show inline in chat.</li>
@@ -6067,8 +6069,24 @@ var lock=$('lockBtn');if(lock)lock.addEventListener('click',function(){
       ' · latest is '+d.latest+(d.status?' — '+d.status:'');});
   if(apply)apply.addEventListener('click',function(){post('apply');});
   if(bbtn)bbtn.addEventListener('click',function(){post('apply');});
-  if(window.NovaNative)show(window.__novaWwwSeq,null,'checking…');
-  else if(st)st.textContent='Web version — refresh for newest screens. The iPhone app updates its screens over the air.';
+  /* seq51: plain version line even if native check is silent.
+     Read the public manifest (display only; native still
+     verifies + installs) so current vs latest is never a
+     mystery, and an old shell gets told to install the IPA. */
+  function webCheck(){
+    fetch('https://goldkid1000.github.io/nova-updates/phone-ota.json?x='+Date.now(),{cache:'no-store'})
+    .then(function(r){return r.json();}).then(function(env){
+      var p=JSON.parse(atob(env.payload_b64));
+      var cur=window.__novaWwwSeq||'?';
+      if(st)st.textContent='You are on phone update '+cur+' · latest is '+p.seq+
+        (p.seq>cur?(window.NovaNative?' — tap Check for update now to download it.':
+          ' — this copy cannot update itself: install the newest Nova IPA with Sideloadly, then updates come over the air.')
+        :' — up to date.');
+    }).catch(function(){
+      if(st&&!window.__novaWwwSeq)st.textContent='Could not check for phone updates — internet on? Tap Check for update now.';});
+  }
+  if(window.NovaNative){show(window.__novaWwwSeq,null,'checking…');setTimeout(webCheck,6000);}
+  else webCheck();
 })();
 </script>
 </body>
