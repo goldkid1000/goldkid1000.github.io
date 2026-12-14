@@ -619,6 +619,39 @@ input[type=time]{width:100%;min-width:0;box-sizing:border-box}
 .filterchips button{flex:none;min-height:40px}
 #createDesc{font-size:17px;min-height:52px;border-radius:16px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== seq41 compact + buttons (Dec 14 photos) ===== */
+:root{--nav-h:52px}
+header{gap:5px;padding:calc(4px + env(safe-area-inset-top)) 8px 4px}
+.brand{gap:6px}.brand .dot{width:20px;height:20px}
+.brand b{font-size:14px;letter-spacing:.22em}
+#statusDot{width:38px;height:38px}
+.topbtn{width:40px;height:40px;font-size:15px}
+#modeSeg button{padding:6px 8px;min-height:32px;font-size:11px}
+.hero .orbwrap{width:86px;height:86px}.hero .orb{inset:21px}
+#particles{inset:-22px;width:130px;height:130px}
+body.has-msgs .hero .orbwrap{width:46px;height:46px}
+body.has-msgs .hero .orb{inset:11px}
+body.kb-open .hero{display:none}
+body.kb-open nav#bottomNav{display:none!important}
+.chip{min-height:38px;padding:8px 12px;font-size:13px}
+.pane{padding-left:10px;padding-right:10px;padding-bottom:calc(var(--nav-h) + 18px + env(safe-area-inset-bottom))}
+#pane-nova.active{padding-bottom:calc(var(--nav-h) + 8px + env(safe-area-inset-bottom))}
+body.kb-open #pane-nova.active{padding-bottom:6px}
+form#chat{width:100%;margin-top:4px;border-radius:22px}
+#box{min-height:46px;padding:11px 48px;font-size:17px}
+form#chat .iconbtn,#send{width:42px;height:42px;min-height:42px}
+nav#bottomNav{left:0;right:0;transform:none;width:100%;bottom:0;border-radius:0;padding:3px 2px calc(3px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(0,0,0,.45)}
+nav#bottomNav button{min-height:44px;font-size:10px;border-radius:10px;padding:2px 0}
+nav#bottomNav button .ic{margin-bottom:1px}
+nav#bottomNav button svg{width:20px;height:20px}
+nav#bottomNav button.sel::after{bottom:1px;width:4px;height:4px}
+.card{padding:12px;margin-bottom:10px}
+#approvalBanner .row .btn,#ccApprovals .row .btn{flex:1}
+#seq41Pin{display:none;position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.72);align-items:center;justify-content:center;padding:20px}
+#seq41Pin.on{display:flex}
+#seq41Pin .box{background:#1c1f25;border:1px solid var(--line2);border-radius:18px;padding:18px;width:min(360px,100%)}
+#seq41Pin input{width:100%;font-size:20px;padding:12px;border-radius:12px;margin:10px 0;background:#111;color:#fff;border:1px solid var(--line2)}
 </style>
 </head>
 <body data-theme="aegis">
@@ -2858,7 +2891,9 @@ function openSettings(quiet){
   $('setQuietStart').value=prefs.quietStart;
   $('setQuietEnd').value=prefs.quietEnd;
   $('setResult').textContent='';
-  $('notifyState').textContent=!window.isSecureContext
+  $('notifyState').textContent=window.NovaNative
+    ?'Native iPhone app: tap Allow iPhone notifications. If no prompt appears: iPhone Settings \u2192 Nova \u2192 Notifications \u2192 Allow, Sounds, Badges. Silent switch mutes sound.'
+    :!window.isSecureContext
     ?'Plain HTTP: in-app updates work, real push needs the '+
      'Tailscale HTTPS address (see README-phone-app.md).'
     :('Notification' in window)
@@ -2953,8 +2988,8 @@ function enablePush(){
       'token is saved, then try again.';});
   });}
 $('notifyBtn').addEventListener('click',function(){
-  if(!('Notification' in window)){$('notifyState').textContent=
-    'Not supported in this browser.';return;}
+  if(!window.NovaNative&&!('Notification' in window)){$('notifyState').textContent=
+    'Not supported in this browser. Use the Nova iPhone app, or open Nova from a Home Screen icon over Tailscale HTTPS.';return;}
   prefs.notify=true;$('setNotify').checked=true;
   savePrefsLocal();enablePush();});
 $('setSave').addEventListener('click',function(){
@@ -2966,7 +3001,8 @@ $('setSave').addEventListener('click',function(){
   prefs.quietStart=$('setQuietStart').value||'22:00';
   prefs.quietEnd=$('setQuietEnd').value||'07:00';
   applyPrefs();savePrefsLocal();pushConfigToWorker();
-  $('setResult').textContent='Testing…';
+  $('setSave').disabled=true;$('setSave').textContent='Saving\u2026';
+  $('setResult').textContent='Testing\u2026';
   pushPrefsToPC();
   refreshStatus().then(function(){
     if(conn.state==='connected'){
@@ -2974,9 +3010,14 @@ $('setSave').addEventListener('click',function(){
         'Settings saved on this phone; quiet hours sent to the PC.';
       pollUpdates();refreshTraining();
       toast('Connected — settings saved');refreshApp(true);
+      if(prefs.notify)notify('Nova test','Settings saved — notifications work on this phone.',true);
     }else $('setResult').textContent=
       'Settings saved on this phone, but Nova was not reached. '+
-      'PC on? Same Wi-Fi? Address and token right?';});});
+      'PC on? Same Wi-Fi? Address and token right?';
+    $('setSave').disabled=false;$('setSave').textContent='Save & test';})
+   .catch(function(){$('setSave').disabled=false;
+     $('setSave').textContent='Save & test';
+     $('setResult').textContent='Saved on this phone. Test could not reach the PC — check Wi-Fi/Tailscale and Nova running.';});});
 
 /* ---------- Phone tab: calls, tap-to-answer, HTTPS ---------- */
 var answerTo=null;
@@ -3450,8 +3491,8 @@ $('gateCode').addEventListener('input',function(){
   $('gateCode').value=v.length>3?v.slice(0,3)+' '+v.slice(3):v;});
 (function(){var b=$('lockdownStop');if(!b)return;var armed=0;
  b.addEventListener('click',function(){
-  /* Seq40: NO window.confirm - in the iOS app (WKWebView
-     with no confirm panel) confirm() returns false silently,
+  /* Seq40/41: no confirm popups - in the iOS app (WKWebView
+     with no confirm panel) they return false silently,
      so tapping Emergency Stop did nothing (Dec 14). Two-tap
      inline confirm, same as the PC red screen. */
   if(!armed){armed=Date.now();b.textContent='TAP AGAIN TO STOP TRAINING';
@@ -3513,10 +3554,8 @@ document.addEventListener('visibilitychange',function(){
 function requireAuthForRisk(risk){
   if(risk!=='high')return Promise.resolve(true);
   if(window.NovaNative)return nativeAuth('approve-'+Date.now(),'Approve a high-risk Nova action');
-  if(hasPin()){var pin=window.prompt('High-risk approval — enter your Nova PIN:','');
-    return Promise.resolve(!!pin&&pinHash(pin)===store.get('pinHash'));}
-  return Promise.resolve(window.confirm('High-risk approval. No PIN is set on this phone. Approve anyway?'));}
-window.__novaRequireAuth=requireAuthForRisk;
+  return Promise.resolve(false);} /* seq41 inline PIN dialog overrides below */
+window.__novaRequireAuth=requireAuthForRisk;window.__novaNativeAuth=nativeAuth;
 $('appLockUnlock').addEventListener('click',function(){
   if(window.NovaNative){nativeAuth('unlock','Unlock Nova');return;}
   if(hasPin()&&pinHash($('appLockPin').value)===store.get('pinHash'))hideAppLock();
@@ -3525,16 +3564,12 @@ $('appLockPin').addEventListener('keydown',function(e){if(e.key==='Enter')$('app
 $('pinSave').addEventListener('click',function(){var pin=$('setPin').value.replace(/\\D/g,'');
   if(pin.length<4||pin.length>6){toast('PIN must be 4 to 6 numbers');return;}
   store.set('pinHash',pinHash(pin));$('setPin').value='';refreshAppLockState();toast('PIN saved — padlock now locks Nova');});
-$('pinClear').addEventListener('click',function(){
-  if(hasPin()){var pin=window.prompt('Enter current PIN to remove it:','');
-    if(!pin||pinHash(pin)!==store.get('pinHash')){toast('Wrong PIN');return;}}
-  store.set('pinHash','');refreshAppLockState();toast('PIN removed');});
+/* pinClear rewired seq41 inline PIN dialog */
 $('lockNow').addEventListener('click',lockNow);
 refreshAppLockState();
 if(store.get('token')&&lockEnabled())showAppLock();
 $('lockBtn').addEventListener('click',lockNow);
-$('lockBtn2').addEventListener('click',function(){
-  if(window.confirm('Sign out this phone? You will need a fresh pairing code to get back in.'))signOutApp();});
+/* lockBtn2 rewired seq41 two-tap sign out */
 
 /* ---------- /api/app: world + agents + autonomy + creations ----------
    Contract (PC side): GET /api/app, token-gated, returns
@@ -5093,11 +5128,14 @@ function renderCommandCenter(){
       ok.className='btn primary smallbtn';ok.type='button';
       ok.textContent='Approve';
       ok.addEventListener('click',function(){
+        ok.disabled=true;no.disabled=true;ok.textContent='Sending\u2026';
+        ok.disabled=true;no.disabled=true;ok.textContent='Sending\u2026';
         sendCommand('approve '+p.id,'Approve proposal '+p.id);});
       var no=document.createElement('button');
       no.className='btn danger smallbtn';no.type='button';
       no.textContent='Reject';
       no.addEventListener('click',function(){
+        ok.disabled=true;no.disabled=true;no.textContent='Sending\u2026';
         sendCommand('reject '+p.id,'Reject proposal '+p.id);});
       row.appendChild(ok);row.appendChild(no);
       ap.appendChild(row);});
@@ -5747,5 +5785,74 @@ addFilters('createPane',['All','Games','Models','Code','Images']);
 
 </script>
 
+
+<script>
+/* seq41: no confirm/prompt anywhere; every pictured button answers */
+(function(){
+function $(id){return document.getElementById(id);}
+document.addEventListener('focusin',function(e){
+  if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))
+    document.body.classList.add('kb-open');});
+document.addEventListener('focusout',function(){
+  setTimeout(function(){var a=document.activeElement;
+    if(!a||!/INPUT|TEXTAREA|SELECT/.test(a.tagName))
+      document.body.classList.remove('kb-open');},150);});
+/* inline PIN / confirm dialog */
+var dlg=document.createElement('div');dlg.id='seq41Pin';
+dlg.innerHTML='<div class="box"><b id="seq41PinTitle">Confirm</b>'+
+ '<input id="seq41PinInput" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" style="display:none">'+
+ '<p class="small" id="seq41PinMsg"></p><div class="row">'+
+ '<button class="btn" id="seq41PinNo" type="button">Cancel</button>'+
+ '<button class="btn primary" id="seq41PinYes" type="button">Yes</button></div></div>';
+document.body.appendChild(dlg);
+var waiter=null;
+function ask(title,msg,needPin){return new Promise(function(res){
+  waiter=res;$('seq41PinTitle').textContent=title;
+  $('seq41PinMsg').textContent=msg||'';
+  var inp=$('seq41PinInput');inp.style.display=needPin?'block':'none';
+  inp.value='';dlg.classList.add('on');if(needPin)setTimeout(function(){inp.focus();},80);});}
+function done(v){dlg.classList.remove('on');if(waiter){var w=waiter;waiter=null;w(v);}}
+$('seq41PinNo').addEventListener('click',function(){done(null);});
+$('seq41PinYes').addEventListener('click',function(){
+  done($('seq41PinInput').style.display==='none'?true:$('seq41PinInput').value);});
+window.__novaRequireAuth=function(risk){
+  if(risk!=='high')return Promise.resolve(true);
+  if(window.NovaNative&&window.__novaNativeAuth)
+    return window.__novaNativeAuth('approve-'+Date.now(),'Approve a high-risk Nova action');
+  var has=false;try{has=!!store.get('pinHash');}catch(e){}
+  if(has)return ask('High-risk approval','Enter your Nova PIN to approve.',true)
+    .then(function(pin){return !!pin&&pinHash(pin)===store.get('pinHash');});
+  return ask('High-risk approval','No PIN is set on this phone. Approve anyway?',false)
+    .then(function(v){return v===true;});};
+/* replace sign-out + remove-PIN listeners (clone drops old ones) */
+function rewire(id,fn){var b=$(id);if(!b)return;var c=b.cloneNode(true);
+  b.parentNode.replaceChild(c,b);c.addEventListener('click',function(){fn(c);});}
+rewire('lockBtn2',function(b){
+  if(b.dataset.armed){signOutApp();return;}
+  b.dataset.armed='1';b.textContent='Tap again to sign out';
+  toast('Tap Sign out again to confirm. You will need a fresh pairing code.');
+  setTimeout(function(){delete b.dataset.armed;b.textContent='Sign out';},4000);});
+rewire('pinClear',function(){
+  var has=false;try{has=!!store.get('pinHash');}catch(e){}
+  if(!has){toast('No PIN is set');return;}
+  ask('Remove PIN','Enter your current PIN to remove it.',true).then(function(pin){
+    if(pin&&pinHash(pin)===store.get('pinHash')){
+      store.set('pinHash','');refreshAppLockState();toast('PIN removed');}
+    else if(pin!==null)toast('Wrong PIN — PIN kept');});});
+/* Watch live: instant feedback + no double taps */
+['livePcWatch','mirrorWatchBtn'].forEach(function(id){var b=$(id);if(!b)return;
+  b.addEventListener('click',function(){
+    b.disabled=true;var old=b.textContent;b.textContent='Asking PC\u2026';
+    setTimeout(function(){b.disabled=false;b.textContent=old;},4000);});});
+/* chips + tabs + lock/gear/mode: plain toast feedback */
+document.querySelectorAll('.quickchips .chip').forEach(function(b){
+  b.addEventListener('click',function(){
+    if(window._lockdownActive){toast('Chat is paused while Nova trains. Emergency Stop is on the red screen.');return;}
+    toast('Sent: '+b.textContent.trim());});});
+var gear=$('gear');if(gear)gear.addEventListener('click',function(){toast('Settings — More tab');});
+var lock=$('lockBtn');if(lock)lock.addEventListener('click',function(){
+  if(!window.NovaNative&&!(store.get('pinHash')))toast('Set a PIN in More \u2192 App lock first');});
+})();
+</script>
 </body>
 </html>

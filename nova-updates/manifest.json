@@ -1,10 +1,10 @@
 {
-  "seq": 40,
-  "build": "aegis phone-stop",
-  "notes": "Phone Emergency Stop works: two-tap, instant STOPPING, whole tree killed",
-  "package_file": "nova-update-40.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-40.zip",
-  "sha256": "f68ec81eb85fe950d1fe1f0712c3f7c4952328122c759dca33e37a093d92ccfc",
+  "seq": 41,
+  "build": "aegis mobile-compact",
+  "notes": "Mobile compact: small flush tabs, easy typing, every phone button answers",
+  "package_file": "nova-update-41.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-41.zip",
+  "sha256": "8e69815067c77ae93889efc5df2aca004811a5f1f599b9c723e412cf1e9c73e2",
   "size": 4021782,
-  "signature": "1bb2d8f9d7d51bf932dc7c722b28723aba8d08b85d31a9f0c6210e0758ecddf40776e326634c2c3fd41c49f6318186ca4bea3a4f338e198b9ce325fef7f57b00"
+  "signature": "9cdcc13d2db0afd21bdb66a97b6d243c6e2f7032ca6f3fc1f0a53ee739d8cb0021d9ef21084db0202094e611be3f28b516276d3680a46773626f2587caa0350c"
 }
