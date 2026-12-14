@@ -1,10 +1,10 @@
 {
-  "seq": 45,
-  "build": "aegis stage-skip",
-  "notes": "One failed training stage skipped with real error shown, rest keep training; checkpoints pruned; no curiosity questions in lockdown; chat basics + domain weighting",
-  "package_file": "nova-update-45.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-45.zip",
-  "sha256": "1cbde836c49c24fb723714b14f0a3f05af1d1e423fd97f0559da0b643ce01e49",
-  "size": 4157824,
-  "signature": "c5239ba13737d63607d402da1afe891973d5ccb16e2f78ae46365bf43ec251797892cb2a3b207c324a35b33a4d0389921adee81eb8abffce90165c5f5ee73305"
+  "seq": 46,
+  "build": "aegis review-fix",
+  "notes": "Project review fixes on top of seq45 stage-skip: power-off proof, face crash, no borrowed-brain adapter, exam honesty, web token rate limit",
+  "package_file": "nova-update-46.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-46.zip",
+  "sha256": "685c0f3ce7068efeac0a7eeafbae9b9e4539610ea2d1cc309692023d8ec7d945",
+  "size": 4224022,
+  "signature": "af19912ce4d0a55d78e59aecd98b97fa05f3421d350dd01db04b00ca6b9c1729508ad10b99e0b0152720443796525c028ebf8461bd46ab24a24f15c0655c820d"
 }
