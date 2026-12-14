@@ -639,15 +639,23 @@ nav button.on{transform:translateY(-2px)}
         <button class="chip" type="button" data-cmd="test lockdown">Test lockdown</button>
       </div>
     </div>
-        <div id="lockdown" class="glass" style="display:none;margin:8px 12px;padding:14px;border-radius:14px;border:1px solid var(--accent)">
-      <div style="font-weight:700">&#128274; Nova is on lockdown — currently training</div>
-      <div id="lockdownText" class="small" style="margin-top:6px">Chat is paused so training isn't interrupted.</div>
-      <div style="position:relative;height:22px;border-radius:11px;background:rgba(255,255,255,.12);margin-top:8px;overflow:hidden">
-        <div id="lockdownBar" style="height:100%;width:0%;border-radius:11px;background:linear-gradient(90deg,var(--accent2),var(--accent))"></div>
-        <span id="lockdownPct" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px">0%</span></div>
-      <div class="small" style="margin-top:6px">Watch status here. Nova is back to normal when training finishes.</div>
-      <button class="btn danger" id="lockdownStop" type="button" style="width:100%;margin-top:10px;padding:13px;background:#7a1616;border-color:#ff5a4e;color:#fff;font-weight:800">&#9632; Emergency Stop training</button>
+        <div id="lockdown" role="alertdialog" aria-label="Training lockdown" style="display:none;position:fixed;inset:0;z-index:80;background:#5a080c;color:#ffebe6;overflow-y:auto;padding:calc(28px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));text-align:center">
+      <div style="font-weight:900;font-size:34px;letter-spacing:.04em;line-height:1.1">TRAINING IN PROCESS</div>
+      <div style="font-weight:900;font-size:22px;letter-spacing:.3em;color:#ffb4aa;margin-top:6px">&#128274; LOCKDOWN</div>
+      <div aria-hidden="true" style="width:150px;height:150px;margin:22px auto 6px;border-radius:50%;border:6px solid #ff463c;box-shadow:inset 0 0 0 10px #5a080c,inset 0 0 0 16px #ffebe6,inset 0 0 0 26px #5a080c,inset 0 0 0 32px #ff463c;background:radial-gradient(circle,#ff7828 0 26%,#2d0407 27% 100%);display:flex;align-items:center;justify-content:center;font-weight:900;letter-spacing:.2em">NOVA</div>
+      <div id="lockdownText" style="margin-top:14px;font-size:16px;line-height:1.5">Chat is paused so training isn't interrupted.</div>
+      <div style="position:relative;height:52px;border-radius:14px;background:#2d0407;border:2px solid #ff463c;margin-top:16px;overflow:hidden">
+        <div id="lockdownBar" style="height:100%;width:0%;background:#ff463c"></div>
+        <span id="lockdownPct" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;color:#ffebe6">0%</span></div>
+      <div style="margin-top:12px;font-size:14px">Chat is paused. Training status and Emergency Stop still work. Nova is back to normal when training finishes, stops, or crashes.</div>
+      <button class="btn danger" id="lockdownStop" type="button" style="width:100%;margin-top:18px;padding:17px;background:#a01014;border:2px solid #ff5a4e;color:#fff;font-weight:900;font-size:17px">&#9632; EMERGENCY STOP</button>
       <p class="small" id="lockdownStopState"></p>
+    </div>
+    <div id="cancelShutdown" role="alertdialog" aria-label="Cancel power-off" style="display:none;position:fixed;inset:0;z-index:85;background:#2d0407;color:#ffebe6;padding:calc(60px + env(safe-area-inset-top)) 20px 30px;text-align:center">
+      <div style="font-size:30px;font-weight:900;letter-spacing:1px">POWERING OFF</div>
+      <p id="cancelShutdownText" style="font-size:17px">Training finished. The PC powers off in 10 seconds.</p>
+      <button class="btn danger" id="cancelShutdownBtn" type="button" style="width:100%;margin-top:24px;padding:22px;background:#a01014;border:3px solid #ff5a4e;color:#fff;font-weight:900;font-size:22px">CANCEL POWER-OFF</button>
+      <p class="small" id="cancelShutdownState"></p>
     </div>
     <div id="pcOffline" class="glass" style="display:none;margin:8px 12px;padding:14px;border-radius:14px;border:1px solid #ff5a4e">
       <div style="font-weight:700">Nova's PC is offline</div>
@@ -967,10 +975,11 @@ nav button.on{transform:translateY(-2px)}
     </div>
     <div class="card glass" id="patchCard">
       <h3>What&rsquo;s new in Nova</h3>
-      <p class="small"><b>Update patch &middot; aegis one-approval</b>
+      <p class="small"><b>Update patch &middot; aegis reports</b>
       &middot; Dec 14, 2026</p>
       <p class="small"><b>New</b></p>
       <ul class="small" style="margin:4px 0 8px 18px;padding:0">
+        <li><b>Update 31:</b> big red TRAINING IN PROCESS lockdown screen on PC + phone during any training; reports for Muse after training (zip on the PC, you upload it); Growth panel in More with the same charts Muse sees; self-repair loop; Nova as one Windows app identity (say &ldquo;make nova an app&rdquo; on the PC); power-off only after real long training you chose it for, with a big Cancel button here and on the PC — never on instant exit or already-done training.</li>
         <li><b>One-approval fix update 29:</b> only one Approve/Decline popup shows at a time, PC and phone.</li>
         <li><b>Pair-origin fix update 28:</b> AltStore app pairing no longer dies at the browser security check before the code is read.</li>
         <li><b>Roadmap update 27:</b> pairing check lines on the PC, one lockdown screen with percent inside the bar + red Emergency Stop, crash unlocks chat, approvals show why/risk/who + history.</li>
@@ -1063,6 +1072,19 @@ nav button.on{transform:translateY(-2px)}
         notes.</div>
       </div>
       <div style="margin-top:10px"><button class="btn smallbtn" id="trainRefresh" type="button">Refresh</button></div>
+    </div>
+    <div class="card glass" id="growthCard">
+      <h3>Growth — reports for Muse</h3>
+      <p class="small">Same charts and numbers Muse sees in
+      Nova's report bundles. Real recorded runs only; not
+      measured stays not measured. Say <b>report for muse</b>
+      in chat to build a new bundle — nothing is sent
+      automatically.</p>
+      <div id="growthBody" class="small">Loading growth from your PC…</div>
+      <canvas id="growthLoss" width="640" height="220" style="width:100%;margin-top:10px;border-radius:10px;background:rgba(255,255,255,.05)" aria-label="Loss chart"></canvas>
+      <canvas id="growthSkills" width="640" height="220" style="width:100%;margin-top:10px;border-radius:10px;background:rgba(255,255,255,.05)" aria-label="Skill scores chart"></canvas>
+      <canvas id="growthSteps" width="640" height="180" style="width:100%;margin-top:10px;border-radius:10px;background:rgba(255,255,255,.05)" aria-label="Steps chart"></canvas>
+      <div style="margin-top:10px"><button class="btn smallbtn" id="growthRefresh" type="button">Refresh growth</button></div>
     </div>
     <h3 style="color:var(--accent);letter-spacing:.18em;font-size:13px;margin:16px 2px 10px">UPDATES FROM NOVA</h3>
     <div id="feed"><div id="feedList"></div>
@@ -2329,6 +2351,12 @@ function num(v){return typeof v==='number'?
   v.toLocaleString():'—';}
 
 function renderLockdown(d){
+  var cd=d.shutdown_countdown,cs=$('cancelShutdown');
+  if(cs){cs.style.display=cd?'block':'none';
+    if(cd)$('cancelShutdownText').textContent=
+      'Training finished. The PC powers off in '+
+      Math.max(0,Math.round(cd.seconds_left))+
+      ' seconds. Tap Cancel to stay on.';}
   var lock=d.lockdown||{},pr=lock.progress||d.progress||{};
   var on=!!lock.active,el=$('lockdown');
   window._lockdownActive=on;
@@ -2457,12 +2485,78 @@ function renderMissions(board){
   el.innerHTML=html;
 }
 
+function drawGrowthChart(id,seriesList){
+  var c=$(id);if(!c||!c.getContext)return;
+  var ctx=c.getContext('2d'),W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  var vals=[];seriesList.forEach(function(s){
+    s.values.forEach(function(v){if(typeof v==='number')vals.push(v);});});
+  ctx.fillStyle='rgba(230,235,245,.85)';
+  ctx.font='bold 20px sans-serif';
+  if(!vals.length){ctx.fillText('not measured yet',18,34);return;}
+  var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals);
+  if(hi===lo)hi=lo+1;
+  var pad=(hi-lo)*0.08;lo-=pad;hi+=pad;
+  var colors=['#ffaa3c','#5ab4ff','#78e68c','#f078b4','#c8a0ff','#ffdc5a','#78e6dc'];
+  var count=Math.max.apply(null,seriesList.map(function(s){return s.values.length;}));
+  seriesList.forEach(function(s,idx){
+    ctx.strokeStyle=colors[idx%colors.length];
+    ctx.fillStyle=colors[idx%colors.length];
+    ctx.lineWidth=3;ctx.beginPath();
+    var started=false;
+    s.values.forEach(function(v,i){
+      if(typeof v!=='number'){started=false;return;}
+      var x=54+(W-74)*(count>1?i/(count-1):0.5);
+      var y=H-34-((v-lo)/(hi-lo))*(H-70);
+      if(!started){ctx.moveTo(x,y);started=true;}
+      else ctx.lineTo(x,y);
+      ctx.fillRect(x-3,y-3,6,6);});
+    ctx.stroke();
+    ctx.font='bold 17px sans-serif';
+    ctx.fillText(s.label,54+idx*92,24);});
+  ctx.fillStyle='rgba(230,235,245,.7)';
+  ctx.font='16px sans-serif';
+  ctx.fillText(hi.toPrecision(3),4,34);
+  ctx.fillText(lo.toPrecision(3),4,H-36);
+}
+function refreshGrowth(){
+  var el=$('growthBody');if(!el)return;
+  fetch(base()+'/api/growth',{headers:headers()})
+   .then(function(r){if(!r.ok)throw 0;return r.json();})
+   .then(function(g){
+     if(!g||!g.ok){el.textContent='Growth unavailable on the PC yet.';return;}
+     var html='<b>'+g.runs+' training run(s)</b> · '+
+       g.mistakes_count+' mistake(s) · '+g.repairs_count+
+       ' self-repair(s) · '+g.creations_count+
+       ' creation(s) · reporting '+(g.reporting_on?'on':'off')+
+       '<br>Latest report: '+escHtml((g.latest_report||{}).zip||'none yet');
+     (g.skills||[]).forEach(function(s){
+       html+='<br>'+escHtml(s.area)+': '+
+         (s.score==null?'not measured':Math.round(s.score*100)+'%')+
+         ' (last '+(s.last_run==null?'not measured':Math.round(s.last_run*100)+'%')+
+         ', best '+(s.best==null?'not measured':Math.round(s.best*100)+'%')+
+         ', '+escHtml(s.trend)+', '+s.tests+' tests)';});
+     el.innerHTML=html;
+     drawGrowthChart('growthLoss',[
+       {label:'train',values:g.train_loss||[]},
+       {label:'held-out',values:g.held_out_loss||[]}]);
+     drawGrowthChart('growthSkills',
+       Object.keys(g.skill_series||{}).map(function(a){
+         return {label:a,values:g.skill_series[a]};}));
+     drawGrowthChart('growthSteps',[
+       {label:'steps',values:g.steps_done||[]}]);
+   })
+   .catch(function(){el.textContent='Could not load growth from the PC. Check Nova is running, then Refresh growth.';});
+}
+(function(){var b=$('growthRefresh');
+  if(b)b.addEventListener('click',refreshGrowth);})();
+
 function refreshTraining(){
   var body=$('trainBody');
   fetch(base()+'/api/training',{headers:headers()})
    .then(function(r){if(!r.ok)throw 0;return r.json();})
    .then(function(d){
-     renderLockdown(d);renderLearnedPatch(d.patch);renderMissions(d.missions);var b=d.brain||{},bench=d.benchmark||{},latest=bench.latest;
+     renderLockdown(d);refreshGrowth();renderLearnedPatch(d.patch);renderMissions(d.missions);var b=d.brain||{},bench=d.benchmark||{},latest=bench.latest;
      var pr=d.progress||{},pw=$('trainProgress');
      if(pw){if(pr.active&&pr.percent!=null){
        pw.style.display='block';
@@ -3264,6 +3358,15 @@ $('gateCode').addEventListener('input',function(){
      $('lockdownStopState').textContent=x.r.ok?'Emergency stop sent — chat unlocks in a moment.':('Stop refused: '+((x.d&&x.d.error)||x.r.status));
      setTimeout(refreshTraining,1200);})
    .catch(function(){b.disabled=false;$('lockdownStopState').textContent='Could not reach the PC. At the PC say: stop training.';});
+ });})();
+(function(){var b=$('cancelShutdownBtn');if(!b)return;
+ b.addEventListener('click',function(){
+  b.disabled=true;$('cancelShutdownState').textContent='Cancelling…';
+  fetchTimeout(base()+'/api/cancel-shutdown',{method:'POST',headers:headers(),body:'{}'},8000)
+   .then(function(r){b.disabled=false;
+     $('cancelShutdownState').textContent=r.ok?'Power-off cancelled. The PC stays on.':'Cancel refused — at the PC run: shutdown /a';
+     if(r.ok)setTimeout(refreshTraining,800);})
+   .catch(function(){b.disabled=false;$('cancelShutdownState').textContent='Could not reach the PC. At the PC run: shutdown /a';});
  });})();
 function signOutApp(){
   try{fetchTimeout(base()+'/api/logout',{method:'POST',headers:headers(),body:'{}'},4000).catch(function(){});}catch(e){}
