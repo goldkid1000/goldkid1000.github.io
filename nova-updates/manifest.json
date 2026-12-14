@@ -4,7 +4,7 @@
   "notes": "Bug patch list: More > What's new in Nova.",
   "package_file": "nova-update-27.zip",
   "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-27.zip",
-  "sha256": "b7361bf83f23a27036fe13bbff321ae18c5800be0ed52e5f271844dac215c3a7",
+  "sha256": "a85e66781fcd37ae2f6af92a0e5babb48553519512673fda29daaa8bef8929c1",
   "size": 3877142,
-  "signature": "2ed420c8d60139f3ab471af7c4b8766dcb9338af589641164c5422a3ff944e144da1eb5e6a77e3d79cc845c633d740df76587ceb7fc81e95dc24799c8d790504"
+  "signature": "4c183bf7a2e978a5a57d2e3776fdd9ac664b5c02da60df8094095176bf0cd3d4744c9f5250760d95b0133bd7fe482c9eee74f1817562daf2cba5eeb2cbe10b04"
 }
