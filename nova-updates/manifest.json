@@ -1,10 +1,10 @@
 {
-  "seq": 16,
-  "build": "build 2026-12-13 \u00b7 aegis qr-pair",
+  "seq": 17,
+  "build": "build 2026-12-13 \u00b7 aegis hud-fx",
   "notes": "Bug patch list: More > What's new in Nova.",
-  "package_file": "nova-update-16.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-16.zip",
+  "package_file": "nova-update-17.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-17.zip",
   "sha256": "3962a7946ba01f41730f91472f2d3fa26937bc16141d04be6b2cc5ebf23c1ae6",
   "size": 3352193,
-  "signature": "864bdf7e0f1f10d9a9d5fd8915e2ddef25f2110d74ab5fcd4982f79d6292c4e49fba646165b4881c665f1d77bf3a5fed78712e25825ba9402ddbe7ded798e80c"
+  "signature": "921b40be1afcc2f31e28da8f7c5eaed919ebfcd0e4b5251822a2f2462d639455b46ea10183d47cd51e30a792af4714ccf46501374350b88fc8d5dde4b021dc01"
 }
