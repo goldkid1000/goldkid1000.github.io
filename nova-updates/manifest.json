@@ -1,10 +1,10 @@
 {
-  "seq": 62,
-  "build": "aegis grok-merge",
-  "notes": "Grok merge modules training",
-  "package_file": "nova-update-62.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-62.zip",
-  "sha256": "face7db25c5e53ece178bf752ba1e35b4534e24ff58ddd86d406ebe184b61722",
-  "size": 3289110,
-  "signature": "02dde619d1df088e1b705123e37f94fabc42209f702cbbf049c75a2a835d5ef8591c90989f47033719dccbf4c3fed7372b9ba55251d53de018c0aaffd659b701"
+  "seq": 63,
+  "build": "aegis grok-all",
+  "notes": "All Grok rework",
+  "package_file": "nova-update-63.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-63.zip",
+  "sha256": "c7694c996f730214283f6b926e07d3b15a966fac2d6b611926f148eeb7369e14",
+  "size": 4263190,
+  "signature": "2d4808f4e6904dba6f8a1c987bd5a86a0ebf9ddb79b2ceb435cd07d3cd1256f8f24a9663dc6ec2bc6e8b2b8d3b00a8d247cb55010ce16c887cb119f7c7839304"
 }
