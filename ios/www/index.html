@@ -1535,9 +1535,9 @@ var orbTilt={x:0,y:0,tx:0,ty:0};
     ctx.beginPath();ctx.arc(0,0,R,0,6.283);
     ctx.strokeStyle=hexA(col,alpha);ctx.lineWidth=width;
     if(dash)ctx.setLineDash(dash);
-    ctx.shadowColor=col;ctx.shadowBlur=7;ctx.stroke();
+    ctx.shadowColor=col;ctx.shadowBlur=lean?0:7;ctx.stroke();
     ctx.restore();ctx.setLineDash([]);ctx.shadowBlur=0;}
-  var frameNo=0,lastDraw=0;
+  var frameNo=0,lastDraw=0,drawEma=8,lean=false,lastLevel='',lastTilt='';
   function draw(t){
     var S=456,cx=S/2,cy=S/2;
     var speed=state==='thinking'?2.3:state==='talking'?1.6:
@@ -1546,8 +1546,10 @@ var orbTilt={x:0,y:0,tx:0,ty:0};
     var R=86*breathe*(1+level*.16);
     orbTilt.x+=(orbTilt.tx-orbTilt.x)*.07;
     orbTilt.y+=(orbTilt.ty-orbTilt.y)*.07;
-    orbWrap.style.setProperty('--tiltX',(-orbTilt.y*11).toFixed(2)+'deg');
-    orbWrap.style.setProperty('--tiltY',(orbTilt.x*13).toFixed(2)+'deg');
+    var tiltKey=(-orbTilt.y*11).toFixed(1)+','+(orbTilt.x*13).toFixed(1);
+    if(tiltKey!==lastTilt){lastTilt=tiltKey;
+      orbWrap.style.setProperty('--tiltX',(-orbTilt.y*11).toFixed(2)+'deg');
+      orbWrap.style.setProperty('--tiltY',(orbTilt.x*13).toFixed(2)+'deg');}
     ctx.clearRect(0,0,S,S);
     /* ground shadow + halo */
     var halo=ctx.createRadialGradient(cx,cy,R*.4,cx,cy,R*2.15);
@@ -1571,7 +1573,7 @@ var orbTilt={x:0,y:0,tx:0,ty:0};
     g.addColorStop(.58,cols.orb3);g.addColorStop(.85,cols.orb4);
     g.addColorStop(1,cols.orb5);
     ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);
-    ctx.shadowColor=cols.accent;ctx.shadowBlur=34+level*46;
+    ctx.shadowColor=cols.accent;ctx.shadowBlur=lean?12:34+level*46;
     ctx.fillStyle=g;ctx.fill();ctx.shadowBlur=0;
     /* wireframe lat/long, clipped to sphere */
     ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.clip();
@@ -1611,21 +1613,32 @@ var orbTilt={x:0,y:0,tx:0,ty:0};
       var depth=Math.sin(d.a)*Math.sin(d.tilt);
       return{x:cx+px,y:cy+py,z:depth,w:d.w*(0.65+depth*.55)};})
       .sort(function(a,b){return a.z-b.z;});
-    sats.forEach(function(d){
+    sats.forEach(function(d,di){
+      if(lean&&di%2)return;
       ctx.globalAlpha=.3+.65*((d.z+1)/2);
       ctx.fillStyle=cols.accent;
-      ctx.shadowColor=cols.accent;ctx.shadowBlur=d.z>0?9:2;
+      ctx.shadowColor=cols.accent;ctx.shadowBlur=lean?0:(d.z>0?9:2);
       ctx.beginPath();ctx.arc(d.x,d.y,Math.max(.5,d.w),0,6.283);
       ctx.fill();});
     ctx.globalAlpha=1;ctx.shadowBlur=0;
   }
   function frame(t){
     level+=(levelTarget-level)*.25;levelTarget*=.90;
-    orbWrap.style.setProperty('--level',level.toFixed(3));
-    frameNo++;if(frameNo%90===0)readCols();
+    var levelKey=level.toFixed(2);
+    if(levelKey!==lastLevel){lastLevel=levelKey;
+      orbWrap.style.setProperty('--level',level.toFixed(3));}
+    frameNo++;if(frameNo%300===0)readCols();
     var visible=!document.hidden&&orbWrap.offsetParent!==null;
-    if(visible&&(reduced?t-lastDraw>400:true)){
-      draw(t);lastDraw=t;}
+    /* 30fps cap: shadowBlur+gradients at 60fps made the
+       orb laggy (Dec 13); 30 still reads smooth. If a
+       draw still runs long, lean mode thins shadows
+       and satellites until it recovers. */
+    if(visible&&(reduced?t-lastDraw>400:t-lastDraw>=33)){
+      var drawStart=performance.now();
+      draw(t);lastDraw=t;
+      var drawMs=performance.now()-drawStart;
+      drawEma=drawEma*.8+drawMs*.2;
+      lean=lean?drawEma>7:drawEma>12;}
     requestAnimationFrame(frame);}
   requestAnimationFrame(frame);
   /* parallax: drag on the orb */
