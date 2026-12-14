@@ -1,10 +1,10 @@
 {
-  "seq": 59,
-  "build": "aegis pair-once",
-  "notes": "Telegram pair once + guided setup card",
-  "package_file": "nova-update-59.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-59.zip",
-  "sha256": "dc2eb2460859dd2eccb0cc41a2df6b20cae0bf6560cfd2f4314fbb83837c6031",
-  "size": 4204970,
-  "signature": "a12a48de50f6a104781538b9b1805f013a0e6eee41ab52b439b2de2ba9be1b7b83cc6fd28366c64fbb2feb6729f34cb919359c8a69f2c21c6756ad2e0c83fe09"
+  "seq": 60,
+  "build": "aegis telegram-404",
+  "notes": "Telegram 404 plain token wrong/revoked, red step 1, allow replaces wrong pairing (delta from 59)",
+  "package_file": "nova-update-60.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-60.zip",
+  "sha256": "14598b3e8676318ec4f9ee03e15f977df1ce59f88f576dc2e905d65f271d88df",
+  "size": 2370678,
+  "signature": "e521faa636e2b8dcf9bee9ae39cb7657f4a11ad8a1d84c2190b255cedb0ef2991039f441f2a60e8949900e8f7ddc782b16b22ed16f2ce45d9efaacd705399600"
 }
