@@ -1,10 +1,10 @@
 {
-  "seq": 35,
-  "build": "aegis mobile-rework",
-  "notes": "Mobile redesign, Watch live PC-approval, notifications/calls checklist",
-  "package_file": "nova-update-35.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-35.zip",
-  "sha256": "d0be816912cf03b10e04d59301c91d89dc8f905da5aa0c2210f11a38e7cdf8ec",
+  "seq": 36,
+  "build": "aegis training-fix",
+  "notes": "Fix exact-duration training crash, stale lock, plain crashed line, watchdog",
+  "package_file": "nova-update-36.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-36.zip",
+  "sha256": "afc2b1700e64157a40d2d56f6ba5db0ba82930fe9f4667439c402c63d100413e",
   "size": 4021782,
-  "signature": "f6466f6add848c7ef85f128718f21b375d2e52fbfe8ac4642574279f1a2c9972717ed3b4b00d9ad0d5a960f52d8a1c187b6249151b801a85b4dd95dc575f3008"
+  "signature": "b2937b4f650af404e631c82e6b781dad1c2bd41ddce59fa934482a84302fb15625e5f5851c4bf97ee2e7a3127c1f6e14f814bb500b7a1bf839622a57c3512306"
 }
