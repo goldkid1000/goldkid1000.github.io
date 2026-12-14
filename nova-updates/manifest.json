@@ -1,10 +1,10 @@
 {
-  "seq": 32,
-  "build": "aegis lockdown-clear",
-  "notes": "Lockdown clears at 100%, inline training status, train for 5 hours, phone Training done + report status",
-  "package_file": "nova-update-32.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-32.zip",
-  "sha256": "b8cb25941b4159b29fab4459b80378c58363fa842d540f9733225ec5b08de560",
-  "size": 3819071,
-  "signature": "1d28523f8b3b66f9499daf572c6dae1093f7592249b737d9b6e80b82cb9164177286ba99909fc78d1cc283d905f0fe325c1702f12e5e7f6be01c8559ac644b08"
+  "seq": 33,
+  "build": "aegis one-finish",
+  "notes": "One finish message, date from clock, open report folder; includes seq32 lockdown-clear 5h training notify",
+  "package_file": "nova-update-33.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-33.zip",
+  "sha256": "48dd86d5b40c3780967b7b50ad33abb81947543232737f001cb28d2742d18109",
+  "size": 3884690,
+  "signature": "38ee262ee815202687c5004e244b762cd5375f96646e185c2468db1b2da9db048aaaba2b5da1fc0e14c8603b9d23c279f83d6ace4427733cafdc5a4feda1c00f"
 }
