@@ -17,12 +17,22 @@ targets:
         type: folder
     info:
       path: Nova/Info.plist
+      properties:
+        NSCameraUsageDescription: Nova uses the camera only when you scan his pairing QR code, start a video call, or take a photo for him.
+        NSMicrophoneUsageDescription: Nova uses the microphone only when you talk to him or start a call.
+        NSLocalNetworkUsageDescription: Nova connects to your own PC on your Wi-Fi so you can chat, approve, and see training.
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.goldkid1000.nova
         PRODUCT_NAME: Nova
         GENERATE_INFOPLIST_FILE: "NO"
         INFOPLIST_FILE: Nova/Info.plist
+        INFOPLIST_KEY_NSCameraUsageDescription: Nova uses the camera only when you scan his pairing QR code, start a video call, or take a photo for him.
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: Nova uses the microphone only when you talk to him or start a call.
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: Nova connects to your own PC on your Wi-Fi so you can chat, approve, and see training.
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

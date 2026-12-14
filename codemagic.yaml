@@ -54,6 +54,7 @@ workflows:
             1.0.$BUILD_NUMBER $BUILD_NUMBER \
             "Nova phone app for AltStore (Codemagic build $BUILD_NUMBER)."
           ls -la altstore
+          python3 -c "import zipfile,plistlib,sys; z=zipfile.ZipFile('altstore/Nova.ipa'); d=plistlib.loads(z.read('Payload/Nova.app/Info.plist')); print(d); sys.exit(0 if d.get('NSCameraUsageDescription') else 1)"
       - name: Publish IPA + source to Pages (auto-update)
         script: |
           if [ -z "$GITHUB_TOKEN" ]; then
