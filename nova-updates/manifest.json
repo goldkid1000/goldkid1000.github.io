@@ -1,10 +1,10 @@
 {
-  "seq": 48,
-  "build": "aegis wave-picture",
-  "notes": "Robot wave visibly in panel, try again replays, comma commands in order, pictures inline in PC+phone chat, includes send fix",
-  "package_file": "nova-update-48.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-48.zip",
-  "sha256": "7b85c53980c75245fdde78d2d6e4ed6bdc48c95748e41fa4dde81281cd08b4c4",
-  "size": 3961622,
-  "signature": "82662b480ed8a8bcc6c1653ffa137df7dac355a1c46ac646d76388067efa59d62eebb363512380639e525a296e324f4196f7dd5c0dd755a6640ba57039500003"
+  "seq": 49,
+  "build": "aegis mobile-cleanup",
+  "notes": "Phone cleanup, lockdown graphs, animation polish, notifications",
+  "package_file": "nova-update-49.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-49.zip",
+  "sha256": "654f04162e4d43310602f0b11c47e5a2e9cec2a64425e4bdd9a8c844f192930e",
+  "size": 4097560,
+  "signature": "3634974646f7c0b294e2ab479a1b4ee0f1b7491b4697eda5e8f148f3058001e3e69646b133a2142d36b8e599ee11718a64230dbe2dd13b1669285c8a17a85601"
 }

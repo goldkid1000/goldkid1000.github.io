@@ -669,6 +669,56 @@ nav#bottomNav button.sel::after{bottom:1px;width:4px;height:4px}
 #seq41Pin.on{display:flex}
 #seq41Pin .box{background:#1c1f25;border:1px solid var(--line2);border-radius:18px;padding:18px;width:min(360px,100%)}
 #seq41Pin input{width:100%;font-size:20px;padding:12px;border-radius:12px;margin:10px 0;background:#111;color:#fff;border:1px solid var(--line2)}
+
+/* ===== seq49 mobile cleanup: no words outside the box ===== */
+html,body{overflow-x:hidden!important;max-width:100vw}
+main,.pane,.card,.ccbox,.msg,.upd,.empty,.gatecard,.proposal,.goal,.district,.creation{min-width:0;max-width:100%}
+.card,.small,.panesub,p,li,h2,h3,h4,label,.msg,.upd,.empty,.checkrow,.agenttask,.actdetail,#toast,#statusPop{overflow-wrap:anywhere;word-break:normal}
+.card img,.card canvas,img,canvas,video{max-width:100%!important;height:auto}
+.row>*{min-width:0}
+.btn,.chip,a.btn{white-space:normal;text-align:center;overflow-wrap:anywhere;max-width:100%}
+input,select,textarea,code.cmd{max-width:100%;min-width:0;overflow-wrap:anywhere}
+code.cmd{white-space:pre-wrap;word-break:break-all}
+.quickchips,.filterchips{max-width:100%}
+.chip{max-width:100%}
+.themeswatches{grid-template-columns:repeat(5,minmax(0,1fr))}
+.swatch{min-width:0;overflow-wrap:anywhere}
+.statgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{min-width:0}.stat b,.stat span{overflow-wrap:anywhere}
+.card .nums{gap:10px}.card .num{min-width:0}
+#growthLoss,#growthSkills,#growthSteps{width:100%!important}
+nav#bottomNav button{min-width:0;overflow:hidden}
+.gatecard h1{overflow-wrap:anywhere}
+#gateCode{max-width:100%}
+.callbig{flex-wrap:wrap}
+.seg{flex-wrap:wrap}.seg .btn{min-width:0}
+
+/* seq49 lockdown graphs */
+.lgraph{border:1px solid #7a2027;border-radius:12px;padding:8px;background:#2d0407;min-width:0;overflow-wrap:anywhere}
+.lgraph.current{border:3px solid #ffd9a0}
+.lgraph b{font-size:13px}.lgraph .lab{font-size:12px;color:#ffb4aa}
+.lgraph svg{width:100%;height:44px;display:block}
+.lgraph polyline{transition:all .6s ease}
+@media(prefers-reduced-motion:reduce){.lgraph polyline{transition:none}}
+
+/* seq49 animation polish: one easing family everywhere */
+:root{--ease:cubic-bezier(.22,1,.36,1);--ease-back:cubic-bezier(.34,1.4,.64,1)}
+.pane.active{animation:panein .32s var(--ease)}
+.card,.btn,.chip,button{transition:transform .18s var(--ease),opacity .18s var(--ease),background .25s var(--ease),border-color .25s var(--ease),box-shadow .25s var(--ease)}
+button:active,.chip:active{transform:scale(.97)}
+nav#bottomNav button{transition:transform .22s var(--ease-back),color .2s var(--ease),opacity .2s var(--ease)}
+.orbwrap .orb{transition:transform .12s var(--ease),box-shadow .35s var(--ease)}
+.orbwrap.listening .orb{transition:transform .07s linear}
+#lockdownBar{transition:width .8s var(--ease)}
+.msg{animation:panein .28s var(--ease)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* seq49 quiet hours: stacked equal, never overflow */
+.quietrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;max-width:100%}
+.quietcol{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:13px}
+.quietcol input[type=time]{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+@media(max-width:360px){.quietrow{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body data-theme="aegis">
@@ -761,6 +811,8 @@ nav#bottomNav button.sel::after{bottom:1px;width:4px;height:4px}
       <div style="position:relative;height:52px;border-radius:14px;background:#2d0407;border:2px solid #ff463c;margin-top:16px;overflow:hidden">
         <div id="lockdownBar" style="height:100%;width:0%;background:#ff463c"></div>
         <span id="lockdownPct" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;color:#ffebe6">0%</span></div>
+      <div id="lockdownWeakest" style="margin-top:14px;font-weight:800;color:#ffb4aa"></div>
+      <div id="lockdownGraphs" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;text-align:left"></div>
       <div style="margin-top:12px;font-size:14px">Chat is paused. Training status and Emergency Stop still work. Nova is back to normal when training finishes, stops, or crashes.</div>
       <button class="btn danger" id="lockdownStop" type="button" style="width:100%;margin-top:18px;padding:17px;background:#a01014;border:2px solid #ff5a4e;color:#fff;font-weight:900;font-size:17px">&#9632; EMERGENCY STOP</button>
       <p class="small" id="lockdownStopState"></p>
@@ -983,14 +1035,11 @@ nav#bottomNav button.sel::after{bottom:1px;width:4px;height:4px}
     phone and Nova on your PC. Honest limit: these ride your
     Wi-Fi / Tailscale — not the phone network. A real cellular
     call needs a paid calling service, not included.</p>
-    <div class="row" style="margin-bottom:12px">
-      <button class="btn primary" id="bigCallBtn" type="button" style="flex:1;padding:16px;font-size:17px">Call Nova</button>
-      <button class="btn" id="bigTextBtn" type="button" style="flex:1;padding:16px;font-size:17px">Text Nova</button></div>
     <div class="card glass" id="phoneCheckCard">
       <h3>Notifications + calls checklist</h3>
       <p class="small" id="notifPermState">Checking notification permission…</p>
       <div id="phoneChecklist"></div>
-      <p class="small">Silent switch: if your iPhone is on silent, Nova alerts can still show a banner and buzz (if Notifications for Nova allow Sounds/Badges in iPhone Settings), but the sound stays muted until silent is off. That is iPhone, not Nova.</p>
+      <p class="small">Silent switch / Focus: if your iPhone is on silent or a Focus (Do Not Disturb) is on, alerts may be quiet or held by iPhone. Silent switch: Nova alerts can still show a banner and buzz (if Notifications for Nova allow Sounds/Badges in iPhone Settings), but the sound stays muted until silent is off. That is iPhone, not Nova.</p>
       <p class="small"><b>Honest limits:</b> free sideloading (Sideloadly/AltStore) cannot ring instantly when the app is fully closed (no Apple push/VoIP). Background refresh checks when iOS allows. Reliable closed-app alerts = Tailscale HTTPS Home Screen app + Web Push (web version). Real phone-network calls/texts need a paid provider you approve separately — Nova never claims those.</p>
       <div class="row"><button class="btn primary" id="notifPermBtn" type="button">Allow notifications</button>
       <button class="btn" id="notifSettingsBtn" type="button">Open iPhone Settings for Nova</button></div>
@@ -1076,18 +1125,6 @@ nav#bottomNav button.sel::after{bottom:1px;width:4px;height:4px}
       <p class="small" id="httpsSetupState"></p>
       <p class="small" id="copyServeState"></p>
     </div>
-    <div class="card glass">
-      <h3>Install Nova like a real app</h3>
-      <p class="small"><b>Best path (free, today):</b> the HTTPS
-      address above &rarr; Add to Home Screen. That is the
-      installable app — icon, full screen, push, voice.</p>
-      <p class="small"><b>Native iPhone app (.ipa):</b> install
-      the Nova.ipa Muse sends through AltStore
-      (My Apps &rarr; +), pair once with the QR. Free Apple ID
-      = refresh in AltStore every 7 days. Closed-app alerts:
-      background checks when iOS allows; instant push needs
-      the HTTPS Home Screen app or paid Apple push.</p>
-    </div>
   </section>
 
   <!-- ======= MORE ======= -->
@@ -1104,83 +1141,18 @@ nav#bottomNav button.sel::after{bottom:1px;width:4px;height:4px}
       Pairing and settings are kept through every update.</p>
       <div id="otaProgressWrap" style="display:none;margin:8px 0"><div style="height:12px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden"><div id="otaProgressFill" style="height:100%;width:0%;background:#2e7d52;transition:width .2s"></div></div><p class="small" id="otaProgressText">Checking…</p></div><div class="row"><button class="chip" type="button" id="otaCheck">Check for update now</button>
       <button class="chip" type="button" id="otaApply" style="display:none">Restart to apply update</button></div></div>
-    <div class="card glass" id="installCard">
-      <h3>Put Nova on this iPhone</h3>
-      <div id="installBody" class="small">Checking how Nova is running…</div>
-      <div class="row"><button class="btn primary" id="installBtn"
-        type="button" style="display:none">Install Nova</button></div>
-    </div>
     <div class="card glass" id="patchCard">
       <h3>What&rsquo;s new in Nova</h3>
-      <p class="small"><b>Update patch &middot; aegis reports</b>
-      &middot; Dec 14, 2026</p>
-      <p class="small"><b>New</b></p>
+      <p class="small"><b>Update 49 &middot; mobile cleanup</b> &middot; Dec 14, 2026</p>
       <ul class="small" style="margin:4px 0 8px 18px;padding:0">
-        <li><b>Update 48:</b> robot wave visibly waves in the panel, try again replays, comma commands run in order, pictures show inline in chat.</li><li><b>Update 47:</b> phone send fixed — typing always shows the send arrow, mic only when empty, Enter sends.</li><li><b>Update 46:</b> project-review fixes (power-off proof, face crash, no borrowed-brain adapter, exam honesty, web token rate limit).</li><li><b>Update 45:</b> training survives one failed stage (skipped with the real error shown, rest keep training), old checkpoints pruned so training cannot fill the disk, no curiosity questions during training lockdown, update-held line once per run, chat-basics lessons added.</li><li><b>Update 43:</b> phone screens update over the air — signed, checked, pairing kept; new IPA only for native changes (one last IPA turns this on). Free signing still re-installs about every 7 days. Notifications fixed: real permission status, Allow, Open iPhone Settings for Nova, plain test result. Watch live/Take PC back show real states and errors.</li><li><b>Update 35:</b> mobile redesign — full-width growing message bar above keyboard, compact header with status dot, orb steps aside so chat gets the screen, matching line tab icons, Watch live asks approval on the PC and Take PC back always works, notifications/calls checklist with delivery log. Native app uses iPhone notifications, not Web Push.</li><li><b>Update 32:</b> lockdown screen clears itself when training finishes; Training status answers on the red screen; say &ldquo;train for 5 hours&rdquo; (1-12 hours) with stay-on/power-off choice; phone gets a Training done notification with report status — not sent to Muse until you upload the zip.</li>
-        <li><b>Update 31:</b> big red TRAINING IN PROCESS lockdown screen on PC + phone during any training; reports for Muse after training (zip on the PC, you upload it); Growth panel in More with the same charts Muse sees; self-repair loop; Nova as one Windows app identity (say &ldquo;make nova an app&rdquo; on the PC); power-off only after real long training you chose it for, with a big Cancel button here and on the PC — never on instant exit or already-done training.</li>
-        <li><b>One-approval fix update 29:</b> only one Approve/Decline popup shows at a time, PC and phone.</li>
-        <li><b>Pair-origin fix update 28:</b> AltStore app pairing no longer dies at the browser security check before the code is read.</li>
-        <li><b>Roadmap update 27:</b> pairing check lines on the PC, one lockdown screen with percent inside the bar + red Emergency Stop, crash unlocks chat, approvals show why/risk/who + history.</li>
-        <li><b>Safer sign-in:</b> QR/code pairing only, token links no longer work, native token in iOS Keychain, padlock locks with Face ID/PIN, Tailscale HTTPS preferred.</li>
-        <li><b>Nova systems:</b> opt-in local feedback + preference pairs, sub-agent task reports, coding plan/edit/test/debug/report, held-out evaluation status, guardrails, roadmap training lessons. Say “roadmap” on the PC.</li>
-        <li><b>Mic fix:</b> Nova now opens the microphone at the rate/channels it actually accepts (44.1/48 kHz, stereo) and tries every input — tap the mic button or say listen on the PC to talk.</li>
-        <li><b>One Nova only:</b> opening Nova again on the PC brings the open Nova to the front instead of opening a second tab/window.</li>
-        <li><b>QR pairing fixed:</b> the QR now tries your Wi-Fi address first and Tailscale as backup, so pairing works at home even with Tailscale off on the phone.</li>
-        <li><b>App route fix:</b> say &ldquo;make nova an app&rdquo; on the PC and Nova sets up his own icon/shortcuts instead of making a coding skeleton.</li>
-        <li>AltStore alerts: call Answer/Decline, message Reply/Open, foreground banners, background PC checks when iOS allows. Instant closed-app push still needs HTTPS Home Screen or paid APNs.</li>
-        <li><b>Mission Control:</b> say “new mission” plus a goal; Nova keeps steps, real percent, evidence, blockers and next action on PC + phone.</li>
-        <li>Nova is on <b>AltStore</b> now: a real iPhone app build. Add the source <b>goldkid1000.github.io/altstore/source.json</b> in AltStore &rarr; Sources, install Nova, pair once. Free Apple ID = refresh in AltStore every 7 days.</li>
-        <li>No more &ldquo;Updating in 3, 2, 1&rdquo; &mdash; approving an update starts it straight away.</li>
-        <li>Approve / Decline pops up big in the middle of Nova's window and in the middle of this app whenever he needs your yes &mdash; updates included.</li>
-        <li>New update loading bar: UPDATING... over a rounded pill, orange-to-gold-to-steel-blue gradient, percent inside the bar &mdash; on PC and phone.</li>
-        <li>Patch version shows while updating: version you are on &rarr; version you are going to, plus the update number.</li>
-        <li>After an update, Nova restarts himself into the new build &mdash; no manual restart, no second admin prompt.</li>
-        <li>Imagination holograms float now: bob, sway, orbiting motes, pulsing signal parts.</li>
-        <li>When Muse launches an update, Nova detects
-        it and says &ldquo;New update available.&rdquo;
-        before asking approval.</li>
-        <li>Updates stay quiet: Nova does not read out what
-        was in an update.</li>
-        <li>The bug patch list shows here and in Nova chat
-        on the PC. Say &ldquo;bug patches&rdquo; to see it
-        again.</li>
+        <li><b>Update 49:</b> one Phone app updates card and one Check button (duplicates removed), words no longer spill outside boxes, stale install/brief cards and old patch list trimmed.</li>
+        <li><b>Update 48:</b> robot wave visibly waves, try again replays, comma commands run in order, pictures show inline in chat.</li>
+        <li><b>Update 47:</b> phone send fixed — typing always shows the send arrow, mic only when empty.</li>
+        <li><b>Update 46:</b> project-review fixes.</li>
+        <li><b>Update 45:</b> training survives one failed stage; old checkpoints pruned.</li>
+        <li><b>Update 43:</b> phone screens update over the air; notifications and Watch live fixed.</li>
       </ul>
-      <p class="small"><b>Bug patches</b></p>
-      <ul class="small" style="margin:4px 0 8px 18px;padding:0">
-        <li>Update check no longer says “no new update” when the manifest was stale or unreachable.</li>
-        <li>Pairing failure now lists exact checks in order, including iPhone Local Network permission.</li>
-        <li>Training crash no longer leaves chat locked; emergency stop works from the phone.</li>
-        <li>Padlock now locks instead of signing out; sign out is separate.</li>
-        <li><b>Plate voice:</b> NOVA plate sits inside the orb and moves while he speaks.</li>
-        <li><b>HUD hunt:</b> stray orange brackets gone (frame lines were never cleared), CPU/GPU/RAM frame hugs the text, NOVA/LISTENING/learning no longer crossed by orb rings, top pills centered.</li>
-        <li>Fixed &ldquo;make nova an app&rdquo; being mistaken for a coding request.</li>
-        <li>Removed the 3-2-1 countdown before an update starts.</li>
-        <li>Fixed Approve/Decline not showing during an update.</li>
-        <li>Fixed the loading bar not showing when an update was about to start, and jumping backwards at download.</li>
-        <li>Fixed Nova waiting for you to restart him after updating.</li>
-        <li>Fixed imagined objects sitting frozen after building.</li>
-        <li>Fixed Nova only saying he received files; he
-        now announces a new update is available.</li>
-        <li>Fixed Nova telling you everything that was in
-        an update when it arrived.</li>
-        <li>Bug patch list is visible on PC and phone
-        instead of only being spoken.</li>
-        <li>Conversation header overlap fixed (clean-header).</li>
-      </ul>
-      <div class="row"><button class="btn" id="patchCheckBtn"
-        type="button">Check for update now</button></div>
-      <p class="small" id="patchState"></p>
-    </div>
-    <div class="card glass" id="briefCard">
-      <h3>Master brief &amp; checklist</h3>
-      <p class="small">Nova is your own AI &mdash; <b>own brain only</b>,
-      no outside model answers for him. We build in small tested steps:
-      code, games, 3D, images, research, PC help. Plain words, exact
-      steps, ask before anything expensive or risky.</p>
-      <p class="small"><b>Next:</b> start the 7-hour training, then read
-      what he learned here. Full plan: <b>NOVA-MASTER-BRIEF.md</b> and
-      <b>PROJECT-CHECKLIST.md</b> in the Nova folder &mdash; or say
-      &ldquo;project checklist&rdquo; to Nova.</p>
+      <p class="small">Older notes live in PATCH-NOTES.md on the PC — say &ldquo;bug patches&rdquo; to Nova.</p>
     </div>
     <div class="card glass" id="missionCard">
       <h3>Mission Control</h3>
@@ -1216,15 +1188,14 @@ nav#bottomNav button.sel::after{bottom:1px;width:4px;height:4px}
       <p class="small">Same charts and numbers Muse sees in
       Nova's report bundles. Real recorded runs only; not
       measured stays not measured. Say <b>report for muse</b>
-      in chat to build a new bundle — nothing is sent
-      automatically.</p>
+      in chat to build a new bundle. Reports auto-send to Muse when auto-send is on.</p>
       <div id="growthBody" class="small">Loading growth from your PC…</div>
       <canvas id="growthLoss" width="640" height="220" style="width:100%;margin-top:10px;border-radius:10px;background:rgba(255,255,255,.05)" aria-label="Loss chart"></canvas>
       <canvas id="growthSkills" width="640" height="220" style="width:100%;margin-top:10px;border-radius:10px;background:rgba(255,255,255,.05)" aria-label="Skill scores chart"></canvas>
       <canvas id="growthSteps" width="640" height="180" style="width:100%;margin-top:10px;border-radius:10px;background:rgba(255,255,255,.05)" aria-label="Steps chart"></canvas>
-      <div style="margin-top:10px"><button class="btn smallbtn" id="growthRefresh" type="button">Refresh growth</button> <button class="btn smallbtn" id="reportUploaded" type="button">I uploaded the report to Muse</button></div>
+      <div style="margin-top:10px"><button class="btn smallbtn" id="growthRefresh" type="button">Refresh growth</button></div>
     </div>
-    <h3 style="color:var(--accent);letter-spacing:.18em;font-size:13px;margin:16px 2px 10px">UPDATES FROM NOVA</h3>
+    <h3 style="color:var(--accent);letter-spacing:.18em;font-size:13px;margin:16px 2px 10px">MESSAGES FROM NOVA</h3>
     <div id="feed"><div id="feedList"></div>
       <div class="empty" id="feedEmpty"><b>No updates yet</b>
       Reminders, training news and research results from Nova land here.</div>
@@ -1245,7 +1216,7 @@ nav#bottomNav button.sel::after{bottom:1px;width:4px;height:4px}
         <button class="swatch sw-ice" type="button" data-theme-pick="ice"><i></i>Ice</button>
         <button class="swatch sw-emerald" type="button" data-theme-pick="emerald"><i></i>Emerald</button>
       </div>
-      <select id="setTheme" aria-label="Theme" style="margin-top:8px">
+      <select id="setTheme" aria-label="Theme" style="display:none">
         <option value="aegis">Aegis — gunmetal / molten orange</option>
         <option value="nova">Nova — gold / violet</option>
         <option value="ember">Ember — orange</option>
@@ -1266,9 +1237,9 @@ nav#bottomNav button.sel::after{bottom:1px;width:4px;height:4px}
       <div class="row"><button class="btn" id="notifyBtn" type="button">Turn on push notifications</button></div>
       <p class="small" id="notifyState"></p>
       <label class="flabel">Quiet hours (Nova holds non-urgent updates)</label>
-      <div class="row" style="margin-top:0">
-        <div class="half"><input type="time" id="setQuietStart" value="22:00"></div>
-        <div class="half"><input type="time" id="setQuietEnd" value="07:00"></div>
+      <div class="quietrow">
+        <label class="quietcol">From<input type="time" id="setQuietStart" value="22:00"></label>
+        <label class="quietcol">To<input type="time" id="setQuietEnd" value="07:00"></label>
       </div>
       <p class="small">Same start and end = no quiet hours. Saved on
       this phone and sent to the PC.</p>
@@ -2411,6 +2382,15 @@ function inQuietHours(){
                   :(mins>=m(s)||mins<m(e));}
 function notify(title,body,force,kind){
   if(!force&&(!prefs.notify||inQuietHours()))return false;
+  kind=kind||'update';
+  if(window.NovaNative&&window.webkit&&
+     window.webkit.messageHandlers.novaNotify){
+    try{window.webkit.messageHandlers.novaNotify.postMessage(
+      {title:String(title||'Nova'),body:String(body||''),
+       kind:kind});
+      if(window.__novaDelivery)window.__novaDelivery(
+        [{title:title,kind:kind,state:'sent to iOS — banner/sound/badge unless silent or Focus'}]);
+      return true;}catch(e){}}
   if(!('Notification' in window)||Notification.permission!=='granted')
     return false;
   var opts={body:body,icon:'icons/icon-192.png',
@@ -2584,6 +2564,7 @@ function renderLockdown(d){
       left.toFixed(1)+'% left</b> · '+(pr.stage||'training')+
       ' stage · '+num(pr.steps_done)+'/'+num(pr.steps_total)+
       ' steps'+eta+fin+monitorLine(lock)+'<br>Chat is paused so training isn\'t interrupted.';
+    renderLockdownGraphs(lock.graphs);
   }
   var patch=lock.learned_patch,card=$('learnedPatch');
   if(card&&patch&&!on&&
@@ -2596,6 +2577,27 @@ function renderLockdown(d){
       localStorage.setItem('novaPatchSeen',String(patch.id));
       card.style.display='none';};
   }else if(card&&on)card.style.display='none';
+}
+function renderLockdownGraphs(data){
+  var box=$('lockdownGraphs'),weak=$('lockdownWeakest');
+  if(!box)return;
+  data=data||{};var graphs=data.graphs||[];
+  if(weak)weak.textContent=data.weakest_text||'Weakest area: not measured yet';
+  box.innerHTML=graphs.map(function(g){
+    var vals=g.values||[],inner='';
+    if(!vals.length){inner='<div class="lab">not measured yet</div>';}
+    else{var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals);
+      if(hi===lo)hi=lo+1;
+      var pts=vals.map(function(v,i){
+        var x=vals.length>1?(i/(vals.length-1)*100):50;
+        var y=40-((v-lo)/(hi-lo)*34);
+        return x.toFixed(1)+','+y.toFixed(1);}).join(' ');
+      inner='<svg viewBox="0 0 100 44" preserveAspectRatio="none" aria-label="'+
+        escHtml(g.area)+' graph"><polyline fill="none" stroke="#ff7828" stroke-width="2.5" points="'+pts+'"/></svg>';}
+    return '<div class="lgraph'+(g.current?' current':'')+'"><b>'+
+      escHtml(g.area)+(g.current?' · now':'')+'</b> <span class="lab">'+
+      escHtml(g.label||'')+'</span>'+inner+'</div>';
+  }).join('');
 }
 function monitorLine(lock){
   var m=(lock&&lock.monitor)||{};
@@ -3089,7 +3091,8 @@ $('setSave').addEventListener('click',function(){
     $('setSave').disabled=false;$('setSave').textContent='Save & test';})
    .catch(function(){$('setSave').disabled=false;
      $('setSave').textContent='Save & test';
-     $('setResult').textContent='Saved on this phone. Test could not reach the PC — check Wi-Fi/Tailscale and Nova running.';});});
+     $('setResult').textContent='Saved on this phone. Test could not reach the PC — check Wi-Fi/Tailscale and Nova running.';
+     if(prefs.notify)notify('Nova test','Settings saved — notifications work on this phone.',true);});});
 
 /* ---------- Phone tab: calls, tap-to-answer, HTTPS ---------- */
 var answerTo=null;
@@ -5425,7 +5428,7 @@ function renderInstallCard(){
     'pair once there.';
   btn.style.display='none';
 }
-$('installBtn').addEventListener('click',function(){
+var _ib=$('installBtn');if(_ib)_ib.addEventListener('click',function(){
   if(!deferredInstall)return;
   deferredInstall.prompt();
   deferredInstall.userChoice.then(function(){
@@ -5527,7 +5530,7 @@ ids.forEach(function(id){$(id).addEventListener('change',update);});load();})();
 (function(){
 var btn=document.getElementById('patchCheckBtn');
 var state=document.getElementById('patchState');
-var VERSION='aegis one-approval · update 29';
+var VERSION='aegis mobile-cleanup · update 49';
 try{
   var seen=localStorage.getItem('nova_patch_seen');
   if(seen&&seen!==VERSION){
@@ -5597,7 +5600,12 @@ setInterval(function(){check(false);},30*60*1000);
       '<div class="row"><button class="btn primary" data-approve="'+esc(a.id)+'" data-risk="'+esc(a.risk||'medium')+'" type="button">Approve</button>'+
       '<button class="btn" data-deny="'+esc(a.id)+'" type="button">Decline</button></div>';
       banner.style.display='block';
-      if(navigator.vibrate)navigator.vibrate([80,40,80]);}
+      if(navigator.vibrate)navigator.vibrate([80,40,80]);
+      window.__novaApprovalSeen=window.__novaApprovalSeen||{};
+      if(!window.__novaApprovalSeen[a.id]){
+        window.__novaApprovalSeen[a.id]=1;
+        if(typeof notify==='function')notify(
+          'Nova needs your approval',a.question||'',true,'message');}}
     document.querySelectorAll('#approvalsList [data-approve],#approvalsList [data-deny],#approvalBanner [data-approve],#approvalBanner [data-deny]')
     .forEach(function(btn){btn.addEventListener('click',function(){
         var id=btn.getAttribute('data-approve')||btn.getAttribute('data-deny');
