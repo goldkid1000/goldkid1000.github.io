@@ -64,6 +64,13 @@ struct NovaWebView: UIViewRepresentable {
                 "'nova-auth-result',{detail:{id:'\(safe)'," +
                 "ok:\(ok ? "true" : "false")}}))")
         }
+        func deliverNotifPermission(_ state: String) {
+            let safe = state.replacingOccurrences(of: "'", with: "")
+            webView?.evaluateJavaScript(
+                "window.__novaNotifPerm='\(safe)';" +
+                "if(window.__novaRefreshChecklist)" +
+                "window.__novaRefreshChecklist();")
+        }
         func deliverPendingAction() {
             guard let payload = UserDefaults.standard
                     .dictionary(forKey: "nova.pendingAction"),
@@ -80,6 +87,8 @@ struct NovaWebView: UIViewRepresentable {
         func webView(_ webView: WKWebView,
                      didFinish navigation: WKNavigation!) {
             deliverPendingAction()
+            NovaNotifications.shared.reportPermission()
+            UIApplication.shared.applicationIconBadgeNumber = 0
         }
         // Notification shim: the web app calls new Notification()
         // and Notification.requestPermission(); route those to
@@ -99,7 +108,7 @@ struct NovaWebView: UIViewRepresentable {
             try {
               window.webkit.messageHandlers.novaNotify
                 .postMessage({ title: String(title || 'Nova'),
-                               body: String(body || '') });
+                               body: String(body || ''), kind: window.__novaNotifKind || 'update' });
             } catch (e) {}
           }
           function NovaNotification(title, opts) {
@@ -146,6 +155,12 @@ struct NovaWebView: UIViewRepresentable {
                 NovaNotifications.shared.saveConfig(dict); return
             }
             guard message.name == "novaNotify" else { return }
+            if (dict["action"] as? String) == "request-permission" {
+                NovaNotifications.shared.requestPermission(); return
+            }
+            if (dict["action"] as? String) == "open-settings" {
+                NovaNotifications.shared.openSettings(); return
+            }
             NovaNotifications.shared.notify(
                 title: dict["title"] as? String ?? "Nova",
                 body: dict["body"] as? String ?? "",

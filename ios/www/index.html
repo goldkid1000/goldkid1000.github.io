@@ -554,6 +554,71 @@ nav button.on{transform:translateY(-2px)}
 .orbwrap::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid var(--accent);opacity:.14;animation:hudhalo 3.6s ease-in-out infinite;pointer-events:none}
 @keyframes hudhalo{0%,100%{transform:scale(.96);opacity:.08}50%{transform:scale(1.04);opacity:.22}}
 @media (prefers-reduced-motion:reduce){.orbwrap::after{animation:none}}
+
+/* ===== seq35 redesign (Dec 14 screenshot + spec) ===== */
+:root{--nav-h:62px}
+header{flex-wrap:nowrap!important;padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px;gap:6px}
+.brand small{display:none}.brand b{font-size:16px}
+.pills{display:none!important}
+#statusDot{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:var(--panel);display:flex;align-items:center;justify-content:center}
+#statusDot i{width:13px;height:13px;border-radius:50%;background:#e0a030;box-shadow:0 0 10px currentColor;color:#e0a030}
+#statusDot.on i{background:#3ddc97;color:#3ddc97}#statusDot.off i{background:#ff5a4e;color:#ff5a4e}
+#statusPop{display:none;position:absolute;top:calc(56px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:60;padding:10px 14px;border-radius:12px;font-size:14px;max-width:92vw;text-align:center}
+#statusPop.on{display:block}
+.topbtn{width:44px;height:44px;border-radius:50%;font-size:17px}
+#modeSeg{margin-left:auto}#modeSeg button{padding:8px 11px;min-height:36px}
+@media(max-width:560px){#modeSeg{order:0!important;width:auto!important}#modeSeg button{flex:none}}
+.hero{padding:0}
+.hero .orbwrap{width:118px;height:118px}.hero .orb{inset:29px}
+#particles{inset:-30px;width:178px;height:178px}
+body.has-msgs .hero .orbwrap{width:60px;height:60px}
+body.has-msgs .hero .orb{inset:15px}
+body.has-msgs #particles{display:none}
+body.has-msgs #orbState{display:none}
+#orbState{margin-top:1px;min-height:12px}
+.quickchips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:4px 2px;scrollbar-width:none}
+.quickchips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:10px 14px;font-size:14px}
+body.has-msgs .quickchips{display:none}
+#livePcHome{display:none;margin:4px 0 6px;padding:9px 12px;border-radius:12px;border:1px solid #ff5a4e}
+#livePcHome.on{display:block}
+#livePcHome .rowbtns{display:flex;gap:8px;margin-top:7px;flex-wrap:wrap}
+#livePcHome button{min-height:44px}
+#log{padding-top:6px}
+.msg{font-size:max(16px,var(--fs));max-width:86%}
+.msg .mtime{display:none;font-size:11px;opacity:.75;margin-top:4px}
+.msg.showtime .mtime{display:block}
+form#chat{position:relative;align-items:flex-end;gap:0;padding:6px 0 calc(4px + env(safe-area-inset-bottom));background:#23262e;border:1.5px solid var(--line2);border-radius:24px;margin-top:6px}
+form#chat:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+#box{flex:1;min-width:0;min-height:48px;max-height:132px;padding:13px 52px 13px 52px;border:none;background:transparent;color:#fff;font-size:17px;line-height:1.35;resize:none;outline:none;font-family:inherit;caret-color:var(--accent);overflow-y:auto}
+#box::placeholder{color:#d8d2c4;opacity:1}
+form#chat .iconbtn{position:absolute;bottom:5px;width:44px;height:44px;min-height:44px;border:none;background:transparent;font-size:21px;color:var(--accent);z-index:2}
+#attach{left:4px}#mic{right:4px}
+#send{position:absolute;right:5px;bottom:5px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:20px;display:none;z-index:2}
+form#chat.has-text #send{display:block}
+form#chat.has-text #mic{display:none}
+body.kb-open nav#bottomNav{display:none!important}
+body.kb-open #pane-nova{padding-bottom:6px}
+nav#bottomNav{bottom:calc(6px + env(safe-area-inset-bottom));padding:5px;border-radius:20px;background:rgba(18,20,25,.88);backdrop-filter:blur(18px);border-top:1px solid var(--line2)}
+nav#bottomNav button{min-height:52px;color:#9a958a;font-size:11px;border-radius:14px}
+nav#bottomNav button .ic{display:flex;justify-content:center;margin-bottom:2px}
+nav#bottomNav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav#bottomNav button.sel{background:rgba(255,122,26,.16);color:var(--accent);transform:none;box-shadow:none;font-weight:700}
+nav#bottomNav button.sel::after{content:"";position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.pane{padding-bottom:calc(var(--nav-h) + 34px + env(safe-area-inset-bottom))}
+#pane-nova.active{padding-bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom))}
+.row{flex-wrap:wrap}.half{flex:1 1 140px;min-width:0}
+input[type=time]{width:100%;min-width:0;box-sizing:border-box}
+.btn{min-height:44px}
+.checkrow{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line2);font-size:14.5px;line-height:1.45}
+.checkrow:last-child{border-bottom:none}
+.checkrow .mark{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;background:rgba(255,255,255,.08)}
+.checkrow.done .mark{background:#1f9d55;color:#fff}
+.checkrow .fix{margin-left:auto;flex:none}
+.filterchips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.filterchips button{flex:none;min-height:40px}
+#createDesc{font-size:17px;min-height:52px;border-radius:16px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body data-theme="aegis">
@@ -606,7 +671,7 @@ nav button.on{transform:translateY(-2px)}
 <header>
   <div class="brand"><span class="dot" aria-hidden="true"></span>
     <span><b>NOVA</b><small>Private agent</small></span></div>
-  <div class="pills">
+  <button id="statusDot" type="button" aria-label="Connection status. Tap for details"><i></i></button><div class="pills" aria-hidden="true">
     <span class="pill" id="pillOnline">PC ?</span>
     <span class="pill" id="pillBrain">Brain ?</span>
     <span class="pill" id="pillWeb">Web ?</span>
@@ -616,9 +681,9 @@ nav button.on{transform:translateY(-2px)}
     <button id="modeChat" type="button" class="sel">Chat</button>
     <button id="modeCommand" type="button">Command</button>
   </div>
-  <button class="topbtn" id="lockBtn" aria-label="Lock Nova">&#128274;</button>
-  <button class="topbtn" id="gear" aria-label="Settings">&#9881;</button>
-</header>
+  <button class="topbtn" id="lockBtn" aria-label="Lock Nova" title="Lock">&#128274;</button>
+  <button class="topbtn" id="gear" aria-label="Settings" title="Settings">&#9881;</button>
+<div id="statusPop" class="glass" role="status"></div></header>
 
 <main>
   <!-- ======= NOVA ======= -->
@@ -636,7 +701,6 @@ nav button.on{transform:translateY(-2px)}
         <button class="chip" type="button" data-cmd="goals">Goals</button>
         <button class="chip" type="button" data-cmd="proposals">Proposals</button>
         <button class="chip" type="button" data-cmd="list creations">Creations</button>
-        <button class="chip" type="button" data-cmd="test lockdown">Test lockdown</button>
       </div>
     </div>
         <div id="lockdown" role="alertdialog" aria-label="Training lockdown" style="display:none;position:fixed;inset:0;z-index:80;background:#5a080c;color:#ffebe6;overflow-y:auto;padding:calc(28px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));text-align:center">
@@ -678,13 +742,14 @@ nav button.on{transform:translateY(-2px)}
         <div id="trainHomeBar" style="height:100%;width:0%;border-radius:6px;background:var(--accent)"></div>
       </div>
     </div>
-    <div id="livePcHome" class="glass" style="margin:8px 12px;padding:10px 12px;border-radius:12px">
-      <div class="small"><b>&#128308; Nova on your PC</b>
-      <span id="livePcState">Checking what Nova is doing…</span></div>
+    <div id="livePcHome" class="glass" role="status">
+      <div class="small"><b>&#128308; <span id="livePcState">Nova is using your PC</span></b></div>
       <img id="livePcImg" alt="Live view of Nova on your PC"
         style="display:none;width:100%;border-radius:10px;margin-top:6px">
-      <button class="btn smallbtn" id="livePcWatch" type="button"
-        style="margin-top:6px">Watch live / take PC back</button>
+      <div class="rowbtns">
+      <button class="btn" id="livePcWatch" type="button">Watch live</button>
+      <button class="btn danger" id="livePcTakeBack" type="button">Take PC back</button>
+      </div>
     </div>
     <div id="pullHint">Release to refresh</div>
     <div id="log"></div>
@@ -713,10 +778,10 @@ nav button.on{transform:translateY(-2px)}
     <form id="chat">
       <button type="button" class="iconbtn" id="attach" aria-label="Attach file or photo">+</button>
       <input id="file" type="file" hidden>
-      <input id="box" autocomplete="off" maxlength="2000" placeholder="Talk to Nova…">
+      <textarea id="box" rows="1" maxlength="2000" placeholder="Message Nova…" aria-label="Message Nova" autocorrect="on" autocapitalize="sentences" spellcheck="true" enterkeyhint="enter"></textarea>
       <button type="button" class="iconbtn" id="mic"
         aria-label="Speak: tap to talk, hold to talk">&#127908;</button>
-      <button id="send" type="submit">Send</button>
+      <button id="send" type="submit" aria-label="Send message">&#8593;</button>
     </form>
   </section>
 
@@ -868,6 +933,22 @@ nav button.on{transform:translateY(-2px)}
     phone and Nova on your PC. Honest limit: these ride your
     Wi-Fi / Tailscale — not the phone network. A real cellular
     call needs a paid calling service, not included.</p>
+    <div class="row" style="margin-bottom:12px">
+      <button class="btn primary" id="bigCallBtn" type="button" style="flex:1;padding:16px;font-size:17px">Call Nova</button>
+      <button class="btn" id="bigTextBtn" type="button" style="flex:1;padding:16px;font-size:17px">Text Nova</button></div>
+    <div class="card glass" id="phoneCheckCard">
+      <h3>Notifications + calls checklist</h3>
+      <p class="small" id="notifPermState">Checking notification permission…</p>
+      <div id="phoneChecklist"></div>
+      <p class="small">Silent switch: if your iPhone is on silent, Nova alerts can still show a banner and buzz (if Notifications for Nova allow Sounds/Badges in iPhone Settings), but the sound stays muted until silent is off. That is iPhone, not Nova.</p>
+      <p class="small"><b>Honest limits:</b> free AltStore cannot ring instantly when the app is fully closed (no Apple push/VoIP). Background refresh checks when iOS allows. Reliable closed-app alerts = Tailscale HTTPS Home Screen app + Web Push (web version). Real phone-network calls/texts need a paid provider you approve separately — Nova never claims those.</p>
+      <div class="row"><button class="btn primary" id="notifPermBtn" type="button">Allow notifications</button>
+      <button class="btn" id="notifSettingsBtn" type="button">Open iPhone Settings for Nova</button></div>
+      <h4 style="margin:14px 0 4px">Delivery log</h4>
+      <div id="deliveryLog" class="small">No deliveries yet.</div>
+      <h4 style="margin:14px 0 4px">Call log</h4>
+      <div id="callLog" class="small">No calls yet.</div>
+    </div>
     <div class="card glass">
       <h3>Call Nova</h3>
       <p class="small" id="phoneCallState">Tap the green button
@@ -902,15 +983,12 @@ nav button.on{transform:translateY(-2px)}
     <div class="card glass" id="gamingCard"><h3>Gaming Agent — AFK only</h3><p class="small" id="gamingState">Not armed. Fortnite and Warframe are observe/coach only — Nova never sends them input.</p></div>
     <div class="card glass" id="mirrorCard">
       <h3>&#128308; Live PC screen</h3>
-      <p class="small" id="mirrorState">Mirror is off. It turns
-      on by itself when Nova takes over your PC, so you can
-      watch what he is doing. Only this paired phone can see
-      it (Wi-Fi / Tailscale).</p>
+      <p class="small" id="mirrorState">Nova is not controlling your PC. Tap Watch live, then Approve in the popup on the PC. Only this paired phone can see it. No background watching — a red banner shows on the PC while you watch.</p>
       <img id="mirrorImg" alt="Live view of your PC screen"
         style="display:none;width:100%;border-radius:12px">
       <div class="row">
-        <button class="btn" id="mirrorStopBtn" type="button"
-          style="display:none">Stop Nova — take my PC back</button>
+        <button class="btn primary" id="mirrorWatchBtn" type="button">Watch live</button>
+        <button class="btn danger" id="mirrorStopBtn" type="button">Take PC back</button>
       </div>
     </div>
     <div class="card glass">
@@ -967,6 +1045,10 @@ nav button.on{transform:translateY(-2px)}
     <h2 class="panetitle">More</h2>
     <p class="panesub">Updates, training, notifications, themes and
     settings — all private, all yours.</p>
+    <div class="card glass" id="developerCard"><h3>Developer</h3>
+      <p class="small">Training lockdown test and diagnostics live here, off the home screen.</p>
+      <div class="row"><button class="chip" type="button" data-cmd="test lockdown">Test lockdown</button>
+      <button class="chip" type="button" data-cmd="phone diagnostics">Phone diagnostics</button></div></div>
     <div class="card glass" id="installCard">
       <h3>Put Nova on this iPhone</h3>
       <div id="installBody" class="small">Checking how Nova is running…</div>
@@ -979,7 +1061,7 @@ nav button.on{transform:translateY(-2px)}
       &middot; Dec 14, 2026</p>
       <p class="small"><b>New</b></p>
       <ul class="small" style="margin:4px 0 8px 18px;padding:0">
-        <li><b>Update 32:</b> lockdown screen clears itself when training finishes; Training status answers on the red screen; say &ldquo;train for 5 hours&rdquo; (1-12 hours) with stay-on/power-off choice; phone gets a Training done notification with report status — not sent to Muse until you upload the zip.</li>
+        <li><b>Update 35:</b> mobile redesign — full-width growing message bar above keyboard, compact header with status dot, orb steps aside so chat gets the screen, matching line tab icons, Watch live asks approval on the PC and Take PC back always works, notifications/calls checklist with delivery log. Native app uses iPhone notifications, not Web Push.</li><li><b>Update 32:</b> lockdown screen clears itself when training finishes; Training status answers on the red screen; say &ldquo;train for 5 hours&rdquo; (1-12 hours) with stay-on/power-off choice; phone gets a Training done notification with report status — not sent to Muse until you upload the zip.</li>
         <li><b>Update 31:</b> big red TRAINING IN PROCESS lockdown screen on PC + phone during any training; reports for Muse after training (zip on the PC, you upload it); Growth panel in More with the same charts Muse sees; self-repair loop; Nova as one Windows app identity (say &ldquo;make nova an app&rdquo; on the PC); power-off only after real long training you chose it for, with a big Cancel button here and on the PC — never on instant exit or already-done training.</li>
         <li><b>One-approval fix update 29:</b> only one Approve/Decline popup shows at a time, PC and phone.</li>
         <li><b>Pair-origin fix update 28:</b> AltStore app pairing no longer dies at the browser security check before the code is read.</li>
@@ -1196,12 +1278,12 @@ nav button.on{transform:translateY(-2px)}
 </main>
 
 <nav id="bottomNav" class="glass" aria-label="Nova sections">
-  <button id="tabNova" type="button" class="sel" data-tab="nova"><span class="ic">&#10022;</span>Nova</button>
-  <button id="tabWorld" type="button" data-tab="world"><span class="ic">&#127758;</span>World</button>
-  <button id="tabAgents" type="button" data-tab="agents"><span class="ic">&#129302;</span>Agents</button>
-  <button id="tabCreate" type="button" data-tab="create"><span class="ic">&#127912;</span>Create</button>
-  <button id="tabPhone" type="button" data-tab="phone"><span class="ic">&#128222;</span>Phone</button>
-  <button id="tabMore" type="button" data-tab="more"><span class="badge" id="badge"></span><span class="ic">&#8943;</span>More</button>
+  <button id="tabNova" aria-label="Nova" type="button" class="sel" data-tab="nova"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg></span>Nova</button>
+  <button id="tabWorld" aria-label="World" type="button" data-tab="world"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></span>World</button>
+  <button id="tabAgents" aria-label="Agents" type="button" data-tab="agents"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span>Agents</button>
+  <button id="tabCreate" aria-label="Create" type="button" data-tab="create"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg></span>Create</button>
+  <button id="tabPhone" aria-label="Phone" type="button" data-tab="phone"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></span>Phone</button>
+  <button id="tabMore" aria-label="More" type="button" data-tab="more"><span class="badge" id="badge"></span><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01" stroke-width="2.6"/></svg></span>More</button>
 </nav>
 <div id="appLock" role="dialog" aria-label="Nova is locked" style="display:none;position:fixed;inset:0;z-index:120;background:rgba(5,6,8,.96);padding:24px;align-items:center;justify-content:center">
   <div class="glass" style="width:min(420px,100%);padding:22px;border-radius:20px;text-align:center">
@@ -2236,12 +2318,12 @@ function notify(title,body,force,kind){
       return reg.showNotification(title,opts);}).catch(function(){
       try{new Notification(title,opts);}catch(e){}});
     return true;}
-  try{var n=new Notification(title,opts);
+  try{window.__novaNotifKind=kind||'update';var n=new Notification(title,opts);
     n.onclick=function(){try{window.focus();}catch(e){}
       showTab('phone');n.close();};return true;}
   catch(e){return false;}}
 var callReason='',snoozeTimer=null;
-function incomingCall(reason){
+function incomingCall(reason){if(window.__novaCallLog)window.__novaCallLog('Incoming call from Nova',reason||'');
   callReason=reason||'Nova wants to talk.';
   $('callReason').textContent=callReason;
   $('call').style.display='flex';
@@ -2249,14 +2331,14 @@ function incomingCall(reason){
   notify('Nova is calling',callReason,true,'call');}
 function endCall(){$('call').style.display='none';
   if(navigator.vibrate)navigator.vibrate(0);}
-$('decline').addEventListener('click',function(){endCall();
+$('decline').addEventListener('click',function(){if(window.__novaCallLog)window.__novaCallLog('Missed / declined call',callReason||'');endCall();
   clearTimeout(snoozeTimer);
   add('Nova','Call declined. I am here in chat when you are ready.','nova');});
 $('snooze').addEventListener('click',function(){endCall();
   toast('Snoozed — Nova rings again in 10 minutes');
   clearTimeout(snoozeTimer);
   snoozeTimer=setTimeout(function(){incomingCall(callReason);},600000);});
-$('accept').addEventListener('click',function(){endCall();
+$('accept').addEventListener('click',function(){if(window.__novaCallLog)window.__novaCallLog('Answered call',callReason||'');endCall();
   clearTimeout(snoozeTimer);showTab('nova');
   prefs.spoken=true;savePrefsLocal();$('setSpoken').checked=true;
   add('Nova','Connected. Talk to me — tap the mic, or just speak.','nova');
@@ -2316,6 +2398,8 @@ function pollUpdates(){
        notify(u.title||'Nova update',u.body||'',false,u.kind||'message');});}
    else if(plain.length>1&&!feedOpen)
      toast(plain.length+' updates from Nova — see More');
+   if(fresh.length)fetch(base()+'/api/updates/ack',{method:'POST',headers:headers(),body:JSON.stringify({ids:fresh.map(function(u){return u.id;})})}).then(function(r){return r.json();}).then(function(a){if(window.__novaDelivery)window.__novaDelivery(a.delivery_log);}).catch(function(){});
+   if(window.__novaDelivery)window.__novaDelivery(d.delivery_log);
    renderPhoneFeed();pushConfigToWorker();})
    .catch(function(){});}
 setInterval(pollUpdates,15000);
@@ -2820,6 +2904,14 @@ function pushConfigToWorker(){
       quietEnd:prefs.quietEnd});}).catch(function(){});}
 function enablePush(){
   var st=$('notifyState');
+  if(window.NovaNative){ /* AltStore native: UNUserNotificationCenter */
+    prefs.notify=true;var cb=$('setNotify');if(cb)cb.checked=true;
+    savePrefsLocal();pushConfigToWorker();
+    try{window.webkit.messageHandlers.novaNotify.postMessage(
+      {action:'request-permission'});}catch(e){}
+    st.textContent='iPhone notifications: Nova asked iOS for permission. If no prompt appeared, tap Open iPhone Settings for Nova in Phone tab and turn on Allow Notifications, Sounds and Badges. Background refresh checks when iOS allows — free AltStore cannot ring instantly closed.';
+    if(window.__novaRefreshChecklist)window.__novaRefreshChecklist();
+    return;}
   if(!window.isSecureContext){st.textContent=
     'Push needs HTTPS: this page is plain HTTP on Wi-Fi, so the '+
     'browser blocks real notifications. Open Nova through the '+
@@ -5337,51 +5429,7 @@ if(btn)btn.addEventListener('click',function(){check(true);});
 check(false);
 setInterval(function(){check(false);},30*60*1000);
 })();
-/* Live PC mirror: polls only while Phone tab visible; frame
-   fetched with token header (never in URL), blob-swapped. */
-(function(){
-var img=document.getElementById('mirrorImg'),
-    st=document.getElementById('mirrorState'),
-    stop=document.getElementById('mirrorStopBtn'),url=null,timer=null;
-var homeImg=document.getElementById('livePcImg'),
-    homeSt=document.getElementById('livePcState');
-function off(msg){img.style.display='none';stop.style.display='none';
-  if(homeImg)homeImg.style.display='none';
-  if(msg){st.textContent=msg;
-    if(homeSt)homeSt.textContent='— '+msg;}}
-function tick(){
-  if(document.hidden){timer=setTimeout(tick,2000);return;}
-  fetch(base()+'/api/mirror/status',{headers:headers()})
-  .then(function(r){return r.json();})
-  .then(function(s){
-    if(!s.live){off(s.note);timer=setTimeout(tick,3000);return;}
-    st.textContent='Nova is in control'+(s.task?': '+s.task:'')+
-      ' — live screen below.';
-    if(homeSt)homeSt.textContent='— in control'+
-      (s.task?': '+s.task:'')+', live below.';
-    stop.style.display='';
-    return fetch(base()+'/api/mirror.jpg',{headers:headers()})
-      .then(function(r){if(!r.ok)throw 0;return r.blob();})
-      .then(function(b){var u=URL.createObjectURL(b);
-        img.src=u;img.style.display='block';
-        if(homeImg){homeImg.src=u;
-          homeImg.style.display='block';}
-        if(url)URL.revokeObjectURL(url);url=u;
-        timer=setTimeout(tick,600);});
-  }).catch(function(){timer=setTimeout(tick,3000);});
-}
-var watch=document.getElementById('livePcWatch');
-if(watch)watch.addEventListener('click',function(){
-  var b=document.getElementById('tabPhone');
-  if(b)b.click();});
-stop.addEventListener('click',function(){
-  fetch(base()+'/api/mirror/stop',{method:'POST',
-    headers:headers(),body:'{}'})
-  .then(function(){off('Stopped. The PC is yours again.');})
-  .catch(function(){st.textContent='Stop did not reach the PC.';});
-});
-tick();
-})();
+/* seq35 watch handled in redesign layer below */
 
 /* ---------- Approvals + one-tap HTTPS (Dec 13, 2026) ---------- */
 (function(){
@@ -5465,6 +5513,7 @@ tick();
   function httpsState(){
     var el=document.getElementById('httpsState');
     if(!el)return;
+    if(window.NovaNative){el.textContent='Native iPhone app: voice uses the app mic permission; notifications use iOS, not Web Push. Closed-app ring is not instant on free AltStore.';return;}
     if(window.isSecureContext){el.textContent=
       'This address is secure (HTTPS) — voice and real push '+
       'can work here. Turn on push in More.';return;}
@@ -5476,6 +5525,219 @@ tick();
   }
   httpsState();
 })();
+/* ===== seq35 redesign + watch + notifications/calls ===== */
+(function(){
+function $(id){return document.getElementById(id);}
+var native=!!window.NovaNative;
+function haptic(){try{if(navigator.vibrate)navigator.vibrate(12);}catch(e){}}
+/* composer grow / mic-send swap / draft */
+var box=$('box'),form=$('chat');
+function composerSync(){
+  if(!box||!form)return;
+  form.classList.toggle('has-text',!!box.value.trim());
+  box.style.height='auto';
+  box.style.height=Math.min(132,Math.max(48,box.scrollHeight))+'px';
+  try{localStorage.setItem('nova-draft',box.value);}catch(e){}
+}
+if(box){
+  try{var d=localStorage.getItem('nova-draft');if(d&&!box.value)box.value=d;}catch(e){}
+  box.addEventListener('input',composerSync);
+  box.addEventListener('focus',function(){document.body.classList.add('kb-open');
+    setTimeout(function(){var l=$('log');if(l)l.scrollTop=l.scrollHeight;},250);});
+  box.addEventListener('blur',function(){setTimeout(function(){
+    if(document.activeElement!==box)document.body.classList.remove('kb-open');},150);});
+  composerSync();
+}
+if(form)form.addEventListener('submit',function(){haptic();
+  setTimeout(function(){composerSync();try{localStorage.removeItem('nova-draft');}catch(e){}},30);});
+var logEl=$('log');
+if(logEl)logEl.addEventListener('click',function(e){
+  var m=e.target.closest&&e.target.closest('.msg');
+  if(m){m.classList.toggle('showtime');return;}
+  if(box&&document.activeElement===box)box.blur();});
+/* has-msgs: orb steps aside, chips empty-only; move chips above composer */
+var chips=document.querySelector('.quickchips');
+if(chips&&form&&form.parentNode)form.parentNode.insertBefore(chips,form);
+function msgsSync(){
+  var n=logEl?logEl.querySelectorAll('.msg').length:0;
+  document.body.classList.toggle('has-msgs',n>0);
+  if(logEl)Array.prototype.forEach.call(logEl.querySelectorAll('.msg'),function(m){
+    if(!m.querySelector('.mtime')){var s=document.createElement('div');
+      s.className='mtime';s.textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+      m.appendChild(s);}});
+}
+if(logEl&&window.MutationObserver)new MutationObserver(msgsSync).observe(logEl,{childList:true});
+msgsSync();
+/* status dot from pills */
+var dot=$('statusDot'),pop=$('statusPop');
+function statusSync(){
+  var on=$('pillOnline'),br=$('pillBrain'),web=$('pillWeb');
+  var txt=[on,br,web].map(function(e){return e?e.textContent.trim():'';}).filter(Boolean).join(' · ');
+  var connected=/connected|online|brain on pc/i.test(txt)&&!/offline|reconnect/i.test(txt);
+  var off=/offline/i.test(txt);
+  if(dot){dot.className=connected?'on':(off?'off':'');dot.id='statusDot';
+    dot.setAttribute('aria-label','Connection: '+(txt||'checking'));}
+  if(pop)pop.textContent=txt||'Checking connection…';
+}
+if(dot)dot.addEventListener('click',function(){statusSync();
+  if(pop)pop.classList.toggle('on');});
+setInterval(statusSync,2000);statusSync();
+/* Watch live / Take back (banner + Phone card) */
+var banner=$('livePcHome'),bState=$('livePcState'),bImg=$('livePcImg'),
+    mState=$('mirrorState'),mImg=$('mirrorImg'),watchTimer=null,imgUrl=null,lastState='';
+function setImgs(src,show){
+  [bImg,mImg].forEach(function(im){if(!im)return;
+    if(show&&src){im.src=src;im.style.display='block';}
+    else im.style.display='none';});}
+function watchRender(s){
+  lastState=s.state||'';
+  var show=s.controlling||s.watching||s.waiting||s.state==='denied';
+  if(banner)banner.classList.toggle('on',!!show);
+  var line=s.controlling?('Nova is using your PC'+(s.task?': '+s.task:'')+' · Watch / Take back')
+    :s.watching?'Watching your PC live · Take back stops it'
+    :s.waiting?'Waiting for approval on the PC…'
+    :(s.note||'Nova is not controlling your PC.');
+  if(bState)bState.textContent=line;
+  if(mState)mState.textContent=s.note||line;
+  if(!s.live)setImgs(null,false);
+}
+function watchTick(){
+  if(document.hidden){watchTimer=setTimeout(watchTick,2500);return;}
+  fetch(base()+'/api/mirror/status',{headers:headers()})
+   .then(function(r){return r.json();})
+   .then(function(s){watchRender(s);
+     if(!s.live){watchTimer=setTimeout(watchTick,s.waiting?1200:3500);return;}
+     return fetch(base()+'/api/mirror.jpg',{headers:headers()})
+      .then(function(r){if(!r.ok)throw 0;return r.blob();})
+      .then(function(b){var u=URL.createObjectURL(b);setImgs(u,true);
+        if(imgUrl)URL.revokeObjectURL(imgUrl);imgUrl=u;
+        watchTimer=setTimeout(watchTick,650);});})
+   .catch(function(){
+     if(mState)mState.textContent='PC offline — cannot watch. Check Nova is running on the PC, same Wi-Fi or Tailscale on.';
+     if(banner)banner.classList.remove('on');
+     watchTimer=setTimeout(watchTick,4000);});
+}
+function watchAsk(){
+  haptic();toast('Asking the PC… approve in the Nova popup on the PC');
+  if(mState)mState.textContent='Waiting for approval on the PC — tap Approve in the Nova popup on the PC.';
+  if(banner)banner.classList.add('on');
+  if(bState)bState.textContent='Waiting for approval on the PC…';
+  fetch(base()+'/api/mirror/watch',{method:'POST',headers:headers(),body:'{}'})
+   .then(function(r){return r.json();}).then(watchRender)
+   .catch(function(){toast('Could not reach the PC');});
+}
+function takeBack(){
+  haptic();
+  fetch(base()+'/api/mirror/stop',{method:'POST',headers:headers(),body:'{}'})
+   .then(function(r){return r.json();})
+   .then(function(d){setImgs(null,false);
+     if(banner)banner.classList.remove('on');
+     if(mState)mState.textContent=d.words||'Stopped. The PC is yours again.';
+     toast(d.words||'PC is yours again');})
+   .catch(function(){toast('Take back did not reach the PC — try again');});
+}
+['livePcWatch','mirrorWatchBtn'].forEach(function(id){
+  var b=$(id);if(b)b.addEventListener('click',watchAsk);});
+['livePcTakeBack','mirrorStopBtn'].forEach(function(id){
+  var b=$(id);if(b)b.addEventListener('click',takeBack);});
+watchTick();
+/* notifications checklist / delivery / call log */
+function permState(){
+  if(native)return window.__novaNotifPerm||'asked in iPhone Settings';
+  if(!('Notification' in window))return 'not supported in this browser';
+  return Notification.permission==='granted'?'allowed':
+    Notification.permission==='denied'?'denied':'not asked yet';
+}
+window.__novaDelivery=function(list){
+  var el=$('deliveryLog');if(!el||!list)return;
+  el.innerHTML=list.length?list.slice(0,10).map(function(u){
+    return '<div>'+String(u.title||u.kind||'Update').replace(/</g,'&lt;')+
+      ' — <b>'+String(u.state||'').replace(/</g,'&lt;')+'</b></div>';}).join('')
+    :'No deliveries yet.';
+  try{localStorage.setItem('nova-last-delivery',JSON.stringify(list[0]||null));}catch(e){}
+  refreshChecklist();
+};
+window.__novaCallLog=function(what,detail){
+  var rows=[];try{rows=JSON.parse(localStorage.getItem('nova-call-log')||'[]');}catch(e){}
+  rows.unshift({what:what,detail:String(detail||'').slice(0,120),
+    at:new Date().toLocaleString()});
+  rows=rows.slice(0,15);
+  try{localStorage.setItem('nova-call-log',JSON.stringify(rows));}catch(e){}
+  renderCallLog();refreshChecklist();
+};
+function renderCallLog(){
+  var el=$('callLog');if(!el)return;var rows=[];
+  try{rows=JSON.parse(localStorage.getItem('nova-call-log')||'[]');}catch(e){}
+  el.innerHTML=rows.length?rows.map(function(r){
+    return '<div><b>'+r.what+'</b> · '+r.at+
+      (r.detail?'<br>'+String(r.detail).replace(/</g,'&lt;'):'')+'</div>';}).join('')
+    :'No calls yet. Tap Test app call below.';
+}
+function refreshChecklist(){
+  var el=$('phoneChecklist');if(!el)return;
+  var perm=permState(),paired=false,last=null,callRows=[];
+  try{paired=!!localStorage.getItem('nova-token')||!!(window.store&&store.get('token'));}catch(e){}
+  try{last=JSON.parse(localStorage.getItem('nova-last-delivery')||'null');}catch(e){}
+  try{callRows=JSON.parse(localStorage.getItem('nova-call-log')||'[]');}catch(e){}
+  var ps=$('notifPermState');
+  if(ps)ps.textContent=native
+    ?('Native iPhone app: notifications use iOS (not Web Push). Permission: '+perm+'. Background refresh: iOS decides timing.')
+    :('Web version: notification permission '+perm+'. Reliable closed-app alerts need Tailscale HTTPS + Home Screen + Web Push.');
+  var rows=[
+    [paired,'Paired to Nova on PC','Pair: PC say “pair phone”, scan QR'],
+    [perm==='allowed'||perm==='granted','Notification permission allowed',
+      native?'Fix: iPhone Settings → Nova → Notifications → Allow, Sounds, Badges'
+            :'Fix: tap Allow notifications; if denied, browser/site settings → Notifications → Allow'],
+    [!!last,'Test notification delivered'+(last?' ('+(last.state||'')+')':''),
+      'Tap Test notification below; PC can say “test phone notification”'],
+    [callRows.length>0,'Test call rang / call log has an entry',
+      'Tap Test app call below; PC can say “test phone call”'],
+    [native||window.isSecureContext,
+      native?'Background refresh on (iOS timing, not instant)'
+            :'Secure HTTPS address for voice + Web Push',
+      native?'Fix: iPhone Settings → General → Background App Refresh → Nova ON'
+            :'Phone tab → Turn on HTTPS for me, open HTTPS /app/, Add to Home Screen']];
+  el.innerHTML=rows.map(function(r){
+    return '<div class="checkrow '+(r[0]?'done':'')+'"><span class="mark">'+
+      (r[0]?'✓':'○')+'</span><span>'+r[1]+
+      (r[0]?'':'<br><span class="small">'+r[2]+'</span>')+'</span></div>';}).join('');
+  var nb=$('notifyBtn');
+  if(nb&&native)nb.textContent='Allow iPhone notifications';
+}
+window.__novaRefreshChecklist=refreshChecklist;
+var pb=$('notifPermBtn');
+if(pb)pb.addEventListener('click',function(){
+  if(native){try{window.webkit.messageHandlers.novaNotify.postMessage({action:'request-permission'});}catch(e){}
+    toast('Check iPhone Settings → Nova → Notifications if no prompt');}
+  else if('Notification' in window)Notification.requestPermission().then(refreshChecklist);
+  setTimeout(refreshChecklist,800);});
+var sb=$('notifSettingsBtn');
+if(sb)sb.addEventListener('click',function(){
+  if(native){try{window.webkit.messageHandlers.novaNotify.postMessage({action:'open-settings'});}catch(e){}}
+  else toast('Web version: use browser site settings for notifications');});
+var bc=$('bigCallBtn');if(bc)bc.addEventListener('click',function(){
+  var b=$('phoneCallBtn');if(b)b.click();});
+var bt=$('bigTextBtn');if(bt)bt.addEventListener('click',function(){
+  showTab('nova');setTimeout(function(){if(box)box.focus();},200);});
+renderCallLog();refreshChecklist();setInterval(refreshChecklist,5000);
+/* filters (Agents/Create) — visual, keeps all cards */
+function addFilters(paneId,labels){
+  var pane=$(paneId);if(!pane||pane.querySelector('.filterchips'))return;
+  var bar=document.createElement('div');bar.className='filterchips';
+  labels.forEach(function(l,i){var b=document.createElement('button');
+    b.type='button';b.className='chip'+(i===0?' sel':'');b.textContent=l;
+    b.addEventListener('click',function(){
+      Array.prototype.forEach.call(bar.children,function(x){x.classList.remove('sel');});
+      b.classList.add('sel');toast(l+' filter');});
+    bar.appendChild(b);});
+  var title=pane.querySelector('.panetitle');
+  if(title&&title.parentNode===pane)pane.insertBefore(bar,title.nextSibling);
+  else pane.insertBefore(bar,pane.firstChild);
+}
+addFilters('pane-agents',['All','Running','Done','Needs you']);
+addFilters('createPane',['All','Games','Models','Code','Images']);
+})();
+
 </script>
 
 </body>

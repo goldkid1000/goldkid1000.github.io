@@ -46,8 +46,7 @@ final class NovaNotifications: NSObject,
                 identifier: "NOVA_UPDATE", actions: [open],
                 intentIdentifiers: [], options: []),
         ])
-        center.requestAuthorization(
-            options: [.alert, .sound, .badge]) { _, _ in }
+        requestPermission()
         BGTaskScheduler.shared.register(
             forTaskWithIdentifier: Self.refreshID, using: nil) {
             [weak self] task in
@@ -59,6 +58,32 @@ final class NovaNotifications: NSObject,
         scheduleRefresh()
     }
 
+    func requestPermission() {
+        UNUserNotificationCenter.current().requestAuthorization(
+            options: [.alert, .sound, .badge]) { [weak self] _, _ in
+            self?.reportPermission()
+        }
+    }
+    func reportPermission() {
+        UNUserNotificationCenter.current()
+            .getNotificationSettings { settings in
+            let state: String
+            switch settings.authorizationStatus {
+            case .authorized, .provisional, .ephemeral:
+                state = "allowed"
+            case .denied: state = "denied"
+            default: state = "not asked yet"
+            }
+            DispatchQueue.main.async { [weak self] in
+                self?.webView?.deliverNotifPermission(state)
+            }
+        }
+    }
+    func openSettings() {
+        if let url = URL(string: UIApplication.openSettingsURLString) {
+            UIApplication.shared.open(url)
+        }
+    }
     func scheduleRefresh() {
         let request = BGAppRefreshTaskRequest(
             identifier: Self.refreshID)
@@ -94,6 +119,11 @@ final class NovaNotifications: NSObject,
         content.title = title.isEmpty ? "Nova" : title
         content.body = body
         content.sound = .default
+        // Silent switch mutes sound (iOS rule); banner + badge
+        // still show when allowed. Badge counts unread Nova alerts.
+        UIApplication.shared.applicationIconBadgeNumber += 1
+        content.badge = NSNumber(
+            value: UIApplication.shared.applicationIconBadgeNumber)
         content.categoryIdentifier =
             kind == "call" ? "NOVA_CALL" :
             (kind == "message" ? "NOVA_MESSAGE" : "NOVA_UPDATE")

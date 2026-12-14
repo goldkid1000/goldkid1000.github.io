@@ -1,10 +1,10 @@
 {
-  "seq": 34,
-  "build": "aegis auto-send",
-  "notes": "Reports auto-send to private nova-reports repo, skill audit, weakest-weighted curriculum; includes seq32-33",
-  "package_file": "nova-update-34.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-34.zip",
-  "sha256": "9658ada37eff03c1aa8566b94467e199498c0d9e1041b252b406835ede415d67",
-  "size": 3884822,
-  "signature": "61a2ddc6e94d35fdee63dc8a25043b548946a6e4288e3c20367130cf607f17219a9de4a4d11deecc247f98c7a21419ca3821bdadd745170a50357824bfa88d02"
+  "seq": 35,
+  "build": "aegis mobile-rework",
+  "notes": "Mobile redesign, Watch live PC-approval, notifications/calls checklist",
+  "package_file": "nova-update-35.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-35.zip",
+  "sha256": "d0be816912cf03b10e04d59301c91d89dc8f905da5aa0c2210f11a38e7cdf8ec",
+  "size": 4021782,
+  "signature": "f6466f6add848c7ef85f128718f21b375d2e52fbfe8ac4642574279f1a2c9972717ed3b4b00d9ad0d5a960f52d8a1c187b6249151b801a85b4dd95dc575f3008"
 }
