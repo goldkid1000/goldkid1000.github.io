@@ -1,0 +1,47 @@
+workflows:
+  nova-ios:
+    name: Nova iOS AltStore IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Decode icons
+        script: |
+          for f in $(find ios -name '*.png.b64'); do
+            base64 -D -i "$f" -o "${f%.b64}"
+          done
+      - name: Install XcodeGen and generate project
+        script: |
+          brew install xcodegen
+          cd ios && xcodegen generate
+      - name: Build unsigned app
+        script: |
+          cd ios
+          xcodebuild -project Nova.xcodeproj -scheme Nova \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            MARKETING_VERSION=1.0.$BUILD_NUMBER \
+            CURRENT_PROJECT_VERSION=$BUILD_NUMBER \
+            build
+      - name: Package IPA and AltStore source
+        script: |
+          APP=$(find ios/build -name 'Nova.app' -path '*Release-iphoneos*' | head -1)
+          test -n "$APP"
+          rm -rf Payload altstore
+          mkdir -p Payload altstore
+          cp -R "$APP" Payload/
+          /usr/bin/ditto -c -k --sequesterRsrc --keepParent Payload altstore/Nova.ipa
+          cp ios/www/icons/icon-512.png altstore/icon-512.png
+          python3 ios/scripts/make_altstore_source.py \
+            altstore/Nova.ipa altstore/source.json \
+            1.0.$BUILD_NUMBER $BUILD_NUMBER \
+            "Nova phone app for AltStore (Codemagic build $BUILD_NUMBER)."
+          ls -la altstore
+    artifacts:
+      - altstore/Nova.ipa
+      - altstore/source.json
+      - altstore/icon-512.png
