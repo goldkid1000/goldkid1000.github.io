@@ -1,10 +1,10 @@
 {
-  "seq": 20,
-  "build": "aegis smooth",
+  "seq": 21,
+  "build": "aegis plate-voice",
   "notes": "Bug patch list: More > What's new in Nova.",
-  "package_file": "nova-update-20.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-20.zip",
-  "sha256": "d015c952b6cd216b90ac3967f8dd9e9c8d84c6ab651fe024bebe58eb45a509ae",
-  "size": 3357213,
-  "signature": "f6df552f2a321093c638377615ca0ce1530268185400bd21d897a1649c91c6108fae03a936c774340a188f1ceaadfae51dd8cf0d97cf71e291ec92fc8c06fd0c"
+  "package_file": "nova-update-21.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-21.zip",
+  "sha256": "0322ac13c8efa1df34a9bc1eded936391e945063e059d6a3f2fba3249ab88a8b",
+  "size": 3357295,
+  "signature": "10fd59dcddaf42c99279ef0fc7a4d75f75cd14b4bcb927a566fa2f3485729f0a692c5d7934f87e759b62ca0078de654dc1fe814383ee738c4ea917293de77801"
 }
