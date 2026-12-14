@@ -1,0 +1,94 @@
+name: Nova iOS AltStore IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "ios/**"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build unsigned IPA
+    runs-on: macos-14
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Decode base64 PNG assets
+        run: |
+          find ios -name "*.png.b64" -print0 | while IFS= read -r -d '' file; do
+            base64 -D "$file" -o "${file%.b64}"
+            echo "Decoded $file -> ${file%.b64}"
+          done
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build Nova (unsigned)
+        run: |
+          xcodebuild \
+            -project ios/Nova.xcodeproj \
+            -scheme Nova \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package IPA
+        run: |
+          APP_PATH="$(find build -type d -name "Nova.app" -path "*Release-iphoneos*" | head -n 1)"
+          if [ -z "$APP_PATH" ]; then
+            echo "Nova.app not found in build output" >&2
+            find build -name "*.app" >&2 || true
+            exit 1
+          fi
+          echo "Packaging $APP_PATH"
+          rm -rf Payload
+          mkdir -p Payload altstore
+          cp -R "$APP_PATH" Payload/
+          rm -f altstore/Nova.ipa
+          zip -r altstore/Nova.ipa Payload
+          ls -lh altstore/Nova.ipa
+
+      - name: Generate AltStore source
+        run: |
+          mkdir -p altstore
+          cp ios/Nova/Assets.xcassets/AppIcon.appiconset/icon-1024.png altstore/icon.png
+          python3 ios/scripts/make_altstore_source.py \
+            --ipa altstore/Nova.ipa \
+            --out altstore/apps.json
+          cat altstore/apps.json
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nova-ipa
+          path: |
+            altstore/Nova.ipa
+            altstore/apps.json
+            altstore/icon.png
+
+      - name: Publish AltStore files
+        if: github.ref == "refs/heads/main"
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add altstore/Nova.ipa altstore/apps.json altstore/icon.png
+          if git diff --cached --quiet; then
+            echo "No AltStore changes to publish."
+          else
+            git commit -m "Publish Nova AltStore IPA"
+            git push origin HEAD:main
+          fi
