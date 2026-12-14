@@ -71,7 +71,10 @@ final class NovaNotifications: NSObject,
 
     func saveConfig(_ dict: [String: Any]) {
         let defaults = UserDefaults.standard
-        for key in ["base", "token", "quietStart", "quietEnd"] {
+        if let token = dict["token"] as? String {
+            NovaSecurity.saveToken(token)
+        }
+        for key in ["base", "quietStart", "quietEnd"] {
             if let value = dict[key] as? String {
                 defaults.set(value, forKey: "nova.\(key)")
             }
@@ -113,7 +116,7 @@ final class NovaNotifications: NSObject,
         let defaults = UserDefaults.standard
         guard defaults.bool(forKey: "nova.notify"),
               let base = defaults.string(forKey: "nova.base"),
-              let token = defaults.string(forKey: "nova.token"),
+              let token = NovaSecurity.loadToken(),
               !base.isEmpty, !token.isEmpty,
               let url = URL(string:
                 "\(base)/api/updates?since=\(defaults.integer(forKey: "nova.lastId"))")

@@ -33,6 +33,9 @@ workflows:
           # Info.plist (info: block did that in builds 1-6).
           grep -q NSCameraUsageDescription Nova/Info.plist
           grep -q NSLocalNetworkUsageDescription Nova/Info.plist
+          grep -q NSFaceIDUsageDescription Nova/Info.plist
+          test -f www/sw.js
+          test -f www/icons/splash-1170x2532.png
           grep -q 'MARKETING_VERSION' Nova/Info.plist
           echo "Info.plist survived xcodegen generate"
       - name: Build unsigned app
@@ -80,6 +83,8 @@ workflows:
           assert d['NSAppTransportSecurity'][
               'NSAllowsLocalNetworking'] is True
           assert 'fetch' in d.get('UIBackgroundModes', [])
+          assert d.get('NSFaceIDUsageDescription')
+          assert 'video call' not in d.get('NSCameraUsageDescription','')
           assert 'com.goldkid1000.nova.refresh' in d.get(
               'BGTaskSchedulerPermittedIdentifiers', [])
           n = os.environ['BUILD_NUMBER']

@@ -10,9 +10,11 @@ HERE = Path(__file__).resolve().parent.parent
 SRC = HERE.parent / "nova-phone-app"
 DST = HERE / "www"
 
-for name in ("index.html", "manifest.webmanifest"):
+for name in ("index.html", "manifest.webmanifest", "sw.js"):
     shutil.copy2(SRC / name, DST / name)
 (DST / "icons").mkdir(exist_ok=True)
-for name in ("icon-180.png", "icon-192.png", "icon-512.png"):
+for name in ("icon-180.png", "icon-192.png", "icon-512.png",
+             "splash-750x1334.png", "splash-1170x2532.png",
+             "splash-1290x2796.png"):
     shutil.copy2(SRC / "icons" / name, DST / "icons" / name)
 print("synced www from", SRC)

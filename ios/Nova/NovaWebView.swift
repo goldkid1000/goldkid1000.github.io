@@ -20,12 +20,18 @@ struct NovaWebView: UIViewRepresentable {
         config.userContentController.add(bridge, name: "novaNotify")
         config.userContentController.add(bridge, name: "novaConfig")
         config.userContentController.add(bridge, name: "novaScanQR")
+        config.userContentController.add(bridge, name: "novaSecure")
+        config.userContentController.add(bridge, name: "novaLock")
         NovaQRScanner.shared.coordinator = bridge
         NovaNotifications.shared.webView = bridge
         config.userContentController.addUserScript(WKUserScript(
             source: Coordinator.bridgeScript,
             injectionTime: .atDocumentStart,
             forMainFrameOnly: true))
+        NotificationCenter.default.addObserver(
+            bridge, selector: #selector(Coordinator.appBackgrounded),
+            name: UIApplication.didEnterBackgroundNotification,
+            object: nil)
         let web = WKWebView(frame: .zero, configuration: config)
         bridge.webView = web
         web.navigationDelegate = bridge
@@ -46,6 +52,18 @@ struct NovaWebView: UIViewRepresentable {
     final class Coordinator: NSObject, WKNavigationDelegate,
         WKUIDelegate, WKScriptMessageHandler {
         weak var webView: WKWebView?
+        @objc func appBackgrounded() {
+            webView?.evaluateJavaScript(
+                "window.dispatchEvent(new Event('nova-lock-now'))")
+        }
+        func authResult(id: String, ok: Bool) {
+            let safe = id.replacingOccurrences(
+                of: "'", with: "")
+            webView?.evaluateJavaScript(
+                "window.dispatchEvent(new CustomEvent(" +
+                "'nova-auth-result',{detail:{id:'\(safe)'," +
+                "ok:\(ok ? "true" : "false")}}))")
+        }
         func deliverPendingAction() {
             guard let payload = UserDefaults.standard
                     .dictionary(forKey: "nova.pendingAction"),
@@ -68,8 +86,14 @@ struct NovaWebView: UIViewRepresentable {
         // real iOS local notifications. Push (closed-app) still
         // needs APNs + a paid developer account, so this covers
         // alerts while Nova is running/recently used.
-        static let bridgeScript = """
+        static var bridgeScript: String {
+            let token = NovaSecurity.loadToken() ?? ""
+            let escaped = token
+                .replacingOccurrences(of: "\\", with: "\\\\")
+                .replacingOccurrences(of: "'", with: "\\'")
+            return """
         window.NovaNative = 'ios-altstore';
+        window.__novaSecureToken = '\(escaped)';
         (function () {
           function post(title, body) {
             try {
@@ -88,6 +112,7 @@ struct NovaWebView: UIViewRepresentable {
           try { window.Notification = NovaNotification; } catch (e) {}
         })();
         """
+        }
 
         func userContentController(
             _ userContentController: WKUserContentController,
@@ -97,6 +122,25 @@ struct NovaWebView: UIViewRepresentable {
             else { return }
             if message.name == "novaScanQR" {
                 NovaQRScanner.shared.present(); return
+            }
+            if message.name == "novaSecure" {
+                if (dict["action"] as? String) == "clear" {
+                    NovaSecurity.clearToken()
+                } else if let token = dict["token"] as? String {
+                    NovaSecurity.saveToken(token)
+                }
+                if let addr = dict["addr"] as? String, !addr.isEmpty {
+                    UserDefaults.standard.set(addr, forKey: "nova.base")
+                }
+                return
+            }
+            if message.name == "novaLock" {
+                let id = dict["id"] as? String ?? "unlock"
+                let reason = dict["reason"] as? String ?? "Unlock Nova"
+                NovaSecurity.authenticate(reason: reason) {
+                    [weak self] ok in self?.authResult(id: id, ok: ok)
+                }
+                return
             }
             if message.name == "novaConfig" {
                 NovaNotifications.shared.saveConfig(dict); return
@@ -108,7 +152,7 @@ struct NovaWebView: UIViewRepresentable {
                 kind: dict["kind"] as? String ?? "update")
         }
 
-        // Mic/camera for in-app calls: grant when the page asks
+        // Mic/camera when the page asks (voice / QR / photo): grant
         // (iOS still shows its own system permission prompt).
         func webView(
             _ webView: WKWebView,
