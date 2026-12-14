@@ -551,7 +551,7 @@ code.cmd{display:block;background:rgba(0,0,0,.4);border:1px solid var(--line2);
 .card:active{transform:scale(.985)}
 nav button{transition:color .18s ease,transform .18s ease}
 nav button.on{transform:translateY(-2px)}
-.orbwrap::after{content:"";position:absolute;inset:-18px;border-radius:50%;border:1px solid var(--accent);opacity:.14;animation:hudhalo 3.6s ease-in-out infinite;pointer-events:none}
+.orbwrap::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid var(--accent);opacity:.14;animation:hudhalo 3.6s ease-in-out infinite;pointer-events:none}
 @keyframes hudhalo{0%,100%{transform:scale(.96);opacity:.08}50%{transform:scale(1.04);opacity:.22}}
 @media (prefers-reduced-motion:reduce){.orbwrap::after{animation:none}}
 </style>
@@ -965,7 +965,7 @@ nav button.on{transform:translateY(-2px)}
     </div>
     <div class="card glass" id="patchCard">
       <h3>What&rsquo;s new in Nova</h3>
-      <p class="small"><b>Update patch &middot; aegis qr-fix</b>
+      <p class="small"><b>Update patch &middot; aegis hud-hunt</b>
       &middot; Dec 13, 2026</p>
       <p class="small"><b>New</b></p>
       <ul class="small" style="margin:4px 0 8px 18px;padding:0">
@@ -990,6 +990,7 @@ nav button.on{transform:translateY(-2px)}
       </ul>
       <p class="small"><b>Bug patches</b></p>
       <ul class="small" style="margin:4px 0 8px 18px;padding:0">
+        <li><b>HUD hunt:</b> stray orange brackets gone (frame lines were never cleared), CPU/GPU/RAM frame hugs the text, NOVA/LISTENING/learning no longer crossed by orb rings, top pills centered.</li>
         <li>Fixed &ldquo;make nova an app&rdquo; being mistaken for a coding request.</li>
         <li>Removed the 3-2-1 countdown before an update starts.</li>
         <li>Fixed Approve/Decline not showing during an update.</li>
@@ -5068,7 +5069,7 @@ ids.forEach(function(id){$(id).addEventListener('change',update);});load();})();
 (function(){
 var btn=document.getElementById('patchCheckBtn');
 var state=document.getElementById('patchState');
-var VERSION='aegis qr-fix';
+var VERSION='aegis hud-hunt';
 try{
   var seen=localStorage.getItem('nova_patch_seen');
   if(seen&&seen!==VERSION){

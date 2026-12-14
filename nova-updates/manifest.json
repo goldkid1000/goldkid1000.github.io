@@ -1,10 +1,10 @@
 {
-  "seq": 18,
-  "build": "aegis qr-fix",
+  "seq": 19,
+  "build": "aegis hud-hunt",
   "notes": "Bug patch list: More > What's new in Nova.",
-  "package_file": "nova-update-18.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-18.zip",
-  "sha256": "2b8ea17de815d15bd409f2aa4bdea575d5fd9843cebd97aec2d7f991ecd47916",
-  "size": 3352193,
-  "signature": "b349b32a84f611534e911c926cb5063863d0fd88acfe5363e95e327050668b768bdcbe3646dd43acd27423b4fc98e5f257552430cc2cce91833778b4b7ee0c00"
+  "package_file": "nova-update-19.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-19.zip",
+  "sha256": "956897c358736fec9fe3ceb2a659dfa8937a4a6af6c6b4bfd7c578eb7031013f",
+  "size": 3354390,
+  "signature": "cef0fd16ffc28a93b513b12f2d428813832f645fc6d9dceac6aa4db1c5ab22eeacbdfaeb066fccdb71e36b85f8f27e20dd6573400112276aa2ea75329c213005"
 }
