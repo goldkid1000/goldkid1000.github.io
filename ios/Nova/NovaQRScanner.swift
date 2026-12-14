@@ -9,6 +9,16 @@ import UIKit
 // pairing QR carries the PC address + 6-digit code together,
 // which is what the AltStore app was missing (it starts with
 // no PC address, so a typed code alone could not pair).
+// Keeps the camera preview filling the screen on rotation.
+// (Preview layers do not autoresize; layout resizes them.)
+private final class ScannerViewController: UIViewController {
+    var previewLayer: AVCaptureVideoPreviewLayer?
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        previewLayer?.frame = view.bounds
+    }
+}
+
 final class NovaQRScanner: NSObject,
     AVCaptureMetadataOutputObjectsDelegate {
     static let shared = NovaQRScanner()
@@ -70,14 +80,13 @@ final class NovaQRScanner: NSObject,
         output.metadataObjectTypes = [.qr]
         self.session = session
 
-        let vc = UIViewController()
+        let vc = ScannerViewController()
         vc.view.backgroundColor = .black
         let preview = AVCaptureVideoPreviewLayer(
             session: session)
         preview.videoGravity = .resizeAspectFill
         preview.frame = vc.view.bounds
-        preview.autoresizingMask = [
-            .layerWidthSizable, .layerHeightSizable]
+        vc.previewLayer = preview
         vc.view.layer.addSublayer(preview)
 
         let label = UILabel()
