@@ -1,0 +1,10 @@
+{
+  "seq": 3,
+  "build": "build 2026-12-13 \u00b7 aegis clean-header",
+  "notes": "Bug patch: fixed CONVERSATION overlapping Store/Training; two-row conversation header, brain card spacing. First auto-update from the live channel.",
+  "package_file": "nova-update-3.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-3.zip",
+  "sha256": "8c26936a6c7f692ff32e217a3f97143f11e62efee6d9185743472d53734abf65",
+  "size": 1057173,
+  "signature": "918628caab704791e0adecdaa3aff99456f1e7551c1c121c354bb3dffa37abb31e21f83c1c50faeed2ed8a45f134be8d8d08d294cce8953355e592ce0000a70d"
+}
