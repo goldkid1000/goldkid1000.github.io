@@ -961,10 +961,11 @@ nav button.on{transform:translateY(-2px)}
     </div>
     <div class="card glass" id="patchCard">
       <h3>What&rsquo;s new in Nova</h3>
-      <p class="small"><b>Update patch &middot; aegis pair-origin</b>
+      <p class="small"><b>Update patch &middot; aegis one-approval</b>
       &middot; Dec 14, 2026</p>
       <p class="small"><b>New</b></p>
       <ul class="small" style="margin:4px 0 8px 18px;padding:0">
+        <li><b>One-approval fix update 29:</b> only one Approve/Decline popup shows at a time, PC and phone.</li>
         <li><b>Pair-origin fix update 28:</b> AltStore app pairing no longer dies at the browser security check before the code is read.</li>
         <li><b>Roadmap update 27:</b> pairing check lines on the PC, one lockdown screen with percent inside the bar + red Emergency Stop, crash unlocks chat, approvals show why/risk/who + history.</li>
         <li><b>Safer sign-in:</b> QR/code pairing only, token links no longer work, native token in iOS Keychain, padlock locks with Face ID/PIN, Tailscale HTTPS preferred.</li>
@@ -5165,7 +5166,7 @@ ids.forEach(function(id){$(id).addEventListener('change',update);});load();})();
 (function(){
 var btn=document.getElementById('patchCheckBtn');
 var state=document.getElementById('patchState');
-var VERSION='aegis pair-origin · update 28';
+var VERSION='aegis one-approval · update 29';
 try{
   var seen=localStorage.getItem('nova_patch_seen');
   if(seen&&seen!==VERSION){
@@ -5272,8 +5273,7 @@ tick();
     box.innerHTML=list.map(function(a){
       return '<div class="card glass" style="margin:8px 0">'+
       '<p class="small"><b>'+esc(a.question)+'</b></p>'+meta(a)+
-      '<div class="row"><button class="btn primary" data-approve="'+esc(a.id)+'" data-risk="'+esc(a.risk||'medium')+'" type="button">Approve</button>'+
-      '<button class="btn" data-deny="'+esc(a.id)+'" type="button">Decline</button></div></div>';}).join('');
+      '<p class="small">Use the Approve / Decline popup.</p></div>';}).join('');
     if(banner){var a=list[0];
       banner.innerHTML='<p class="small"><b>Nova needs your approval</b></p>'+
       '<p class="small"><b>'+esc(a.question)+'</b></p>'+meta(a)+
