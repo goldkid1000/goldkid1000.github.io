@@ -1,10 +1,10 @@
 {
-  "seq": 64,
+  "seq": 65,
   "build": "aegis grok-all",
-  "notes": "Corpus part 1 + reference",
-  "package_file": "nova-update-64.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-64.zip",
-  "sha256": "e82608cf061c9c80153b83e3005aacba3747be980161375aa39cced97a225838",
-  "size": 3365767,
-  "signature": "6ae62783078a3efec2a67441731cbe7e089dc796c6e1454924dda7a96ca0ada703f9d1a0828e39660ddac60a92ac5fe2a01b17079c48c2de2fc9638b0ccc1f08"
+  "notes": "Corpus part 2",
+  "package_file": "nova-update-65.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-65.zip",
+  "sha256": "a4e86b2aa2140001c4c2935fb3a6fba8716e7a60118a3317e183b49cb49c2884",
+  "size": 3217015,
+  "signature": "f42c9e50cd27db47442171f09cdaa7cbaaf253a3d195e442fb56764efb0ebfe8e49a0af7fa18b124f7b26f04793b3058755d3a7aa1837707014c840546ad5f0d"
 }
