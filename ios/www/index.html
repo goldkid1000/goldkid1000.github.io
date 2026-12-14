@@ -3448,14 +3448,21 @@ $('gateCode').addEventListener('keydown',function(e){
 $('gateCode').addEventListener('input',function(){
   var v=$('gateCode').value.replace(/\D/g,'').slice(0,6);
   $('gateCode').value=v.length>3?v.slice(0,3)+' '+v.slice(3):v;});
-(function(){var b=$('lockdownStop');if(!b)return;
+(function(){var b=$('lockdownStop');if(!b)return;var armed=0;
  b.addEventListener('click',function(){
-  if(!window.confirm('Emergency stop training? Chat unlocks. Checkpoints stay safe. The PC will not power off.'))return;
-  b.disabled=true;$('lockdownStopState').textContent='Stopping training…';
+  /* Seq40: NO window.confirm - in the iOS app (WKWebView
+     with no confirm panel) confirm() returns false silently,
+     so tapping Emergency Stop did nothing (Dec 14). Two-tap
+     inline confirm, same as the PC red screen. */
+  if(!armed){armed=Date.now();b.textContent='TAP AGAIN TO STOP TRAINING';
+    $('lockdownStopState').textContent='Tap again to stop. Checkpoints stay safe. The PC will not power off.';
+    setTimeout(function(){if(armed&&Date.now()-armed>6000){armed=0;b.innerHTML='&#9632; EMERGENCY STOP';}},6500);return;}
+  armed=0;b.disabled=true;b.textContent='STOPPING…';
+  $('lockdownStopState').textContent='STOPPING — telling the PC now…';
   fetchTimeout(base()+'/api/training/emergency-stop',{method:'POST',headers:headers(),body:JSON.stringify({by:'phone'})},10000)
    .then(function(r){return r.json().catch(function(){return{};}).then(function(d){return{r:r,d:d};});})
    .then(function(x){b.disabled=false;
-     $('lockdownStopState').textContent=x.r.ok?'Emergency stop sent — chat unlocks in a moment.':('Stop refused: '+((x.d&&x.d.error)||x.r.status));
+     $('lockdownStopState').textContent=x.r.ok?'STOPPING — training is stopping, chat unlocks in a moment.':('Stop refused: '+((x.d&&x.d.error)||x.r.status));
      setTimeout(refreshTraining,1200);})
    .catch(function(){b.disabled=false;$('lockdownStopState').textContent='Could not reach the PC. At the PC say: stop training.';});
  });})();

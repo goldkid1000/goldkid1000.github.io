@@ -84,6 +84,47 @@ struct NovaWebView: UIViewRepresentable {
                 "window.dispatchEvent(new CustomEvent(" +
                 "'nova-native-action',{detail:\(json)}))")
         }
+        // Seq40: JS confirm()/alert() panels. Without these
+        // WKWebView returns false silently, so tapping
+        // Emergency Stop (and Sign out) did NOTHING in the
+        // iOS app (Dec 14).
+        func webView(_ webView: WKWebView,
+                     runJavaScriptConfirmPanelWithMessage message: String,
+                     initiatedByFrame frame: WKFrameInfo,
+                     completionHandler: @escaping (Bool) -> Void) {
+            let alert = UIAlertController(
+                title: "Nova", message: message,
+                preferredStyle: .alert)
+            alert.addAction(UIAlertAction(
+                title: "Cancel", style: .cancel) { _ in
+                completionHandler(false) })
+            alert.addAction(UIAlertAction(
+                title: "OK", style: .default) { _ in
+                completionHandler(true) })
+            present(alert)
+        }
+        func webView(_ webView: WKWebView,
+                     runJavaScriptAlertPanelWithMessage message: String,
+                     initiatedByFrame frame: WKFrameInfo,
+                     completionHandler: @escaping () -> Void) {
+            let alert = UIAlertController(
+                title: "Nova", message: message,
+                preferredStyle: .alert)
+            alert.addAction(UIAlertAction(
+                title: "OK", style: .default) { _ in
+                completionHandler() })
+            present(alert)
+        }
+        private func present(_ alert: UIAlertController) {
+            var top = UIApplication.shared.connectedScenes
+                .compactMap { $0 as? UIWindowScene }
+                .flatMap { $0.windows }
+                .first { $0.isKeyWindow }?.rootViewController
+            while let presented = top?.presentedViewController {
+                top = presented
+            }
+            top?.present(alert, animated: true)
+        }
         func webView(_ webView: WKWebView,
                      didFinish navigation: WKNavigation!) {
             deliverPendingAction()
