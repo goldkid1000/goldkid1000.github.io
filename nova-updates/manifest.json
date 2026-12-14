@@ -1,10 +1,10 @@
 {
-  "seq": 41,
-  "build": "aegis mobile-compact",
-  "notes": "Mobile compact: small flush tabs, easy typing, every phone button answers",
-  "package_file": "nova-update-41.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-41.zip",
-  "sha256": "8e69815067c77ae93889efc5df2aca004811a5f1f599b9c723e412cf1e9c73e2",
+  "seq": 42,
+  "build": "aegis training-bar",
+  "notes": "Training bar % matches clock/steps, never resets per chunk",
+  "package_file": "nova-update-42.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-42.zip",
+  "sha256": "9f02ffa345773e38acb24994c45536fea3451c6cd4ae184df5d26a13e43157b9",
   "size": 4021782,
-  "signature": "9cdcc13d2db0afd21bdb66a97b6d243c6e2f7032ca6f3fc1f0a53ee739d8cb0021d9ef21084db0202094e611be3f28b516276d3680a46773626f2587caa0350c"
+  "signature": "d3e552744e482901954431b038cf3615e7f1b298a0664c219ee5b38c2685365e4851ba6a0fd397cb01e972646b4217f60dcdf07a3771a954fc0e51298b729a03"
 }
