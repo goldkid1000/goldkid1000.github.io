@@ -1,10 +1,10 @@
 {
-  "seq": 22,
-  "build": "aegis approve-popup",
+  "seq": 23,
+  "build": "aegis local-pair",
   "notes": "Bug patch list: More > What's new in Nova.",
-  "package_file": "nova-update-22.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-22.zip",
-  "sha256": "5f91fb198ba86457cd9d7e5f06667de6f592776852b7b3b5102c8433dbfef7ed",
-  "size": 3357295,
-  "signature": "1912871fa300657f31016416534593df67e4d883268ada07166e1a6699a5a289ff9f7fc657fe6d4f802fc792f153dbabfd79f0bb25f8e9e7ee3ad3b3acd06e04"
+  "package_file": "nova-update-23.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-23.zip",
+  "sha256": "dc145378c4e701fe8f273884c106582e6f0dfce76d5e71a7e318e15a912e9388",
+  "size": 3357206,
+  "signature": "e546a29947ff5b050a9b4279dfe0bb050758b293da260a6a6469bdbe1e529436c30105670c0be83b52b915613c47290075fb2b3483a8c03b47c392a266ce4e03"
 }

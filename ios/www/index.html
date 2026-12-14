@@ -965,10 +965,11 @@ nav button.on{transform:translateY(-2px)}
     </div>
     <div class="card glass" id="patchCard">
       <h3>What&rsquo;s new in Nova</h3>
-      <p class="small"><b>Update patch &middot; aegis hud-hunt</b>
+      <p class="small"><b>Update patch &middot; aegis local-pair</b>
       &middot; Dec 13, 2026</p>
       <p class="small"><b>New</b></p>
       <ul class="small" style="margin:4px 0 8px 18px;padding:0">
+        <li><b>QR pairing fixed:</b> the QR now tries your Wi-Fi address first and Tailscale as backup, so pairing works at home even with Tailscale off on the phone.</li>
         <li><b>App route fix:</b> say &ldquo;make nova an app&rdquo; on the PC and Nova sets up his own icon/shortcuts instead of making a coding skeleton.</li>
         <li>AltStore alerts: call Answer/Decline, message Reply/Open, foreground banners, background PC checks when iOS allows. Instant closed-app push still needs HTTPS Home Screen or paid APNs.</li>
         <li><b>Mission Control:</b> say “new mission” plus a goal; Nova keeps steps, real percent, evidence, blockers and next action on PC + phone.</li>
@@ -2085,11 +2086,36 @@ function refreshStatus(){
      $('pillWeb').className='pill'+(s.online?' on':'');
      flushQueue();scheduleStatus(30000);})
    .catch(function(){
+     /* Main address down (left home / Tailscale off):
+        try the backup addresses from pairing; whichever
+        answers becomes the main address. */
+     tryAltAddr();
      setConn(navigator.onLine?'reconnecting':'offline');
      $('pillBrain').textContent='Brain ?';
      $('pillWeb').textContent='Web ?';
      conn.backoff=Math.min(60000,conn.backoff*2);
      scheduleStatus(conn.backoff);});}
+var altTrying=false;
+function tryAltAddr(){
+  if(altTrying||locked)return;
+  var alts=storedAlts().filter(function(a){
+    return a&&a!==base()&&!mixedContentBlocked(a);});
+  if(!alts.length)return;
+  altTrying=true;
+  (function next(i){
+    if(i>=alts.length){altTrying=false;return;}
+    fetchTimeout(alts[i]+'/api/status',
+      {headers:headers()},5000)
+     .then(function(r){if(!r.ok)throw 0;return r.json();})
+     .then(function(){
+       var old=base();
+       store.set('addr',alts[i]);
+       store.set('altAddrs',JSON.stringify(
+         [old].concat(alts.filter(function(a){
+           return a!==alts[i];}))));
+       altTrying=false;refreshStatus();})
+     .catch(function(){next(i+1);});
+  })(0);}
 function scheduleStatus(ms){
   clearTimeout(conn.timer);
   conn.timer=setTimeout(function(){refreshStatus();pollUpdates();},ms);}
@@ -2863,6 +2889,10 @@ function isNovaishAddr(a){
     return x===10||x===127||(x===192&&y===168)||
       (x===172&&y>=16&&y<=31)||(x===100&&y>=64&&y<=127);
   }catch(e){return false;}}
+function storedAlts(){
+  try{var a=JSON.parse(store.get('altAddrs')||'[]');
+    return Array.isArray(a)?a.map(normalizeAddr)
+      .filter(Boolean):[];}catch(e){return[];}}
 function pairCandidates(){
   /* Addresses to try, best first. The page origin comes
      first when it looks like Nova: that PC just served
@@ -2872,8 +2902,14 @@ function pairCandidates(){
   var typed=normalizeAddr($('gateAddr').value);
   var stored=normalizeAddr(store.get('addr'));
   var origin=pageOrigin();
-  var list=isNovaishAddr(origin)?[origin,typed,stored]
-                                :[typed,stored,origin];
+  /* Backup addresses from the QR (&alt=...): Wi-Fi first,
+     Tailscale https after — if one road is down (Tailscale
+     off on the phone), pairing falls through to the next
+     instead of dying on the first address. */
+  var alts=(window._pairAlts||[]).concat(storedAlts());
+  var list=isNovaishAddr(origin)
+    ?[origin,typed].concat(alts,[stored])
+    :[typed].concat(alts,[stored,origin]);
   var seen={},out=[];
   list.forEach(function(a){
     if(a&&!seen[a]){seen[a]=1;out.push(a);}});
@@ -2989,7 +3025,7 @@ function parsePastedLink(text){
   /* Accept the whole app link Nova printed, or a bare
      token. Returns {addr, token} — either may be ''. */
   text=String(text||'').trim();
-  var out={addr:'',token:''};
+  var out={addr:'',token:'',alts:[]};
   var m=text.match(/https?:\/\/[^\s"'<>]+/i);
   if(m){
     try{var u=new URL(m[0]);
@@ -2999,6 +3035,10 @@ function parsePastedLink(text){
         .replace(/\D/g,'');
       if(pc&&!out.token)$('gateCode').value=
         pc.slice(0,3)+' '+pc.slice(3,6);
+      out.alts=u.searchParams.getAll('alt')
+        .map(normalizeAddr).filter(Boolean);
+      if(out.alts.length){window._pairAlts=out.alts;
+        store.set('altAddrs',JSON.stringify(out.alts));}
       if(out.addr){$('gateAddr').value=out.addr;
         syncGatePairAddr();}
     }catch(e){}
@@ -3038,6 +3078,9 @@ function pairWithCode(code){
         'pair phone for a fresh code (10 minutes); iPhone '+
         'on the same Wi-Fi (not guest Wi-Fi); Windows '+
         'Firewall allows Python on private networks. '+
+        (tried.length>1?'Nova tried the Wi-Fi and '+
+         'Tailscale addresses from the QR — neither '+
+         'answered. ':'')+
         'Then tap Try pairing again.';
       return;}
     var addr=cands[i];
@@ -3048,7 +3091,7 @@ function pairWithCode(code){
     fetchTimeout(addr+'/api/pair',{method:'POST',
       headers:{'Content-Type':'application/json',
                'X-Nova-Chat':'1'},
-      body:JSON.stringify({code:code,device:'iPhone / phone app'})},10000)
+      body:JSON.stringify({code:code,device:'iPhone / phone app'})},cands.length>1?6000:10000)
     .then(function(r){return r.json().catch(function(){
       return {};}).then(function(d){return {r:r,d:d};});})
     .then(function(x){
@@ -3061,6 +3104,8 @@ function pairWithCode(code){
         var saved=store.set('token',signInToken);
         touchActivity();
         store.set('addr',addr);
+        store.set('altAddrs',JSON.stringify(
+          cands.filter(function(a){return a!==addr;})));
         if(typeof isIOS!=='undefined'&&isIOS&&
            typeof isStandalone!=='undefined'&&
            !isStandalone){
