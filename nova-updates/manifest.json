@@ -1,10 +1,10 @@
 {
-  "seq": 54,
-  "build": "aegis telegram-reply",
-  "notes": "Telegram actually replies, telegram test",
-  "package_file": "nova-update-54.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-54.zip",
-  "sha256": "3e53fedfadc7a0461d8fb9a5556fcbc9365a0436e6cb63fa64c8df8f8dc6dc95",
-  "size": 4139286,
-  "signature": "afb8486e76e14dda4a5a75f1f547132a5a183b3f5bf15a8448188af2ebaffaf6db0ca995982f92b1b6d69733d5050a78bd748a32c060a77b73dd17d67c353002"
+  "seq": 55,
+  "build": "aegis telegram-bot-id",
+  "notes": "Telegram paired ID was bot itself: auto-clear, not paired yet, hi + telegram allow re-pairs real user",
+  "package_file": "nova-update-55.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-55.zip",
+  "sha256": "9136fad05ecbc91358d2c510ed6fe7d7f4f0091fad7c5cf373c5dd32ce9732fb",
+  "size": 4139102,
+  "signature": "ec75397cb327e2b6153e04a6931d9efebf02045296a96547a3a3379a1be5f6a8b089fafb62f92fd8eb53be804f315211d83e1960531654e57e0add3721f03908"
 }
