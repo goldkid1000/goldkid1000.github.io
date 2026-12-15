@@ -1,10 +1,10 @@
 {
-  "seq": 76,
-  "build": "aegis lockdown-agents",
-  "notes": "4 agents research during lockdown, crash-fix, live world agents with proof.",
-  "package_file": "nova-update-76.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-76.zip",
-  "sha256": "cd543c77c4220a1776c8471afcda31f8ccebf1bbf52034ffb70f8a51bdbf8d6f",
-  "size": 3822361,
-  "signature": "e192ac0ebf83ac7d40eb42ac8cf5da690dcdb21fb8c11f48244d37c9a50569ef99aecc9b6827ea0b87c5c1d5a541758d16d3cf47ce6eef49f17a370bc8442906"
+  "seq": 77,
+  "build": "aegis short-voice",
+  "notes": "Short voice updates, lockdown agents, crash-fix.",
+  "package_file": "nova-update-77.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-77.zip",
+  "sha256": "c63b74a9c68582afaa7963bd99ca79689d42c74599fa8759e67c07b98a44afbc",
+  "size": 3881640,
+  "signature": "ce33fcb990c60d4e27483b164c36a9f8b35449400dbc7a564525b109866a178ff88062079fe6dfb34d9268905a63874612b59f8cde014472c93ac2a7119e3704"
 }
