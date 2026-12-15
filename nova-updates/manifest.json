@@ -1,10 +1,10 @@
 {
-  "seq": 68,
-  "build": "aegis agents-learn",
-  "notes": "Agents learn with sources + world/graphs real data; commands reply; stop/cancel.",
-  "package_file": "nova-update-68.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-68.zip",
-  "sha256": "233815f45a928d6411592fed9e16efd66d59833b8a0975d74ae0f68a33a9f7dd",
-  "size": 2163479,
-  "signature": "1aef23061332dc2eff131ca26ebb2bf856d1bddc752d5adc6da85aa4814672aa5989b204f0c7b4491b4d3a3c8f5349974c3b9df43ea8c6ff39cb0e7ac43cfb0c"
+  "seq": 69,
+  "build": "aegis audit-fix",
+  "notes": "Button/command audit: status works, repeated commands reply again, no dead buttons.",
+  "package_file": "nova-update-69.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-69.zip",
+  "sha256": "9cab1ddf50e579ec96f1208341703dd7e4cfcad4a4bc6899573f4384c4593951",
+  "size": 1186838,
+  "signature": "853f1a20f87f87490ac9d0762a581d71f8d32337514fe8174886acb443bf6035bb7ced570698afb6921def5c9b2d18878a70dbb33ebd8525ad84bb997edae101"
 }
