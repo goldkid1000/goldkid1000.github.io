@@ -1,10 +1,10 @@
 {
-  "seq": 88,
-  "build": "aegis wake-face",
-  "notes": "Update 88 VISIBLE: new aegis shield-ring face + big state pill + UPDATE 88 banner on PC startup, wake phrase repair (repair wake/wake test, honest Wake pill), phone whats-new 88. Approve 88 only after 87.",
-  "package_file": "nova-update-88.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-88.zip",
-  "sha256": "325b62fccad66a51968ff8ff0b8ff81433a86fbe9fb431d741e5b63dfbaa13e7",
-  "size": 3367771,
-  "signature": "abab4f6f4755342af0159d483f2b2abb6481cb03be933c5023a5be2bd8f013c6bc9989b861c7d4123faec8ef9e352a09c54ae33666e4269100e449b1d1ce9708"
+  "seq": 89,
+  "build": "aegis phone-face",
+  "notes": "Update 89 VISIBLE MOBILE: new phone home - UPDATE 89 banner, aegis shield rings, big state pill, Create grid, new tab bar. Approve 89 only after 88.",
+  "package_file": "nova-update-89.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-89.zip",
+  "sha256": "daee74f7fe557a5da5b5ec902a04967ccc1e0cf201986dad322e5b57b9e2a346",
+  "size": 808800,
+  "signature": "c7770720ce5b9e8f87c7cdb6b25cc0f3c2924cd1f4daa8ff6d1cf0657f6a21031bbe0ee0f3dc8d7ecc8ada55ad17f04fd50dd0eece6a1f302da7356525c4260f"
 }
