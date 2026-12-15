@@ -1,10 +1,10 @@
 {
-  "seq": 80,
-  "build": "aegis graph-trust",
-  "notes": "Graph trust + growth axes/cache + auto-guard + OTA fix.",
-  "package_file": "nova-update-80.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-80.zip",
-  "sha256": "fe8d3c2d39b5b6e82383beb925fa9213f60874fb69e4f90638bcab89108f59a3",
-  "size": 3343894,
-  "signature": "00edc3f8649a71f7169892df49c3597b9444f1765b4abab72edc20aaad88021e8b7f8551b903a3c923833d961b1b4a13e76d3ac16047c12b8fa9617d2e341e0c"
+  "seq": 81,
+  "build": "aegis benchmark-first",
+  "notes": "Benchmark before power-off + graph trust + auto-guard + OTA fix.",
+  "package_file": "nova-update-81.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-81.zip",
+  "sha256": "e24de36d5b89e02f8559b0861727f1fe8ff65ef662ccd9ed124dc60ed9871dcb",
+  "size": 3360398,
+  "signature": "b43862b4b389e373c7dc107956e394deb0e1c057e058ec895416e4466b8901b82eee9a8edb79ba828ff324769fea4f0b50968c6077b21ac929fa8519ba2c640e"
 }
