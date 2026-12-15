@@ -1,10 +1,10 @@
 {
-  "seq": 65,
-  "build": "aegis grok-all",
-  "notes": "Corpus part 2",
-  "package_file": "nova-update-65.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-65.zip",
-  "sha256": "a4e86b2aa2140001c4c2935fb3a6fba8716e7a60118a3317e183b49cb49c2884",
-  "size": 3217015,
-  "signature": "f42c9e50cd27db47442171f09cdaa7cbaaf253a3d195e442fb56764efb0ebfe8e49a0af7fa18b124f7b26f04793b3058755d3a7aa1837707014c840546ad5f0d"
+  "seq": 66,
+  "build": "aegis lumi-channel",
+  "notes": "Lumi channel multisigner + Ready HUD rework. Manual zip first if below 65.",
+  "package_file": "nova-update-66.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-66.zip",
+  "sha256": "454da928e90eb726330d107aa6d18511a75769b577ee256898e002758c8ddc8d",
+  "size": 2048534,
+  "signature": "659ccf594feb8123853cfc9570e8e76eae6f0dd1599c0e71f8f31f99cca7471365ed81d2d63c32aed4bbbcc496002406cb4ac385b2b2606077e5414853bd4d07"
 }
