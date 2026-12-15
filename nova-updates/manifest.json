@@ -1,10 +1,10 @@
 {
-  "seq": 94,
-  "build": "aegis assets94",
-  "notes": "Update 94: exact visual assets (46 inspected: 21 raster + 25 SVG), original orb/shield/icons/splash desktop+iPhone, splash/home/listening screens, no placeholders. Approve 94 only.",
-  "package_file": "nova-update-94.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-94.zip",
-  "sha256": "76ce0b324cadc1c877011e9b571d108eaea2342617be47954b8c5ae27491905a",
-  "size": 3307245,
-  "signature": "33322a6b83675b02420d94db8261bf35d467b70c6bbc4411d82190751ec6728b2d5b8c38901dfe386dcd17bd37fdecaf1bcc2fd4a6bf0f8477d3ded0cd58830f"
+  "seq": 95,
+  "build": "aegis chatgpt95",
+  "notes": "Update 95: ChatGPT exact screens - neural lockdown, 8 settings cards, browser in NOVA, coding workspace, 6 create tiles, Atlas/Pixel/Cipher/Echo agents, living town. Approve 95 only.",
+  "package_file": "nova-update-95.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-95.zip",
+  "sha256": "fbb4a8c6f6a1cc444bd3c1eead72585687436bcbfbede97f1b557030e5411f6f",
+  "size": 3292694,
+  "signature": "c556c58b341ed982beda0fa83955cc482aa7edcd8a2bd51bdd572da8bf856306b92f1e699f4a71dcceee4d3b6d42fd476ca447e917baa8a093c48f6882bf000c"
 }
