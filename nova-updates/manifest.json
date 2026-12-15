@@ -1,10 +1,10 @@
 {
-  "seq": 92,
-  "build": "aegis layout92",
-  "notes": "Update 92 FIX: twin eyes above the NOVA plate, mouth below it (no overlap PC+phone); single temps readout (bar owns it, corner copy suppressed); left conversation text padded, no clipping. Approve 92 only after 91.",
-  "package_file": "nova-update-92.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-92.zip",
-  "sha256": "698f47536d2a23125c8c65436bd5d2488faf8ea492673101fe0659204e9e042e",
-  "size": 2035222,
-  "signature": "60bb49b8e18ea2a0abd9e87295f4d8a6cf21998340c1635aacd95ce282f2160858ac20cfa86db9748ad5569745e21bccf11447d296c0ae7ae57a292f2d35100c"
+  "seq": 93,
+  "build": "aegis vibe93",
+  "notes": "Update 93: ChatGPT Living HUD blueprint exactly (desktop+iPhone, blueprint tokens/labels, no invented HUD), Atlas/Pixel/Cipher/Echo, vibecode, training plan/telemetry/early-stop, duplicate audit, Model Lab (own weights only), exam-leakage cleanup, LIVE agent research feed PC+phone+World. Approve 93 only.",
+  "package_file": "nova-update-93.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-93.zip",
+  "sha256": "f3004690bbacbf5a9d0e67437c792ccb379bbbbd9d8e0bf58319d0d64d7685a4",
+  "size": 4458596,
+  "signature": "1d8954276019d409effcff9869efaa1bfb72f36c48f365e96e6737bc9db4001c1d6314380f90eb1215546c471ea1eec55ce74deec1f704cc294cb47161ffb308"
 }
