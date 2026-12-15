@@ -1,10 +1,10 @@
 {
-  "seq": 86,
-  "build": "aegis alive",
-  "notes": "Approve 86 only. Lockdown stays + silence, chunk spam fixed, Growth/world/agents/skills/metrics truth, report PDF, engines, game inputs watch-safe. Includes 85. Phone via OTA bundle.",
-  "package_file": "nova-update-86.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-86.zip",
-  "sha256": "743481b4e6607f69535084ed66f7b7c946e9c5a719acb5d29874b29da63913a7",
-  "size": 3705137,
-  "signature": "13c6ab027d956144402fa5dc1d2c50258c507d584dd69fe2736c5ea3cb7a0aa9ca5d58a879e4328d2ac65315351bf2a72204dbbc63a967f291ee2428b951910f"
+  "seq": 87,
+  "build": "aegis poweroff-truth",
+  "notes": "Held: publish only after user tap. Final 87: power-off truth, away-approve opt-in, mic, agent consent, truth/lag/routing, training plan+queue, soul/memory/research, voice perf, camera87, extras87 + topic ideas hooked; brain vault87 (local markdown notes/graph engine, privacy-guarded, UI staged 88); X minimizes to the taskbar and never quits, taskbar Close/Quit quits fully, training lockdown blocks quit (Emergency Stop only); HUD rework; coding workspace/work feed/world/animation/corpus engines staged for 88 (delta size limit); manual zip has them; update progress with verified rollback; face88 staged (UI preview direction approved, not wired). Install 86 first; this is the delta after 86. Manual zip lands 87 directly.",
+  "package_file": "nova-update-87.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-87.zip",
+  "sha256": "7fbebd18b20d060d8b3c0d6f6dd116e4d32ab7c391406889017acd784e812547",
+  "size": 4066838,
+  "signature": "3dccca9403571769738728025c7b006e0954cc4348d82a62cec36704be924ebff51a58341e82856d422437aa7448bf2f3463dab37b1a4b580efdf96bf2856c0e"
 }
