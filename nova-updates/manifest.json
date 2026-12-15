@@ -1,10 +1,10 @@
 {
-  "seq": 89,
-  "build": "aegis phone-face",
-  "notes": "Update 89 VISIBLE MOBILE: new phone home - UPDATE 89 banner, aegis shield rings, big state pill, Create grid, new tab bar. Approve 89 only after 88.",
-  "package_file": "nova-update-89.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-89.zip",
-  "sha256": "daee74f7fe557a5da5b5ec902a04967ccc1e0cf201986dad322e5b57b9e2a346",
-  "size": 808800,
-  "signature": "c7770720ce5b9e8f87c7cdb6b25cc0f3c2924cd1f4daa8ff6d1cf0657f6a21031bbe0ee0f3dc8d7ecc8ada55ad17f04fd50dd0eece6a1f302da7356525c4260f"
+  "seq": 90,
+  "build": "aegis interface90",
+  "notes": "Update 90 VISIBLE: new PC command-bar interface + recolored World districts/signs/agent halos PC+phone; cpu/gpu/ram check routes to real temps never creation; fast ack/first-sentence voice. Approve 90 only after 89.",
+  "package_file": "nova-update-90.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-90.zip",
+  "sha256": "9c008395d879c07962b7f3e6ef740bc17f8a767397bb8a254037efacaece656f",
+  "size": 3161182,
+  "signature": "8651bc9fa41b94af75c6346963bfabf7abca9420a28f5efdd75c9df94195805210c10dc156bfe00c7cb10b247bd06dd0ce1626fe58a66881fdfac93910c1110d"
 }
