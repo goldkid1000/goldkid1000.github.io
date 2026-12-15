@@ -1,10 +1,10 @@
 {
-  "seq": 96,
-  "build": "aegis chatgpt96",
-  "notes": "Update 96: audit vs ChatGPT images - invented UI removed, exact ChatGPT only. Approve 96 only.",
-  "package_file": "nova-update-96.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-96.zip",
-  "sha256": "c02c16f4bbdc8bc5326b7265482b8d0c2e9d95918a3b060e8a3b4da74b73e61a",
-  "size": 3292554,
-  "signature": "96001f75c6f022115783f801a3b45000c7087b16e94c4252721f08394f46156ecf2ae658206242107c02a19acd7b5e9f263158c66114b26e14fa4b8bb72af406"
+  "seq": 97,
+  "build": "aegis chatgpt-signer97",
+  "notes": "Update 97: ChatGPT can now send Nova updates like Lumi and receives the same scrubbed reports - signer shown, your tap always needed, ChatGPT cannot touch trust code, Muse can never be blocked, no private chat/secrets in reports. Approve 97 only.",
+  "package_file": "nova-update-97.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-97.zip",
+  "sha256": "280427ef88dd5148fa819df05cd41c61616dcb0f7b7596d60e4086a4f9a8358a",
+  "size": 1128600,
+  "signature": "320823473f3d27ae02b1c9f2af619aa391d0596d8a7fe5c6fcff56c5727d3e7e37e26c4f7f04e0b4173d9b828e7783987b61c8459f7362ce536927b954046201"
 }
