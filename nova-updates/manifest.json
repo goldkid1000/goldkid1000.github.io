@@ -1,10 +1,10 @@
 {
-  "seq": 87,
-  "build": "aegis poweroff-truth",
-  "notes": "Held: publish only after user tap. Final 87: power-off truth, away-approve opt-in, mic, agent consent, truth/lag/routing, training plan+queue, soul/memory/research, voice perf, camera87, extras87 + topic ideas hooked; brain vault87 (local markdown notes/graph engine, privacy-guarded, UI staged 88); X minimizes to the taskbar and never quits, taskbar Close/Quit quits fully, training lockdown blocks quit (Emergency Stop only); HUD rework; coding workspace/work feed/world/animation/corpus engines staged for 88 (delta size limit); manual zip has them; update progress with verified rollback; face88 staged (UI preview direction approved, not wired). Install 86 first; this is the delta after 86. Manual zip lands 87 directly.",
-  "package_file": "nova-update-87.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-87.zip",
-  "sha256": "7fbebd18b20d060d8b3c0d6f6dd116e4d32ab7c391406889017acd784e812547",
-  "size": 4066838,
-  "signature": "3dccca9403571769738728025c7b006e0954cc4348d82a62cec36704be924ebff51a58341e82856d422437aa7448bf2f3463dab37b1a4b580efdf96bf2856c0e"
+  "seq": 88,
+  "build": "aegis wake-face",
+  "notes": "Update 88 VISIBLE: new aegis shield-ring face + big state pill + UPDATE 88 banner on PC startup, wake phrase repair (repair wake/wake test, honest Wake pill), phone whats-new 88. Approve 88 only after 87.",
+  "package_file": "nova-update-88.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-88.zip",
+  "sha256": "325b62fccad66a51968ff8ff0b8ff81433a86fbe9fb431d741e5b63dfbaa13e7",
+  "size": 3367771,
+  "signature": "abab4f6f4755342af0159d483f2b2abb6481cb03be933c5023a5be2bd8f013c6bc9989b861c7d4123faec8ef9e352a09c54ae33666e4269100e449b1d1ce9708"
 }
