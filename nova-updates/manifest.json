@@ -1,10 +1,10 @@
 {
-  "seq": 95,
-  "build": "aegis chatgpt95",
-  "notes": "Update 95: ChatGPT exact screens - neural lockdown, 8 settings cards, browser in NOVA, coding workspace, 6 create tiles, Atlas/Pixel/Cipher/Echo agents, living town. Approve 95 only.",
-  "package_file": "nova-update-95.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-95.zip",
-  "sha256": "fbb4a8c6f6a1cc444bd3c1eead72585687436bcbfbede97f1b557030e5411f6f",
-  "size": 3292694,
-  "signature": "c556c58b341ed982beda0fa83955cc482aa7edcd8a2bd51bdd572da8bf856306b92f1e699f4a71dcceee4d3b6d42fd476ca447e917baa8a093c48f6882bf000c"
+  "seq": 96,
+  "build": "aegis chatgpt96",
+  "notes": "Update 96: audit vs ChatGPT images - invented UI removed, exact ChatGPT only. Approve 96 only.",
+  "package_file": "nova-update-96.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-96.zip",
+  "sha256": "c02c16f4bbdc8bc5326b7265482b8d0c2e9d95918a3b060e8a3b4da74b73e61a",
+  "size": 3292554,
+  "signature": "96001f75c6f022115783f801a3b45000c7087b16e94c4252721f08394f46156ecf2ae658206242107c02a19acd7b5e9f263158c66114b26e14fa4b8bb72af406"
 }
