@@ -1,10 +1,10 @@
 {
-  "seq": 77,
-  "build": "aegis short-voice",
-  "notes": "Short voice updates, lockdown agents, crash-fix.",
-  "package_file": "nova-update-77.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-77.zip",
-  "sha256": "c63b74a9c68582afaa7963bd99ca79689d42c74599fa8759e67c07b98a44afbc",
-  "size": 3881640,
-  "signature": "ce33fcb990c60d4e27483b164c36a9f8b35449400dbc7a564525b109866a178ff88062079fe6dfb34d9268905a63874612b59f8cde014472c93ac2a7119e3704"
+  "seq": 78,
+  "build": "aegis auto-guard",
+  "notes": "Auto-guard: hog apps auto-close during training, no approval. System/document/Nova never closed.",
+  "package_file": "nova-update-78.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-78.zip",
+  "sha256": "59a2f55f59f23ea7ae2e4385cf058f6aa21d6fb8db3e6fe03b0bfab15f4721b1",
+  "size": 3284502,
+  "signature": "8262bedae7f6ec5cde088f1871eb886606e9b1eb0c8874ca996540cf57aabe3eb7b0ac6e200ab59c8dd05fdb8ab8edfa5425d1b79907bb32cef1c371fc81ab0b"
 }
