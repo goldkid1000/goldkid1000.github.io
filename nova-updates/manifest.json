@@ -1,10 +1,10 @@
 {
-  "seq": 85,
-  "build": "aegis gpu-truth",
-  "notes": "Held during training - approve 85 only after training, benchmark, report and power-off. GPU use vs temp truth, agents resume, vocab/speaking/style/animation tests, PC audit, next training plan. Includes 78-84.",
-  "package_file": "nova-update-85.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-85.zip",
-  "sha256": "25b581ad131960dc35c6c6d6500c1646a79e20ba524bf7eaf1df179200763b95",
-  "size": 3689091,
-  "signature": "c1dfde8045479603dca457ff043ff5f73f2a56a63a53c1b819a607e174206b939884c0f763e15e692f419258288fabcdfaeb56bc3b50e3030a836b939309c50f"
+  "seq": 86,
+  "build": "aegis alive",
+  "notes": "Approve 86 only. Lockdown stays + silence, chunk spam fixed, Growth/world/agents/skills/metrics truth, report PDF, engines, game inputs watch-safe. Includes 85. Phone via OTA bundle.",
+  "package_file": "nova-update-86.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-86.zip",
+  "sha256": "743481b4e6607f69535084ed66f7b7c946e9c5a719acb5d29874b29da63913a7",
+  "size": 3705137,
+  "signature": "13c6ab027d956144402fa5dc1d2c50258c507d584dd69fe2736c5ea3cb7a0aa9ca5d58a879e4328d2ac65315351bf2a72204dbbc63a967f291ee2428b951910f"
 }
