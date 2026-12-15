@@ -1,10 +1,10 @@
 {
-  "seq": 75,
-  "build": "aegis crash-fix",
-  "notes": "Training crash 0/100 fixed, junk quarantined, live agents in world with proof, agent routing, world/lockdown truth.",
-  "package_file": "nova-update-75.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-75.zip",
-  "sha256": "8dcf2bccfb7075a3ae3c5974d29ec9344fc9c92c80bca8915eedd1fa0544ab42",
-  "size": 3822105,
-  "signature": "74f638424314ec34ec741607c5992d5a83cf54509addc49ed84ff403cb4e558c756e579bae66d2ec74a59fdf0a684d0522a6ab245184c0b65378dfec4b15320d"
+  "seq": 76,
+  "build": "aegis lockdown-agents",
+  "notes": "4 agents research during lockdown, crash-fix, live world agents with proof.",
+  "package_file": "nova-update-76.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-76.zip",
+  "sha256": "cd543c77c4220a1776c8471afcda31f8ccebf1bbf52034ffb70f8a51bdbf8d6f",
+  "size": 3822361,
+  "signature": "e192ac0ebf83ac7d40eb42ac8cf5da690dcdb21fb8c11f48244d37c9a50569ef99aecc9b6827ea0b87c5c1d5a541758d16d3cf47ce6eef49f17a370bc8442906"
 }
