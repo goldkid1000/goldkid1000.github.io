@@ -1,10 +1,10 @@
 {
-  "seq": 72,
-  "build": "aegis graph-truth",
-  "notes": "Graphs: no duplicate not measured, single point dot, improved/decreased before-after per area, agents real learned history. Includes seq70-71 sync/truth/timeline/animation/quiet hours/crash report/power choice.",
-  "package_file": "nova-update-72.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-72.zip",
-  "sha256": "725764febdb25a49d68e18c0eb19689193545a2c0dde4a60fe1915412e9578d5",
-  "size": 3415830,
-  "signature": "56ef7452548063133a184ba439cf8b557ef289ca10d43fd9781fb29a1bd3312e7e0c748af9412c647da2352b14c62e303cd1b41b89e04e1c5ef98a0ccfea090f"
+  "seq": 73,
+  "build": "aegis training-audit",
+  "notes": "Grok training audit: labels/masking verified, exam/code contamination clean + data-check guard. Includes seq70-72.",
+  "package_file": "nova-update-73.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-73.zip",
+  "sha256": "e0d477838c451d045c929f76c862101af36026a54c95bc3d243dcb2a1f6d6f03",
+  "size": 3627308,
+  "signature": "b308560ac6e5c13421635f1b82219561952dad6146ceabcc27c87b5a2fb09ff4f80c047aa51f636a556496d63464b396e4cd067e5f5129394b8142a5632fe602"
 }
