@@ -1,10 +1,10 @@
 {
-  "seq": 67,
-  "build": "aegis reply-fix",
-  "notes": "Commands always reply; send report now acks + background; training loading heartbeat + stuck warning + stop saves steps; research guard (stage names never researched/saved, retail not evidence); pair-once phone stays connected.",
-  "package_file": "nova-update-67.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-67.zip",
-  "sha256": "8803fc0fea3e5a5355a22a9bed5cb70f0b7e5f83d12a5b33de994f71d141ebdd",
-  "size": 2455740,
-  "signature": "5406418de136fe84a748e769a5da2b0b1734d87ba1fb4282ae6cb5705906485ee350a274d813eb468709ecc27ab9e491aa24f0be27024df5349c5202844c4a0a"
+  "seq": 68,
+  "build": "aegis agents-learn",
+  "notes": "Agents learn with sources + world/graphs real data; commands reply; stop/cancel.",
+  "package_file": "nova-update-68.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-68.zip",
+  "sha256": "233815f45a928d6411592fed9e16efd66d59833b8a0975d74ae0f68a33a9f7dd",
+  "size": 2163479,
+  "signature": "1aef23061332dc2eff131ca26ebb2bf856d1bddc752d5adc6da85aa4814672aa5989b204f0c7b4491b4d3a3c8f5349974c3b9df43ea8c6ff39cb0e7ac43cfb0c"
 }
