@@ -1,10 +1,10 @@
 {
-  "seq": 93,
-  "build": "aegis vibe93",
-  "notes": "Update 93: ChatGPT Living HUD blueprint exactly (desktop+iPhone, blueprint tokens/labels, no invented HUD), Atlas/Pixel/Cipher/Echo, vibecode, training plan/telemetry/early-stop, duplicate audit, Model Lab (own weights only), exam-leakage cleanup, LIVE agent research feed PC+phone+World. Approve 93 only.",
-  "package_file": "nova-update-93.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-93.zip",
-  "sha256": "f3004690bbacbf5a9d0e67437c792ccb379bbbbd9d8e0bf58319d0d64d7685a4",
-  "size": 4458596,
-  "signature": "1d8954276019d409effcff9869efaa1bfb72f36c48f365e96e6737bc9db4001c1d6314380f90eb1215546c471ea1eec55ce74deec1f704cc294cb47161ffb308"
+  "seq": 94,
+  "build": "aegis assets94",
+  "notes": "Update 94: exact visual assets (46 inspected: 21 raster + 25 SVG), original orb/shield/icons/splash desktop+iPhone, splash/home/listening screens, no placeholders. Approve 94 only.",
+  "package_file": "nova-update-94.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-94.zip",
+  "sha256": "76ce0b324cadc1c877011e9b571d108eaea2342617be47954b8c5ae27491905a",
+  "size": 3307245,
+  "signature": "33322a6b83675b02420d94db8261bf35d467b70c6bbc4411d82190751ec6728b2d5b8c38901dfe386dcd17bd37fdecaf1bcc2fd4a6bf0f8477d3ded0cd58830f"
 }
