@@ -1,10 +1,10 @@
 {
-  "seq": 90,
-  "build": "aegis interface90",
-  "notes": "Update 90 VISIBLE: new PC command-bar interface + recolored World districts/signs/agent halos PC+phone; cpu/gpu/ram check routes to real temps never creation; fast ack/first-sentence voice. Approve 90 only after 89.",
-  "package_file": "nova-update-90.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-90.zip",
-  "sha256": "9c008395d879c07962b7f3e6ef740bc17f8a767397bb8a254037efacaece656f",
-  "size": 3161182,
-  "signature": "8651bc9fa41b94af75c6346963bfabf7abca9420a28f5efdd75c9df94195805210c10dc156bfe00c7cb10b247bd06dd0ce1626fe58a66881fdfac93910c1110d"
+  "seq": 91,
+  "build": "aegis face91",
+  "notes": "Update 91 VISIBLE: new twin-eye face + indigo command bar PC, twin-eye face phone; Settings redesigned PC+phone (grouped, big switches, duplicate/dead rows removed, data kept); Training settings (focus, exam gate, checkpoint/rollback, Kaggle import, power choice, auto-guard, report) wired PC+phone; identical messages deduped, update prompt once. Approve 91 only after 90.",
+  "package_file": "nova-update-91.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-91.zip",
+  "sha256": "1e9e7f49b06d0231f508323ab7ed528057d472c0405ef41c5a68fbc1fefde51f",
+  "size": 3369494,
+  "signature": "0035094fa055dc193b1b8626b6fa004fc2cec57ee94a3b1d0a1055e4bc09b64cbd2d1533cdfb6aee41a3b7ee3a74ee1c92501f30d8e4dc334036c06a44509500"
 }
