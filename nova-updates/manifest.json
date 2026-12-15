@@ -1,10 +1,10 @@
 {
-  "seq": 84,
-  "build": "aegis lockdown-truth",
-  "notes": "Held during training. Lockdown percent/agents/label truth + stale lock + phone version. Includes 78-83.",
-  "package_file": "nova-update-84.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-84.zip",
-  "sha256": "4c02450e96345e5c56fb6030377597f935027801926770328b0bbfc76116ae60",
-  "size": 3492118,
-  "signature": "9244606c6b1686ab25e450932f6b5284ea85d12195df98c4370a6cbae2b1814d9ece48f429c9703e828a67d25cae4f09b09ef69f51c31b33a4aa224709dd2306"
+  "seq": 85,
+  "build": "aegis gpu-truth",
+  "notes": "Held during training - approve 85 only after training, benchmark, report and power-off. GPU use vs temp truth, agents resume, vocab/speaking/style/animation tests, PC audit, next training plan. Includes 78-84.",
+  "package_file": "nova-update-85.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-85.zip",
+  "sha256": "25b581ad131960dc35c6c6d6500c1646a79e20ba524bf7eaf1df179200763b95",
+  "size": 3689091,
+  "signature": "c1dfde8045479603dca457ff043ff5f73f2a56a63a53c1b819a607e174206b939884c0f763e15e692f419258288fabcdfaeb56bc3b50e3030a836b939309c50f"
 }
