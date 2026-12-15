@@ -1,10 +1,10 @@
 {
-  "seq": 70,
-  "build": "aegis sync-fix",
-  "notes": "Training asks stay on (default) or power off after clean finish, PC+phone. Crash/error auto-report to Muse, scrubbed, deduped. Lockdown/world/growth sync real data, truth labels, animated graphs, quiet hours fixed.",
-  "package_file": "nova-update-70.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-70.zip",
-  "sha256": "34ddbca6d8ff9d6c11709220e1dd0d5f753c53f30e1f11101da1dd89e8adc344",
-  "size": 3349945,
-  "signature": "3df4482fcf7da3d960d6c695d479773a9116c382eed87921af78f30daca1a40ee21da68d5177c1e8c207ffec398c6435c8248a480d78e8335b55d83bf9968b07"
+  "seq": 71,
+  "build": "aegis timeline-truth",
+  "notes": "Growth timeline real rows on phone, corrupt/future values dropped. Includes seq70 sync, truth labels, animated graphs, quiet hours, crash auto-report, power choice.",
+  "package_file": "nova-update-71.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-71.zip",
+  "sha256": "4a485eedccfdec0c4bdaa510259da135fbc8af8ce4529dd51de0a510b7e5e4db",
+  "size": 3350294,
+  "signature": "4311b74eec55ec9e0998c071cdc61e2662ff708b88016f661f4803c036d89577a619eba0eb36827b1e65a5f46092d8ee006e57c476361158cc77e3c50f377c0c"
 }
