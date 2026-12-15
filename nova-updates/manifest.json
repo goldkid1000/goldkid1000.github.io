@@ -1,10 +1,10 @@
 {
-  "seq": 91,
-  "build": "aegis face91",
-  "notes": "Update 91 VISIBLE: new twin-eye face + indigo command bar PC, twin-eye face phone; Settings redesigned PC+phone (grouped, big switches, duplicate/dead rows removed, data kept); Training settings (focus, exam gate, checkpoint/rollback, Kaggle import, power choice, auto-guard, report) wired PC+phone; identical messages deduped, update prompt once. Approve 91 only after 90.",
-  "package_file": "nova-update-91.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-91.zip",
-  "sha256": "1e9e7f49b06d0231f508323ab7ed528057d472c0405ef41c5a68fbc1fefde51f",
-  "size": 3369494,
-  "signature": "0035094fa055dc193b1b8626b6fa004fc2cec57ee94a3b1d0a1055e4bc09b64cbd2d1533cdfb6aee41a3b7ee3a74ee1c92501f30d8e4dc334036c06a44509500"
+  "seq": 92,
+  "build": "aegis layout92",
+  "notes": "Update 92 FIX: twin eyes above the NOVA plate, mouth below it (no overlap PC+phone); single temps readout (bar owns it, corner copy suppressed); left conversation text padded, no clipping. Approve 92 only after 91.",
+  "package_file": "nova-update-92.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-92.zip",
+  "sha256": "698f47536d2a23125c8c65436bd5d2488faf8ea492673101fe0659204e9e042e",
+  "size": 2035222,
+  "signature": "60bb49b8e18ea2a0abd9e87295f4d8a6cf21998340c1635aacd95ce282f2160858ac20cfa86db9748ad5569745e21bccf11447d296c0ae7ae57a292f2d35100c"
 }
