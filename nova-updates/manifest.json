@@ -1,10 +1,10 @@
 {
-  "seq": 73,
-  "build": "aegis training-audit",
-  "notes": "Grok training audit: labels/masking verified, exam/code contamination clean + data-check guard. Includes seq70-72.",
-  "package_file": "nova-update-73.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-73.zip",
-  "sha256": "e0d477838c451d045c929f76c862101af36026a54c95bc3d243dcb2a1f6d6f03",
-  "size": 3627308,
-  "signature": "b308560ac6e5c13421635f1b82219561952dad6146ceabcc27c87b5a2fb09ff4f80c047aa51f636a556496d63464b396e4cd067e5f5129394b8142a5632fe602"
+  "seq": 74,
+  "build": "aegis world-truth",
+  "notes": "World/lockdown truth: real district counts, learned/agents, PC+phone version, OTA check, lockdown history/weakest/layout.",
+  "package_file": "nova-update-74.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-74.zip",
+  "sha256": "43f5c0e5d625eada1a7d320f191527bf6b8c09bfcd8552c404b91ff830eadbe9",
+  "size": 2187707,
+  "signature": "ba380e294c34f9ae1a0825cb83a69d4752db1273cc97eb895a7fa109b72d99dee6262691764d43f58f466cc428fef5f990b46f1840fc107ad0a136dd044cf601"
 }
