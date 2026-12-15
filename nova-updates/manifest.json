@@ -1,10 +1,10 @@
 {
-  "seq": 71,
-  "build": "aegis timeline-truth",
-  "notes": "Growth timeline real rows on phone, corrupt/future values dropped. Includes seq70 sync, truth labels, animated graphs, quiet hours, crash auto-report, power choice.",
-  "package_file": "nova-update-71.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-71.zip",
-  "sha256": "4a485eedccfdec0c4bdaa510259da135fbc8af8ce4529dd51de0a510b7e5e4db",
-  "size": 3350294,
-  "signature": "4311b74eec55ec9e0998c071cdc61e2662ff708b88016f661f4803c036d89577a619eba0eb36827b1e65a5f46092d8ee006e57c476361158cc77e3c50f377c0c"
+  "seq": 72,
+  "build": "aegis graph-truth",
+  "notes": "Graphs: no duplicate not measured, single point dot, improved/decreased before-after per area, agents real learned history. Includes seq70-71 sync/truth/timeline/animation/quiet hours/crash report/power choice.",
+  "package_file": "nova-update-72.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-72.zip",
+  "sha256": "725764febdb25a49d68e18c0eb19689193545a2c0dde4a60fe1915412e9578d5",
+  "size": 3415830,
+  "signature": "56ef7452548063133a184ba439cf8b557ef289ca10d43fd9781fb29a1bd3312e7e0c748af9412c647da2352b14c62e303cd1b41b89e04e1c5ef98a0ccfea090f"
 }
