@@ -1,10 +1,10 @@
 {
-  "seq": 66,
-  "build": "aegis lumi-channel",
-  "notes": "Lumi channel multisigner + Ready HUD rework. Manual zip first if below 65.",
-  "package_file": "nova-update-66.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-66.zip",
-  "sha256": "454da928e90eb726330d107aa6d18511a75769b577ee256898e002758c8ddc8d",
-  "size": 2048534,
-  "signature": "659ccf594feb8123853cfc9570e8e76eae6f0dd1599c0e71f8f31f99cca7471365ed81d2d63c32aed4bbbcc496002406cb4ac385b2b2606077e5414853bd4d07"
+  "seq": 67,
+  "build": "aegis reply-fix",
+  "notes": "Commands always reply; send report now acks + background; training loading heartbeat + stuck warning + stop saves steps; research guard (stage names never researched/saved, retail not evidence); pair-once phone stays connected.",
+  "package_file": "nova-update-67.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-67.zip",
+  "sha256": "8803fc0fea3e5a5355a22a9bed5cb70f0b7e5f83d12a5b33de994f71d141ebdd",
+  "size": 2455740,
+  "signature": "5406418de136fe84a748e769a5da2b0b1734d87ba1fb4282ae6cb5705906485ee350a274d813eb468709ecc27ab9e491aa24f0be27024df5349c5202844c4a0a"
 }
