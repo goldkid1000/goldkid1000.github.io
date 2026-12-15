@@ -1,10 +1,10 @@
 {
-  "seq": 78,
-  "build": "aegis auto-guard",
-  "notes": "Auto-guard: hog apps auto-close during training, no approval. System/document/Nova never closed.",
-  "package_file": "nova-update-78.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-78.zip",
-  "sha256": "59a2f55f59f23ea7ae2e4385cf058f6aa21d6fb8db3e6fe03b0bfab15f4721b1",
-  "size": 3284502,
-  "signature": "8262bedae7f6ec5cde088f1871eb886606e9b1eb0c8874ca996540cf57aabe3eb7b0ac6e200ab59c8dd05fdb8ab8edfa5425d1b79907bb32cef1c371fc81ab0b"
+  "seq": 79,
+  "build": "aegis ota-fix",
+  "notes": "OTA loop fix + auto-guard (78). Progress bar, busy-disable, up-to-date.",
+  "package_file": "nova-update-79.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-79.zip",
+  "sha256": "dc9032fbc1c118270da06cf908398e208f3839feb568f5018dd4d8a0ad675e2c",
+  "size": 3343638,
+  "signature": "076c68f054d6cae44ff7c9bb4820658ebe61e3406f0a32f638cfbdb9129e08b61839dcc21edaa79393212729075f3ad6687dd4b8f2df323642f45c65d82cbe01"
 }
