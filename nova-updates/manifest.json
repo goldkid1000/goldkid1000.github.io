@@ -1,10 +1,10 @@
 {
-  "seq": 82,
-  "build": "aegis vscode-train",
-  "notes": "Train like VS Code + benchmark + graph trust + auto-guard + OTA fix.",
-  "package_file": "nova-update-82.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-82.zip",
-  "sha256": "9f218e4dc68f8911e94d9d948fbaddeca1ab3eaaf40f72123e7d0b54391eb3d7",
-  "size": 3426170,
-  "signature": "98876b28946441e296cc227109c0b69fd6b0b1bad0d0a84e9f24d8b3a93efb6b7bee474b934093885739729104ce02fd44a32011896c0579d1f5112f74e5db08"
+  "seq": 83,
+  "build": "aegis stale-lock",
+  "notes": "Stale training lock auto-clear + phone version truth. Includes 78-82.",
+  "package_file": "nova-update-83.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-83.zip",
+  "sha256": "c38d7e8288cb88f1d2f0ccc8cd0874c6ff0713f6b7d5a0e92a6796c631d8760e",
+  "size": 3475483,
+  "signature": "09ef1ac528a3bdeed09dfa67e90c281ebd66379a5d769c21fea7b058714456d38ee5e5962f73d2e7f18f21538437f5416fba49270a9de9c47a42add4ee9d5b08"
 }
