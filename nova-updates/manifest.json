@@ -1,10 +1,10 @@
 {
-  "seq": 69,
-  "build": "aegis audit-fix",
-  "notes": "Button/command audit: status works, repeated commands reply again, no dead buttons.",
-  "package_file": "nova-update-69.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-69.zip",
-  "sha256": "9cab1ddf50e579ec96f1208341703dd7e4cfcad4a4bc6899573f4384c4593951",
-  "size": 1186838,
-  "signature": "853f1a20f87f87490ac9d0762a581d71f8d32337514fe8174886acb443bf6035bb7ced570698afb6921def5c9b2d18878a70dbb33ebd8525ad84bb997edae101"
+  "seq": 70,
+  "build": "aegis sync-fix",
+  "notes": "Training asks stay on (default) or power off after clean finish, PC+phone. Crash/error auto-report to Muse, scrubbed, deduped. Lockdown/world/growth sync real data, truth labels, animated graphs, quiet hours fixed.",
+  "package_file": "nova-update-70.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-70.zip",
+  "sha256": "34ddbca6d8ff9d6c11709220e1dd0d5f753c53f30e1f11101da1dd89e8adc344",
+  "size": 3349945,
+  "signature": "3df4482fcf7da3d960d6c695d479773a9116c382eed87921af78f30daca1a40ee21da68d5177c1e8c207ffec398c6435c8248a480d78e8335b55d83bf9968b07"
 }
