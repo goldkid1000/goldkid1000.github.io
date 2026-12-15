@@ -1,10 +1,10 @@
 {
-  "seq": 81,
-  "build": "aegis benchmark-first",
-  "notes": "Benchmark before power-off + graph trust + auto-guard + OTA fix.",
-  "package_file": "nova-update-81.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-81.zip",
-  "sha256": "e24de36d5b89e02f8559b0861727f1fe8ff65ef662ccd9ed124dc60ed9871dcb",
-  "size": 3360398,
-  "signature": "b43862b4b389e373c7dc107956e394deb0e1c057e058ec895416e4466b8901b82eee9a8edb79ba828ff324769fea4f0b50968c6077b21ac929fa8519ba2c640e"
+  "seq": 82,
+  "build": "aegis vscode-train",
+  "notes": "Train like VS Code + benchmark + graph trust + auto-guard + OTA fix.",
+  "package_file": "nova-update-82.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-82.zip",
+  "sha256": "9f218e4dc68f8911e94d9d948fbaddeca1ab3eaaf40f72123e7d0b54391eb3d7",
+  "size": 3426170,
+  "signature": "98876b28946441e296cc227109c0b69fd6b0b1bad0d0a84e9f24d8b3a93efb6b7bee474b934093885739729104ce02fd44a32011896c0579d1f5112f74e5db08"
 }
