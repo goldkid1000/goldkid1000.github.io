@@ -1,10 +1,10 @@
 {
-  "seq": 79,
-  "build": "aegis ota-fix",
-  "notes": "OTA loop fix + auto-guard (78). Progress bar, busy-disable, up-to-date.",
-  "package_file": "nova-update-79.zip",
-  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-79.zip",
-  "sha256": "dc9032fbc1c118270da06cf908398e208f3839feb568f5018dd4d8a0ad675e2c",
-  "size": 3343638,
-  "signature": "076c68f054d6cae44ff7c9bb4820658ebe61e3406f0a32f638cfbdb9129e08b61839dcc21edaa79393212729075f3ad6687dd4b8f2df323642f45c65d82cbe01"
+  "seq": 80,
+  "build": "aegis graph-trust",
+  "notes": "Graph trust + growth axes/cache + auto-guard + OTA fix.",
+  "package_file": "nova-update-80.zip",
+  "package_url": "https://goldkid1000.github.io/nova-updates/nova-update-80.zip",
+  "sha256": "fe8d3c2d39b5b6e82383beb925fa9213f60874fb69e4f90638bcab89108f59a3",
+  "size": 3343894,
+  "signature": "00edc3f8649a71f7169892df49c3597b9444f1765b4abab72edc20aaad88021e8b7f8551b903a3c923833d961b1b4a13e76d3ac16047c12b8fa9617d2e341e0c"
 }
