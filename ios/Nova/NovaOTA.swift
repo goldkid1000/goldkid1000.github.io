@@ -20,18 +20,28 @@ import Foundation
 // localStorage, the Keychain token and settings all persist.
 enum NovaOTA {
     // Bump when a new IPA ships with newer bundled www.
-    static let bundledWwwSeq = 44
+    static let bundledWwwSeq = 66
     // Bump only when native Swift changes in a way old shells
     // cannot run new www with. Manifest min_native gates that.
-    static let nativeVersion = 1
+    static let nativeVersion = 2
     static let manifestURL = URL(string:
         "https://goldkid1000.github.io/nova-updates/phone-ota.json")!
     // Muse's update-signing PUBLIC key (same as nova_updates.py).
     static let publicKeyHex =
         "580d7a544e03cb465dfba20f3f546373a41663358aca5456c1548149de6c147e"
+    // Lumi's update-signing PUBLIC key (same as nova_updates.py).
+    static let lumiPublicKeyHex =
+        "d6a3b098a2c0482b71ffd75df780d1c1530a71a59d3f746935610e75bd8afa40"
+    // Every sender the phone trusts, by name. The name of the key
+    // that verifies the payload is the "sent by" label.
+    static let trustedKeys: [(name: String, hex: String)] = [
+        ("Muse", publicKeyHex), ("Lumi", lumiPublicKeyHex),
+    ]
+    // Who signed the payload verifiedPayload last accepted.
+    static var lastSigner = "Muse"
     static let maxBundleBytes = 5 * 1024 * 1024
     static let allowedFiles: Set<String> = [
-        "index.html", "sw.js", "manifest.webmanifest",
+        "index.html", "sw.js", "world3d.js", "manifest.webmanifest",
         "icons/icon-180.png", "icons/icon-192.png",
         "icons/icon-512.png", "icons/splash-750x1334.png",
         "icons/splash-1170x2532.png",
@@ -50,6 +60,7 @@ enum NovaOTA {
         let sha256: String
         let size: Int
         let min_native: Int
+        let signer: String?   // inside the signed bytes
     }
     struct OTABundle: Decodable {
         let seq: Int
@@ -169,10 +180,29 @@ enum NovaOTA {
                 return
             }
             progress(15, "Latest is phone update \(payload.seq)"
-                     + " — downloading…")
+                     + " (sent by \(lastSigner)) — downloading…")
             download(payload, progress: progress,
                      completion: completion)
         }.resume()
+    }
+
+    // Name of the trusted key that verifies these exact bytes.
+    // A payload that names a signer only counts for that key.
+    static func signerName(_ bytes: Data, signature: Data,
+                           claimed: String?) -> String? {
+        for key in trustedKeys {
+            if let claimed = claimed, claimed != key.name {
+                continue
+            }
+            guard let raw = Data(hexString: key.hex),
+                  let pub = try? Curve25519.Signing.PublicKey(
+                    rawRepresentation: raw)
+            else { continue }
+            if pub.isValidSignature(signature, for: bytes) {
+                return key.name
+            }
+        }
+        return nil
     }
 
     static func verifiedPayload(_ data: Data) -> Payload? {
@@ -185,12 +215,11 @@ enum NovaOTA {
               let payloadBytes = Data(
                 base64Encoded: env.payload_b64),
               let sig = Data(hexString: env.signature),
-              let pubBytes = Data(hexString: publicKeyHex),
-              let pub = try? Curve25519.Signing.PublicKey(
-                rawRepresentation: pubBytes),
-              pub.isValidSignature(sig, for: payloadBytes),
               let payload = try? JSONDecoder().decode(
                 Payload.self, from: payloadBytes),
+              let signer = signerName(
+                payloadBytes, signature: sig,
+                claimed: payload.signer),
               payload.seq >= 1,
               payload.bundle_url.hasPrefix(
                 "https://goldkid1000.github.io/nova-updates/"),
@@ -198,6 +227,7 @@ enum NovaOTA {
               payload.size <= maxBundleBytes,
               payload.sha256.count == 64
         else { return nil }
+        lastSigner = signer
         return payload
     }
 
@@ -357,3 +387,5 @@ extension OTADownloadDelegate {
         done(data, error)
     }
 }
+
+# nova update pad xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 00000038

@@ -821,6 +821,7 @@ button.tapped{outline:2px solid #e0a030;outline-offset:1px}
         <span id="lockdownPct" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;color:#ffebe6">0%</span></div>
       <div id="lockdownWeakest" style="margin-top:14px;font-weight:800;color:#ffb4aa"></div>
       <div id="lockdownGraphs" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;text-align:left"></div>
+<div id="lockdownMetrics" class="small" style="margin-top:10px;text-align:left"></div>
       <div style="margin-top:12px;font-size:14px">Chat is paused. Training status and Emergency Stop still work. Nova is back to normal when training finishes, stops, or crashes.</div>
       <button class="btn danger" id="lockdownStop" type="button" style="width:100%;margin-top:18px;padding:17px;background:#a01014;border:2px solid #ff5a4e;color:#fff;font-weight:900;font-size:17px">&#9632; EMERGENCY STOP</button>
       <p class="small" id="lockdownStopState"></p>
@@ -887,6 +888,14 @@ button.tapped{outline:2px solid #e0a030;outline-offset:1px}
         <div class="updversion" id="updVersion"></div></div>
       <div class="acttrail" id="actTrail"></div>
     </div>
+    <div class="row" style="justify-content:flex-start;margin:6px 0 0">
+      <button class="chip" type="button" id="cmdPaletteBtn">/ Commands</button>
+    </div>
+    <div id="cmdPalette" class="glass" role="dialog" aria-label="Command palette" style="display:none;position:fixed;left:12px;right:12px;bottom:calc(var(--nav-h) + 84px + env(safe-area-inset-bottom));z-index:96;border-radius:16px;padding:12px;max-height:52vh;overflow-y:auto">
+      <input type="text" id="cmdPaletteInput" placeholder="Type a command — /status, /train, teach…" aria-label="Filter commands" autocapitalize="off" style="width:100%">
+      <div id="cmdPaletteList" style="margin-top:8px"></div>
+      <p class="small">Tap a command, or use arrow keys + Enter. Esc closes.</p>
+    </div>
     <form id="chat">
       <button type="button" class="iconbtn" id="attach" aria-label="Attach file or photo">+</button>
       <input id="file" type="file" hidden>
@@ -909,8 +918,13 @@ button.tapped{outline:2px solid #e0a030;outline-offset:1px}
       <button class="btn smallbtn" id="worldRefresh" type="button" style="margin-top:12px">Refresh</button>
     </div>
     <div class="statgrid" id="worldStats"></div>
+    <div class="row" role="group" aria-label="World view" style="margin:8px 0">
+      <button class="chip sel" type="button" id="worldViewMap" aria-pressed="true">Map</button>
+      <button class="chip" type="button" id="worldView3d" aria-pressed="false">3D</button>
+    </div>
     <div id="worldWrap">
       <canvas id="worldCanvas"></canvas>
+      <canvas id="world3dCanvas" style="position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:none"></canvas>
       <div class="worldtools">
         <button id="worldZoomOut" type="button" aria-label="Zoom out">&minus;</button>
         <button id="worldZoomIn" type="button" aria-label="Zoom in">+</button>
@@ -935,6 +949,11 @@ button.tapped{outline:2px solid #e0a030;outline-offset:1px}
     <div id="worldEmpty"></div>
     <h3 style="color:var(--accent);letter-spacing:.18em;font-size:13px;margin:16px 2px 10px">DISTRICTS</h3>
     <div id="districtList"></div>
+    <div class="card glass" id="worldSkillsCard">
+      <h3>World skills</h3>
+      <div id="worldSkillsBody" class="small">Loading skills from your PC…</div>
+      <div style="margin-top:10px"><button class="btn smallbtn" id="worldSkillsRefresh" type="button">Refresh skills</button></div>
+    </div>
   </section>
 
   <!-- ======= AGENTS ======= -->
@@ -1150,6 +1169,37 @@ button.tapped{outline:2px solid #e0a030;outline-offset:1px}
     <h2 class="panetitle">More</h2>
     <p class="panesub">Updates, training, notifications, themes and
     settings — all private, all yours.</p>
+    <div class="card glass" id="pcStatsCard">
+      <h3>PC stats</h3>
+      <div id="pcStatsBody" class="small">Loading PC stats…</div>
+      <div id="pcStatsWarnings" class="small" style="margin-top:6px"></div>
+    </div>
+    <div class="card glass" id="inputVizCard">
+      <h3>Game inputs — watch</h3>
+      <p class="small">See the keys / buttons Nova is pressing in a game, live from the PC.</p>
+      <div id="inputVizBody" class="small">Not watching yet.</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn smallbtn" id="inputVizWatch" type="button">Watch inputs</button>
+        <button class="btn smallbtn" id="inputVizStop" type="button" disabled>Stop watching</button>
+      </div>
+    </div>
+    <div class="card glass" id="teachCard">
+      <h3>Teach me</h3>
+      <p class="small">Pick a topic and Nova teaches it in small steps, then quizzes you.</p>
+      <label class="flabel" for="teachTopic">Topic</label>
+      <input type="text" id="teachTopic" placeholder="e.g. fractions, Python loops, sprint starts" autocapitalize="off">
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" id="teachStart" type="button">Teach me</button>
+        <button class="btn" id="teachQuiz" type="button">Quiz me</button>
+        <button class="btn" id="teachProgress" type="button">My progress</button>
+      </div>
+      <div id="teachBody" class="small" style="margin-top:10px">Nothing started yet.</div>
+    </div>
+    <div class="card glass" id="growthTimelineCard">
+      <h3>Growth timeline</h3>
+      <div id="growthTimelineBody" class="small">Loading timeline from your PC…</div>
+      <div style="margin-top:10px"><button class="btn smallbtn" id="growthTimelineRefresh" type="button">Refresh timeline</button></div>
+    </div>
     <div class="card glass" id="otaCard"><h3>Phone app updates</h3>
       <p class="small" id="otaStatus">Checking for phone updates…</p>
       <p class="small">Screen updates arrive over the air — no new
@@ -1163,6 +1213,9 @@ button.tapped{outline:2px solid #e0a030;outline-offset:1px}
       <h3>What&rsquo;s new in Nova</h3>
       <p class="small"><b>Update 53 &middot; connection pill</b> &middot; Dec 14, 2026</p>
       <ul class="small" style="margin:4px 0 8px 18px;padding:0">
+        <li><b>Update 58:</b> Approve popup stays put \u2014 no flicker/recreate on polls.</li>
+        <li><b>Update 57:</b> Connected pill fixed \u2014 green the moment pairing/poll/chat succeeds, Connecting times out after 15s to Not connected + reason.</li>
+        <li><b>Update 56:</b> QR pairing shows every step: QR seen, Connecting to PC (home then Tailscale), Connected or plain failure + retry/manual code.</li>
         <li><b>Update 53:</b> clear Connected/Home/Away pill up top, shorter notification wording, every button answers, Scan QR fallback.</li>
         <li><b>Update 52:</b> reports sent to you on Telegram too (summary + file); bot 'report' sends latest.</li>
         <li><b>Update 51:</b> Telegram pairing + phone update check fixed.</li>
@@ -1215,6 +1268,7 @@ button.tapped{outline:2px solid #e0a030;outline-offset:1px}
       <canvas id="growthLoss" width="640" height="220" style="width:100%;margin-top:10px;border-radius:10px;background:rgba(255,255,255,.05)" aria-label="Loss chart"></canvas>
       <canvas id="growthSkills" width="640" height="220" style="width:100%;margin-top:10px;border-radius:10px;background:rgba(255,255,255,.05)" aria-label="Skill scores chart"></canvas>
       <canvas id="growthSteps" width="640" height="180" style="width:100%;margin-top:10px;border-radius:10px;background:rgba(255,255,255,.05)" aria-label="Steps chart"></canvas>
+      <div id="growthMetrics" class="small" style="margin-top:10px"></div>
       <div style="margin-top:10px"><button class="btn smallbtn" id="growthRefresh" type="button">Refresh growth</button></div>
     </div>
     <h3 style="color:var(--accent);letter-spacing:.18em;font-size:13px;margin:16px 2px 10px">MESSAGES FROM NOVA</h3>
@@ -1382,6 +1436,7 @@ var store={get:function(k){if(k==='token'&&window.NovaNative)return storeMem.tok
     }catch(e){return false;}},
   persistent:function(k){if(k==='token'&&window.NovaNative)return !!storeMem.token;
     try{return localStorage.getItem('nova_'+k)===(storeMem[k]||'');}catch(e){return false;}}};
+window.NovaStore=store;
 var params=new URLSearchParams(location.search);
 var pairFromLink=(params.get('pair')||'').replace(/\D/g,'');
 var altsFromLink=params.getAll('alt');
@@ -1443,6 +1498,16 @@ var appDataCachedAt=0;
 function toast(t){var el=$('toast');el.textContent=t;el.style.display='block';
   clearTimeout(toast._t);toast._t=setTimeout(function(){
     el.style.display='none';},2200);}
+/* seq63 scope fix: later IIFE scripts (approvals, seq35/41/53)
+   live OUTSIDE this closure, so bare store/base/headers/toast
+   there threw ReferenceError and killed approvals + everything
+   after them in the same script block. Export them (and the
+   other helpers those scripts use) on window; the later scripts
+   also take local aliases with safe fallbacks, so one broken
+   layer can no longer take the rest of startup down with it. */
+window.store=store;window.base=base;window.headers=headers;
+window.toast=toast;window.toastFn=toast;window.NovaStore=store;
+window.__novaFetchTimeout=fetchTimeout;
 function esc(s){return String(s==null?'':s);}
 
 /* ---------- settings (phone-side) ---------- */
@@ -1877,7 +1942,26 @@ var orbTilt={x:0,y:0,tx:0,ty:0};
 })();
 
 /* ---------- messages + gestures ---------- */
+var _lastMsg=null; /* seq63 anti-repeat */
 function add(who,text,cls,img,queued,stream){
+  /* Same message again within 3 minutes: collapse into the
+     first bubble with a xN badge instead of stacking copies. */
+  var _key=cls+'|'+who+'|'+String(text);
+  if(!img&&!queued&&_lastMsg&&_lastMsg.key===_key&&
+     _lastMsg.el.isConnected&&
+     Date.now()-_lastMsg.at<3*60*1000){
+    _lastMsg.count++;_lastMsg.at=Date.now();
+    var _bd=_lastMsg.el.querySelector('.repeatbadge');
+    if(!_bd){_bd=document.createElement('span');
+      _bd.className='repeatbadge';
+      _bd.style.cssText='margin-left:8px;padding:1px 8px;'+
+        'border-radius:999px;background:rgba(255,150,60,.25);'+
+        'font-size:12px;font-weight:800';
+      _lastMsg.el.appendChild(_bd);}
+    _bd.textContent='\u00d7'+_lastMsg.count;
+    _bd.setAttribute('data-count',_lastMsg.count);
+    log.scrollTop=log.scrollHeight;
+    return _lastMsg.el;}
   var w=document.createElement('div');
   w.className='msg '+cls+(queued?' queued':'');
   w.setAttribute('data-text',text);
@@ -1912,6 +1996,7 @@ function add(who,text,cls,img,queued,stream){
     q.textContent='Queued — sends when the PC is reachable';
     w.appendChild(q);}
   log.appendChild(w);log.scrollTop=log.scrollHeight;
+  if(!img&&!queued)_lastMsg={key:_key,el:w,count:1,at:Date.now()};
   attachGestures(w);return w;}
 function attachGestures(el){
   var x0=0,y0=0,dx=0,longT=null,moved=false;
@@ -1958,15 +2043,20 @@ function saveQueue(){store.set('queue',JSON.stringify(queue));
   p.style.display=queue.length?'':'none';
   p.textContent=queue.length?queue.length+' queued':'';
   p.className='pill warn';}
-var conn={state:'unknown',lastSeen:0,backoff:5000,timer:null,fails:0};
+var conn={state:'unknown',lastSeen:0,backoff:5000,timer:null,fails:0,since:Date.now(),reason:''};
+window.conn=conn; /* seq57: pill script is separate; without this it always saw unknown=Connecting */
 function addrKind(a){
   try{var h=new URL(a).hostname.toLowerCase();
     if(/\.ts\.net$/.test(h))return 'away';
     var m=h.match(/^(\d+)\.(\d+)\./);
     if(m&&+m[1]===100&&+m[2]>=64&&+m[2]<=127)return 'away';
     return 'home';}catch(e){return 'home';}}
-function setConn(s){
-  conn.state=s;var p=$('pillOnline');
+function setConn(s,reason){
+  if(s!==conn.state)conn.since=Date.now();
+  conn.state=s;conn.reason=reason||(s==='connected'?'':conn.reason||'');
+  if(s==='reconnecting'&&Date.now()-conn.since>15000){conn.state='offline';conn.reason=reason||'PC not answering';s='offline';}
+  var p=$('pillOnline');
+  if(window.__pillUpdate)window.__pillUpdate();
   if(s==='connected'){conn.lastSeen=Date.now();conn.backoff=5000;
     conn.fails=0;
     var off=$('pcOffline');if(off)off.style.display='none';
@@ -2052,7 +2142,7 @@ function flushQueue(){
     var el=queuedEls[item.id];
     if(el){var q=el.querySelector('.qtag');
       if(q)q.textContent=queueTagText(item);}
-    setConn(navigator.onLine?'reconnecting':'offline');
+    setConn(navigator.onLine?'reconnecting':'offline',navigator.onLine?'PC not answering':'phone offline');
     /* Self-retry with backoff (5s→60s cap) instead of relying
        only on the status poll; the message is never dropped. */
     var wait=Math.min(60000,5000*Math.pow(2,
@@ -2068,8 +2158,7 @@ function sendChat(text,fromVoice){
   setState('thinking');$('send').disabled=true;
   return chatRequest(text).then(function(d){
       setConn('connected');handleReply(d);})
-    .catch(function(){setConn(navigator.onLine?
-        'reconnecting':'offline');queueMessage(text,el,true);})
+    .catch(function(){setConn(navigator.onLine?'reconnecting':'offline',navigator.onLine?'PC not answering':'phone offline');queueMessage(text,el,true);})
     .then(function(){$('send').disabled=false;
       if(state==='thinking')setState('idle');});}
 function queueMessage(text,el,alreadyShown){
@@ -2310,7 +2399,7 @@ $('stageSend').addEventListener('click',function(){
   xhr.onerror=function(){
     actEnd();
     $('stageSend').disabled=false;$('stageRemove').disabled=false;
-    setConn(navigator.onLine?'reconnecting':'offline');
+    setConn(navigator.onLine?'reconnecting':'offline',navigator.onLine?'PC not answering':'phone offline');
     $('stageState').textContent=
       'PC unreachable — file kept here, tap Send when back.';
     add('Nova','Upload failed — is the PC reachable? '+
@@ -2336,7 +2425,7 @@ function refreshStatus(){
         try the backup addresses from pairing; whichever
         answers becomes the main address. */
      tryAltAddr();
-     setConn(navigator.onLine?'reconnecting':'offline');
+     setConn(navigator.onLine?'reconnecting':'offline',navigator.onLine?'PC not answering':'phone offline');
      $('pillBrain').textContent='Brain ?';
      $('pillWeb').textContent='Web ?';
      conn.backoff=Math.min(60000,conn.backoff*2);
@@ -2347,8 +2436,8 @@ function tryAltAddr(){
   var alts=storedAlts().filter(function(a){
     return a&&a!==base()&&!mixedContentBlocked(a);})
     .sort(function(a,b){
-      return (addrKind(b)==='away'?1:0)-
-             (addrKind(a)==='away'?1:0);});
+      return (addrKind(a)==='away'?1:0)-
+             (addrKind(b)==='away'?1:0);});
   if(!alts.length)return;
   altTrying=true;
   (function next(i){
@@ -2886,7 +2975,7 @@ function maybePreviewFromReply(reply){
 function newestCreation(){
   return fetch(base()+'/api/creations',{headers:headers()})
    .then(function(r){if(!r.ok)throw 0;return r.json();})
-   .then(function(d){return (d.creations||[])[0]||null;})
+   .then(function(d){return ((d.creations||d.recent||[]))[0]||null;})
    .catch(function(){return null;});}
 $('createGo').addEventListener('click',function(){
   var desc=$('createDesc').value.trim();
@@ -2923,7 +3012,7 @@ $('createGo').addEventListener('click',function(){
       })();
     });
   }).catch(function(){
-    setConn(navigator.onLine?'reconnecting':'offline');
+    setConn(navigator.onLine?'reconnecting':'offline',navigator.onLine?'PC not answering':'phone offline');
     out.textContent='Could not reach your PC — nothing was '+
       'created. Check the connection and try again.';})
    .then(function(){$('createGo').disabled=false;
@@ -3311,8 +3400,8 @@ function pairCandidates(){
      instead of dying on the first address. */
   var alts=(window._pairAlts||[]).concat(storedAlts())
     .sort(function(a,b){
-      return (addrKind(b)==='away'?1:0)-
-             (addrKind(a)==='away'?1:0);});
+      return (addrKind(a)==='away'?1:0)-
+             (addrKind(b)==='away'?1:0);});
   var list=isNovaishAddr(origin)
     ?[origin,typed].concat(alts,[stored])
     :[typed].concat(alts,[stored,origin]);
@@ -3405,6 +3494,13 @@ function preferHttpsAfterPair(cands,current){
      nativePost('novaSecure',{action:'store',token:store.get('token'),addr:https[0]});
      toast('Switched to secure Tailscale HTTPS address');refreshStatus();})
    .catch(function(){});}
+function pairStatus(msg,kind){
+  var out=$('gateResult');if(out)out.textContent=msg;
+  try{toast(msg);}catch(e){}
+  try{setConn(kind==='ok'?'connected':kind==='bad'?'offline':'reconnecting');}catch(e){}
+  var pill=$('connPill');
+  if(pill&&kind!=='ok')pill.textContent='\u25cf '+(kind==='bad'?'Not connected \u00b7 tap to retry':'Connecting to PC\u2026');
+}
 function pairWithCode(code){
   code=String(code||'').replace(/\D/g,'');
   var out=$('gateResult');
@@ -3423,7 +3519,7 @@ function pairWithCode(code){
     if(i>=cands.length){
       $('gatePair').disabled=false;
       $('gatePair').textContent='Try pairing again';
-      out.textContent=(mixed
+      pairStatus('Could not connect. '+(mixed
         ?'Safari blocks an https page from calling the PC http Wi-Fi address. Open the link Nova shows at the PC directly in Safari, or use the Tailscale https address. '
         :'Could not reach Nova at '+(tried.join(' or ')||cands.join(' or '))+'. ')+
         'Check in this order: 1) PC on, Nova running, update Nova on the PC. '+
@@ -3431,13 +3527,13 @@ function pairWithCode(code){
         '3) iPhone on the same Wi-Fi, not guest Wi-Fi. '+
         '4) iPhone Settings > Nova > Local Network ON. '+
         '5) Tailscale address only works with the Tailscale app ON. '+
-        'Never port-forward. Then tap Try pairing again.';
+        'Never port-forward. Then tap Try pairing again, Scan QR again, or type the code manually.','bad'); var gc=$('gateCode');if(gc)gc.focus();
       return;}
     var addr=cands[i];
     if(mixedContentBlocked(addr)){mixed=true;
       tryNext(i+1);return;}
     tried.push(addr);
-    out.textContent='Pairing with '+addr+'…';
+    pairStatus('Connecting to PC ('+(addrKind(addr)==='away'?'Tailscale/away':'home Wi-Fi')+') '+addr+' \u2014 trying '+(i+1)+' of '+cands.length+'\u2026');
     fetchTimeout(addr+'/api/pair',{method:'POST',
       headers:{'Content-Type':'application/json',
                'X-Nova-Chat':'1'},
@@ -3476,7 +3572,7 @@ function pairWithCode(code){
             'its own sign-in). Or just enter here now:';
           $('gateEnterAfterPair').style.display='block';
           return;}
-        enterApp(addr,signInToken,true);
+        pairStatus('Connected to Nova on your PC ('+(addrKind(addr)==='away'?'Away/Tailscale':'Home')+').','ok');enterApp(addr,signInToken,true);
         preferHttpsAfterPair(cands,addr);
         toast('Paired — this phone remembers Nova');
         return;}
@@ -3487,13 +3583,12 @@ function pairWithCode(code){
         $('gatePair').disabled=false;
         $('gatePair').textContent=x.d.needs_new_code
           ?'Pair this phone':'Try pairing again';
-        out.textContent='Pairing refused: '+x.d.error+'.'+
+        pairStatus('Pairing failed: '+x.d.error+'.'+
           (x.d.attempts_left>0&&!x.d.needs_new_code
             ?' '+x.d.attempts_left+' tries left on '+
              'this code.':'')+
           (x.d.needs_new_code
-            ?' At the PC tell Nova: pair phone, then '+
-             'type the fresh code.':'');
+            ?' Code expired or used up (codes last 10 minutes, once). At the PC tell Nova: pair phone, then scan the fresh QR or type the fresh code.':' Try again or type the code manually.'),'bad');
         return;}
       /* Answered, but not by Nova (hosted shell copy,
          wrong device): try the next address. */
@@ -3513,21 +3608,24 @@ $('gatePair').addEventListener('click',function(){
 function handleScannedPairText(text){
   text=String(text||'').trim();
   var out=$('gateResult');
-  if(!text){out.textContent='QR scan came back empty — try again.';return;}
+  showGate();
+  if(!text){pairStatus('QR scan came back empty \u2014 tap Scan QR again or type the 6-digit code.','bad');return;}
+  pairStatus('QR seen \u2014 reading it\u2026');
   var p=parsePastedLink(text);
   var code=($('gateCode').value||'').replace(/\D/g,'');
   if(p.hadToken&&code.length!==6){
     out.textContent='That QR is an old token link — token links no longer work. At the PC tell Nova: pair phone, then scan the fresh QR.';
     return;}
   if(p.addr&&code.length===6){
-    out.textContent='QR scanned — pairing with '+p.addr+'…';
+    pairStatus('QR seen \u2014 code found. Connecting to PC\u2026');
     pairWithCode(code);return;}
-  if(code.length===6){pairWithCode(code);return;}
-  out.textContent='That QR is not a Nova pairing code. '+
-    'At the PC tell Nova: pair phone, then scan the fresh QR.';}
+  if(code.length===6){pairStatus('QR seen \u2014 code found, no address in QR. Connecting to PC\u2026');pairWithCode(code);return;}
+  pairStatus('QR seen, but it is not a Nova pairing code (no 6-digit code/address). At the PC tell Nova: pair phone, then scan the fresh QR \u2014 codes last 10 minutes. Or type the code manually.','bad');}
 window.addEventListener('nova-qr-scanned',function(e){
   var d=(e&&e.detail)||{};
-  if(d.error){$('gateResult').textContent=d.error;return;}
+  showGate();
+  if(d.error){pairStatus('QR scan failed: '+d.error+' Tap Scan QR to retry, or type the 6-digit code.','bad');return;}
+  pairStatus('QR seen \u2014 reading it\u2026');
   handleScannedPairText(d.text);});
 var scanStream=null,scanTimer=null;
 function stopWebScan(){
@@ -3661,6 +3759,9 @@ function asArray(v){
   if(v&&Array.isArray(v.workers))return v.workers;
   if(v&&Array.isArray(v.items))return v.items;
   if(v&&Array.isArray(v.list))return v.list;
+  if(v&&Array.isArray(v.agents))return v.agents;
+  if(v&&Array.isArray(v.recent))return v.recent;
+  if(v&&Array.isArray(v.creations))return v.creations;
   return [];}
 function renderGaming(){var el=$('gamingState');if(!el)return;var g=((appData||{}).status||{}).gaming||{};el.textContent=g.active?('Playing '+(g.game||'your game')+(g.minutes_left!=null?', '+g.minutes_left+' min left':', until you return')+'. Say I am back or emergency stop.'):g.coach_active?('Coaching '+(g.game||'your game')+' watch-only — no input.'):g.armed?('Armed for '+g.armed_game+(g.armed_minutes?' for '+g.armed_minutes+' minutes':' until you return')+'. Nothing moves until approval.'):'Not armed. Fortnite and Warframe are observe/coach only — Nova never sends them input.';}
 function renderAppVisible(){renderGaming();
@@ -4994,7 +5095,7 @@ function sendCommand(cmd,label){
     setTimeout(function(){refreshApp(true);},1600);
     return d;})
    .catch(function(){
-     setConn(navigator.onLine?'reconnecting':'offline');
+     setConn(navigator.onLine?'reconnecting':'offline',navigator.onLine?'PC not answering':'phone offline');
      add('Nova','Could not reach the PC — that command was not sent.','nova');
      return null;})
    .then(function(v){if(state==='thinking')setState('idle');return v;});}
@@ -5495,6 +5596,19 @@ if('serviceWorker' in navigator&&window.isSecureContext){
              navigator.serviceWorker.controller)
             toast('Nova update ready');});});
     }).catch(function(){});}
+/* seq63: helpers the later scripts + world3d host need. */
+try{window.showTab=showTab;window.showGate=showGate;
+window.refreshStatus=refreshStatus;window.addrKind=addrKind;
+window.notify=notify;window.pinHash=pinHash;
+window.signOutApp=signOutApp;
+window.refreshAppLockState=refreshAppLockState;
+window.sendChat=sendChat;window.refreshApp=refreshApp;
+window.__novaCurrentTab=function(){return currentTab;};
+window.__novaAppData=function(){return appData;};
+window.__novaWorldData=worldData;
+window.__novaSelectWorldNode=selectWorldNode;
+window.__novaReduced=function(){return !!reduced;};
+window.__novaDrawWorld=drawWorld;}catch(e){}
 })();
 /* owner contact: local phone only, never sent to GitHub/chat */
 (function(){var $=function(id){return document.getElementById(id)};
@@ -5557,6 +5671,11 @@ setInterval(function(){check(false);},30*60*1000);
 
 /* ---------- Approvals + one-tap HTTPS (Dec 13, 2026) ---------- */
 (function(){
+  /* seq63 scope fix: local aliases, never bare closure vars */
+  var store=window.store||window.NovaStore||{get:function(){return '';},set:function(){return false;}};
+  var base=window.base||function(){return location.origin||'';};
+  var headers=window.headers||function(){return {'Content-Type':'application/json','X-Nova-Chat':'1'};};
+  var toast=window.toastFn||(typeof window.toast==='function'?window.toast:function(t){var e=document.getElementById('toast');if(e){e.textContent=t;e.style.display='block';setTimeout(function(){e.style.display='none';},2200);}});
   function esc(t){var d=document.createElement('div');
     d.textContent=String(t||'');return d.innerHTML;}
   var lastKey='';
@@ -5657,6 +5776,14 @@ setInterval(function(){check(false);},30*60*1000);
 /* ===== seq35 redesign + watch + notifications/calls ===== */
 (function(){
 function $(id){return document.getElementById(id);}
+/* seq63 scope fix */
+var store=window.store||window.NovaStore||{get:function(){return '';},set:function(){return false;}};
+var base=window.base||function(){return location.origin||'';};
+var headers=window.headers||function(){return {'Content-Type':'application/json','X-Nova-Chat':'1'};};
+var toast=window.toastFn||(typeof window.toast==='function'?window.toast:function(){});
+var showTab=window.showTab||function(){};
+var showGate=window.showGate||function(){};
+var conn=window.conn||{state:'unknown'};
 var native=!!window.NovaNative;
 function haptic(){try{if(navigator.vibrate)navigator.vibrate(12);}catch(e){}}
 /* composer grow / mic-send swap / draft */
@@ -5868,7 +5995,7 @@ function renderCallLog(){
 function refreshChecklist(){
   var el=$('phoneChecklist');if(!el)return;
   var perm=permState(),paired=false,last=null,callRows=[];
-  try{paired=!!localStorage.getItem('nova-token')||!!(window.store&&store.get('token'));}catch(e){}
+  try{paired=!!localStorage.getItem('nova-token')||!!store.get('token');}catch(e){}
   try{last=JSON.parse(localStorage.getItem('nova-last-delivery')||'null');}catch(e){}
   try{callRows=JSON.parse(localStorage.getItem('nova-call-log')||'[]');}catch(e){}
   var ps=$('notifPermState');
@@ -5967,6 +6094,12 @@ addFilters('createPane',['All','Games','Models','Code','Images']);
 /* seq41: no confirm/prompt anywhere; every pictured button answers */
 (function(){
 function $(id){return document.getElementById(id);}
+/* seq63 scope fix */
+var store=window.store||window.NovaStore||{get:function(){return '';},set:function(){return false;}};
+var toast=window.toastFn||(typeof window.toast==='function'?window.toast:function(){});
+var pinHash=window.pinHash||function(){return '';};
+var signOutApp=window.signOutApp||function(){toast('Sign out needs the main app layer — reopen Nova.');};
+var refreshAppLockState=window.refreshAppLockState||function(){};
 document.addEventListener('focusin',function(e){
   if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))
     document.body.classList.add('kb-open');});
@@ -6089,6 +6222,7 @@ var lock=$('lockBtn');if(lock)lock.addEventListener('click',function(){
       var p=JSON.parse(atob(env.payload_b64));
       var cur=window.__novaWwwSeq||'?';
       if(st)st.textContent='You are on phone update '+cur+' · latest is '+p.seq+
+        (p.signer?' (sent by '+p.signer+')':' (sent by Muse)')+
         (p.seq>cur?(window.NovaNative?' — tap Check for update now to download it.':
           ' — this copy cannot update itself: install the newest Nova IPA with Sideloadly, then updates come over the air.')
         :' — up to date.');
@@ -6104,7 +6238,12 @@ var lock=$('lockBtn');if(lock)lock.addEventListener('click',function(){
 /* seq53: connection pill, button feedback, QR fallback, plain notif state */
 (function(){
 function $(id){return document.getElementById(id);}
-function toast53(t){try{toast(t);}catch(e){}}
+/* seq63 scope fix */
+var base=window.base||function(){return location.origin||'';};
+var addrKind=window.addrKind||function(){return 'home';};
+var refreshStatus=window.refreshStatus||function(){};
+var showGate=window.showGate||function(){};
+function toast53(t){try{(window.toastFn||window.toast)(t);}catch(e){}}
 /* every button: instant visible feedback */
 document.addEventListener('click',function(e){
   var b=e.target&&e.target.closest?e.target.closest('button,.btn'):null;
@@ -6119,14 +6258,14 @@ function pillUpdate(){
   if(st==='connected'){
     var kind='Home';try{kind=addrKind(base())==='away'?'Away':'Home';}catch(e){}
     pill.textContent='\u25cf Connected \u00b7 '+kind;pill.className='on';}
-  else if(st==='reconnecting'||st==='unknown'){
+  else if((st==='reconnecting'||st==='unknown')&&Date.now()-(c.since||0)<=15000){
     pill.textContent='\u25cf Connecting\u2026';pill.className='warn';}
   else{
     var when=c.lastSeen?new Date(c.lastSeen).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'never';
-    pill.textContent='\u25cf Not connected \u00b7 last seen '+when+' \u00b7 tap to reconnect';
+    pill.textContent='\u25cf Not connected'+(c.reason?' \u00b7 '+c.reason:'')+' \u00b7 last seen '+when+' \u00b7 tap to reconnect';
     pill.className='off';}
 }
-setInterval(pillUpdate,1000);pillUpdate();
+window.__pillUpdate=pillUpdate;setInterval(pillUpdate,1000);pillUpdate();
 if(pill)pill.addEventListener('click',function(){
   var c=window.conn||{};
   if(c.state==='connected'){toast53('Connected. Testing again\u2026');
@@ -6183,5 +6322,398 @@ if(save)save.addEventListener('click',function(){
 window.__novaConnPill=pillUpdate;
 })();
 </script>
+<script>
+/* ===== seq63 Grok phone layer =====
+   Isolated IIFE with local aliases + per-feature try/catch so a
+   failure here (or in any one card) cannot break startup, the
+   pill, QR pairing, approvals, OTA or chat. Endpoints added by
+   the PC side (/api/teach/*, /api/world/skills,
+   /api/growth/timeline, /api/game/inputs) degrade gracefully
+   with plain words when the PC does not have them yet. */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id);}
+var store=window.store||window.NovaStore||{get:function(){return '';},set:function(){return false;}};
+var base=window.base||function(){return location.origin||'';};
+var headers=window.headers||function(){return {'Content-Type':'application/json','X-Nova-Chat':'1'};};
+var toast=window.toastFn||(typeof window.toast==='function'?window.toast:function(){});
+function esc(t){var d=document.createElement('div');
+  d.textContent=String(t==null?'':t);return d.innerHTML;}
+function safe(name,fn){try{fn();}catch(e){
+  try{console.warn('seq63 '+name,e);}catch(_){}}}
+function api(path,opts,ms){
+  opts=opts||{};opts.headers=headers();
+  var ctl=('AbortController' in window)?new AbortController():null;
+  if(ctl){opts.signal=ctl.signal;
+    setTimeout(function(){try{ctl.abort();}catch(e){}},ms||8000);}
+  return fetch(base()+path,opts).then(function(r){
+    if(!r.ok)throw {status:r.status};
+    return r.json();});}
+function absent(e,what){
+  return (e&&e.status===404)
+    ? what+' is not on the PC yet — update Nova on the PC, then try again here.'
+    : 'Could not reach the PC for '+what.toLowerCase()+
+      '. Check Nova is running, then try again.';}
+function tab(){try{return window.__novaCurrentTab
+  ?window.__novaCurrentTab():'nova';}catch(e){return 'nova';}}
+function visible(){return !document.hidden;}
+
+/* ---------- More: grouped headings, no card removed ---------- */
+safe('more-groups',function(){
+  var pane=$('pane-more');if(!pane||$('moreHeadPc'))return;
+  var groups=[
+    ['moreHeadPc','PC status',
+      ['overviewCard','missionCard','pcStatsCard','inputVizCard']],
+    ['moreHeadTrain','Training & growth',
+      ['trainCard','growthCard','growthTimelineCard','teachCard']],
+    ['moreHeadConn','Connection & logs',
+      ['otaCard','patchCard','feed','settings','contactCard']]];
+  var placed={};
+  groups.forEach(function(g){
+    var head=document.createElement('h3');
+    head.id=g[0];head.className='morehead';
+    head.textContent=g[1];
+    head.style.cssText='color:var(--accent);letter-spacing:.18em;'+
+      'font-size:13px;margin:18px 2px 10px';
+    pane.appendChild(head);
+    g[2].forEach(function(id){
+      var el=$(id);if(el){pane.appendChild(el);placed[id]=1;}});});
+  /* Anything not listed (e.g. Private access card) stays, after
+     the groups, in its original relative order. */
+  Array.prototype.slice.call(pane.children).forEach(function(el){
+    if(el.classList&&(el.classList.contains('panetitle')||
+       el.classList.contains('panesub')||
+       el.classList.contains('morehead')))return;
+    if(el.id&&placed[el.id])return;
+    pane.appendChild(el);});
+});
+
+/* ---------- / command palette ---------- */
+safe('palette',function(){
+  var pal=$('cmdPalette'),input=$('cmdPaletteInput'),
+      list=$('cmdPaletteList'),box=$('box'),btn=$('cmdPaletteBtn');
+  if(!pal||!input||!list)return;
+  var COMMANDS=[
+    ['/status','Nova status','status'],
+    ['/train','Training progress','training status'],
+    ['/report','Latest report','report'],
+    ['/approvals','Approvals waiting','approvals'],
+    ['teach me','Teach me a topic','teach me '],
+    ['quiz me','Quiz me','quiz me'],
+    ['emergency stop','Emergency stop','emergency stop'],
+    ['stop training','Stop training safely','stop training'],
+    ['pair phone','Pair a phone','pair phone'],
+    ['telegram test','Telegram test','telegram test'],
+    ['world','Open World tab','@tab:world'],
+    ['agents','Open Agents tab','@tab:agents'],
+    ['create','Open Create tab','@tab:create'],
+    ['phone','Open Phone tab','@tab:phone'],
+    ['more','Open More tab','@tab:more']];
+  var sel=0,shown=COMMANDS;
+  function render(){
+    var q=input.value.trim().toLowerCase().replace(/^\//,'');
+    shown=COMMANDS.filter(function(c){
+      return !q||c[0].toLowerCase().indexOf(q)>-1||
+        c[1].toLowerCase().indexOf(q)>-1;});
+    if(sel>=shown.length)sel=0;
+    list.innerHTML=shown.length?shown.map(function(c,i){
+      return '<button type="button" class="btn" data-cmd="'+i+
+        '" style="display:block;width:100%;text-align:left;'+
+        'margin:4px 0'+(i===sel?';outline:2px solid var(--accent)':'')+
+        '"><b>'+esc(c[0])+'</b> — '+esc(c[1])+'</button>';}).join('')
+      :'<p class="small">No command matches. Type it in chat instead.</p>';
+    Array.prototype.forEach.call(list.querySelectorAll('[data-cmd]'),
+      function(b){b.addEventListener('click',function(){
+        pick(shown[+b.getAttribute('data-cmd')]);});});}
+  function open(seed){pal.style.display='block';
+    input.value=seed||'/';sel=0;render();
+    setTimeout(function(){input.focus();},60);}
+  function close(){pal.style.display='none';}
+  function pick(c){if(!c)return;close();
+    if(c[2].indexOf('@tab:')===0){
+      if(window.showTab)window.showTab(c[2].slice(5));return;}
+    if(box){box.value=c[2];box.focus();
+      if(window.__novaComposerSync)window.__novaComposerSync();
+      toast('Ready — tap the send arrow');}}
+  if(btn)btn.addEventListener('click',function(){open('/');});
+  input.addEventListener('input',function(){sel=0;render();});
+  input.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){close();if(box)box.focus();}
+    else if(e.key==='ArrowDown'){e.preventDefault();
+      sel=Math.min(shown.length-1,sel+1);render();}
+    else if(e.key==='ArrowUp'){e.preventDefault();
+      sel=Math.max(0,sel-1);render();}
+    else if(e.key==='Enter'){e.preventDefault();pick(shown[sel]);}});
+  if(box)box.addEventListener('input',function(){
+    if(box.value==='/'){box.value='';
+      if(window.__novaComposerSync)window.__novaComposerSync();
+      open('/');}});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&pal.style.display!=='none')close();});
+  window.__novaCmdPalette=open;
+});
+
+/* ---------- World Map | 3D (lazy world3d.js) ---------- */
+safe('world3d',function(){
+  var mapBtn=$('worldViewMap'),dBtn=$('worldView3d'),
+      mapCv=$('worldCanvas'),dCv=$('world3dCanvas');
+  if(!mapBtn||!dBtn||!dCv)return;
+  var loading=false;
+  window.__novaWorld3DHost={
+    data:function(){try{return window.__novaWorldData
+      ?window.__novaWorldData():{};}catch(e){return {};}},
+    tab:function(){return tab();},
+    reduced:function(){return !!(window.__novaReduced&&
+      window.__novaReduced());},
+    onNode:function(n){try{if(window.__novaSelectWorldNode)
+      window.__novaSelectWorldNode(n);}catch(e){}}};
+  function setView(v,announce){
+    var is3d=(v==='3d');
+    try{localStorage.setItem('nova_worldView',is3d?'3d':'map');}
+    catch(e){}
+    mapBtn.classList.toggle('sel',!is3d);
+    dBtn.classList.toggle('sel',is3d);
+    mapBtn.setAttribute('aria-pressed',String(!is3d));
+    dBtn.setAttribute('aria-pressed',String(is3d));
+    if(mapCv)mapCv.style.display=is3d?'none':'block';
+    dCv.style.display=is3d?'block':'none';
+    if(!is3d){
+      if(window.NovaWorld3D&&window.NovaWorld3D.hide)
+        window.NovaWorld3D.hide();
+      if(window.__novaDrawWorld)window.__novaDrawWorld();
+      return;}
+    function show(){if(window.NovaWorld3D&&window.NovaWorld3D.show)
+      window.NovaWorld3D.show();}
+    if(window.NovaWorld3D){show();return;}
+    if(loading)return;loading=true;
+    var s=document.createElement('script');
+    s.src='world3d.js';s.async=true;
+    s.onload=function(){loading=false;show();
+      if(announce)toast('3D town on — drag to look around');};
+    s.onerror=function(){loading=false;
+      toast('3D view could not load — Map still works');
+      setView('map');};
+    document.head.appendChild(s);}
+  mapBtn.addEventListener('click',function(){setView('map');});
+  dBtn.addEventListener('click',function(){setView('3d',true);});
+  var saved='map';
+  try{saved=localStorage.getItem('nova_worldView')||'map';}
+  catch(e){}
+  if(saved==='3d')setView('3d');
+  window.__novaWorldView=setView;
+});
+
+/* ---------- training metrics (lockdown + growth) ---------- */
+function metricsHtml(m){
+  if(!m||(!m.run&&!(m.areas||[]).length))
+    return 'No training metrics recorded yet.';
+  var areas=(m.areas||[]).slice();
+  var html='';
+  if(m.run)html+='<b>Run:</b> '+esc(m.run)+
+    (m.evals!=null?' · '+esc(m.evals)+' evals':'')+'<br>';
+  var weak=areas.filter(function(a){
+    return a.status==='lacking';})
+    .map(function(a){return a.label||a.id;});
+  if(weak.length)html+='<b>Weakest:</b> '+esc(weak.join(', '))+'<br>';
+  html+=areas.map(function(a){
+    var acc=(a.acc&&a.acc.length)?a.acc[a.acc.length-1]:null;
+    var loss=(a.loss&&a.loss.length)?a.loss[a.loss.length-1]:null;
+    return esc(a.label||a.id)+': '+esc(a.status||'not measured')+
+      (acc!=null?' · exam '+Math.round(acc)+'%':'')+
+      (loss!=null?' · loss '+Number(loss).toFixed(3):'');
+  }).join('<br>');
+  return html||'No training metrics recorded yet.';}
+safe('metrics',function(){
+  function poll(){
+    if(!visible())return;
+    var lock=$('lockdown');
+    var lockOn=!!(lock&&lock.style.display!=='none'&&
+      window._lockdownActive);
+    var growthOn=(tab()==='more');
+    if(!lockOn&&!growthOn)return;
+    api('/api/training/metrics').then(function(m){
+      var html=metricsHtml(m);
+      var a=$('lockdownMetrics'),b=$('growthMetrics');
+      if(a&&lockOn)a.innerHTML=html;
+      if(b&&growthOn)b.innerHTML='<b>Training metrics</b><br>'+html;
+    }).catch(function(){/* keep last words; PC may be busy */});}
+  setInterval(poll,5000);poll();
+  window.__novaMetricsPoll=poll;
+});
+
+/* ---------- PC stats card (2s, visible More only) ---------- */
+safe('pc-stats',function(){
+  var body=$('pcStatsBody'),warn=$('pcStatsWarnings');
+  if(!body)return;
+  function pct(v){return v==null?'—':Math.round(v)+'%';}
+  function poll(){
+    if(!visible()||tab()!=='more')return;
+    api('/api/system/stats',{},4000).then(function(s){
+      if(!s||s.ok===false){body.textContent=
+        'PC stats unavailable right now'+
+        (s&&s.error?': '+s.error:'')+'.';return;}
+      var cpu=s.cpu||{},ram=s.ram||{},gpu=s.gpu||{},
+          temps=s.temps||s.temp||{},bat=s.battery||{};
+      var lines=[];
+      lines.push('CPU: '+pct(cpu.percent)+
+        (cpu.mhz?' @ '+(cpu.mhz/1000).toFixed(1)+' GHz':'')+
+        (cpu.ghz?' @ '+Number(cpu.ghz).toFixed(1)+' GHz':''));
+      if(ram.total_gb)lines.push('RAM: '+
+        Number(ram.used_gb||0).toFixed(1)+' / '+
+        Number(ram.total_gb).toFixed(1)+' GB ('+
+        pct(ram.percent)+')');
+      if(gpu.name||gpu.percent!=null)lines.push('GPU: '+
+        esc(gpu.name||'')+' '+pct(gpu.percent));
+      if(temps.cpu_c!=null||temps.gpu_c!=null)
+        lines.push('Temp: CPU '+(temps.cpu_c==null?'—':
+          Math.round(temps.cpu_c)+'°C')+' · GPU '+
+          (temps.gpu_c==null?'—':Math.round(temps.gpu_c)+'°C'));
+      else lines.push('Temp unavailable'+(temps.note?
+        ' — '+esc(temps.note):' on this PC')+'.');
+      if(bat.percent!=null)lines.push('Battery: '+
+        pct(bat.percent)+(bat.plugged?' · plugged in':
+        ' · on battery'));
+      body.innerHTML=lines.join('<br>');
+      var w=s.warnings||[];
+      if(warn)warn.innerHTML=w.length?w.map(function(x){
+        return '⚠ '+esc(x.text||x);}).join('<br>'):'';
+    }).catch(function(e){
+      body.textContent=absent(e,'PC stats');});}
+  setInterval(poll,2000);poll();
+  window.__novaPcStatsPoll=poll;
+});
+
+/* ---------- teach widget ---------- */
+safe('teach',function(){
+  var body=$('teachBody'),topic=$('teachTopic');
+  if(!body)return;
+  function render(d){
+    if(!d){body.textContent='No answer from the PC yet.';return;}
+    var html='';
+    var title=d.title||d.topic||d.lesson_title;
+    if(title)html+='<b>'+esc(title)+'</b><br>';
+    var text=d.lesson||d.text||d.explanation||d.message||
+      d.question||d.summary;
+    if(text)html+=esc(text)+'<br>';
+    var opts=d.options||d.choices;
+    if(opts&&opts.length)html+=opts.map(function(o,i){
+      return (i+1)+'. '+esc(o.text||o);}).join('<br>')+'<br>';
+    var prog=d.progress||d.mastery;
+    if(prog!=null)html+='Progress: '+
+      (typeof prog==='object'?esc(JSON.stringify(prog))
+        :esc(prog))+'<br>';
+    if(d.topics&&d.topics.length)html+=d.topics.map(function(t){
+      return esc(t.topic||t.name||t)+
+        (t.mastery!=null?' — '+esc(t.mastery):'');
+    }).join('<br>');
+    body.innerHTML=html||esc(JSON.stringify(d).slice(0,600));}
+  function call(path,opts,what){
+    body.textContent='Asking Nova on the PC…';
+    api(path,opts,30000).then(render)
+      .catch(function(e){body.textContent=absent(e,what);});}
+  var start=$('teachStart'),quiz=$('teachQuiz'),
+      prog=$('teachProgress');
+  if(start)start.addEventListener('click',function(){
+    var t=topic?topic.value.trim():'';
+    if(!t){body.textContent='Type a topic first, then Teach me.';
+      if(topic)topic.focus();return;}
+    call('/api/teach/start',{method:'POST',
+      body:JSON.stringify({topic:t})},'Teach studio');});
+  if(quiz)quiz.addEventListener('click',function(){
+    var t=topic?topic.value.trim():'';
+    call('/api/teach/quiz',{method:'POST',
+      body:JSON.stringify({topic:t})},'Teach quiz');});
+  if(prog)prog.addEventListener('click',function(){
+    call('/api/teach/progress',{},'Teach progress');});
+});
+
+/* ---------- world skills ---------- */
+safe('world-skills',function(){
+  var body=$('worldSkillsBody'),btn=$('worldSkillsRefresh');
+  if(!body)return;
+  function load(){
+    api('/api/world/skills').then(function(d){
+      var skills=(d&&(d.skills||d.areas))||[];
+      if(!skills.length){body.textContent=
+        'No world skills recorded yet — they grow as Nova learns.';
+        return;}
+      body.innerHTML=skills.map(function(s){
+        return '<b>'+esc(s.name||s.label||s.id)+'</b>'+
+          (s.level!=null?' · level '+esc(s.level):'')+
+          (s.xp!=null?' · '+esc(s.xp)+' XP':'')+
+          (s.score!=null?' · '+Math.round(s.score*100)+'%':'')+
+          (s.status?' · '+esc(s.status):'');
+      }).join('<br>');
+    }).catch(function(e){body.textContent=absent(e,'World skills');});}
+  if(btn)btn.addEventListener('click',load);
+  setInterval(function(){if(visible()&&tab()==='world')load();},
+    30000);
+  load();
+});
+
+/* ---------- growth timeline ---------- */
+safe('growth-timeline',function(){
+  var body=$('growthTimelineBody'),
+      btn=$('growthTimelineRefresh');
+  if(!body)return;
+  function load(){
+    api('/api/growth/timeline').then(function(d){
+      var events=(d&&(d.events||d.timeline||d.items))||[];
+      if(!events.length){body.textContent=
+        'No growth events recorded yet.';return;}
+      body.innerHTML=events.slice(0,30).map(function(ev){
+        var when=ev.at||ev.when||ev.date||'';
+        return (when?'<b>'+esc(String(when).replace('T',' ')
+          .slice(0,16))+'</b> · ':'')+
+          esc(ev.title||ev.detail||ev.text||ev.kind||'event');
+      }).join('<br>');
+    }).catch(function(e){
+      body.textContent=absent(e,'Growth timeline');});}
+  if(btn)btn.addEventListener('click',load);
+  setInterval(function(){if(visible()&&tab()==='more')load();},
+    60000);
+  load();
+});
+
+/* ---------- game input-viz watch card ---------- */
+safe('input-viz',function(){
+  var body=$('inputVizBody'),watch=$('inputVizWatch'),
+      stop=$('inputVizStop');
+  if(!body||!watch)return;
+  var timer=null;
+  function render(d){
+    if(!d){body.textContent='No input data yet.';return;}
+    var keys=d.keys||d.pressed||d.buttons||[];
+    var html='';
+    if(d.game||d.title)html+='<b>'+esc(d.game||d.title)+'</b><br>';
+    html+='Pressed: '+(keys.length?keys.map(function(k){
+      return esc(k.name||k.key||k);}).join(' + '):'nothing')+'<br>';
+    ['left_stick','right_stick','stick','mouse'].forEach(
+      function(name){var v=d[name];
+        if(v&&typeof v==='object')html+=esc(name)+': x '+
+          esc(v.x!=null?Number(v.x).toFixed(2):'—')+' · y '+
+          esc(v.y!=null?Number(v.y).toFixed(2):'—')+'<br>';});
+    if(d.action)html+='Action: '+esc(d.action)+'<br>';
+    if(d.note)html+=esc(d.note);
+    body.innerHTML=html;}
+  function tick(){
+    if(!visible())return;
+    api('/api/game/inputs',{},4000).then(render)
+      .catch(function(e){
+        body.textContent=absent(e,'Game inputs');stopWatch();});}
+  function stopWatch(){
+    if(timer)clearInterval(timer);timer=null;
+    watch.disabled=false;if(stop)stop.disabled=true;}
+  watch.addEventListener('click',function(){
+    body.textContent='Watching inputs from the PC…';
+    watch.disabled=true;if(stop)stop.disabled=false;
+    tick();timer=setInterval(tick,1000);});
+  if(stop)stop.addEventListener('click',function(){
+    stopWatch();body.textContent='Stopped watching.';});
+});
+})();
+</script>
 </body>
 </html>
+
+<!-- nova update pad xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 00000012 -->

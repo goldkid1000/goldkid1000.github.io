@@ -10,7 +10,8 @@ HERE = Path(__file__).resolve().parent.parent
 SRC = HERE.parent / "nova-phone-app"
 DST = HERE / "www"
 
-for name in ("index.html", "manifest.webmanifest", "sw.js"):
+for name in ("index.html", "manifest.webmanifest", "sw.js",
+             "world3d.js"):  # seq63: lazy-loaded 3D town
     shutil.copy2(SRC / name, DST / name)
 (DST / "icons").mkdir(exist_ok=True)
 for name in ("icon-180.png", "icon-192.png", "icon-512.png",
