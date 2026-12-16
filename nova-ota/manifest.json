@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.43-ios",
-  "whatsNew": "Live orchestrator: per-helper working rows with shimmer/dots/elapsed timer, exact per-turn errors on desk, free-router fallback, Activity overlap/duplicate fix. Manual updates only.",
+  "version": "v5.3.44-ios",
+  "whatsNew": "Approve + Execute: approved orchestrator plan actually runs safe actions live in Activity Log. Activity duplicates deleted for real. Manual updates only.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "2792012bc681ecc06edba8bcdb6e0034c85f2cb3fcb4196cb5e0f2eba134072a",
-  "sizeBytes": 689557,
-  "publishedAt": "2026-12-16T17:42:10.294Z",
+  "sha256": "7a56815d83e5a094f713ee91793766a70e3bf5ec4f37f2c90d8a429109fb475e",
+  "sizeBytes": 690669,
+  "publishedAt": "2026-12-16T17:47:36.350Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }
