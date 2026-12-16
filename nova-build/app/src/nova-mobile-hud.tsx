@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 const otaPost=(type)=>{try{window.ReactNativeWebView?.postMessage(JSON.stringify({type}))}catch{}};
-const normAddr=a=>{a=String(a||'').trim().replace(/\/$/,'');if(!/^https?:\/\//.test(a))a='http://'+a;if(!/:\d+$/.test(a))a+=':8765';return a};
+const isFakeAddr=a=>/nova-pc\.local/i.test(String(a||''));
+const normAddr=a=>{a=String(a||'').trim().replace(/\s+/g,'').replace(/^https?:\/\//i,'').replace(/\/.*$/,'');a=a.replace(/:8443$/i,':8765');if(a&&!/:\d+$/.test(a))a+=':8765';return a?'http://'+a:''};
 
 const STORAGE_KEY = 'nova_mobile_one_time_pairing_v1';
 
@@ -74,8 +75,9 @@ const INITIAL_MOBILE_STATE = {
       messages: [],
     },
   },
+  helperInbox: { items: [], unreadCount: 0, sourceNote: 'Helper inbox loads from your PC when linked.', error: null },
   updates: {
-    currentVersion: 'v5.3.0-ios',
+    currentVersion: 'v5.3.2-ios',
     availableUpdateVersion: null,
     rollbackVersion: 'v4.1.0-ios',
     whatsNew:
@@ -94,9 +96,10 @@ function loadPersistedPairing() {
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (parsed && parsed.pairedOnce && typeof parsed.pcAddress === 'string' && parsed.pcAddress.trim()) {
+      if (isFakeAddr(parsed.pcAddress)) { window.localStorage.removeItem(STORAGE_KEY); return null; }
       return {
         pairedOnce: true,
-        pcAddress: parsed.pcAddress.trim(),
+        pcAddress: normAddr(parsed.pcAddress),
         pairedDeviceName: parsed.pairedDeviceName || 'NOVA PC', token: parsed.token||null,
         pairedAt: parsed.pairedAt || null,
         lastSeenAt: parsed.lastSeenAt || null,
@@ -453,6 +456,7 @@ export default function App() {
   const [utcClock, setUtcClock] = useState(() => new Date().toISOString());
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [popupQueue, setPopupQueue] = useState([]);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const [pairAddressInput, setPairAddressInput] = useState('');
   const [pairCodeInput, setPairCodeInput] = useState('');
@@ -545,7 +549,7 @@ export default function App() {
     return () => clearInterval(timer);
   }, []);
   useEffect(()=>{try{window.ReactNativeWebView?.postMessage(JSON.stringify({type:'ota-healthy'}))}catch{}},[]);
-  useEffect(()=>{const link=loadPersistedPairing();if(!link?.pcAddress)return;let dead=false;const load=async()=>{try{const h=link.token?{Authorization:'Bearer '+link.token}:{};const [st,sys,tr]=await Promise.all(['/state','/system','/training/status'].map(x=>fetch(normAddr(link.pcAddress)+x,{headers:h}).then(r=>r.ok?r.json():null).catch(()=>null)));if(dead||!st)return;setBrain(prev=>({...prev,phoneLink:{...prev.phoneLink,pairedOnce:true,pcAddress:link.pcAddress,connectedToPc:true,connectionError:null},memoryStore:{verifiedCount:st.memory_count??null,checkpointStep:st.checkpoint_step??st.step??null},activeTrainingSession:tr?.running?{active:true,stageTitle:'BACKEND TRAINING RUN'}:null,brainIdentity:{...prev.brainIdentity,syncState:'CONNECTED_TO_PC',pcHardwareTelemetry:sys?{cpuTemp:sys.cpu?.temp_c!=null?sys.cpu.temp_c+'°C':null,cpuLoad:sys.cpu?.load_percent!=null?sys.cpu.load_percent+'%':null,gpuTemp:sys.gpu?.temp_c!=null?sys.gpu.temp_c+'°C':null,gpuLoad:sys.gpu?.load_percent!=null?sys.gpu.load_percent+'%':null,ramSummary:(sys.ram?.used_gb??'')+' / '+(sys.ram?.total_gb??32.0)+' GB',ramLoad:sys.ram?.percent!=null?sys.ram.percent+'%':null,source:'PC /system',recordedAt:sys.timestamp}:prev.brainIdentity.pcHardwareTelemetry}}))}catch{}};load();const t=setInterval(load,5000);return()=>{dead=true;clearInterval(t)}},[brain.phoneLink.connectedToPc]);
+  useEffect(()=>{const link=loadPersistedPairing();if(!link?.pcAddress)return;let dead=false;const load=async()=>{try{const h=link.token?{Authorization:'Bearer '+link.token}:{};const [st,sys,tr,hlp]=await Promise.all(['/state','/system','/training/status','/helpers'].map(x=>fetch(normAddr(link.pcAddress)+x,{headers:h}).then(r=>r.ok?r.json():null).catch(()=>null)));if(dead||!st)return;setBrain(prev=>({...prev,phoneLink:{...prev.phoneLink,pairedOnce:true,pcAddress:link.pcAddress,connectedToPc:true,connectionError:null},memoryStore:{verifiedCount:st.memory_count??null,checkpointStep:st.checkpoint_step??st.step??null},activeTrainingSession:tr?.running?{active:true,stageTitle:'BACKEND TRAINING RUN'}:null,helperInbox:hlp?(()=>{const seen=new Set(),items=[];for(const it of hlp.items||[]){const k=it.id||it.hash;if(seen.has(k)||(it.hash&&seen.has(it.hash)))continue;seen.add(k);if(it.hash)seen.add(it.hash);items.push(it);}const gh=hlp.sources?.github;return{items,unreadCount:items.filter(x=>x.unread||x.status==='unread').length,error:null,sourceNote:gh?.configured?(gh.ok?'Source: PC local helpers + GitHub nova-reports':'GitHub unavailable on PC · local helpers shown'):'Source: local helpers on your PC.'};})():prev.helperInbox,brainIdentity:{...prev.brainIdentity,syncState:'CONNECTED_TO_PC',pcHardwareTelemetry:sys?{cpuTemp:sys.cpu?.temp_c!=null?sys.cpu.temp_c+'°C':null,cpuLoad:sys.cpu?.load_percent!=null?sys.cpu.load_percent+'%':null,gpuTemp:sys.gpu?.temp_c!=null?sys.gpu.temp_c+'°C':null,gpuLoad:sys.gpu?.load_percent!=null?sys.gpu.load_percent+'%':null,ramSummary:(sys.ram?.used_gb??'')+' / '+(sys.ram?.total_gb??32.0)+' GB',ramLoad:sys.ram?.percent!=null?sys.ram.percent+'%':null,source:'PC /system',recordedAt:sys.timestamp}:prev.brainIdentity.pcHardwareTelemetry}}))}catch{}};load();const t=setInterval(load,5000);return()=>{dead=true;clearInterval(t)}},[brain.phoneLink.connectedToPc]);
 
 
   const handleOneTimeConnectSubmit = useCallback(
@@ -554,12 +558,16 @@ export default function App() {
       const addr = pairAddressInput.trim();
       const code = pairCodeInput.trim();
 
-      if (!addr) {
+      if (!addr || isFakeAddr(addr)) {
+        if (isFakeAddr(addr)) setPairAddressInput('');
         setBrain((prev) => ({
           ...prev,
           phoneLink: {
             ...prev.phoneLink,
-            connectionError: 'Enter the PC address shown on Nova PC.',
+            pcAddress: '',
+            connectionError: isFakeAddr(addr)
+              ? 'That old nova-pc.local address is not real. Enter the PC address shown on Nova PC, like 192.168.1.25:8765.'
+              : 'Enter the PC address shown on Nova PC, like 192.168.1.25:8765.',
           },
         }));
         return;
@@ -621,6 +629,29 @@ export default function App() {
         },
       },
     }));
+  }, []);
+
+  const handleHelperAction = useCallback(async (action, id) => {
+    const link = loadPersistedPairing();
+    if (!link?.pcAddress) return;
+    try {
+      const r = await fetch(normAddr(link.pcAddress) + '/helpers/' + action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(link.token ? { Authorization: 'Bearer ' + link.token } : {}) },
+        body: JSON.stringify({ id }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || 'Helper action failed');
+      setBrain((prev) => {
+        const items = prev.helperInbox.items.map((x) => x.id === id
+          ? { ...x, ...(d.item || {}), status: action === 'read' ? 'read' : action === 'approve' ? 'approved' : 'rejected', unread: false }
+          : x);
+        return { ...prev, helperInbox: { ...prev.helperInbox, items, unreadCount: items.filter((x) => x.unread).length, error: null } };
+      });
+      if (action === 'approve') otaPost('ota-check'); // check only, never auto-install
+    } catch (e) {
+      setBrain((prev) => ({ ...prev, helperInbox: { ...prev.helperInbox, error: String(e.message || e) } }));
+    }
   }, []);
 
   const handleEmergencyStop = useCallback(() => {
@@ -1456,6 +1487,13 @@ export default function App() {
               />
               {reconnectingFlag ? 'Syncing' : isConnectedToPc ? 'PC Linked' : 'PC Offline'}
             </span>
+            <button
+              type="button"
+              onClick={() => setDrawerOpen((o) => !o)}
+              className="nova-mob-btn-press inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-mono text-[10px] border bg-[#07121F] border-[#A78BFA]/60 text-[#A78BFA] cursor-pointer"
+            >
+              Alerts ({brain.helperInbox.unreadCount})
+            </button>
           </div>
         </div>
 
@@ -1468,7 +1506,7 @@ export default function App() {
                 </div>
                 <div className="text-sm font-bold text-white">Link iPhone to Nova PC</div>
                 <p className="text-[11px] text-slate-300 leading-relaxed">
-                  Enter the PC address and 6-digit one-time pairing code shown on Nova PC.
+                  Enter the PC address shown on Nova PC (like 192.168.1.25:8765) and the 6-digit one-time pairing code.
                 </p>
               </div>
 
@@ -1481,7 +1519,7 @@ export default function App() {
                     type="text"
                     value={pairAddressInput}
                     onChange={(e) => setPairAddressInput(e.target.value)}
-                    placeholder="nova-pc.local:8443"
+                    placeholder="192.168.x.x:8765"
                     className="w-full rounded-xl bg-[#07121F] border border-[#65F5C1]/40 px-3 py-2 text-xs text-white placeholder-slate-500"
                   />
                 </div>
@@ -1519,6 +1557,36 @@ export default function App() {
             renderConnectedBody()
           )}
         </div>
+
+        {drawerOpen && (
+          <div className="nova-mob-popup-spring absolute top-16 right-3 left-3 z-50 max-h-[70%] overflow-y-auto rounded-2xl bg-[#07121F] border border-[#A78BFA]/60 shadow-2xl p-3.5 space-y-2">
+            <div className="flex items-center justify-between font-mono text-[10px] text-[#A78BFA]">
+              <span>ALERTS · HELPER INBOX ({brain.helperInbox.unreadCount} unread)</span>
+              <button type="button" onClick={() => setDrawerOpen(false)} className="nova-mob-btn-press px-2 py-0.5 rounded bg-[#102B40] text-slate-200 cursor-pointer">Close</button>
+            </div>
+            <div className="font-mono text-[10px] text-slate-400">{brain.helperInbox.sourceNote}</div>
+            {brain.helperInbox.error && <div className="font-mono text-[10px] text-[#FF806F]">{brain.helperInbox.error}</div>}
+            {brain.helperInbox.items.length === 0 && (
+              <div className="rounded-xl bg-[#102B40]/80 border border-slate-800 p-2.5 text-xs text-slate-300">
+                No helper messages yet. ◆ Muse · ● ChatGPT · ▲ Grok messages will show here.
+              </div>
+            )}
+            {brain.helperInbox.items.map((n) => (
+              <div key={n.id} className="rounded-xl bg-[#102B40]/80 border border-slate-800 p-2.5 text-xs space-y-1">
+                <div className="font-mono text-[10px] text-[#A78BFA]">{n.symbol || '•'} {n.helper} · {n.status}{n.unread ? ' · unread' : ''}</div>
+                <div className="font-semibold text-white">{n.title}</div>
+                <div className="text-slate-300 break-words">{n.detail}</div>
+                <div className="font-mono text-[10px] text-slate-500 break-all">{(n.sources || [n.source]).filter(Boolean).join(' · ')}</div>
+                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                  {n.unread && <button type="button" onClick={() => handleHelperAction('read', n.id)} className="nova-mob-btn-press px-2 py-1 rounded bg-[#102B40] border border-slate-700 text-slate-200 font-mono text-[10px] cursor-pointer">Read</button>}
+                  {n.status !== 'approved' && <button type="button" onClick={() => handleHelperAction('approve', n.id)} className="nova-mob-btn-press px-2 py-1 rounded bg-[#65F5C1]/15 border border-[#65F5C1]/50 text-[#65F5C1] font-mono text-[10px] cursor-pointer">Approve</button>}
+                  {n.status !== 'rejected' && <button type="button" onClick={() => handleHelperAction('reject', n.id)} className="nova-mob-btn-press px-2 py-1 rounded bg-[#FF806F]/15 border border-[#FF806F]/50 text-[#FF806F] font-mono text-[10px] cursor-pointer">Reject</button>}
+                </div>
+                {n.status === 'approved' && <div className="font-mono text-[10px] text-slate-400">Approved — update check only, nothing auto-installs.</div>}
+              </div>
+            ))}
+          </div>
+        )}
 
         <div
           style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom, 0px))' }}
