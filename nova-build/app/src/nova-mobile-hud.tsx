@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+
 const otaPost=(type)=>{try{window.ReactNativeWebView?.postMessage(JSON.stringify({type}))}catch{}};
 const isFakeAddr=a=>/nova-pc\.local/i.test(String(a||''));
 const normAddr=a=>{a=String(a||'').trim().replace(/\s+/g,'').replace(/^https?:\/\//i,'').replace(/\/.*$/,'');a=a.replace(/:8443$/i,':8765');if(a&&!/\:\d+$/.test(a))a+=':8765';return a?'http://'+a:''};
@@ -9,7 +10,7 @@ const novaUid=(p)=>p+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,9);
 const fetchT=(url,opts={})=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),opts.timeoutMs||12000);const{timeoutMs,...rest}=opts;return fetch(url,{...rest,signal:c.signal}).finally(()=>clearTimeout(t))};
 const loadSettings=()=>{try{const d=JSON.parse(localStorage.getItem('nova_mobile_settings_v1')||'{}');return d.settings||d||{}}catch{return{}}};
 const loadSettingsSavedAt=()=>{try{return JSON.parse(localStorage.getItem('nova_mobile_settings_v1')||'{}').savedAt||null}catch{return null}};
-const saveSettings=(st)=>{try{localStorage.setItem('nova_mobile_settings_v1',JSON.stringify({settings:st,savedAt:new Date().toISOString()}))}catch{}};
+const saveSettings=(st)=>{try{const v=JSON.stringify({settings:st,savedAt:new Date().toISOString()});localStorage.setItem('nova_mobile_settings_v1',v);try{window.ReactNativeWebView?.postMessage(JSON.stringify({type:'settings-record',value:v}))}catch{}}catch{}};
 const isDomainLike=(v)=>/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(String(v||'').trim());
 const sensitiveUrl=(v)=>/(login|sign[-_ ]?in|password|checkout|payment|billing|bank|credit[-_ ]?card|buy[-_ ]?now|purchase|account\/settings|delete[-_ ]?account)/i.test(String(v||''));
 const browseLoad=async(link,raw)=>{const q=String(raw||'').trim();if(!q)throw new Error('Empty search');const base=normAddr(link.pcAddress),h=authH(link);
@@ -34,15 +35,13 @@ const discoverPc=async(extra=[],scan=false,onNote)=>{const seen=new Set(),cands=
   for(let start=2;start<255;start+=32){const batch=[];for(let i=start;i<Math.min(start+32,255);i++){const a=net+i+':8765';if(seen.has(normAddr(a)))continue;batch.push(probePc(a,900))}
    const rs=await Promise.all(batch);const hit=rs.find(r=>r.ok);if(hit)return{found:hit,tried:[...tried,...rs.filter(r=>r.localhostOnly)]}}}}
  return{found:null,tried}};
-const telemetryOf=(sys,prev)=>sys?{cpuTemp:sys.cpu?.temp_c!=null?sys.cpu.temp_c+'\u00b0C':null,cpuLoad:sys.cpu?.load_percent!=null?sys.cpu.load_percent+'%':null,gpuTemp:sys.gpu?.temp_c!=null?sys.gpu.temp_c+'\u00b0C':null,gpuLoad:sys.gpu?.load_percent!=null?sys.gpu.load_percent+'%':null,ramSummary:sys.ram?.total_gb!=null?((sys.ram.used_gb??'UNRECORDED')+' / '+sys.ram.total_gb+' GB'):null,ramLoad:sys.ram?.percent!=null?sys.ram.percent+'%':null,source:'PC /system',recordedAt:sys.timestamp}:prev;
-
-
+const telemetryOf=(sys,prev)=>sys?{cpuTemp:sys.cpu?.temp_c!=null?sys.cpu.temp_c+'\u00b0C':null,cpuLoad:sys.cpu?.load_percent!=null?sys.cpu.load_percent+'%':null,gpuTemp:sys.gpu?.temp_c!=null?sys.gpu.temp_c+'\u00b0C':null,gpuLoad:sys.gpu?.load_percent!=null?sys.gpu.load_percent+'%':null,ramSummary:sys.ram?.total_gb!=null?((sys.ram.used_gb??'UNRECORDED')+' / '+sys.ram.total_gb+' GB'):null,ramLoad:sys.ram?.percent!=null?sys.ram.percent+'%':null,weather:sys.weather??null,source:'PC /system',recordedAt:sys.timestamp}:prev;
 const STORAGE_KEY = 'nova_mobile_one_time_pairing_v1';
 
 /**
  * Initial mobile state for NOVA iPhone companion.
- * Zero fabricated telemetry or search results; RAM stays "32.0 GB" when PC hardware
- * is reported, and missing values display "UNRECORDED".
+ * Zero fabricated telemetry or search results; RAM comes only from PC /system
+ * and missing values display "UNRECORDED". Wired v5.3.12-ios.
  */
 const INITIAL_MOBILE_STATE = {
   firstRun: {
@@ -63,6 +62,7 @@ const INITIAL_MOBILE_STATE = {
       gpuLoad: null,
       ramSummary: null,
       ramLoad: null,
+      weather: null,
       source: 'UNRECORDED',
       recordedAt: null,
     },
@@ -90,7 +90,7 @@ const INITIAL_MOBILE_STATE = {
   },
   activeTrainingSession: null,
   districts: [
-    { id: 'memory', name: 'Memory', building: 'Memory Library' },
+    { id: 'memoryEnabled', name: 'Memory', building: 'Memory Library' },
     { id: 'coding', name: 'Coding', building: 'Coding Workshop' },
     { id: 'research', name: 'Research', building: 'Research University' },
     { id: 'creations', name: 'Creations', building: 'Create Studio' },
@@ -108,11 +108,14 @@ const INITIAL_MOBILE_STATE = {
   settings: {
     notificationsEnabled: true, soundWhooshEnabled: false,
     reducedMotionOverride: 'auto', weatherGlow: 'clear', faceAnimationEnabled: true, browserPopupEnabled: true,
+    voiceEnabled: true, helperInboxEnabled: true, trainingEnabled: true, memoryEnabled: true, privacyEnabled: true,
   },
   notifications: { items: [] },
   helperInbox: [],
   activityLog: [],
   liveTrainingProgress: null,
+  lastTrainingRun: null,
+  pairStatus: null,
   workspaces: {
     chat: {
       draft: '',
@@ -121,11 +124,11 @@ const INITIAL_MOBILE_STATE = {
     },
   },
   updates: {
-    currentVersion: 'v5.3.11-ios',
+    currentVersion: 'v5.3.12-ios',
     availableUpdateVersion: null,
     rollbackVersion: null,
     whatsNew:
-      'Easier pairing: Nova auto-finds your PC on Wi-Fi and Tailscale, paste a pairing QR link, clear errors. No new IPA.',
+      'Gemini enriched mobile HUD wired to real Nova PC data: auto-find pairing, real chat/browser/helpers/alerts, honest UNRECORDED, OTA inside the app. No new IPA.',
     activeDownload: null,
     pendingApplyVersion: null,
     lastUpdateCheckNote: null,
@@ -259,10 +262,12 @@ function HelperSymbolBadge({ helper }) {
       </span>
     );
   }
-  if (normalized.includes('grok')) return (
-    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-mono bg-[#A78BFA]/20 text-[#A78BFA] border border-[#A78BFA]/50"><span>▲</span><span>Grok Bot</span></span>
+  return (
+    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-mono bg-[#A78BFA]/20 text-[#A78BFA] border border-[#A78BFA]/50">
+      <span>▲</span>
+      <span>Grok Bot</span>
+    </span>
   );
-  return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-mono bg-[#102B40] text-slate-200 border border-slate-600"><span>•</span><span>{helper}</span></span>;
 }
 
 function HonestEmptyState({ title, whatIsMissing, compact = false }) {
@@ -545,23 +550,33 @@ export default function App() {
   const [utcClock, setUtcClock] = useState(() => new Date().toISOString());
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [popupQueue, setPopupQueue] = useState([]);
+  const [mobSettingsNotice, setMobSettingsNotice] = useState(null);
+  const [pairNote, setPairNote] = useState('');
+  const [discoveringFlag, setDiscoveringFlag] = useState(false);
 
   const [pairAddressInput, setPairAddressInput] = useState('');
   const [pairCodeInput, setPairCodeInput] = useState('');
   const [connectingFlag, setConnectingFlag] = useState(false);
   const [reconnectingFlag, setReconnectingFlag] = useState(false);
-  const [pairNote, setPairNote] = useState('');
-  const [discoveringFlag, setDiscoveringFlag] = useState(false);
 
   const isTrainingActive = Boolean(brain.activeTrainingSession?.active);
+  const isNovaWorking = useMemo(() => {
+    if (isTrainingActive) return true;
+    if (brain.updates?.browsingSession?.active) return true;
+    if ((brain.agents || []).some((a) => a.status && a.status !== 'IDLE_NO_RUN')) return true;
+    if ((brain.workspaces?.chat?.messages || []).some((m) => m.reply === 'Nova thinking\u2026')) return true;
+    if ((brain.activityLog || []).some((e) => e.status === 'In progress')) return true;
+    return false;
+  }, [brain.agents, brain.updates?.browsingSession?.active, brain.workspaces?.chat?.messages, brain.activityLog, isTrainingActive]);
 
   const prefersReducedMotion = useMemo(() => {
+    if (brain.settings?.faceAnimationEnabled === false) return true;
     const mode = brain.settings?.reducedMotionOverride || 'auto';
     if (mode === 'on') return true;
     if (mode === 'off') return false;
     if (typeof window === 'undefined' || !window.matchMedia) return false;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  }, [brain.settings?.reducedMotionOverride]);
+  }, [brain.settings?.reducedMotionOverride, brain.settings?.faceAnimationEnabled]);
 
   const realMoodRing = useMemo(() => {
     if (isTrainingActive) return { label: 'MOOD: TRAINING', color: '#FF806F' };
@@ -639,12 +654,12 @@ export default function App() {
   useEffect(()=>{try{window.__NOVA_RENDERED__=true;window.ReactNativeWebView?.postMessage(JSON.stringify({type:'ota-healthy'}))}catch{}},[]);
   useEffect(()=>{const apply=(x)=>{if(!x)return;setBrain(prev=>({...prev,updates:{...prev.updates,currentVersion:x.currentVersion||prev.updates.currentVersion,availableUpdateVersion:x.availableVersion||null,pendingApplyVersion:x.status==='ready'?x.availableVersion:(x.status==='uptodate'?null:prev.updates.pendingApplyVersion),rollbackVersion:x.canRollback?prev.updates.rollbackVersion:null,whatsNew:x.whatsNew||prev.updates.whatsNew,activeDownload:x.status==='downloading'?{percent:x.progress||0,etaIso:x.etaSeconds!=null?new Date(Date.now()+x.etaSeconds*1000).toISOString():null}:null,lastUpdateCheckNote:x.message||prev.updates.lastUpdateCheckNote}}))};apply(window.__NOVA_OTA_STATE__);const h=(e)=>apply(e.detail);window.addEventListener('nova-ota',h);return()=>window.removeEventListener('nova-ota',h)},[]);
   const settingsHashRef=useRef('');const settingsSyncedRef=useRef(false);
-  useEffect(()=>{let dead=false,busy=false,seq=0;const load=async()=>{const link=loadPersistedPairing();if(!link?.pcAddress||busy)return;busy=true;const my=++seq;try{const h=authH(link);const rs=await Promise.all(['/state','/system','/training/status','/helpers','/activity','/settings'].map(x=>fetchT(normAddr(link.pcAddress)+x,{headers:h,timeoutMs:10000}).then(async r=>({status:r.status,data:r.ok?await r.json().catch(()=>null):null})).catch(()=>({status:0,data:null}))));if(dead||my!==seq)return;const[stR,sysR,trR,hlpR,actR,setgR]=rs;const st=stR.data,sys=sysR.data,tr=trR.data,hlp=hlpR.data,act=actR.data,setg=setgR?.data;
+  useEffect(()=>{let dead=false,busy=false,seq=0;const load=async()=>{const link=loadPersistedPairing();if(!link?.pcAddress||busy)return;busy=true;const my=++seq;try{const h=authH(link);const rs=await Promise.all(['/state','/system','/training/status','/helpers','/activity','/settings','/pair/status'].map(x=>fetchT(normAddr(link.pcAddress)+x,{headers:h,timeoutMs:10000}).then(async r=>({status:r.status,data:r.ok?await r.json().catch(()=>null):null})).catch(()=>({status:0,data:null}))));if(dead||my!==seq)return;const[stR,sysR,trR,hlpR,actR,setgR,pairR]=rs;const st=stR.data,sys=sysR.data,tr=trR.data,hlp=hlpR.data,act=actR.data,setg=setgR?.data,pairSt=pairR?.data;
    if(stR.status===401){savePersistedPairing(null);try{window.ReactNativeWebView?.postMessage(JSON.stringify({type:'pair-record',value:''}))}catch{}setBrain(prev=>({...prev,phoneLink:{pairedOnce:false,pcAddress:'',pairedDeviceName:null,pairedAt:null,lastSeenAt:null,connectedToPc:false,connectionError:'Pairing expired/revoked — pair again with a fresh code.'},brainIdentity:{...prev.brainIdentity,syncState:'UNPAIRED'}}));return;}
    const entries=hlp?mapHelperEntries(hlp):null;
    setBrain(prev=>{let nextSettings=prev.settings;
    if(setg?.settings&&!settingsSyncedRef.current){settingsSyncedRef.current=true;const localAt=loadSettingsSavedAt();if(!localAt||!setg.updated_at||setg.updated_at>=localAt){nextSettings={...prev.settings,...setg.settings};settingsHashRef.current=JSON.stringify(nextSettings);saveSettings(nextSettings);}}
-   return {...prev,settings:nextSettings,phoneLink:{...prev.phoneLink,pairedOnce:true,pcAddress:link.pcAddress,connectedToPc:!!st,connectionError:st?null:'PC offline — Nova backend not reachable. Is Nova open on PC? Same Wi-Fi/Tailscale?'},activityLog:act?.items||(st?prev.activityLog:[]),memoryStore:{...prev.memoryStore,verifiedCount:st?.memory_count??null,checkpointStep:st?.checkpoint_step??st?.checkpoint_meta?.step??null},activeTrainingSession:st&&tr?.running?{active:true,stageTitle:'BACKEND TRAINING RUN',startedAt:tr.started_at||null,stepCurrent:tr.step,stepTotal:tr.total_steps,estimatedFinishIso:tr.eta_s!=null?new Date(Date.now()+tr.eta_s*1000).toISOString():null,lossSeries:(tr.loss_history||[]).map(x=>x.loss??x),learningNow:{topic:tr.data_file||tr.data||'UNRECORDED'}}:null,lastTrainingRun:tr&&!tr.running?{lastRun:tr.last_run||null,lossSeries:(tr.loss_history||[]).map(x=>x.loss??x),kind:tr.loss_history_kind||'historical'}:prev.lastTrainingRun,lockdown:tr&&!tr.running&&prev.lockdown.engaged?{engaged:false,reason:'Training stopped / not running'}:prev.lockdown,liveTrainingProgress:tr?{live:!!tr.running}:null,helperInbox:entries||(st?prev.helperInbox:[]),notifications:entries?{items:helperAlerts(entries)}:(st?prev.notifications:{items:[]}),brainIdentity:{...prev.brainIdentity,syncState:st?'CONNECTED_TO_PC':'PC_OFFLINE',pcHardwareTelemetry:st?telemetryOf(sys,prev.brainIdentity.pcHardwareTelemetry):{cpuTemp:null,cpuLoad:null,gpuTemp:null,gpuLoad:null,ramSummary:null,ramLoad:null,source:'PC OFFLINE',recordedAt:null}}}})}catch{}finally{busy=false}};load();const t=setInterval(load,5000);return()=>{dead=true;clearInterval(t)}},[brain.phoneLink.pairedOnce]);
+   return {...prev,pairStatus:pairSt||prev.pairStatus,settings:nextSettings,phoneLink:{...prev.phoneLink,pairedOnce:true,pcAddress:link.pcAddress,connectedToPc:!!st,connectionError:st?null:'PC offline — Nova backend not reachable. Is Nova open on PC? Same Wi-Fi/Tailscale?'},activityLog:act?.items||(st?prev.activityLog:[]),memoryStore:{...prev.memoryStore,verifiedCount:st?.memory_count??null,checkpointStep:st?.checkpoint_step??st?.checkpoint_meta?.step??null},activeTrainingSession:st&&tr?.running?{active:true,stageTitle:'BACKEND TRAINING RUN',startedAt:tr.started_at||null,stepCurrent:tr.step,stepTotal:tr.total_steps,estimatedFinishIso:tr.eta_s!=null?new Date(Date.now()+tr.eta_s*1000).toISOString():null,lossSeries:(tr.loss_history||[]).map(x=>x.loss??x),learningNow:{topic:tr.data_file||tr.data||'UNRECORDED'}}:null,lastTrainingRun:tr&&!tr.running?{lastRun:tr.last_run||null,lossSeries:(tr.loss_history||[]).map(x=>x.loss??x),kind:tr.loss_history_kind||'historical'}:prev.lastTrainingRun,lockdown:tr&&!tr.running&&prev.lockdown.engaged?{engaged:false,reason:'Training stopped / not running'}:prev.lockdown,liveTrainingProgress:tr?{live:!!tr.running}:null,helperInbox:entries||(st?prev.helperInbox:[]),notifications:entries?{items:helperAlerts(entries)}:(st?prev.notifications:{items:[]}),brainIdentity:{...prev.brainIdentity,syncState:st?'CONNECTED_TO_PC':'PC_OFFLINE',pcHardwareTelemetry:st?telemetryOf(sys,prev.brainIdentity.pcHardwareTelemetry):{cpuTemp:null,cpuLoad:null,gpuTemp:null,gpuLoad:null,ramSummary:null,ramLoad:null,weather:null,source:'PC OFFLINE',recordedAt:null}}}})}catch{}finally{busy=false}};load();const t=setInterval(load,5000);return()=>{dead=true;clearInterval(t)}},[brain.phoneLink.pairedOnce]);
   const handleHelperAction=useCallback(async(action,entry)=>{const link=loadPersistedPairing();if(!link?.pcAddress)return;try{const r=await fetchT(normAddr(link.pcAddress)+'/helpers/'+action,{method:'POST',headers:{'Content-Type':'application/json',...authH(link)},body:JSON.stringify({id:entry.id})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Helper action failed');setBrain(prev=>{const helperInbox=(prev.helperInbox||[]).map(x=>x.id===entry.id?{...x,unread:false,status:action==='approve'?'APPROVED (NOT INSTALLED)':action==='reject'?'REJECTED':'READ'}:x);return{...prev,helperInbox,notifications:{items:helperAlerts(helperInbox)},updates:action==='approve'?{...prev.updates,lastUpdateCheckNote:`Approved ${entry.helper}. Checking for updates only \u2014 nothing auto-installed.`}:prev.updates}});if(action==='approve')otaPost('ota-check');}catch(e){setBrain(prev=>({...prev,updates:{...prev.updates,lastUpdateCheckNote:'Helper action failed: '+String(e.message||e)}}))}},[]);
   const seenNotifyRef=useRef(new Set());const wasTrainingRef=useRef(false);const notifySeededRef=useRef(false);
   useEffect(()=>{const notify=(title,body)=>{try{window.ReactNativeWebView?.postMessage(JSON.stringify({type:'notify',title,body}))}catch{}};
@@ -728,6 +743,7 @@ export default function App() {
           gpuLoad: null,
           ramSummary: null,
           ramLoad: null,
+          weather: null,
           source: 'UNRECORDED',
           recordedAt: null,
         },
@@ -879,7 +895,7 @@ export default function App() {
     switch (activeTab) {
       case 'home': {
         const browse = brain.updates?.browsingSession;
-        const showBrowserPopup = Boolean(browse && browse.active);
+        const showBrowserPopup = Boolean(browse && browse.active && brain.settings?.browserPopupEnabled !== false);
         const dl = brain.updates?.activeDownload;
         const hasRealDownload = Boolean(dl && Number.isFinite(Number(dl.percent)));
         const dlPct = hasRealDownload ? Math.max(0, Math.min(100, Number(dl.percent))) : 0;
@@ -903,11 +919,23 @@ export default function App() {
                     {browse.pageTitle || 'NOVA BROWSER'}
                   </span>
                   <div className="flex items-center gap-1 shrink-0">
-                    <button type="button" onClick={() => browseGoHistory(Math.max(0,(browse.historyIndex||0)-1))} className="nova-mob-btn-press px-1.5 py-0.5 rounded bg-[#07121F] border border-slate-700 text-slate-200 cursor-pointer">Back</button>
-                    <button type="button" onClick={() => browseGoHistory(Math.min((browse.history||[]).length-1,(browse.historyIndex||0)+1))} className="nova-mob-btn-press px-1.5 py-0.5 rounded bg-[#07121F] border border-slate-700 text-slate-200 cursor-pointer">Fwd</button>
                     <button
                       type="button"
-                      onClick={() => browseNavigate(browse.url,(browse.history||[]).slice(0,(browse.historyIndex||0)+1))}
+                      onClick={() => browseGoHistory(Math.max(0, (browse.historyIndex || 0) - 1))}
+                      className="nova-mob-btn-press px-1.5 py-0.5 rounded bg-[#07121F] border border-slate-700 text-slate-200 cursor-pointer"
+                    >
+                      Back
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => browseGoHistory(Math.min((browse.history || []).length - 1, (browse.historyIndex || 0) + 1))}
+                      className="nova-mob-btn-press px-1.5 py-0.5 rounded bg-[#07121F] border border-slate-700 text-slate-200 cursor-pointer"
+                    >
+                      Fwd
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => browseNavigate(browse.url, (browse.history || []).slice(0, (browse.historyIndex || 0) + 1))}
                       className="nova-mob-btn-press px-1.5 py-0.5 rounded bg-[#07121F] border border-slate-700 text-slate-200 cursor-pointer"
                     >
                       Reload
@@ -932,20 +960,23 @@ export default function App() {
                 <div className="font-mono text-[10px] text-slate-300 bg-[#07121F] rounded px-2 py-1 border border-slate-800 break-all">
                   {browse.url || 'UNRECORDED'}
                 </div>
-                {(browse.needsApproval||sensitiveUrl(browse.url))&&!browse.loginPaymentApproved?(
-                  <div className="space-y-2">
-                    <div className="text-[11px] text-[#FF806F]">Owner approval required (login/payment page).</div>
-                    <button type="button" onClick={()=>setBrain(prev=>({...prev,updates:{...prev.updates,browsingSession:{...prev.updates.browsingSession,loginPaymentApproved:true}}}))} className="nova-mob-btn-press px-2 py-1 rounded bg-[#65F5C1]/20 border border-[#65F5C1] text-[#65F5C1] font-mono text-[10px] cursor-pointer">Approve Page</button>
+                {(browse.needsApproval || sensitiveUrl(browse.url)) && !browse.loginPaymentApproved ? (
+                  <div className="rounded-lg bg-[#07121F] border border-[#FF806F]/60 p-2 space-y-1.5">
+                    <div className="font-mono text-[10px] text-[#FF806F]">Login/payment page — approve before Nova shows it. Nova never enters passwords or pays.</div>
+                    <button type="button" onClick={() => setBrain((prev) => ({ ...prev, updates: { ...prev.updates, browsingSession: { ...prev.updates.browsingSession, loginPaymentApproved: true } } }))} className="nova-mob-btn-press px-2 py-0.5 rounded bg-[#65F5C1]/20 border border-[#65F5C1] text-[#65F5C1] cursor-pointer">Approve Page</button>
                   </div>
-                ):(
-                <div className="text-[11px] text-slate-200 leading-snug whitespace-pre-line">
+                ) : (
+                <div className="text-[11px] text-slate-200 leading-snug">
                   {browse.pageContent || 'No live browser content recorded.'}
-                </div>)}
+                </div>
+                )}
                 <div className="text-[10px] font-mono text-slate-400">
                   Sources:{' '}
                   {Array.isArray(browse.sources) && browse.sources.length > 0 ? (
-                    browse.sources.map((src, idx) => (
-                      <button key={idx} type="button" onClick={()=>browseNavigate(src)} className="text-[#65F5C1] underline mr-2 cursor-pointer break-all text-left">{src}</button>
+                    browse.sources.map((s, idx) => (
+                      <button key={idx} type="button" onClick={() => browseNavigate(s)} className="text-[#65F5C1] underline mr-2">
+                        {s}
+                      </button>
                     ))
                   ) : (
                     <span className="text-slate-400">UNRECORDED</span>
@@ -985,36 +1016,87 @@ export default function App() {
                   E-Stop
                 </button>
               </div>
-              <div className="grid grid-cols-3 gap-1.5 font-mono text-[9px] text-slate-300">
+              <div className="grid grid-cols-2 gap-1.5 font-mono text-[9px] text-slate-300">
                 <div className="rounded bg-[#07121F] border border-slate-800 px-2 py-1">
-                  CPU: {hw.cpuLoad ?? 'UNRECORDED'}
+                  CPU: {hw.cpuLoad ?? 'UNRECORDED'} · {hw.cpuTemp ?? 'UNRECORDED'}
                 </div>
                 <div className="rounded bg-[#07121F] border border-slate-800 px-2 py-1">
-                  GPU: {hw.gpuLoad ?? 'UNRECORDED'}
+                  GPU: {hw.gpuLoad ?? 'UNRECORDED'} · {hw.gpuTemp ?? 'UNRECORDED'}
                 </div>
                 <div className="rounded bg-[#07121F] border border-slate-800 px-2 py-1">
-                  RAM: {hw.ramSummary || 'UNRECORDED'}
+                  RAM: {hw.ramSummary || 'UNRECORDED'} · Weather: {hw.weather ?? 'UNRECORDED'}
                 </div>
+                <div className="rounded bg-[#07121F] border border-slate-800 px-2 py-1">
+                  Mem: {brain.memoryStore.verifiedCount ?? 'UNRECORDED'} · Step:{' '}
+                  {brain.memoryStore.checkpointStep ?? 'UNRECORDED'}
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-1.5 pt-1 font-mono text-[10px]">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('home')}
+                  className="nova-mob-btn-press px-2.5 py-1.5 rounded-lg bg-[#65F5C1]/20 border border-[#65F5C1] text-[#65F5C1] font-semibold cursor-pointer"
+                >
+                  Chat
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setBrain((prev) => ({
+                      ...prev,
+                      workspaces: { ...prev.workspaces, chat: { ...prev.workspaces.chat, draft: 'search ' } },
+                      updates: {
+                        ...prev.updates,
+                        browsingSession: {
+                          active: true,
+                          url: '',
+                          history: [],
+                          historyIndex: 0,
+                          loginPaymentApproved: false,
+                          pageTitle: 'NOVA Search',
+                          pageContent: 'Type search <topic> in chat below — Nova searches through your PC and shows real sources.',
+                          sources: [],
+                        },
+                      },
+                    }))
+                  }
+                  className="nova-mob-btn-press px-2.5 py-1.5 rounded-lg bg-[#07121F] border border-[#65F5C1]/60 text-[#65F5C1] cursor-pointer"
+                >
+                  Search
+                </button>
+                <button
+                  type="button"
+                  onClick={() => (isTrainingActive ? setActiveTab('pipeline') : setMobSettingsNotice('Not training; Train tab appears only while training.'))}
+                  className="nova-mob-btn-press px-2.5 py-1.5 rounded-lg bg-[#07121F] border border-[#FF806F]/60 text-[#FF806F] cursor-pointer"
+                >
+                  Train
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('settings')}
+                  className="nova-mob-btn-press px-2.5 py-1.5 rounded-lg bg-[#07121F] border border-[#A78BFA]/60 text-[#A78BFA] cursor-pointer"
+                >
+                  Pair Phone
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { otaPost('ota-check'); setMobSettingsNotice('Checking for updates\u2026'); }}
+                  className="nova-mob-btn-press px-2.5 py-1.5 rounded-lg bg-[#07121F] border border-slate-700 text-slate-200 cursor-pointer"
+                >
+                  Check Updates
+                </button>
+              </div>
+              <div className="grid grid-cols-4 gap-1 font-mono text-[9px] pt-1">
+                {(brain.agents || []).map((ag) => (
+                  <div key={ag.id} className="rounded bg-[#07121F] border border-slate-800 px-1.5 py-1 text-center">
+                    <div className="text-white font-semibold truncate">{ag.name}</div>
+                    <div className="text-[#65F5C1] truncate">{ag.status === 'IDLE_NO_RUN' ? 'IDLE' : ag.status}</div>
+                  </div>
+                ))}
               </div>
             </div>
 
-            {brain.lastTrainingRun?.lastRun && !isTrainingActive && (
-              <div className="rounded-2xl bg-[#102B40]/80 border border-slate-700 p-3 space-y-1.5 text-xs">
-                <div className="font-mono text-[10px] text-slate-300 uppercase">Last Training Run · Historical (Not Live)</div>
-                <div className="font-mono text-[10px] text-slate-400">
-                  {brain.lastTrainingRun.lastRun.finished_at ? formatLocalNewYork(brain.lastTrainingRun.lastRun.finished_at) : 'Date UNRECORDED'}
-                  {' · '}{brain.lastTrainingRun.lastRun.steps ?? 'UNRECORDED'} steps
-                  {' · final loss '}{brain.lastTrainingRun.lastRun.final_loss ?? 'UNRECORDED'}
-                </div>
-                {(brain.lastTrainingRun.lossSeries||[]).length>1&&(
-                  <svg viewBox="0 0 320 90" className="w-full h-20 bg-[#07121F] rounded-xl border border-slate-800">
-                    <polyline fill="none" stroke="#A78BFA" strokeWidth="2.5" points={brain.lastTrainingRun.lossSeries.map((pt,i,arr)=>{const maxL=Math.max(0.0001,...arr.map(v=>Number(v)||0));return `${12+(i/Math.max(1,arr.length-1))*296},${76-(Math.max(0,Number(pt)||0)/maxL)*62}`}).join(' ')} />
-                  </svg>
-                )}
-              </div>
-            )}
-
-            {activityOpen && (
+            {activityOpen && isNovaWorking && (
               <div className="nova-mob-popup-spring rounded-2xl bg-[#102B40]/90 border border-[#65F5C1]/40 p-3 space-y-2.5 text-xs">
                 <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
                   <span className="text-[#65F5C1] font-semibold uppercase">
@@ -1034,7 +1116,7 @@ export default function App() {
                   { key: 'pixel', label: 'Pixel' },
                   { key: 'cipher', label: 'Cipher' },
                   { key: 'echo', label: 'Echo' },
-                ].filter((lane)=>(mobileTraceGroups[lane.key]||[]).length>0).map((lane) => {
+                ].map((lane) => {
                   const steps = mobileTraceGroups[lane.key] || [];
                   return (
                     <div key={lane.key} className="rounded-xl bg-[#07121F]/90 border border-slate-800 p-2 space-y-1.5">
@@ -1124,7 +1206,7 @@ export default function App() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => { otaPost('ota-check'); setBrain((prev) => ({ ...prev, updates: { ...prev.updates, lastUpdateCheckNote: 'Checking for updates\…' } })); }}
+                  onClick={() => { otaPost('ota-check'); setBrain((prev) => ({ ...prev, updates: { ...prev.updates, lastUpdateCheckNote: 'Checking for updates\u2026' } })); }}
                   className="nova-mob-btn-press px-2 py-0.5 rounded bg-[#07121F] border border-[#A78BFA]/60 text-[#A78BFA] cursor-pointer"
                 >
                   Check for updates
@@ -1156,7 +1238,7 @@ export default function App() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => { otaPost('ota-rollback'); setBrain((prev) => ({ ...prev, updates: { ...prev.updates, lastUpdateCheckNote: 'Rolling back\…' } })); }}
+                  onClick={() => { otaPost('ota-rollback'); setBrain((prev) => ({ ...prev, updates: { ...prev.updates, lastUpdateCheckNote: 'Rolling back\u2026' } })); }}
                   className="nova-mob-btn-press px-2 py-1 rounded bg-[#FF806F]/15 border border-[#FF806F]/50 text-[#FF806F] cursor-pointer"
                 >
                   Rollback
@@ -1167,6 +1249,17 @@ export default function App() {
               )}
             </div>
 
+            {brain.lastTrainingRun?.lastRun && !isTrainingActive && (
+              <div className="rounded-2xl bg-[#102B40]/90 border border-[#A78BFA]/45 p-3 space-y-2 text-xs">
+                <div className="font-mono text-[10px] text-[#A78BFA]">LAST TRAINING RUN · HISTORICAL (NOT LIVE)</div>
+                <div className="font-mono text-[10px] text-slate-300">
+                  {brain.lastTrainingRun.lastRun.finished_at ? formatLocalNewYork(brain.lastTrainingRun.lastRun.finished_at) : 'Date UNRECORDED'}
+                  {' · '}{brain.lastTrainingRun.lastRun.steps ?? 'UNRECORDED'} steps
+                  {' · final loss '}{brain.lastTrainingRun.lastRun.final_loss ?? 'UNRECORDED'}
+                </div>
+              </div>
+            )}
+
             {activePopup && (
               <MobilePopupCard
                 popup={activePopup}
@@ -1176,9 +1269,9 @@ export default function App() {
                   dismissPopup();
                   enqueuePopup({
                     kind: 'alert',
-                    title: 'AFK Armed Locally',
+                    title: 'AFK Not Built Yet',
                     tone: 'mint',
-                    payload: { detail: 'Bounded AFK mode recorded.' },
+                    payload: { detail: 'Nothing was armed. Nova cannot play or monitor a game right now.' },
                   });
                 }}
                 onStopAfk={() => {
@@ -1193,7 +1286,7 @@ export default function App() {
               <div className="flex items-center justify-between font-mono text-[10px] text-[#65F5C1]">
                 <span>CHAT</span>
                 <span className="text-[#FF806F]">
-                  {isTrainingActive ? 'CHAT PAUSED (TRAINING)' : isConnectedToPc ? 'CONNECTED TO PC' : 'PC OFFLINE'}
+                  {isTrainingActive ? 'CHAT PAUSED (TRAINING)' : isConnectedToPc ? 'PC LINKED' : 'PC OFFLINE'}
                 </span>
               </div>
               {isTrainingActive ? (
@@ -1252,7 +1345,7 @@ export default function App() {
           <div className="nova-mob-tab-enter space-y-2.5">
             <div className="flex items-center justify-between font-mono text-[10px] text-[#65F5C1]">
               <span>LIVING TOWN ({nightTown ? 'NIGHT' : 'DAY'})</span>
-              <span className="text-slate-400">STREAK: UNRECORDED</span>
+              <span className="text-slate-400">STREAK: {brain.learningStreakDays}d</span>
             </div>
             <div className={`rounded-xl border border-[#65F5C1]/35 p-2 ${nightTown ? 'bg-[#07121F]' : 'bg-[#0e2d4a]'}`}>
               <svg viewBox="0 0 320 145" className="w-full h-32" role="img" aria-label="Mobile living town">
@@ -1303,7 +1396,7 @@ export default function App() {
                   <div className="font-semibold text-white">{d.name}</div>
                   <div className="text-[10px] font-mono text-[#A78BFA]">{d.building}</div>
                 </div>
-                <span className="font-mono text-[10px] text-slate-400">UNRECORDED</span>
+                <span className="font-mono text-[10px] text-slate-400">0 REC</span>
               </div>
             ))}
           </div>
@@ -1344,19 +1437,6 @@ export default function App() {
               <div className="font-mono text-[11px] text-white">
                 {brain.activeTrainingSession?.stageTitle || 'UNRECORDED STAGE'}
               </div>
-              <div className="font-mono text-[11px] text-slate-200">
-                Step {brain.activeTrainingSession?.stepCurrent ?? 'UNRECORDED'} / {brain.activeTrainingSession?.stepTotal ?? 'UNRECORDED'}
-                {brain.activeTrainingSession?.estimatedFinishIso ? ' \u00b7 ETA ' + formatLocalNewYork(brain.activeTrainingSession.estimatedFinishIso) : ' \u00b7 ETA UNESTIMATED'}
-              </div>
-              <div className="w-full h-3 rounded-full bg-[#07121F] border border-slate-700 overflow-hidden">
-                <div style={{width:`${brain.activeTrainingSession?.stepTotal?Math.max(0,Math.min(100,(brain.activeTrainingSession.stepCurrent/brain.activeTrainingSession.stepTotal)*100)):0}%`}} className="h-full bg-[#FF806F] transition-all duration-300" />
-              </div>
-              {(brain.activeTrainingSession?.lossSeries||[]).length>1&&(
-                <svg viewBox="0 0 320 90" className="w-full h-24 bg-[#07121F] rounded-xl border border-slate-800">
-                  <polyline fill="none" stroke="#65F5C1" strokeWidth="2.5" points={brain.activeTrainingSession.lossSeries.map((pt,i,arr)=>{const maxL=Math.max(0.0001,...arr.map(v=>Number(v)||0));return `${12+(i/Math.max(1,arr.length-1))*296},${76-(Math.max(0,Number(pt)||0)/maxL)*62}`}).join(' ')} />
-                </svg>
-              )}
-              <div className="font-mono text-[10px] text-slate-400">Live loss graph \u00b7 Topic: {brain.activeTrainingSession?.learningNow?.topic||'UNRECORDED'}</div>
               <button
                 type="button"
                 onClick={handleEmergencyStop}
@@ -1369,18 +1449,216 @@ export default function App() {
         );
 
       case 'settings':
-      default:
+      default: {
+        const codeActive = Boolean(brain.pairStatus?.pairing_code_active);
+        const secsLeft = codeActive ? Math.max(0, Number(brain.pairStatus?.pairing_code_expires_in_s) || 0) : 0;
+        const mmss = `${Math.floor(secsLeft / 60)}:${String(secsLeft % 60).padStart(2, '0')}`;
+
+        const renderMobSwitch = (key, label, realStatus) => {
+          const checked = brain.settings?.[key] !== false;
+          return (
+            <div className="flex items-center justify-between gap-2 py-1.5 border-b border-slate-800/70 last:border-b-0">
+              <div className="min-w-0">
+                <div className="text-[11px] font-medium text-white truncate">{label}</div>
+                <div className="font-mono text-[9px] text-slate-400 truncate">{realStatus}</div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={checked}
+                aria-label={label}
+                onClick={() => {
+                  const on = brain.settings?.[key] === false;
+                  setBrain((prev) => ({ ...prev, settings: { ...prev.settings, [key]: on } }));
+                  if (key === 'notificationsEnabled' && on) {
+                    try { window.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'notify-permission' })); window.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'notify', title: 'Nova notifications on', body: 'Helper, update and training alerts enabled.' })); } catch {}
+                  }
+                }}
+                className={`nova-mob-btn-press w-10 h-5 rounded-full p-0.5 cursor-pointer shrink-0 transition-colors ${
+                  checked ? 'bg-[#65F5C1]' : 'bg-slate-700'
+                }`}
+              >
+                <span
+                  className={`block w-4 h-4 rounded-full bg-[#07121F] transition-transform ${
+                    checked ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+          );
+        };
+
         return (
-          <div className="nova-mob-tab-enter space-y-3">
-            <div className="rounded-xl bg-[#07121F] border border-[#A78BFA]/45 p-3 space-y-2 text-xs">
+          <div className="nova-mob-tab-enter space-y-3 text-xs">
+            <div className="rounded-xl bg-[#07121F] border border-[#65F5C1]/40 p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
+                <span className="uppercase text-[#65F5C1] font-semibold">Pair Phone</span>
+                <span className="text-slate-200">
+                  {reconnectingFlag ? 'Reconnecting...' : isConnectedToPc ? 'Phone Connected' : 'Not connected'}
+                </span>
+              </div>
+              <div className="font-mono text-[10px] text-slate-400 break-all">
+                PC Address: {brain.phoneLink.pcAddress || 'UNRECORDED'}
+              </div>
+              {codeActive ? (
+                <div className="rounded-lg bg-[#102B40] border border-[#65F5C1]/40 p-2 space-y-0.5">
+                  <div className="font-mono text-[9px] text-[#A78BFA]">EXPIRES IN {mmss}</div>
+                  <div className="font-mono text-xl font-bold tracking-[0.24em] text-[#65F5C1]">
+                    CODE ON PC
+                  </div>
+                </div>
+              ) : (
+                <div className="font-mono text-[10px] text-slate-400">No active pairing code — start one on Nova PC (Settings → Pair Phone)</div>
+              )}
+              <div className="flex flex-wrap gap-1.5 font-mono text-[10px]">
+                {!codeActive && (
+                  <button
+                    type="button"
+                    onClick={() => setMobSettingsNotice('Pairing codes start on Nova PC only: PC Settings → Pair Phone, then enter the code in this app.')}
+                    className="nova-mob-btn-press px-2.5 py-1 rounded bg-[#65F5C1]/20 border border-[#65F5C1] text-[#65F5C1] font-semibold cursor-pointer"
+                  >
+                    How to Pair
+                  </button>
+                )}
+                {codeActive && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+                          navigator.clipboard.writeText(brain.phoneLink.pcAddress || '').catch(() => {});
+                        }
+                        setMobSettingsNotice('Copied PC address');
+                      }}
+                      className="nova-mob-btn-press px-2.5 py-1 rounded bg-[#65F5C1]/20 border border-[#65F5C1]/60 text-[#65F5C1] cursor-pointer"
+                    >
+                      Copy
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMobSettingsNotice('Codes can only be cancelled on Nova PC.')}
+                      className="nova-mob-btn-press px-2.5 py-1 rounded bg-[#102B40] border border-slate-700 text-slate-200 cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={() => handleDisconnectAndPairAgain()}
+                  className="nova-mob-btn-press px-2.5 py-1 rounded bg-[#FF806F]/15 border border-[#FF806F]/60 text-[#FF806F] cursor-pointer"
+                >
+                  Disconnect phone
+                </button>
+              </div>
+              {mobSettingsNotice && (
+                <div className="font-mono text-[10px] text-[#65F5C1]">{mobSettingsNotice}</div>
+              )}
+            </div>
+
+            <div className="rounded-xl bg-[#07121F] border border-slate-800 p-3 space-y-1">
+              <div className="font-mono text-[10px] uppercase text-[#A78BFA] pb-1">
+                Settings · {brain.updates.currentVersion}
+              </div>
+              {renderMobSwitch('notificationsEnabled', 'Notifications', `${unreadAlertsCount} unread alert(s)`)}
+              <div className="flex items-center justify-between gap-2 py-1.5 border-b border-slate-800/70">
+                <div>
+                  <div className="text-[11px] font-medium text-white">Sound</div>
+                  <div className="font-mono text-[9px] text-slate-400">
+                    {brain.settings.soundWhooshEnabled ? 'Sound ON' : 'Sound OFF'}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={Boolean(brain.settings.soundWhooshEnabled)}
+                  aria-label="Sound"
+                  onClick={() =>
+                    setBrain((prev) => ({
+                      ...prev,
+                      settings: { ...prev.settings, soundWhooshEnabled: !prev.settings.soundWhooshEnabled },
+                    }))
+                  }
+                  className={`nova-mob-btn-press w-10 h-5 rounded-full p-0.5 cursor-pointer shrink-0 transition-colors ${
+                    brain.settings.soundWhooshEnabled ? 'bg-[#65F5C1]' : 'bg-slate-700'
+                  }`}
+                >
+                  <span
+                    className={`block w-4 h-4 rounded-full bg-[#07121F] transition-transform ${
+                      brain.settings.soundWhooshEnabled ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+              {renderMobSwitch('voiceEnabled', 'Voice', brain.firstRun.voiceProfile)}
+              {renderMobSwitch('faceAnimationEnabled', 'Face animation', prefersReducedMotion ? 'Reduced motion' : 'Active')}
+              {renderMobSwitch(
+                'browserPopupEnabled',
+                'Browser pop-up',
+                brain.updates.browsingSession?.active ? 'Open on HUD' : 'Hidden'
+              )}
+              <div className="flex items-center justify-between gap-2 py-1.5 border-b border-slate-800/70">
+                <div>
+                  <div className="text-[11px] font-medium text-white">Activity log</div>
+                  <div className="font-mono text-[9px] text-slate-400">{totalTraceSteps} real step(s)</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActivityOpen((o) => !o)}
+                  className="nova-mob-btn-press px-2 py-0.5 rounded bg-[#102B40] border border-slate-700 font-mono text-[9px] text-[#65F5C1] cursor-pointer"
+                >
+                  {activityOpen ? 'Hide' : 'Show'}
+                </button>
+              </div>
+              {renderMobSwitch('helperInboxEnabled', 'Helper inbox', `${unreadInboxCount} unread · approval required`)}
+              {renderMobSwitch('trainingEnabled', 'Training', isTrainingActive ? 'Training active' : 'Not training')}
+              {renderMobSwitch(
+                'memory',
+                'Memory',
+                `Verified: ${brain.memoryStore.verifiedCount ?? 'UNRECORDED'}`
+              )}
+              {renderMobSwitch('privacyEnabled', 'Privacy/permissions', brain.firstRun.ownerMode)}
+
+              <div className="pt-2 flex flex-wrap gap-1.5 font-mono text-[10px]">
+                <button
+                  type="button"
+                  onClick={() => { otaPost('ota-check'); setMobSettingsNotice('Checking for updates\u2026'); }}
+                  className="nova-mob-btn-press px-2 py-1 rounded bg-[#102B40] border border-[#A78BFA]/60 text-[#A78BFA] cursor-pointer"
+                >
+                  Check for updates
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { otaPost('ota-rollback'); setMobSettingsNotice('Rolling back\u2026'); }}
+                  className="nova-mob-btn-press px-2 py-1 rounded bg-[#FF806F]/15 border border-[#FF806F]/60 text-[#FF806F] cursor-pointer"
+                >
+                  Rollback
+                </button>
+                <button
+                  type="button"
+                  onClick={handleEmergencyStop}
+                  className="nova-mob-btn-press px-2.5 py-1 rounded bg-[#FF3B4F] text-white font-bold uppercase cursor-pointer"
+                >
+                  Emergency Stop
+                </button>
+              </div>
+              <div className="font-mono text-[9px] text-slate-400 pt-1">
+                Data/export: settings saved on phone + PC · About Nova: {brain.brainIdentity.instanceName} ({brain.updates.currentVersion})
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-[#07121F] border border-[#A78BFA]/45 p-3 space-y-2">
               <div className="flex items-center justify-between gap-2 font-mono text-[10px] text-[#A78BFA]">
                 <span>HELPER INBOX ({unreadInboxCount} UNREAD)</span>
                 <span className="text-[#65F5C1]">NO AUTO-INSTALL</span>
               </div>
+              {(brain.helperInbox || []).length === 0 && (
+                <HonestEmptyState compact title="No helper reports yet" whatIsMissing="Real Muse / ChatGPT / Grok Bot reports from Nova PC appear here. Nothing is invented." />
+              )}
               {(brain.helperInbox || []).map((entry) => (
                 <div
                   key={entry.id}
-                  onClick={() => { if(entry.unread)handleHelperAction('read',entry); }}
+                  onClick={() => handleHelperAction('read', entry)}
                   className="rounded-lg bg-[#102B40]/80 border border-slate-800 p-2.5 space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-1.5">
@@ -1417,89 +1695,9 @@ export default function App() {
                 </div>
               ))}
             </div>
-
-            <div className="rounded-xl bg-[#07121F] border border-[#65F5C1]/35 p-3 space-y-2 text-xs">
-              <div className="font-mono text-[10px] uppercase text-[#65F5C1] font-semibold">
-                One-Time PC Link
-              </div>
-              <div className="text-slate-200 break-words">
-                Status: {reconnectingFlag ? 'Reconnecting...' : isConnectedToPc ? 'Connected to PC' : 'PC offline'}
-              </div>
-              <div className="font-mono text-[10px] text-slate-400 break-all">
-                PC Address: {brain.phoneLink.pcAddress || 'UNRECORDED'}
-              </div>
-              <div className="font-mono text-[10px] text-slate-400">
-                Last seen: {brain.phoneLink.lastSeenAt ? formatLocalNewYork(brain.phoneLink.lastSeenAt) : 'UNRECORDED'}
-              </div>
-              <div className="flex flex-wrap gap-2 pt-1">
-                {brain.phoneLink.pairedOnce && !isConnectedToPc && (
-                  <button
-                    type="button"
-                    onClick={() => attemptBackendAutoReconnect(brain.phoneLink)}
-                    className="nova-mob-btn-press px-3 py-1.5 rounded-lg bg-[#65F5C1]/20 border border-[#65F5C1] text-[#65F5C1] font-mono text-[11px] cursor-pointer"
-                  >
-                    Reconnect Now
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={handleDisconnectAndPairAgain}
-                  className="nova-mob-btn-press px-3 py-1.5 rounded-lg bg-[#FF806F]/20 border border-[#FF806F] text-[#FF806F] font-mono text-[11px] cursor-pointer"
-                >
-                  Disconnect / Pair again
-                </button>
-              </div>
-            </div>
-
-            <div className="rounded-xl bg-[#07121F] border border-slate-800 p-3 space-y-2 text-xs">
-              <div className="font-mono text-[10px] uppercase text-[#A78BFA]">
-                Sound, Motion &amp; Lockdown
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setBrain((prev) => ({
-                      ...prev,
-                      settings: { ...prev.settings, soundWhooshEnabled: !prev.settings.soundWhooshEnabled },
-                    }))
-                  }
-                  className="nova-mob-btn-press px-3 py-1.5 rounded-lg bg-[#102B40] border border-slate-700 font-mono text-[11px] text-slate-200 cursor-pointer"
-                >
-                  Sound: {brain.settings.soundWhooshEnabled ? 'ON' : 'OFF'}
-                </button>
-<button type="button" onClick={()=>{const on=brain.settings.notificationsEnabled===false;setBrain(prev=>({...prev,settings:{...prev.settings,notificationsEnabled:on}}));if(on){try{window.ReactNativeWebView?.postMessage(JSON.stringify({type:'notify-permission'}));window.ReactNativeWebView?.postMessage(JSON.stringify({type:'notify',title:'Nova notifications on',body:'Helper, update and training alerts enabled.'}))}catch{}}}} className="nova-mob-btn-press px-3 py-1.5 rounded-lg bg-[#102B40] border border-slate-700 font-mono text-[11px] text-slate-200 cursor-pointer">Notifications: {brain.settings.notificationsEnabled===false?'OFF':'ON'}</button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setBrain((prev) => ({
-                      ...prev,
-                      settings: {
-                        ...prev.settings,
-                        reducedMotionOverride:
-                          prev.settings.reducedMotionOverride === 'auto'
-                            ? 'on'
-                            : prev.settings.reducedMotionOverride === 'on'
-                            ? 'off'
-                            : 'auto',
-                      },
-                    }))
-                  }
-                  className="nova-mob-btn-press px-3 py-1.5 rounded-lg bg-[#102B40] border border-slate-700 font-mono text-[11px] text-[#A78BFA] cursor-pointer"
-                >
-                  Motion: {brain.settings.reducedMotionOverride.toUpperCase()}
-                </button>
-              </div>
-              <button
-                type="button"
-                onClick={handleEmergencyStop}
-                className="nova-mob-btn-press w-full py-2 rounded-lg bg-[#FF3B4F] text-white font-mono text-xs font-bold uppercase cursor-pointer"
-              >
-                Emergency Stop
-              </button>
-            </div>
           </div>
         );
+      }
     }
   };
 
@@ -1612,7 +1810,7 @@ export default function App() {
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
-              onClick={async () => { for(const h of (brain.helperInbox||[]).filter(x=>x.unread))await handleHelperAction('read',h); setActiveTab('settings'); }}
+              onClick={() => setActiveTab('settings')}
               className="nova-mob-btn-press px-2 py-0.5 rounded-full bg-[#07121F] border border-[#A78BFA]/60 text-[#A78BFA] font-mono text-[10px] cursor-pointer"
             >
               Alerts ({unreadAlertsCount})
@@ -1643,7 +1841,7 @@ export default function App() {
                 </div>
                 <div className="text-sm font-bold text-white">Link iPhone to Nova PC</div>
                 <p className="text-[11px] text-slate-300 leading-relaxed">
-                  Just enter the 6-digit code from Nova PC (Settings → Pair Phone). Nova auto-finds the PC on Wi-Fi / Tailscale. Address is optional — or paste a pairing QR link.
+                  Enter only the 6-digit code from Nova PC (Settings → Pair Phone). Nova auto-finds the PC on Wi-Fi / Tailscale — address can stay blank, or paste a pairing QR link there.
                 </p>
               </div>
 
@@ -1655,7 +1853,7 @@ export default function App() {
                   <input
                     type="text"
                     value={pairAddressInput}
-                    onChange={(e) => {const v=e.target.value;const parsed=parsePairText(v);if(parsed.code&&(v.includes('code=')||v.includes('nova://'))){setPairAddressInput(parsed.address||'');setPairCodeInput(parsed.code);setPairNote('Pairing link read — tap Pair Once.')}else setPairAddressInput(v)}}
+                    onChange={(e) => setPairAddressInput(e.target.value)}
                     placeholder="Auto-find, or 192.168.1.25:8765 / paste QR link"
                     className="w-full rounded-xl bg-[#07121F] border border-[#65F5C1]/40 px-3 py-2 text-xs text-white placeholder-slate-500"
                   />
@@ -1676,7 +1874,7 @@ export default function App() {
                 </div>
 
                 {pairNote && (
-                  <div className="rounded-xl bg-[#07121F] border border-[#65F5C1]/50 p-2.5 font-mono text-[10px] text-[#65F5C1]">
+                  <div className="rounded-xl bg-[#07121F] border border-[#65F5C1]/40 p-2.5 font-mono text-[10px] text-[#65F5C1]">
                     {pairNote}
                   </div>
                 )}
@@ -1689,8 +1887,8 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleFindPc}
-                  disabled={discoveringFlag || connectingFlag}
-                  className="nova-mob-btn-press w-full py-2.5 rounded-xl bg-[#65F5C1]/20 border border-[#65F5C1] text-[#65F5C1] font-mono text-xs font-bold uppercase cursor-pointer disabled:opacity-60"
+                  disabled={discoveringFlag}
+                  className="nova-mob-btn-press w-full py-2.5 rounded-xl bg-[#102B40] border border-slate-700 text-slate-200 font-mono text-xs font-bold uppercase cursor-pointer disabled:opacity-60"
                 >
                   {discoveringFlag ? 'Searching Wi-Fi…' : 'Find Nova PC'}
                 </button>
@@ -1709,14 +1907,16 @@ export default function App() {
                   {connectingFlag ? 'Finding PC / Verifying...' : 'Pair Once'}
                 </button>
                 {(brain.updates.pendingApplyVersion || brain.updates.availableUpdateVersion) && (
-                  <button type="button" onClick={() => otaPost('ota-apply')} className="nova-mob-btn-press w-full py-2.5 rounded-xl bg-[#A78BFA]/20 border border-[#A78BFA] text-[#A78BFA] font-mono text-xs font-bold uppercase cursor-pointer">
+                  <button type="button" onClick={() => otaPost('ota-apply')} className="nova-mob-btn-press w-full py-2.5 rounded-xl bg-[#102B40] border border-slate-700 text-slate-200 font-mono text-xs font-bold uppercase cursor-pointer">
                     Apply Update {brain.updates.pendingApplyVersion || brain.updates.availableUpdateVersion} First
                   </button>
                 )}
-                <button type="button" onClick={() => otaPost('ota-check')} className="nova-mob-btn-press w-full py-2 rounded-xl bg-[#102B40] border border-slate-700 text-slate-200 font-mono text-[11px] cursor-pointer">
+                <button type="button" onClick={() => otaPost('ota-check')} className="nova-mob-btn-press w-full py-2.5 rounded-xl bg-[#102B40] border border-slate-700 text-slate-200 font-mono text-xs font-bold uppercase cursor-pointer">
                   Check For Update ({brain.updates.currentVersion})
                 </button>
-                {brain.updates.lastUpdateCheckNote && <div className="font-mono text-[10px] text-slate-300">{brain.updates.lastUpdateCheckNote}</div>}
+                {brain.updates.lastUpdateCheckNote && (
+                  <div className="rounded-xl bg-[#07121F] border border-[#65F5C1]/40 p-2.5 font-mono text-[10px] text-[#65F5C1]">{brain.updates.lastUpdateCheckNote}</div>
+                )}
               </form>
             </div>
           ) : (

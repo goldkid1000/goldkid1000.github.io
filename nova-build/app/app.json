@@ -5,7 +5,7 @@
       "novaBackendUrl": "http://100.64.0.1:8765"
     },
     "ios": {
-      "buildNumber": "5",
+      "buildNumber": "6",
       "bundleIdentifier": "com.goldkid1000.nova",
       "infoPlist": {
         "NSLocalNetworkUsageDescription": "Nova connects to your PC backend on your local network or Tailscale.",
