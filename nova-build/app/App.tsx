@@ -17,6 +17,24 @@ import { EMBEDDED_OTA_VERSION, EMBEDDED_WHATS_NEW, OTA_MANIFEST_URL } from './sr
 // Native changes (new native modules) still need a new IPA; HUD/UI/logic
 // updates do not.
 
+// Notifications are loaded lazily and guarded: a missing native module or
+// sideload entitlement must never crash Nova at splash. In-app alerts still work.
+declare const require: any;
+let Notifications: any = null;
+function loadNotifications() {
+  if (Notifications) return Notifications;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    Notifications = require('expo-notifications');
+    Notifications.setNotificationHandler({
+      handleNotification: async () => ({
+        shouldShowAlert: true, shouldPlaySound: false, shouldSetBadge: true,
+        shouldShowBanner: true, shouldShowList: true,
+      }),
+    });
+  } catch { Notifications = null; }
+  return Notifications;
+}
 const PAIR_KEY = 'nova_mobile_paired_record_v1';
 const MIRROR_KEY = 'nova_pair_record_mirror_v1';
 const OTA_CURRENT = 'nova_ota_current_v1'; // {version, html, whatsNew, sha256}
@@ -156,13 +174,22 @@ export default function App() {
   // Boot: pair seed + stored OTA bundle (or embedded), crash-loop guard.
   useEffect(() => {
     (async () => {
-      const [mirror, current, previous, unconfirmed, pending] = await Promise.all([
+     try {
+      const withTimeout = <T,>(p: Promise<T>, fallback: T) =>
+        Promise.race([p, new Promise<T>((r) => setTimeout(() => r(fallback), 3000))]);
+      const [mirror, currentRaw, previous, unconfirmed, pending] = await withTimeout(Promise.all([
         AsyncStorage.getItem(MIRROR_KEY).catch(() => null),
         loadBundle(OTA_CURRENT),
         loadBundle(OTA_PREVIOUS),
         AsyncStorage.getItem(OTA_UNCONFIRMED).catch(() => null),
         loadBundle(OTA_PENDING),
-      ]);
+      ]), [null, null, null, null, null] as any);
+      // Purge stale OTA bundle at/below embedded (crash-loop / downgrade guard).
+      let current = currentRaw;
+      if (current && current.version <= EMBEDDED_OTA_VERSION) {
+        await AsyncStorage.multiRemove([OTA_CURRENT, OTA_UNCONFIRMED]).catch(() => {});
+        current = null;
+      }
       setSeed(mirror);
       if (current && unconfirmed && unconfirmed === current.version) {
         // App was killed before the new bundle proved healthy: roll back.
@@ -211,6 +238,11 @@ export default function App() {
           canRollback: false,
         });
       }
+     } catch {
+       // Never hang/crash on splash: fall back to embedded HUD.
+       setSeed(null);
+       setHtml(NOVA_HUD_HTML);
+     }
     })();
   }, []);
 
@@ -413,6 +445,10 @@ export default function App() {
                   message: `Nova ${otaRef.current.currentVersion} applied. No new IPA needed.`,
                 });
               }
+            } else if (msg?.type === 'notify-permission') {
+              loadNotifications()?.requestPermissionsAsync?.().catch(()=>{});
+            } else if (msg?.type === 'notify') {
+              loadNotifications()?.scheduleNotificationAsync?.({content:{title:String(msg.title||'Nova').slice(0,80),body:String(msg.body||'').slice(0,240)},trigger:null}).catch(()=>{});
             } else if (msg?.type === 'ota-check') {
               checkForUpdate(false);
             } else if (msg?.type === 'ota-download') {

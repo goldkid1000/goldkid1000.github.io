@@ -127,7 +127,7 @@ workflows:
         includes:
           - 'nova-build/**'
     environment:
-      xcode: latest
+      xcode: 26.2
       node: 20
     scripts:
       - name: Restore icon and install dependencies
