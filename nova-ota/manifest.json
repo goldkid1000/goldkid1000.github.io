@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.25-ios",
-  "whatsNew": "Manual updates only: nothing checks, downloads or applies by itself, open or closed. You tap Check, then Download, then Apply.",
+  "version": "v5.3.26-ios",
+  "whatsNew": "Update bar clear when up to date, unicode fixed.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "c789c3930c2b5a43ab240f7a1b0ab1c2c025f9cf13e197514b87c3f8e72ec6d0",
-  "sizeBytes": 660464,
-  "publishedAt": "2026-12-16T14:59:03.806Z",
+  "sha256": "f6023a5292255dffa370ba801546117e63d7a9d43c924754765c852384a32613",
+  "sizeBytes": 660671,
+  "publishedAt": "2026-12-16T15:05:02.527Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }

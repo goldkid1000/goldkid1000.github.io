@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.25-pc",
-  "whatsNew": "Manual updates only: nothing checks, downloads or applies by itself, open or closed. You tap Check, then Download, then Apply.",
+  "version": "v5.3.26-pc",
+  "whatsNew": "Train button starts small training + lockdown, auto-report to Helper Desk, update bar clear when up to date, unicode fixed.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "e2013adfb8695d3ed9ec57bc1e2357d5bb47696c7a7016085ba3fca782c503e8",
-  "sizeBytes": 681445,
-  "publishedAt": "2026-12-16T14:59:03.599Z",
+  "sha256": "2af909547cf32caa1a6f4bbae45b94938c5185b76a05c4ac9dc10a0f865b7c06",
+  "sizeBytes": 682921,
+  "publishedAt": "2026-12-16T15:05:02.271Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
