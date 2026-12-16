@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.28-pc",
-  "whatsNew": "Live training bar + loss graph: real steps, real loss scale, 1s live updates. Desk thread fixes included.",
+  "version": "v5.3.29-pc",
+  "whatsNew": "Helper Desk auto-approve ON: reports approve themselves, Approve flips to Approved check instantly. Nothing installs by itself.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "9b3f3053fc384d9ffd5ce3612fc5f9275f324f3f3e15bd2289a36d2481b192e3",
-  "sizeBytes": 685244,
-  "publishedAt": "2026-12-16T15:13:25.446Z",
+  "sha256": "c42d532e50955c878fa2376b3fb5c66b58d48915dfe8cf88acb5dcf79da8c281",
+  "sizeBytes": 688159,
+  "publishedAt": "2026-12-16T15:23:29.660Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
