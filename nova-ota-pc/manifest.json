@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.38-pc",
-  "whatsNew": "OpenRouter free option for Muse seat (meta/muse-ember-1.1:free, free-only guard), orchestrator capped rounds, Grok optional OFF, owner approval. Nova brain from-scratch, no Ollama. Manual updates only.",
+  "version": "v5.3.39-pc",
+  "whatsNew": "ChatGPT model fix: gpt-5-mini was shut down Dec 11, Nova now uses gpt-6.1-terra (old env values auto-migrate). Needs new backend server.py on PC, then Test direct. Manual updates only.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "f616041c5beba79228de62bc5fa8f382a659e67d1e45b9afab11a9f7d7206787",
+  "sha256": "9a32fbe17661b7caa7cddf1e0ec546bacfea951d18cbd71afae7fcbfa6bd9205",
   "sizeBytes": 705513,
-  "publishedAt": "2026-12-16T16:33:07.935Z",
+  "publishedAt": "2026-12-16T17:05:13.792Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
