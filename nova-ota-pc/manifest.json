@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.29-pc",
-  "whatsNew": "Helper Desk auto-approve ON: reports approve themselves, Approve flips to Approved check instantly. Nothing installs by itself.",
+  "version": "v5.3.30-pc",
+  "whatsNew": "Helper Desk: every report broadcasts to all 3 seats Muse ChatGPT Grok. Auto-approve ON, Approved check visible. Nothing installs by itself.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "c42d532e50955c878fa2376b3fb5c66b58d48915dfe8cf88acb5dcf79da8c281",
-  "sizeBytes": 688159,
-  "publishedAt": "2026-12-16T15:23:29.660Z",
+  "sha256": "367c5e4dcad70d2d1a4e4e9e319dfda8275c5c66149043e939015818181fc781",
+  "sizeBytes": 688247,
+  "publishedAt": "2026-12-16T15:24:20.817Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
