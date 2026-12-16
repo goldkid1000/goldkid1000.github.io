@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.18-ios",
-  "whatsNew": "Daily briefing, calendar, reminders, files, studios drafts, hand-tracking camera (keypoints UNRECORDED, no fake), health sync. Plus voice/memory/worker/backup/MCP/Telegram.",
+  "version": "v5.3.19-ios",
+  "whatsNew": "Screens/layout/animation/town/buttons/cards: new Tools tab (Briefing, Files, Studios, Health) wired to real PC backend, Gemini design, no fake data.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "fe69d258da03d5f12a60e09d28b004d2a855ab76fdca68a360541ddb9484c9e0",
-  "sizeBytes": 650476,
-  "publishedAt": "2026-12-16T07:35:24.801Z",
+  "sha256": "30f57d025c932ec9eb02ca1438fff0a23f67141523f16729a61a3879f59e4ef4",
+  "sizeBytes": 650764,
+  "publishedAt": "2026-12-16T14:15:18.095Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }
