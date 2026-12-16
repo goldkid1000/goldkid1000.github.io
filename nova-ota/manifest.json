@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.1-ios",
-  "whatsNew": "Fixes PC pairing: removes fake nova-pc.local:8443, enter 192.168.x.x:8765 shown on Nova PC",
+  "version": "v5.3.2-ios",
+  "whatsNew": "Helper Inbox is real: ◆ Muse ● ChatGPT ▲ Grok messages from your PC/GitHub, real unread badge, read/approve/reject. Approve only checks for updates, never auto-installs.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "276902bed491bb84e88f3b7cae81374d5827cbcf2df7b768bc9afdf11a5cc415",
-  "sizeBytes": 190855,
-  "publishedAt": "2026-12-16T05:47:13.168Z",
+  "sha256": "3b6b68fc6ef5ba84301207b30fd0b6bd89edce0d9efc96f7cc60ed1080b77296",
+  "sizeBytes": 195125,
+  "publishedAt": "2026-12-16T05:57:24.821Z",
   "minNativeVersion": "v5.1.0-ios",
   "note": "HUD/UI/logic OTA. Native module changes still need a new IPA."
 }
