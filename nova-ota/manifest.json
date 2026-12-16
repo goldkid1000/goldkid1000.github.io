@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.21-ios",
-  "whatsNew": "Helper Desk 3 AIs only: Muse ◆ build, ChatGPT ● training, Grok ▲ review. Gemini seat removed. 3 seats, real status/latest report, shared thread approve/reject.",
+  "version": "v5.3.22-ios",
+  "whatsNew": "Helper Desk 3 seats restored (Gemini design): Muse ◆ ChatGPT ● Grok ▲ speech-bubble seats, real latest report/status/unread, shared thread approve/reject. Gemini = UI design only, no seat.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "bf3fc5d5c76abedd2dea024ed22603ff099dc31284a9dca00f2e95ebe9e18559",
-  "sizeBytes": 653243,
-  "publishedAt": "2026-12-16T14:41:56.276Z",
+  "sha256": "6290b7a6a2d626cbf049a624b212b7bdbc6816935a1b0c2e3f9987718707ff03",
+  "sizeBytes": 653896,
+  "publishedAt": "2026-12-16T14:42:44.515Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }
