@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.17-ios",
-  "whatsNew": "Voice, memory search, Atlas worker, backup, MCP + Telegram wiring panel with real backend status. MCP/Telegram honestly NOT CONFIGURED until set up on PC.",
+  "version": "v5.3.18-ios",
+  "whatsNew": "Daily briefing, calendar, reminders, files, studios drafts, hand-tracking camera (keypoints UNRECORDED, no fake), health sync. Plus voice/memory/worker/backup/MCP/Telegram.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "e972b1b6e8617bf592276f62d41f75a19ae10b02e3e3b6574bc3038c3f426ba5",
-  "sizeBytes": 642747,
-  "publishedAt": "2026-12-16T07:34:31.872Z",
+  "sha256": "fe69d258da03d5f12a60e09d28b004d2a855ab76fdca68a360541ddb9484c9e0",
+  "sizeBytes": 650476,
+  "publishedAt": "2026-12-16T07:35:24.801Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }

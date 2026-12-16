@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.12-pc",
-  "whatsNew": "Voice, memory search, Atlas worker, backup, MCP + Telegram wiring panel with real backend status. MCP/Telegram honestly NOT CONFIGURED until set up on PC (secure env/config only).",
+  "version": "v5.3.13-pc",
+  "whatsNew": "Daily briefing, calendar, reminders, files, studios drafts, hand-tracking camera (keypoints UNRECORDED, no fake), health sync. Plus voice/memory/worker/backup/MCP/Telegram.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "6fc9c4367553d1430590e8cf919606a94174158d3b86ec1377a2cf18972b752e",
-  "sizeBytes": 649562,
-  "publishedAt": "2026-12-16T07:34:31.584Z",
+  "sha256": "5b45d10077adb1b779f7bca886690c3485474656712ad18fdf0dc98df6f3198e",
+  "sizeBytes": 657134,
+  "publishedAt": "2026-12-16T07:35:24.583Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
