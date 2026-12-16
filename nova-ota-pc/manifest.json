@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.0-pc",
-  "whatsNew": "Gemini v6, Jarvis browser pop-up, in-app updates, live telemetry",
+  "version": "v5.3.1-pc",
+  "whatsNew": "Fix update loop: check only offers a newer version, applied version saved so restart shows up to date.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "e96847fc2e064095afb59ceba1800d893ec43f0fe09c53ade58a4e7f6114b92a",
-  "sizeBytes": 223318,
-  "publishedAt": "2026-12-16T05:38:37.907Z",
+  "sha256": "e9a4f8f51541a18449142abee646de42b52e4629c3d335cbd79e56246f3e4990",
+  "sizeBytes": 223720,
+  "publishedAt": "2026-12-16T05:43:05.590Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
