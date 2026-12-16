@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.8-ios",
-  "whatsNew": "Fixes HUD start error (useRef import). Error screen now has Check for update + Apply downloaded update, safe mode one-tap. Activity Log, Helper Inbox, notifications.",
+  "version": "v5.3.9-ios",
+  "whatsNew": "Pairing fix: health preflight with firewall/Tailscale guidance, clearer connect errors.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "5ee1121272692e260a4101364c46b8327c028d386a89d1f0babf5e29aa97e1e4",
-  "sizeBytes": 609273,
-  "publishedAt": "2026-12-16T06:36:28.730Z",
+  "sha256": "9ef342cd167cf8ccb74efe596c870fbac4d220967fb6fb99e6b7e6b120e33fe3",
+  "sizeBytes": 609806,
+  "publishedAt": "2026-12-16T06:41:56.324Z",
   "minNativeVersion": "v5.1.0-ios",
   "note": "HUD/UI/logic OTA. Native module changes still need a new IPA."
 }
