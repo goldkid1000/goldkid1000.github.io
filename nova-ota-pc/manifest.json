@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.20-pc",
-  "whatsNew": "Briefing, Files & Health tab fixed: files auto-load, clear message + Retry if an old backend is still running (quit Nova from tray and reopen), empty states, tab error guard so it never blanks.",
+  "version": "v5.3.21-pc",
+  "whatsNew": "Live Helper Desk on Home: see Muse, ChatGPT and Grok Bot reports, updates and training plan live under Console Chat, approve/reject right there.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "52d49a55fa71f89642934bbfdac0bbac46759f18ef495c287d207ca2b8ef6643",
-  "sizeBytes": 667884,
-  "publishedAt": "2026-12-16T14:51:42.300Z",
+  "sha256": "957da9df40c180227ad15a9a3ae5b9144c02b0cc85f6e8ea395dfce27f49e4e4",
+  "sizeBytes": 676575,
+  "publishedAt": "2026-12-16T14:53:55.315Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
