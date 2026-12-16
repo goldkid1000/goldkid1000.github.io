@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.24-ios",
-  "whatsNew": "Live Helper Desk composer on Home: post report/update/training to the desk, saved on PC and seen on both. No new IPA.",
+  "version": "v5.3.25-ios",
+  "whatsNew": "Manual updates only: nothing checks, downloads or applies by itself, open or closed. You tap Check, then Download, then Apply.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "da6136ff998328120869167b85c1bf1de8dea44a533950e50dc1ac940439226d",
-  "sizeBytes": 660447,
-  "publishedAt": "2026-12-16T14:58:25.986Z",
+  "sha256": "c789c3930c2b5a43ab240f7a1b0ab1c2c025f9cf13e197514b87c3f8e72ec6d0",
+  "sizeBytes": 660464,
+  "publishedAt": "2026-12-16T14:59:03.806Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }

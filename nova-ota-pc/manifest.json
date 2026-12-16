@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.24-pc",
-  "whatsNew": "Live Helper Desk composer on Home: post report/update/training to the desk, saved on PC and seen on phone. Update bar fix included.",
+  "version": "v5.3.25-pc",
+  "whatsNew": "Manual updates only: nothing checks, downloads or applies by itself, open or closed. You tap Check, then Download, then Apply.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "d9fd2226a5cb0825080e8bfe6d9355b36a5d34ad21ceeb7e364ec0b7a7f83285",
-  "sizeBytes": 681430,
-  "publishedAt": "2026-12-16T14:58:25.750Z",
+  "sha256": "e2013adfb8695d3ed9ec57bc1e2357d5bb47696c7a7016085ba3fca782c503e8",
+  "sizeBytes": 681445,
+  "publishedAt": "2026-12-16T14:59:03.599Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
