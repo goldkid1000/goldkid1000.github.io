@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.48-ios",
-  "whatsNew": "Activity Log reworked: one chronological feed, live pinned top, filter chips, search, Delete duplicates. Train small test (50 steps) now startable from phone. Manual updates only.",
+  "version": "v5.3.49-ios",
+  "whatsNew": "Repaired mobile design (Complete_Repaired_NovaMobileApp) wired to real PC backend: breathing orb + bouncing tabs kept, hardcoded RAM/inbox removed — real paired-PC data only. Manual updates only.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "7e69112a58c906ff601279f4277a7b44f23fb049c32773f65e0a2f1d189e87c8",
-  "sizeBytes": 694865,
-  "publishedAt": "2026-12-16T18:26:46.048Z",
+  "sha256": "be95e3f443ecfe65703714508a1f7bd8ae66aeb9b7dd0792be9d78b8af9c6179",
+  "sizeBytes": 694943,
+  "publishedAt": "2026-12-16T18:44:40.950Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }
