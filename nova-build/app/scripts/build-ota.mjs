@@ -5,9 +5,9 @@
 // Publish: push ota/ to goldkid1000.github.io under nova-ota/ (public, no token
 // on phone) and to nova-phone-app ota/ for helper history. Helpers
 // (Muse / ChatGPT / Grok Bot) bump version + whatsNew, run this, publish.
-import { build } from 'esbuild';
+import { build } from '../../nova-ui-run/node_modules/esbuild/lib/main.js';
 import { createHash } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -31,15 +31,25 @@ const result = await build({
   format: 'iife',
   platform: 'browser',
   jsx: 'automatic',
-  write: false,
+  write: false, nodePaths: [join(root, '..', 'nova-ui-run', 'node_modules')],
   logLevel: 'info',
 });
 const js = result.outputFiles[0].text;
+// Inline Tailwind Play: the old parser-blocking CDN <script> in <head> left a
+// black/navy screen when cdn.tailwindcss.com was slow/blocked in WKWebView
+// (HUD text is styled only by Tailwind classes; unstyled = black on navy).
+// No network needed to render now.
+const twPath = join(root, 'scripts', 'tailwind-play.js');
+const tailwind = existsSync(twPath)
+  ? `<script>${readFileSync(twPath, 'utf8')}</script>`
+  : '<script async src="https://cdn.tailwindcss.com"></script>';
+const boot = `<div id="nova-boot" style="color:#65F5C1;font-family:monospace;padding:48px 24px;text-align:center">NOVA<br/><span style="color:#94A3B8;font-size:12px">Loading HUD ${version}...</span></div>`;
+const guard = `<script>window.addEventListener('error',function(e){var r=document.getElementById('root');if(r&&!window.__NOVA_RENDERED__){r.innerHTML='<div style="color:#FF806F;font-family:monospace;padding:48px 24px">NOVA HUD ERROR<br/><span style="color:#EDF8FF;font-size:12px">'+String(e.message||e.error||'unknown').slice(0,300)+'</span></div>';}});setTimeout(function(){var b=document.getElementById('nova-boot');if(b&&!window.__NOVA_RENDERED__){b.innerHTML='NOVA<br/><span style="color:#FF806F;font-size:12px">HUD did not start in 8s. Close and reopen Nova, or check for an update.</span>';}},8000);</script>`;
 const html = `<!doctype html><html><head><meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"/>
-<title>NOVA</title><script src="https://cdn.tailwindcss.com"></script>
-<style>html,body,#root{height:100%;margin:0;background:#07121F}body{-webkit-tap-highlight-color:transparent}</style>
-</head><body><div id="root"></div><script>${js}</script></body></html>`;
+<title>NOVA</title>${tailwind}
+<style>html,body,#root{height:100%;margin:0;background:#07121F;color:#EDF8FF;font-family:system-ui,sans-serif}body{-webkit-tap-highlight-color:transparent}</style>
+</head><body><div id="root">${boot}</div>${guard}<script>${js}</script></body></html>`;
 
 const sha256 = createHash('sha256').update(html).digest('hex');
 const manifest = {

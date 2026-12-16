@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { WebView } from 'react-native-webview';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -42,6 +42,28 @@ const OTA_PREVIOUS = 'nova_ota_previous_v1';
 const OTA_PENDING = 'nova_ota_pending_v1'; // downloaded, not yet applied
 const OTA_UNCONFIRMED = 'nova_ota_unconfirmed_v1'; // version applied, awaiting healthy
 const OTA_FAILED = 'nova_ota_failed_v1'; // version that rolled back; do not retry
+
+// Minimal built-in HUD: no CDN, no Tailwind, inline CSS only. Shown if the
+// full HUD never reports healthy, so Nova is never a black screen.
+const FALLBACK_HTML = `<!doctype html><html><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>NOVA</title><style>body{margin:0;background:#07121F;color:#EDF8FF;font-family:system-ui,sans-serif;padding:56px 24px}h1{color:#65F5C1;letter-spacing:4px;font-size:22px}p{color:#94A3B8;font-size:14px;line-height:1.5}button{display:block;width:100%;margin:12px 0;padding:14px;border-radius:12px;border:1px solid #65F5C1;background:#102B40;color:#65F5C1;font-size:15px}</style></head>
+<body><h1>NOVA</h1><p>Safe mode. The full HUD did not start, so this built-in screen is showing instead of a black screen.</p>
+<p>Version ${EMBEDDED_OTA_VERSION}. Your pairing is kept.</p>
+<button onclick="post('ota-check')">Check for update</button>
+<button onclick="post('ota-apply')">Apply downloaded update</button>
+<button onclick="post('ota-rollback')">Roll back update</button>
+<script>function post(t){try{window.ReactNativeWebView.postMessage(JSON.stringify({type:t}))}catch(e){}}
+try{window.ReactNativeWebView.postMessage(JSON.stringify({type:'ota-healthy'}))}catch(e){}</script></body></html>`;
+
+function versionParts(v: string): number[] {
+  return String(v).replace(/^v/, '').split('-')[0].split('.').map((n) => parseInt(n, 10) || 0);
+}
+function isNewerVersion(candidate: string, current: string): boolean {
+  const a = versionParts(candidate); const b = versionParts(current);
+  for (let i = 0; i < 3; i++) { if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0); }
+  return false;
+}
 
 type OtaBundle = { version: string; html: string; whatsNew: string; sha256?: string };
 type OtaState = {
@@ -100,6 +122,8 @@ export default function App() {
   const [seed, setSeed] = useState<string | null | undefined>(undefined);
   const [html, setHtml] = useState<string | null>(null);
   const [bootKey, setBootKey] = useState(0);
+  const [hudError, setHudError] = useState<string | null>(null);
+  const healthyRef = useRef(false);
   const [ota, setOta] = useState<OtaState>({
     status: 'idle',
     currentVersion: EMBEDDED_OTA_VERSION,
@@ -259,7 +283,7 @@ export default function App() {
         if (!m || typeof m.version !== 'string' || typeof m.bundleUrl !== 'string') {
           throw new Error('Bad update manifest');
         }
-        if (m.version === cur.currentVersion) {
+        if (!isNewerVersion(m.version, cur.currentVersion)) {
           setOtaBoth({ ...cur, status: 'uptodate', message: `Nova is up to date (${cur.currentVersion}).` });
           return;
         }
@@ -367,6 +391,19 @@ export default function App() {
     armHealthyCheck(pending.version);
   }, [armHealthyCheck, downloadUpdate, setOtaBoth]);
 
+  // Black-screen guard: full HUD must report healthy within 9s of each boot,
+  // otherwise show a native error screen with retry / safe mode.
+  useEffect(() => {
+    if (!html) return;
+    healthyRef.current = false;
+    const t = setTimeout(() => {
+      if (!healthyRef.current) {
+        setHudError('Nova HUD did not start in 9 seconds. This can happen if an update bundle is broken.');
+      }
+    }, 9000);
+    return () => clearTimeout(t);
+  }, [html, bootKey]);
+
   // Auto-check once after boot.
   const autoChecked = useRef(false);
   useEffect(() => {
@@ -426,8 +463,12 @@ export default function App() {
         mediaPlaybackRequiresUserAction={false}
         injectedJavaScriptBeforeContentLoaded={seedScript}
         onLoadEnd={() => pushStateToHud(otaRef.current)}
-        onError={() => {
+        onError={(e: any) => {
+          setHudError(`Nova HUD failed to load (${e?.nativeEvent?.description || 'WebView error'}).`);
           if (otaRef.current.status === 'applying') rollback('WebView load error');
+        }}
+        onHttpError={(e: any) => {
+          setHudError(`Nova HUD load HTTP ${e?.nativeEvent?.statusCode || 'error'}.`);
         }}
         onMessage={(event) => {
           try {
@@ -436,6 +477,8 @@ export default function App() {
               if (msg.value) AsyncStorage.setItem(MIRROR_KEY, String(msg.value)).catch(() => {});
               else AsyncStorage.removeItem(MIRROR_KEY).catch(() => {});
             } else if (msg?.type === 'ota-healthy') {
+              healthyRef.current = true;
+              setHudError(null);
               if (healthyTimer.current) clearTimeout(healthyTimer.current);
               AsyncStorage.removeItem(OTA_UNCONFIRMED).catch(() => {});
               if (otaRef.current.status === 'applying') {
@@ -468,6 +511,26 @@ export default function App() {
         )}
         startInLoadingState
       />
+      {hudError ? (
+        <View style={styles.errorOverlay}>
+          <Text style={styles.errorTitle}>NOVA</Text>
+          <Text style={styles.errorText}>{hudError}</Text>
+          <Text style={styles.errorSub}>Version {ota.currentVersion} · pairing kept</Text>
+          <Pressable style={styles.errorBtn} onPress={() => { setHudError(null); setBootKey((k) => k + 1); }}>
+            <Text style={styles.errorBtnText}>Retry</Text>
+          </Pressable>
+          <Pressable style={styles.errorBtn} onPress={() => { setHudError(null); setHtml(FALLBACK_HTML); setBootKey((k) => k + 1); }}>
+            <Text style={styles.errorBtnText}>Use safe mode screen</Text>
+          </Pressable>
+          <Pressable style={styles.errorBtn} onPress={() => { setHudError(null); setHtml(NOVA_HUD_HTML); setBootKey((k) => k + 1); }}>
+            <Text style={styles.errorBtnText}>Use built-in HUD</Text>
+          </Pressable>
+          <Pressable style={styles.errorBtn} onPress={() => checkForUpdate(false)}>
+            <Text style={styles.errorBtnText}>Check for update</Text>
+          </Pressable>
+          {ota.message ? <Text style={styles.errorSub}>{ota.message}</Text> : null}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -484,4 +547,10 @@ const styles = StyleSheet.create({
   },
   loadingText: { color: '#65F5C1', fontSize: 18, fontWeight: '700', letterSpacing: 4 },
   loadingSub: { color: '#94A3B8', fontSize: 12 },
+  errorOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#07121F', alignItems: 'stretch', justifyContent: 'center', padding: 24, gap: 12 },
+  errorTitle: { color: '#65F5C1', fontSize: 22, fontWeight: '700', letterSpacing: 4, textAlign: 'center' },
+  errorText: { color: '#FF806F', fontSize: 14, lineHeight: 20, textAlign: 'center' },
+  errorSub: { color: '#94A3B8', fontSize: 12, textAlign: 'center' },
+  errorBtn: { borderWidth: 1, borderColor: '#65F5C1', backgroundColor: '#102B40', borderRadius: 12, padding: 14 },
+  errorBtnText: { color: '#65F5C1', fontSize: 15, textAlign: 'center', fontWeight: '600' },
 });
