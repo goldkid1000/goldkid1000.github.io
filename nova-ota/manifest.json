@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.23-ios",
-  "whatsNew": "Update loading fixed: Check shows animated checking, Download shows real percent, bytes and ETA, finished download holds at 100% (no more stuck 0.0%), whats-new shown before you download. No new IPA.",
+  "version": "v5.3.24-ios",
+  "whatsNew": "Live Helper Desk composer on Home: post report/update/training to the desk, saved on PC and seen on both. No new IPA.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "41b6a2c0bd64e0168a692aaac3cb42ef25e43e9e5ccec9d3d7d2378b1de7b1c9",
-  "sizeBytes": 657285,
-  "publishedAt": "2026-12-16T14:48:21.721Z",
+  "sha256": "da6136ff998328120869167b85c1bf1de8dea44a533950e50dc1ac940439226d",
+  "sizeBytes": 660447,
+  "publishedAt": "2026-12-16T14:58:25.986Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }
