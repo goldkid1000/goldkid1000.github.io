@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.39-ios",
-  "whatsNew": "ChatGPT model fix: gpt-5-mini was shut down Dec 11, Nova now uses gpt-6.1-terra (old env values auto-migrate). Needs new backend server.py on PC, then Test direct. Manual updates only.",
+  "version": "v5.3.40-ios",
+  "whatsNew": "OpenRouter free BOTH seats fallback when OpenAI no credits. Needs new PC backend + OpenRouter key env. Manual updates only.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "a148e9b71ebbf3b81607ed15d44d9c7b5add75e75414c6ac52159f06af5a07de",
-  "sizeBytes": 681450,
-  "publishedAt": "2026-12-16T17:05:14.008Z",
+  "sha256": "9b7440adc53e3269647dcd1199a8e4c7680d19fbd404bb38685ecfd95ca4f957",
+  "sizeBytes": 681766,
+  "publishedAt": "2026-12-16T17:10:28.444Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }
