@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.44-pc",
-  "whatsNew": "Approve + Execute: approved orchestrator plan actually runs safe actions (manifest, report tagging, rollback snapshot, duplicate deletion) live in Activity Log. Activity duplicates deleted for real, newest kept xN. Manual updates only.",
+  "version": "v5.3.45-pc",
+  "whatsNew": "Delete + repair: stale Failed rows superseded by later actual replies are deleted, version/orchestrator spam keeps newest only, Activity newest-first. Report intake validation + idempotency keys stop duplicate tickets; routing gate keeps OFF seats (Grok) out. Approve + Execute now runs validation/routing/eval-baseline actions for real. Manual updates only.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "c89b943683177af7172eeccd417a050a7d29f88a273c7f7331233c6bf825bde3",
+  "sha256": "55bee1531846ef2b5dde92d8bf8f70348b134d26f10390b954b8aa599631dfa1",
   "sizeBytes": 715375,
-  "publishedAt": "2026-12-16T17:47:36.143Z",
+  "publishedAt": "2026-12-16T17:52:44.471Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }

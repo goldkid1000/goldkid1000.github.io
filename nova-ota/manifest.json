@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.44-ios",
-  "whatsNew": "Approve + Execute: approved orchestrator plan actually runs safe actions live in Activity Log. Activity duplicates deleted for real. Manual updates only.",
+  "version": "v5.3.45-ios",
+  "whatsNew": "Delete + repair: stale Failed rows superseded by later actual replies are deleted, version/orchestrator spam keeps newest only, Activity newest-first. Report intake validation + idempotency keys stop duplicate tickets; routing gate keeps OFF seats (Grok) out. Approve + Execute now runs validation/routing/eval-baseline actions for real. Manual updates only.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "7a56815d83e5a094f713ee91793766a70e3bf5ec4f37f2c90d8a429109fb475e",
+  "sha256": "616044a4e8d249a51d7997a88bf0ef50e6510b8f992acd45cf05484de46821c9",
   "sizeBytes": 690669,
-  "publishedAt": "2026-12-16T17:47:36.350Z",
+  "publishedAt": "2026-12-16T17:52:44.683Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }
