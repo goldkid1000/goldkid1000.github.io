@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.7-pc",
-  "whatsNew": "Bug audit fix: Activity Log only pops up while Nova is actively working (close hides it, no pairing/idle spam). Settings now save to PC backend + local and survive restart/update. Pairing shows LAN first with expiry/cancel/disconnect. Browser Back/Fwd/Reload/sources/approval work. Alerts read state sticks. Honest telemetry/training (last run labelled historical), Emergency Stop waits for confirmation, offline clears stale data.",
+  "version": "v5.3.8-pc",
+  "whatsNew": "Pair Phone card: big code, countdown, Copy Code / Copy Pairing QR Link for phone paste. Settings toggles save automatically. No fake codes.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "595f13a618770e427065dc7e380458a156e3533f6732161d461a7329a5c99bac",
-  "sizeBytes": 623774,
-  "publishedAt": "2026-12-16T06:53:06.921Z",
+  "sha256": "bdeebef2d7d623ba12274aa1fd3aca09d9ada1f11e6bf69e79d81018636d5a91",
+  "sizeBytes": 627118,
+  "publishedAt": "2026-12-16T07:02:14.323Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
