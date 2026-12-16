@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.18-pc",
-  "whatsNew": "Gemini v16 Helper Desk 3 seats speech bubbles + face VOICE pill, real reports only.",
+  "version": "v5.3.19-pc",
+  "whatsNew": "Update loading fixed: Check shows animated checking, Download shows real percent, bytes and ETA, finished download holds at 100% (no more stuck 0.0%), whats-new shown before you download.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "2f886a7425aedde62480c270ef4e3114e844f324c852bacb4a5991489b819113",
-  "sizeBytes": 663756,
-  "publishedAt": "2026-12-16T14:44:17.740Z",
+  "sha256": "d5e950e7adb1a1a87b44218a80452c5ef373d339d86cc53d672559a2150c08b3",
+  "sizeBytes": 665258,
+  "publishedAt": "2026-12-16T14:48:21.515Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
