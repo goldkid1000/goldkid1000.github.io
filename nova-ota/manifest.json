@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.14-ios",
-  "whatsNew": "Living Town mini-map, real-status speech bubbles, data packets to NOVA orb only while real work runs.",
+  "version": "v5.3.15-ios",
+  "whatsNew": "Fixes More tab black screen crash (undefined totalTraceSteps in Settings) and adds a tab error boundary so a tab crash shows an error instead of black. No new IPA.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "fe934a8ce9ce738f5ce359afc17428b71d53ba365655607a4ef084a454a5d938",
-  "sizeBytes": 632458,
-  "publishedAt": "2026-12-16T07:27:58.627426Z",
+  "sha256": "ef7d2bfbdeb20cd016ecd232cc261f8ad13f4066466d3fefa203dc7bd454b07c",
+  "sizeBytes": 635722,
+  "publishedAt": "2026-12-16T07:29:30.989Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }
