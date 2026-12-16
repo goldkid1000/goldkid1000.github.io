@@ -1,10 +1,10 @@
 {
-  "version": "v5.1.1-ios",
-  "whatsNew": "OTA updates live: Nova HUD updates now download and apply inside the installed app — no new IPA, no Sideloadly reinstall.",
+  "version": "v5.2.0-ios",
+  "whatsNew": "Nova Browser pop-up: chat search/open, page visible on Home HUD, sources, back/forward/reload, sensitive-page approval.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "684b3893c42f0c6c0393d49dfa9720834a94c28dcf8195a700d9405aeccb27b9",
-  "sizeBytes": 191389,
-  "publishedAt": "2026-12-16T05:21:49.486Z",
+  "sha256": "387fabc9c1fd4d99c25513f2b21f421dc9efad769a4b8184f16b3aaf7caa60e0",
+  "sizeBytes": 198664,
+  "publishedAt": "2026-12-16T05:27:04.668Z",
   "minNativeVersion": "v5.1.0-ios",
   "note": "HUD/UI/logic OTA. Native module changes still need a new IPA."
 }

@@ -1,0 +1,9 @@
+{
+  "version": "v5.2.0-pc",
+  "whatsNew": "Nova Browser Chromium pop-up on Home HUD (chat search/open, sources, approval for sensitive pages) + Check for updates in Settings with real download bar, apply & restart, rollback.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
+  "sha256": "de5f4049679f893fde2e29eca6f3f2d5ad07157cfe455db4411299093b83dfe2",
+  "sizeBytes": 231620,
+  "publishedAt": "2026-12-16T05:27:49.087Z",
+  "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
+}
