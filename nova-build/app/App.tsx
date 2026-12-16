@@ -1,0 +1,451 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { WebView } from 'react-native-webview';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Crypto from 'expo-crypto';
+import { NOVA_HUD_HTML } from './src/hud-html';
+import { EMBEDDED_OTA_VERSION, EMBEDDED_WHATS_NEW, OTA_MANIFEST_URL } from './src/ota-version';
+
+// Nova mobile shell + OTA updater.
+// The IPA embeds one HUD bundle. Newer HUD bundles are published to the
+// public manifest (goldkid1000.github.io/nova-ota) by Muse / ChatGPT /
+// Grok Bot through GitHub. This shell checks the manifest, downloads the
+// bundle with a real progress bar, verifies SHA-256, stores it in
+// AsyncStorage, applies it on restart (WebView reload), and rolls back
+// automatically if the new bundle does not report healthy after boot.
+// Native changes (new native modules) still need a new IPA; HUD/UI/logic
+// updates do not.
+
+const PAIR_KEY = 'nova_mobile_paired_record_v1';
+const MIRROR_KEY = 'nova_pair_record_mirror_v1';
+const OTA_CURRENT = 'nova_ota_current_v1'; // {version, html, whatsNew, sha256}
+const OTA_PREVIOUS = 'nova_ota_previous_v1';
+const OTA_PENDING = 'nova_ota_pending_v1'; // downloaded, not yet applied
+const OTA_UNCONFIRMED = 'nova_ota_unconfirmed_v1'; // version applied, awaiting healthy
+const OTA_FAILED = 'nova_ota_failed_v1'; // version that rolled back; do not retry
+
+type OtaBundle = { version: string; html: string; whatsNew: string; sha256?: string };
+type OtaState = {
+  status: 'idle' | 'checking' | 'available' | 'downloading' | 'ready' | 'applying' | 'error' | 'uptodate' | 'rolledback';
+  currentVersion: string;
+  availableVersion?: string;
+  whatsNew: string;
+  progress?: number; // 0-100 real download progress
+  etaSeconds?: number | null;
+  message?: string;
+  canRollback: boolean;
+};
+
+async function loadBundle(key: string): Promise<OtaBundle | null> {
+  try {
+    const raw = await AsyncStorage.getItem(key);
+    if (!raw) return null;
+    const b = JSON.parse(raw);
+    if (b && typeof b.version === 'string' && typeof b.html === 'string' && b.html.includes('id="root"')) return b;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function downloadWithProgress(
+  url: string,
+  onProgress: (pct: number, etaSeconds: number | null) => void,
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const started = Date.now();
+    xhr.open('GET', url, true);
+    xhr.responseType = 'text';
+    xhr.onprogress = (e: any) => {
+      if (e && e.lengthComputable && e.total > 0) {
+        const pct = Math.min(100, Math.round((e.loaded / e.total) * 100));
+        const elapsed = (Date.now() - started) / 1000;
+        const rate = elapsed > 0 ? e.loaded / elapsed : 0;
+        const eta = rate > 0 ? Math.max(0, Math.round((e.total - e.loaded) / rate)) : null;
+        onProgress(pct, eta);
+      }
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText) resolve(xhr.responseText);
+      else reject(new Error(`Download failed (HTTP ${xhr.status})`));
+    };
+    xhr.onerror = () => reject(new Error('Download failed — no connection to update server'));
+    xhr.ontimeout = () => reject(new Error('Download timed out'));
+    xhr.timeout = 60000;
+    xhr.send();
+  });
+}
+
+export default function App() {
+  const [seed, setSeed] = useState<string | null | undefined>(undefined);
+  const [html, setHtml] = useState<string | null>(null);
+  const [bootKey, setBootKey] = useState(0);
+  const [ota, setOta] = useState<OtaState>({
+    status: 'idle',
+    currentVersion: EMBEDDED_OTA_VERSION,
+    whatsNew: EMBEDDED_WHATS_NEW,
+    canRollback: false,
+  });
+  const webRef = useRef<WebView>(null);
+  const healthyTimer = useRef<any>(null);
+  const otaRef = useRef(ota);
+  otaRef.current = ota;
+  const currentRef = useRef<OtaBundle | null>(null);
+
+  const pushStateToHud = useCallback((s: OtaState) => {
+    const js = `window.__NOVA_OTA_STATE__=${JSON.stringify(s)};window.dispatchEvent(new CustomEvent('nova-ota',{detail:${JSON.stringify(s)}}));true;`;
+    webRef.current?.injectJavaScript(js);
+  }, []);
+
+  const setOtaBoth = useCallback(
+    (s: OtaState) => {
+      setOta(s);
+      pushStateToHud(s);
+    },
+    [pushStateToHud],
+  );
+
+  const rollback = useCallback(
+    async (reason: string) => {
+      const failedVersion = otaRef.current.currentVersion;
+      const prev = await loadBundle(OTA_PREVIOUS);
+      await AsyncStorage.multiRemove([OTA_CURRENT, OTA_UNCONFIRMED, OTA_PENDING]).catch(() => {});
+      if (failedVersion && failedVersion !== EMBEDDED_OTA_VERSION) {
+        await AsyncStorage.setItem(OTA_FAILED, failedVersion).catch(() => {});
+      }
+      if (prev) {
+        await AsyncStorage.setItem(OTA_CURRENT, JSON.stringify(prev)).catch(() => {});
+        currentRef.current = prev;
+        setHtml(prev.html);
+        setOtaBoth({
+          status: 'rolledback',
+          currentVersion: prev.version,
+          whatsNew: prev.whatsNew || EMBEDDED_WHATS_NEW,
+          message: `Update ${failedVersion} failed (${reason}). Rolled back to ${prev.version}.`,
+          canRollback: false,
+        });
+      } else {
+        currentRef.current = null;
+        setHtml(NOVA_HUD_HTML);
+        setOtaBoth({
+          status: 'rolledback',
+          currentVersion: EMBEDDED_OTA_VERSION,
+          whatsNew: EMBEDDED_WHATS_NEW,
+          message: `Update ${failedVersion} failed (${reason}). Rolled back to built-in ${EMBEDDED_OTA_VERSION}.`,
+          canRollback: false,
+        });
+      }
+      setBootKey((k) => k + 1);
+    },
+    [setOtaBoth],
+  );
+
+  const armHealthyCheck = useCallback(
+    (version: string) => {
+      if (healthyTimer.current) clearTimeout(healthyTimer.current);
+      healthyTimer.current = setTimeout(() => {
+        rollback('new HUD did not report healthy in 10s');
+      }, 10000);
+      AsyncStorage.setItem(OTA_UNCONFIRMED, version).catch(() => {});
+    },
+    [rollback],
+  );
+
+  // Boot: pair seed + stored OTA bundle (or embedded), crash-loop guard.
+  useEffect(() => {
+    (async () => {
+      const [mirror, current, previous, unconfirmed, pending] = await Promise.all([
+        AsyncStorage.getItem(MIRROR_KEY).catch(() => null),
+        loadBundle(OTA_CURRENT),
+        loadBundle(OTA_PREVIOUS),
+        AsyncStorage.getItem(OTA_UNCONFIRMED).catch(() => null),
+        loadBundle(OTA_PENDING),
+      ]);
+      setSeed(mirror);
+      if (current && unconfirmed && unconfirmed === current.version) {
+        // App was killed before the new bundle proved healthy: roll back.
+        await AsyncStorage.setItem(OTA_FAILED, current.version).catch(() => {});
+        await AsyncStorage.multiRemove([OTA_CURRENT, OTA_UNCONFIRMED]).catch(() => {});
+        if (previous) {
+          await AsyncStorage.setItem(OTA_CURRENT, JSON.stringify(previous)).catch(() => {});
+          currentRef.current = previous;
+          setHtml(previous.html);
+          setOta({
+            status: 'rolledback',
+            currentVersion: previous.version,
+            whatsNew: previous.whatsNew || EMBEDDED_WHATS_NEW,
+            message: `Update ${current.version} did not finish starting. Rolled back to ${previous.version}.`,
+            canRollback: false,
+          });
+        } else {
+          setHtml(NOVA_HUD_HTML);
+          setOta({
+            status: 'rolledback',
+            currentVersion: EMBEDDED_OTA_VERSION,
+            whatsNew: EMBEDDED_WHATS_NEW,
+            message: `Update ${current.version} did not finish starting. Rolled back to built-in version.`,
+            canRollback: false,
+          });
+        }
+        return;
+      }
+      if (current) {
+        currentRef.current = current;
+        setHtml(current.html);
+        setOta({
+          status: pending ? 'ready' : 'idle',
+          currentVersion: current.version,
+          availableVersion: pending?.version,
+          whatsNew: pending?.whatsNew || current.whatsNew || EMBEDDED_WHATS_NEW,
+          canRollback: !!previous,
+        });
+      } else {
+        setHtml(NOVA_HUD_HTML);
+        setOta({
+          status: pending ? 'ready' : 'idle',
+          currentVersion: EMBEDDED_OTA_VERSION,
+          availableVersion: pending?.version,
+          whatsNew: pending?.whatsNew || EMBEDDED_WHATS_NEW,
+          canRollback: false,
+        });
+      }
+    })();
+  }, []);
+
+  const checkForUpdate = useCallback(
+    async (auto = false) => {
+      const cur = otaRef.current;
+      if (cur.status === 'downloading' || cur.status === 'checking') return;
+      setOtaBoth({ ...cur, status: 'checking', message: 'Checking for update…' });
+      try {
+        const r = await fetch(`${OTA_MANIFEST_URL}?t=${Date.now()}`, { headers: { 'Cache-Control': 'no-cache' } });
+        if (!r.ok) throw new Error(`Update server HTTP ${r.status}`);
+        const m = await r.json();
+        const failed = await AsyncStorage.getItem(OTA_FAILED).catch(() => null);
+        if (!m || typeof m.version !== 'string' || typeof m.bundleUrl !== 'string') {
+          throw new Error('Bad update manifest');
+        }
+        if (m.version === cur.currentVersion) {
+          setOtaBoth({ ...cur, status: 'uptodate', message: `Nova is up to date (${cur.currentVersion}).` });
+          return;
+        }
+        if (failed && failed === m.version) {
+          setOtaBoth({ ...cur, status: 'error', message: `Update ${m.version} rolled back before; waiting for a newer fix.` });
+          return;
+        }
+        setOtaBoth({
+          ...cur,
+          status: 'available',
+          availableVersion: m.version,
+          whatsNew: String(m.whatsNew || ''),
+          message: `Update ${m.version} available.`,
+        });
+        // Auto-download on launch check so applying is one tap in More.
+        await downloadUpdate(m);
+      } catch (e: any) {
+        setOtaBoth({
+          ...otaRef.current,
+          status: auto ? 'idle' : 'error',
+          message: auto ? undefined : `Could not check for updates: ${e?.message || e}`,
+        });
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [setOtaBoth],
+  );
+
+  const downloadUpdate = useCallback(
+    async (manifest?: any) => {
+      let m = manifest;
+      try {
+        if (!m) {
+          const r = await fetch(`${OTA_MANIFEST_URL}?t=${Date.now()}`);
+          if (!r.ok) throw new Error(`Update server HTTP ${r.status}`);
+          m = await r.json();
+        }
+        const cur = otaRef.current;
+        setOtaBoth({
+          ...cur,
+          status: 'downloading',
+          availableVersion: m.version,
+          whatsNew: String(m.whatsNew || ''),
+          progress: 0,
+          etaSeconds: null,
+          message: `Downloading Nova ${m.version}…`,
+        });
+        const bundleHtml = await downloadWithProgress(m.bundleUrl, (pct, eta) => {
+          setOtaBoth({ ...otaRef.current, status: 'downloading', progress: pct, etaSeconds: eta });
+        });
+        if (!bundleHtml.includes('id="root"') || bundleHtml.length < 10000) {
+          throw new Error('Downloaded bundle looks incomplete');
+        }
+        if (m.sha256) {
+          const digest = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, bundleHtml);
+          if (digest.toLowerCase() !== String(m.sha256).toLowerCase()) {
+            throw new Error('Update checksum mismatch — not applying');
+          }
+        }
+        const pending: OtaBundle = {
+          version: m.version,
+          html: bundleHtml,
+          whatsNew: String(m.whatsNew || ''),
+          sha256: m.sha256,
+        };
+        await AsyncStorage.setItem(OTA_PENDING, JSON.stringify(pending));
+        setOtaBoth({
+          ...otaRef.current,
+          status: 'ready',
+          availableVersion: m.version,
+          whatsNew: pending.whatsNew,
+          progress: 100,
+          etaSeconds: 0,
+          message: `Nova ${m.version} downloaded. Tap Apply update to restart into it.`,
+        });
+      } catch (e: any) {
+        setOtaBoth({ ...otaRef.current, status: 'error', progress: undefined, message: `Update download failed: ${e?.message || e}` });
+      }
+    },
+    [setOtaBoth],
+  );
+
+  const applyUpdate = useCallback(async () => {
+    const pending = await loadBundle(OTA_PENDING);
+    if (!pending) {
+      await downloadUpdate();
+      return;
+    }
+    const cur = currentRef.current;
+    if (cur) await AsyncStorage.setItem(OTA_PREVIOUS, JSON.stringify(cur)).catch(() => {});
+    else await AsyncStorage.removeItem(OTA_PREVIOUS).catch(() => {});
+    await AsyncStorage.setItem(OTA_CURRENT, JSON.stringify(pending));
+    await AsyncStorage.removeItem(OTA_PENDING).catch(() => {});
+    currentRef.current = pending;
+    setOtaBoth({
+      status: 'applying',
+      currentVersion: pending.version,
+      whatsNew: pending.whatsNew,
+      progress: 100,
+      message: `Applying Nova ${pending.version}…`,
+      canRollback: true,
+    });
+    setHtml(pending.html);
+    setBootKey((k) => k + 1);
+    armHealthyCheck(pending.version);
+  }, [armHealthyCheck, downloadUpdate, setOtaBoth]);
+
+  // Auto-check once after boot.
+  const autoChecked = useRef(false);
+  useEffect(() => {
+    if (html && !autoChecked.current) {
+      autoChecked.current = true;
+      const t = setTimeout(() => checkForUpdate(true), 2500);
+      return () => clearTimeout(t);
+    }
+  }, [html, checkForUpdate]);
+
+  if (seed === undefined || html === null) {
+    return (
+      <View style={styles.loading}>
+        <StatusBar style="light" />
+        <ActivityIndicator color="#65F5C1" size="large" />
+        <Text style={styles.loadingText}>NOVA</Text>
+        <Text style={styles.loadingSub}>Loading {ota.currentVersion}…</Text>
+      </View>
+    );
+  }
+
+  const seedScript = `
+    (function () {
+      try {
+        var seed = ${JSON.stringify(seed)};
+        if (seed && !window.localStorage.getItem('${PAIR_KEY}')) {
+          window.localStorage.setItem('${PAIR_KEY}', seed);
+        }
+        window.__NOVA_OTA_STATE__ = ${JSON.stringify(ota)};
+        var last = window.localStorage.getItem('${PAIR_KEY}');
+        setInterval(function () {
+          try {
+            var cur = window.localStorage.getItem('${PAIR_KEY}');
+            if (cur !== last) {
+              last = cur;
+              window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'pair-record', value: cur }));
+            }
+          } catch (e) {}
+        }, 1500);
+      } catch (e) {}
+    })();
+    true;
+  `;
+
+  return (
+    <View style={styles.root}>
+      <StatusBar style="light" />
+      <WebView
+        key={bootKey}
+        ref={webRef}
+        source={{ html, baseUrl: 'https://nova.local/' }}
+        style={styles.web}
+        originWhitelist={['*']}
+        javaScriptEnabled
+        domStorageEnabled
+        allowsInlineMediaPlayback
+        mediaPlaybackRequiresUserAction={false}
+        injectedJavaScriptBeforeContentLoaded={seedScript}
+        onLoadEnd={() => pushStateToHud(otaRef.current)}
+        onError={() => {
+          if (otaRef.current.status === 'applying') rollback('WebView load error');
+        }}
+        onMessage={(event) => {
+          try {
+            const msg = JSON.parse(event.nativeEvent.data);
+            if (msg?.type === 'pair-record') {
+              if (msg.value) AsyncStorage.setItem(MIRROR_KEY, String(msg.value)).catch(() => {});
+              else AsyncStorage.removeItem(MIRROR_KEY).catch(() => {});
+            } else if (msg?.type === 'ota-healthy') {
+              if (healthyTimer.current) clearTimeout(healthyTimer.current);
+              AsyncStorage.removeItem(OTA_UNCONFIRMED).catch(() => {});
+              if (otaRef.current.status === 'applying') {
+                setOtaBoth({
+                  ...otaRef.current,
+                  status: 'uptodate',
+                  message: `Nova ${otaRef.current.currentVersion} applied. No new IPA needed.`,
+                });
+              }
+            } else if (msg?.type === 'ota-check') {
+              checkForUpdate(false);
+            } else if (msg?.type === 'ota-download') {
+              downloadUpdate();
+            } else if (msg?.type === 'ota-apply') {
+              applyUpdate();
+            } else if (msg?.type === 'ota-rollback') {
+              rollback('manual rollback from More');
+            }
+          } catch {}
+        }}
+        renderLoading={() => (
+          <View style={styles.loading}>
+            <ActivityIndicator color="#65F5C1" size="large" />
+            <Text style={styles.loadingText}>NOVA</Text>
+          </View>
+        )}
+        startInLoadingState
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: '#07121F' },
+  web: { flex: 1, backgroundColor: '#07121F' },
+  loading: {
+    flex: 1,
+    backgroundColor: '#07121F',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+  },
+  loadingText: { color: '#65F5C1', fontSize: 18, fontWeight: '700', letterSpacing: 4 },
+  loadingSub: { color: '#94A3B8', fontSize: 12 },
+});

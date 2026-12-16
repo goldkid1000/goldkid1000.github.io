@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "extra": {
+      "note": "Placeholder Tailscale/LAN address. Change in app Settings to your PC backend.",
+      "novaBackendUrl": "http://100.64.0.1:8765"
+    },
+    "ios": {
+      "buildNumber": "1",
+      "bundleIdentifier": "com.goldkid1000.nova",
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "Nova connects to your PC backend on your local network or Tailscale.",
+        "UIBackgroundModes": [
+          "remote-notification"
+        ],
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": true
+        }
+      },
+      "supportsTablet": false
+    },
+    "icon": "./assets/icon.png",
+    "name": "Nova",
+    "orientation": "portrait",
+    "plugins": [
+      "expo-notifications"
+    ],
+    "scheme": "nova",
+    "slug": "nova",
+    "splash": {
+      "image": "./assets/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#07121F"
+    },
+    "userInterfaceStyle": "dark",
+    "version": "0.1.0"
+  }
+}
