@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.13-ios",
-  "whatsNew": "Native fetch bridge fixes pairing Load failed (WKWebView mixed content). Needs new IPA once, OTA after that.",
+  "version": "v5.3.14-ios",
+  "whatsNew": "Living Town mini-map, real-status speech bubbles, data packets to NOVA orb only while real work runs.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "98577e7ad6f9796c37508bf6642d013f17c130f35fffb6c6e006c860f924550f",
-  "sizeBytes": 631460,
-  "publishedAt": "2026-12-16T07:19:30.821Z",
-  "minNativeVersion": "v5.1.0-ios",
-  "note": "HUD/UI/logic OTA. Native module changes still need a new IPA."
+  "sha256": "fe934a8ce9ce738f5ce359afc17428b71d53ba365655607a4ef084a454a5d938",
+  "sizeBytes": 632458,
+  "publishedAt": "2026-12-16T07:27:58.627426Z",
+  "minNativeVersion": "v5.3.13-ios",
+  "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }
