@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.8-pc",
-  "whatsNew": "Pair Phone card: big code, countdown, Copy Code / Copy Pairing QR Link for phone paste. Settings toggles save automatically. No fake codes.",
+  "version": "v5.3.9-pc",
+  "whatsNew": "Enriched HUD: fuller home, quick actions, settings toggles that save, real pairing code/countdown, real browser, helper inbox, Activity Log only while working.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "bdeebef2d7d623ba12274aa1fd3aca09d9ada1f11e6bf69e79d81018636d5a91",
-  "sizeBytes": 627118,
-  "publishedAt": "2026-12-16T07:02:14.323Z",
+  "sha256": "70d05b0f5427c1fdc43c4cabf5dd061f9ec9597e0431b501bbea922a1bfb4707",
+  "sizeBytes": 634012,
+  "publishedAt": "2026-12-16T07:07:46.683Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
