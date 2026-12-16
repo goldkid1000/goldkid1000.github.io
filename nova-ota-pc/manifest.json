@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.17-pc",
-  "whatsNew": "Helper Desk 3 AIs only: Muse ◆ build, ChatGPT ● training, Grok ▲ review. Gemini seat removed. 3 seats, real status/latest report, shared thread approve/reject.",
+  "version": "v5.3.18-pc",
+  "whatsNew": "Gemini v16 Helper Desk 3 seats speech bubbles + face VOICE pill, real reports only.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "2dfee34b646353c9468120023b1b41c3847522bd9efa1c53e4a5638abc9606a0",
-  "sizeBytes": 662674,
-  "publishedAt": "2026-12-16T14:41:55.998Z",
+  "sha256": "2f886a7425aedde62480c270ef4e3114e844f324c852bacb4a5991489b819113",
+  "sizeBytes": 663756,
+  "publishedAt": "2026-12-16T14:44:17.740Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
