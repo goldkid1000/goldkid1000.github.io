@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.36-pc",
-  "whatsNew": "ChatGPT direct diagnosis visible: key/model/state/HTTP/code/exact error + billing/model/key fix. Activity Log live actual messages.",
+  "version": "v5.3.37-pc",
+  "whatsNew": "Orchestrator: Nova passes reports between Muse and ChatGPT APIs in capped rounds (default 2, hard max 4), Grok optional OFF, ends waiting owner approval, nothing applies itself. Manual updates only.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "5f3bf4c348e5745b733a35ad3ca82f9af1f6ceea9dbdfb912bdd188f50a11980",
-  "sizeBytes": 702382,
-  "publishedAt": "2026-12-16T16:14:53.581Z",
+  "sha256": "e4e0c763dcac219e69fefd043320437b368f89aa1a76ae305356a89752528c74",
+  "sizeBytes": 705358,
+  "publishedAt": "2026-12-16T16:31:34.515Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
