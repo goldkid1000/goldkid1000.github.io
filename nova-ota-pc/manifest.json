@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.45-pc",
-  "whatsNew": "Delete + repair: stale Failed rows superseded by later actual replies are deleted, version/orchestrator spam keeps newest only, Activity newest-first. Report intake validation + idempotency keys stop duplicate tickets; routing gate keeps OFF seats (Grok) out. Approve + Execute now runs validation/routing/eval-baseline actions for real. Manual updates only.",
+  "version": "v5.3.46-pc",
+  "whatsNew": "Activity refix: newest-first ordering (live pinned), spam counts reset (no x9/x27), same-second stale Failed deleted, training/audit spam collapsed, long messages tap-to-expand. Manual updates only.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "55bee1531846ef2b5dde92d8bf8f70348b134d26f10390b954b8aa599631dfa1",
-  "sizeBytes": 715375,
-  "publishedAt": "2026-12-16T17:52:44.471Z",
+  "sha256": "a7a018f38f4626a763359e244bf9cce10a4fcf072d745ff7956418f680346d08",
+  "sizeBytes": 714982,
+  "publishedAt": "2026-12-16T17:57:19.660Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
