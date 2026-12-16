@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.31-pc",
-  "whatsNew": "Activity Log live: newest first, 1s updates, duplicates collapsed xN, full-width lanes, live training bar. Training screen first.",
+  "version": "v5.3.32-pc",
+  "whatsNew": "Helper ON/OFF buttons (Grok OFF by default, no reports while disabled). Desk thread groups one broadcast once with recipient badges; Muse build/fix and ChatGPT training-review get distinct jobs.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "b15d968723d85c5f3ffa72b0ee8aa072ed3408bc597e1a120a7d086002ed64f2",
-  "sizeBytes": 689754,
-  "publishedAt": "2026-12-16T15:32:07.607Z",
+  "sha256": "d4b9b2842418079f260e3fb4a852d123537b0cd2a66595e105fc7b48951fc67a",
+  "sizeBytes": 694651,
+  "publishedAt": "2026-12-16T15:35:48.357Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }

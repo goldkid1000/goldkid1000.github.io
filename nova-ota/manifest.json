@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.31-ios",
-  "whatsNew": "Activity Log live: newest first, duplicates collapsed xN, live training bar.",
+  "version": "v5.3.32-ios",
+  "whatsNew": "Helper ON/OFF buttons (Grok OFF by default). Desk thread groups one broadcast once with recipient badges; distinct Muse/ChatGPT jobs.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "92d8ff3cd44ed7fda55137416e498000bcc369b1c7e238cbd2664b388266aa5d",
-  "sizeBytes": 666722,
-  "publishedAt": "2026-12-16T15:32:07.819Z",
+  "sha256": "4307e72654d97c3a3c216e49daab7cd93ede42adb0bbac83cb92246aeb605e75",
+  "sizeBytes": 669730,
+  "publishedAt": "2026-12-16T15:35:50.545Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }
