@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.3-pc",
-  "whatsNew": "Gemini Helper Inbox design wired for real: ◆ Muse ● ChatGPT ▲ Grok, real unread Alerts badge, read/approve/reject saved on PC. Approve only checks for updates, never auto-installs.",
+  "version": "v5.3.4-pc",
+  "whatsNew": "Training graph honest: LIVE only while training, else LAST TRAINING RUN historical, no fake progress/ETA.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "2e97b614d12894eb69df473f2250111e58c9a37d8283979942de6528868116f7",
-  "sizeBytes": 225651,
-  "publishedAt": "2026-12-16T06:00:52.727Z",
+  "sha256": "539e6b1d23c61c15d820af443a134d3f9223d2935f2b7380ae5fecb11c8b4251",
+  "sizeBytes": 225895,
+  "publishedAt": "2026-12-16T06:01:40.889Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
