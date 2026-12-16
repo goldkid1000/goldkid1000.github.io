@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.2-ios",
-  "whatsNew": "Helper Inbox is real: ◆ Muse ● ChatGPT ▲ Grok messages from your PC/GitHub, real unread badge, read/approve/reject. Approve only checks for updates, never auto-installs.",
+  "version": "v5.3.3-ios",
+  "whatsNew": "Gemini Helper Inbox design wired for real: ◆ Muse ● ChatGPT ▲ Grok, real unread Alerts badge, read/approve/reject saved on PC. Approve only checks for updates, never auto-installs.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "3b6b68fc6ef5ba84301207b30fd0b6bd89edce0d9efc96f7cc60ed1080b77296",
-  "sizeBytes": 195125,
-  "publishedAt": "2026-12-16T05:57:24.821Z",
+  "sha256": "709dcb7ac55608a04a39326089930870ea2f760d9f6a4a6d6077da608f735ae0",
+  "sizeBytes": 195269,
+  "publishedAt": "2026-12-16T06:01:08.235Z",
   "minNativeVersion": "v5.1.0-ios",
   "note": "HUD/UI/logic OTA. Native module changes still need a new IPA."
 }
