@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.6-ios",
+  "version": "v5.3.7-ios",
   "whatsNew": "Activity Log / Task Trace wired to real backend events, Helper Inbox ◆ ● ▲ real alerts, notifications, no black screen (inline Tailwind + boot guard + safe mode).",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "06271b1b3fea9e86c494e0120a5ef55465fc2344d682565cd55b9dfa64949e55",
+  "sha256": "3b525f2d18b4569ee109706e70ca73f9abf4897a7aef54b10791a3fdf8148361",
   "sizeBytes": 608227,
-  "publishedAt": "2026-12-16T06:30:59.495Z",
+  "publishedAt": "2026-12-16T06:31:53.723Z",
   "minNativeVersion": "v5.1.0-ios",
   "note": "HUD/UI/logic OTA. Native module changes still need a new IPA."
 }
