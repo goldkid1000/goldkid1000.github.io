@@ -84,7 +84,10 @@ type OtaState = {
   currentVersion: string;
   availableVersion?: string;
   whatsNew: string;
-  progress?: number; // 0-100 real download progress
+  progress?: number; // 0-100 real download progress (1 decimal)
+  downloadedBytes?: number;
+  totalBytes?: number;
+  sizeBytes?: number;
   etaSeconds?: number | null;
   message?: string;
   canRollback: boolean;
@@ -104,7 +107,7 @@ async function loadBundle(key: string): Promise<OtaBundle | null> {
 
 function downloadWithProgress(
   url: string,
-  onProgress: (pct: number, etaSeconds: number | null) => void,
+  onProgress: (pct: number, etaSeconds: number | null, loaded: number, total: number) => void,
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
@@ -112,12 +115,13 @@ function downloadWithProgress(
     xhr.open('GET', url, true);
     xhr.responseType = 'text';
     xhr.onprogress = (e: any) => {
+      if (e && !e.lengthComputable && e.loaded > 0) onProgress(0, null, e.loaded, 0);
       if (e && e.lengthComputable && e.total > 0) {
-        const pct = Math.min(100, Math.round((e.loaded / e.total) * 100));
+        const pct = Math.min(100, Math.round((e.loaded / e.total) * 1000) / 10);
         const elapsed = (Date.now() - started) / 1000;
         const rate = elapsed > 0 ? e.loaded / elapsed : 0;
         const eta = rate > 0 ? Math.max(0, Math.round((e.total - e.loaded) / rate)) : null;
-        onProgress(pct, eta);
+        onProgress(pct, eta, e.loaded, e.total);
       }
     };
     xhr.onload = () => {
@@ -326,11 +330,12 @@ export default function App() {
           ...cur,
           status: 'available',
           availableVersion: m.version,
+          sizeBytes: Number(m.sizeBytes) || undefined,
+          totalBytes: Number(m.sizeBytes) || undefined,
           whatsNew: String(m.whatsNew || ''),
           message: `Update ${m.version} available.`,
         });
-        // Auto-download on launch check so applying is one tap in More.
-        await downloadUpdate(m);
+        // MANUAL ONLY: check never downloads. Owner taps Download, then Apply.
       } catch (e: any) {
         setOtaBoth({
           ...otaRef.current,
@@ -368,11 +373,15 @@ export default function App() {
           availableVersion: m.version,
           whatsNew: String(m.whatsNew || ''),
           progress: 0,
+          downloadedBytes: 0,
+          totalBytes: Number(m.sizeBytes) || undefined,
+          sizeBytes: Number(m.sizeBytes) || undefined,
           etaSeconds: null,
           message: `Downloading Nova ${m.version}…`,
         });
-        const bundleHtml = await downloadWithProgress(m.bundleUrl, (pct, eta) => {
-          setOtaBoth({ ...otaRef.current, status: 'downloading', progress: pct, etaSeconds: eta });
+        const bundleHtml = await downloadWithProgress(m.bundleUrl, (pct, eta, loaded, total) => {
+          const prevPct = otaRef.current.progress || 0;
+          setOtaBoth({ ...otaRef.current, status: 'downloading', progress: Math.max(prevPct, pct), downloadedBytes: loaded, totalBytes: total || Number(m.sizeBytes) || undefined, etaSeconds: eta });
         });
         if (!bundleHtml.includes('id="root"') || bundleHtml.length < 10000) {
           throw new Error('Downloaded bundle looks incomplete');
@@ -397,6 +406,9 @@ export default function App() {
           availableVersion: m.version,
           whatsNew: pending.whatsNew,
           progress: 100,
+          downloadedBytes: Number(m.sizeBytes) || undefined,
+          totalBytes: Number(m.sizeBytes) || undefined,
+          sizeBytes: Number(m.sizeBytes) || undefined,
           etaSeconds: 0,
           message: `Nova ${m.version} downloaded. Tap Apply update to restart into it.`,
         });
@@ -410,12 +422,11 @@ export default function App() {
   );
 
   const applyUpdate = useCallback(async () => {
-    let pending = await loadBundle(OTA_PENDING);
+    const pending = await loadBundle(OTA_PENDING);
     if (!pending) {
-      // Safe-mode one-tap: download first, then apply in the same tap.
-      await downloadUpdate();
-      pending = await loadBundle(OTA_PENDING);
-      if (!pending) return;
+      // MANUAL ONLY: Apply never downloads first. Owner taps Download first.
+      setOtaBoth({ ...otaRef.current, status: otaRef.current.availableVersion ? 'available' : 'idle', message: 'Nothing downloaded yet. Tap Check for update, then Download, then Apply.' });
+      return;
     }
     const cur = currentRef.current;
     if (!isNewerVersion(pending.version, cur?.version || EMBEDDED_OTA_VERSION)) {
@@ -454,15 +465,8 @@ export default function App() {
     return () => clearTimeout(t);
   }, [html, bootKey]);
 
-  // Auto-check once after boot.
-  const autoChecked = useRef(false);
-  useEffect(() => {
-    if (html && !autoChecked.current) {
-      autoChecked.current = true;
-      const t = setTimeout(() => checkForUpdate(true), 2500);
-      return () => clearTimeout(t);
-    }
-  }, [html, checkForUpdate]);
+  // MANUAL ONLY: no auto-check, auto-download or auto-apply on launch,
+  // in background, or when closed. Owner taps Check -> Download -> Apply.
 
   if (seed === undefined || html === null) {
     return (

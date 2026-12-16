@@ -1,9 +1,13 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 
 const otaPost=(type)=>{try{window.ReactNativeWebView?.postMessage(JSON.stringify({type}))}catch{}};
+// Old native shell sends percent/ETA but no bytes. Fetch the real manifest
+// size (https, same host the shell uses) so bytes = real % x real total,
+// labelled with ~ until the new shell sends measured bytes directly.
+const otaManifestSize=async()=>{try{const r=await fetch('https://goldkid1000.github.io/nova-ota/manifest.json?t='+Date.now(),{headers:{'Cache-Control':'no-cache'}});if(!r.ok)return null;const m=await r.json();return m&&Number(m.sizeBytes)>0?{sizeBytes:Number(m.sizeBytes),version:m.version,whatsNew:m.whatsNew}:null}catch{return null}};
 const isFakeAddr=a=>/nova-pc\.local/i.test(String(a||''));
 const normAddr=a=>{a=String(a||'').trim().replace(/\s+/g,'').replace(/^https?:\/\//i,'').replace(/\/.*$/,'');a=a.replace(/:8443$/i,':8765');if(a&&!/\:\d+$/.test(a))a+=':8765';return a?'http://'+a:''};
-const mapHelperEntries=(hlp)=>{const seen=new Set(),out=[];for(const it of hlp?.items||[]){const k=it.id||it.hash;if(seen.has(k)||(it.hash&&seen.has(it.hash)))continue;seen.add(k);if(it.hash)seen.add(it.hash);out.push({id:it.id,hash:it.hash,helper:it.helper,symbol:it.symbol,kind:it.type||'message',version:String(it.version||'').replace(/^v/,''),whatsNew:it.title,report:[it.detail,(it.sources||[]).join(' \u00b7 ')].filter(Boolean).join(' \u2014 '),status:it.status==='unread'?'PENDING_APPROVAL':it.status==='approved'?'APPROVED (NOT INSTALLED)':String(it.status||'').toUpperCase(),unread:!!it.unread,timestamp:it.timestamp});}return out;};
+const mapHelperEntries=(hlp)=>{const seen=new Set(),out=[];for(const it of hlp?.items||[]){if(!/muse|cosmo|chatgpt|grok/i.test(String(it.helper||'')))continue;const k=it.id||it.hash;if(seen.has(k)||(it.hash&&seen.has(it.hash)))continue;seen.add(k);if(it.hash)seen.add(it.hash);out.push({id:it.id,hash:it.hash,helper:it.helper,symbol:it.symbol,kind:it.type||'message',version:String(it.version||'').replace(/^v/,''),whatsNew:it.title,report:[it.detail,(it.sources||[]).join(' \u00b7 ')].filter(Boolean).join(' \u2014 '),status:it.status==='unread'?'PENDING_APPROVAL':it.status==='approved'?'APPROVED (NOT INSTALLED)':String(it.status||'').toUpperCase(),unread:!!it.unread,timestamp:it.timestamp});}return out;};
 const helperAlerts=(entries)=>entries.map(e=>({id:e.id,helper:e.helper,unread:e.unread,title:`${e.symbol||''} ${e.helper}: ${e.whatsNew}`,detail:e.report}));
 const authH=(link)=>link?.token?{Authorization:'Bearer '+link.token}:{};
 const novaUid=(p)=>p+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,9);
@@ -23,6 +27,87 @@ const loadSettings=()=>{try{const d=JSON.parse(localStorage.getItem('nova_mobile
 const loadSettingsSavedAt=()=>{try{return JSON.parse(localStorage.getItem('nova_mobile_settings_v1')||'{}').savedAt||null}catch{return null}};
 const saveSettings=(st)=>{try{const v=JSON.stringify({settings:st,savedAt:new Date().toISOString()});localStorage.setItem('nova_mobile_settings_v1',v);try{window.ReactNativeWebView?.postMessage(JSON.stringify({type:'settings-record',value:v}))}catch{}}catch{}};
 const isDomainLike=(v)=>/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(String(v||'').trim());
+const speakNova=(text)=>{try{if(!window.speechSynthesis)return false;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text||'').slice(0,300));u.rate=1;u.pitch=0.95;window.speechSynthesis.speak(u);return true}catch{return false}};
+function SubsystemPanel({api}){
+  const [sub,setSub]=useState(null);const [note,setNote]=useState('');const [memQ,setMemQ]=useState('');const [mems,setMems]=useState([]);const [task,setTask]=useState('');
+  const load=useCallback(async()=>{try{const r=await api('/subsystems');const d=await r.json().catch(()=>null);if(r.ok&&d)setSub(d);else setNote('Backend offline or old backend — restart Nova on PC for subsystems.')}catch(e){setNote('Backend offline: '+String(e.message||e))}},[api]);
+  useEffect(()=>{load();const t=setInterval(load,5000);return()=>clearInterval(t)},[load]);
+  const act=async(label,path,body)=>{setNote(label+'…');try{const r=await api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{}),timeoutMs:30000});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('HTTP '+r.status));setNote(label+' done.');load();return d}catch(e){setNote(label+' failed: '+String(e.message||e));return null}};
+  const searchMem=async()=>{try{const r=await api('/memory?q='+encodeURIComponent(memQ));const d=await r.json().catch(()=>({}));setMems(d.memories||[]);setNote((d.memories||[]).length+' memory result(s).')}catch(e){setNote('Memory search failed: '+String(e.message||e))}};
+  const mic=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setNote('Mic recognition not supported in this app build — type instead. Voice output (Test voice) still works.');return}try{const rec=new SR();rec.lang='en-US';rec.onresult=(e)=>{const t=e.results?.[0]?.[0]?.transcript||'';setTask(t);setNote('Heard: '+t)};rec.onerror=(e)=>setNote('Mic error: '+String(e.error||'unknown'));rec.start();setNote('Listening… speak now.')}catch(e){setNote('Mic failed: '+String(e.message||e))}};
+  const rows=[['voice','Voice'],['memory','Memory'],['worker','Worker'],['backup','Backup'],['mcp','MCP'],['telegram','Telegram']];
+  const btn="nova-btn-press px-2.5 py-1 rounded bg-[#07121F] border border-[#65F5C1]/50 text-[#65F5C1] cursor-pointer";
+  const inp="w-full rounded bg-[#07121F] border border-slate-700 px-2 py-1.5 text-xs text-white";
+  return (<div className="rounded-2xl bg-[#102B40]/90 border border-[#65F5C1]/35 p-4 space-y-3">
+    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs"><span className="text-[#65F5C1] font-semibold uppercase">Subsystem Wiring (Voice · Memory · Worker · Backup · MCP · Telegram)</span><span className="text-slate-400 text-[10px]">REAL STATUS FROM PC BACKEND</span></div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+      {rows.map(([k,label])=>{const it=sub?.[k];return (<div key={k} className="rounded-xl bg-[#07121F] border border-slate-800 p-3"><div className="flex items-center justify-between gap-2"><div className="text-xs font-semibold text-white">{label}</div><span className={`font-mono text-[10px] ${it?.wired?'text-[#65F5C1]':'text-[#FF806F]'}`}>{!sub?'UNRECORDED':it?.wired?'WIRED':'NOT CONFIGURED'}</span></div><div className="font-mono text-[10px] text-slate-400 mt-1">{it?.detail||'Waiting for backend…'}</div></div>)})}
+    </div>
+    <div className="flex flex-wrap gap-2 font-mono text-[10px]">
+      <button type="button" className={btn} onClick={()=>setNote(speakNova('Nova voice is working.')?'Speaking…':'Speech synthesis not supported here.')}>Test voice</button>
+      <button type="button" className={btn} onClick={mic}>Mic</button>
+      <button type="button" className={btn} onClick={()=>act('Backup','/backup')}>Backup now</button>
+      <button type="button" className={btn} onClick={()=>act('MCP test','/mcp/test')}>Test MCP</button>
+      <button type="button" className={btn} onClick={()=>act('Telegram test','/telegram/test')}>Test Telegram</button>
+    </div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <div className="space-y-1.5"><input className={inp} value={memQ} onChange={(e)=>setMemQ(e.target.value)} placeholder="Search memory…" /><div className="flex gap-2 font-mono text-[10px]"><button type="button" className={btn} onClick={searchMem}>Search memory</button><button type="button" className={btn} onClick={async()=>{if(!memQ.trim())return;const d=await act('Save memory','/memory',{text:memQ.trim(),source:'user'});if(d)searchMem()}}>Save as memory</button></div>
+      {mems.slice(0,5).map(m=>(<div key={m.id} className="font-mono text-[10px] text-slate-300 rounded bg-[#07121F] border border-slate-800 px-2 py-1">#{m.id} {m.text}</div>))}</div>
+      <div className="space-y-1.5"><input className={inp} value={task} onChange={(e)=>setTask(e.target.value)} placeholder="Atlas research task…" /><button type="button" className={btn+" font-mono text-[10px]"} onClick={()=>task.trim()&&act('Worker task','/worker/run',{task:task.trim()})}>Run worker</button>
+      {(sub?.worker?.jobs||[]).slice(-3).reverse().map(j=>(<div key={j.id} className="font-mono text-[10px] text-slate-300 rounded bg-[#07121F] border border-slate-800 px-2 py-1">{j.status}: {j.task}{(j.results||[]).length?` · ${j.results.length} sources`:''}{j.error?` · ${j.error}`:''}</div>))}</div>
+    </div>
+    {(sub?.backup?.backups||[])[0]&&<div className="font-mono text-[10px] text-slate-400">Last backup: {sub.backup.backups[0].name} · {Math.round(sub.backup.backups[0].size_bytes/1024)} KB</div>}
+    {note&&<div className="font-mono text-[10px] text-slate-300">{note}</div>}
+  </div>);
+}
+function LifePanel({api}){
+  const [brief,setBrief]=useState(null);const [note,setNote]=useState('');const [calT,setCalT]=useState('');const [remT,setRemT]=useState('');
+  const [files,setFiles]=useState([]);const [studio,setStudio]=useState('code');const [draft,setDraft]=useState('');
+  const [steps,setSteps]=useState('');const [sleepH,setSleepH]=useState('');const [camOn,setCamOn]=useState(false);const videoRef=useRef(null);const streamRef=useRef(null);
+  const load=useCallback(async()=>{try{const r=await api('/briefing');const d=await r.json().catch(()=>null);if(r.ok&&d)setBrief(d);else setNote('Backend offline or old backend — restart Nova on PC.')}catch(e){setNote('Backend offline: '+String(e.message||e))}},[api]);
+  useEffect(()=>{load();const t=setInterval(load,10000);return()=>clearInterval(t)},[load]);
+  useEffect(()=>()=>{try{streamRef.current?.getTracks?.().forEach(t=>t.stop())}catch{}},[]);
+  const post=async(label,path,body)=>{try{const r=await api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('HTTP '+r.status));setNote(label+' done.');load();return d}catch(e){setNote(label+' failed: '+String(e.message||e));return null}};
+  const loadFiles=async()=>{try{const r=await api('/files');const d=await r.json().catch(()=>({}));setFiles(d.files||[]);setNote((d.files||[]).length+' Nova files on PC.')}catch(e){setNote('Files failed: '+String(e.message||e))}};
+  const loadStudio=async(st)=>{setStudio(st);try{const r=await api('/studios?studio='+st);const d=await r.json().catch(()=>({}));setDraft(d.text||'');setNote(st+' draft '+(d.exists?'loaded from PC.':'not saved yet.'))}catch(e){setNote('Studio load failed: '+String(e.message||e))}};
+  const toggleCam=async()=>{if(camOn){try{streamRef.current?.getTracks?.().forEach(t=>t.stop())}catch{}streamRef.current=null;setCamOn(false);setNote('Hand tracking camera off.');return}
+    try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('camera not supported in this app build');const stream=await navigator.mediaDevices.getUserMedia({video:true});streamRef.current=stream;setCamOn(true);setTimeout(()=>{if(videoRef.current)videoRef.current.srcObject=stream},50);setNote('Camera on. Hand keypoints: UNRECORDED (no hand model in this build — no fake coordinates).')}catch(e){setNote('Camera failed: '+String(e.message||e))}};
+  const btn="nova-btn-press px-2.5 py-1 rounded bg-[#07121F] border border-[#65F5C1]/50 text-[#65F5C1] cursor-pointer";
+  const inp="w-full rounded bg-[#07121F] border border-slate-700 px-2 py-1.5 text-xs text-white";
+  const card="rounded-xl bg-[#07121F] border border-slate-800 p-3 space-y-1.5";
+  const h=brief?.health||{};
+  return (<div className="rounded-2xl bg-[#102B40]/90 border border-[#A78BFA]/35 p-4 space-y-3">
+    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs"><span className="text-[#A78BFA] font-semibold uppercase">Daily Briefing · Calendar · Files · Studios · Hand Tracking · Reminders · Health</span><button type="button" className={btn+" font-mono text-[10px]"} onClick={load}>Refresh briefing</button></div>
+    <div className={card}><div className="font-mono text-[10px] text-[#65F5C1] uppercase">Daily Briefing {brief?.generated_at?'· '+new Date(brief.generated_at).toLocaleTimeString():'· UNRECORDED'}</div>
+    {(brief?.summary_lines||['Waiting for backend…']).map((l,i)=>(<div key={i} className="font-mono text-[11px] text-slate-200">{l}</div>))}</div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div className={card}><div className="font-mono text-[10px] text-[#65F5C1] uppercase">Calendar ({(brief?.calendar||[]).length})</div>
+        {(brief?.calendar||[]).slice(0,5).map(c=>(<div key={c.id} className="font-mono text-[11px] text-slate-200">{c.title}{c.when?' · '+c.when:''}</div>))}
+        <input className={inp} value={calT} onChange={e=>setCalT(e.target.value)} placeholder="New event title…" />
+        <button type="button" className={btn+" font-mono text-[10px]"} onClick={async()=>{if(calT.trim()&&await post('Calendar add','/calendar',{title:calT.trim()}))setCalT('')}}>Add event</button></div>
+      <div className={card}><div className="font-mono text-[10px] text-[#65F5C1] uppercase">Reminders ({(brief?.reminders||[]).filter(r=>!r.done).length} open)</div>
+        {(brief?.reminders||[]).slice(0,5).map(r=>(<button key={r.id} type="button" onClick={()=>post('Reminder toggle','/reminders/toggle',{id:r.id})} className="block text-left font-mono text-[11px] text-slate-200 cursor-pointer">{r.done?'✓':'○'} {r.title}</button>))}
+        <input className={inp} value={remT} onChange={e=>setRemT(e.target.value)} placeholder="New reminder…" />
+        <button type="button" className={btn+" font-mono text-[10px]"} onClick={async()=>{if(remT.trim()&&await post('Reminder add','/reminders',{title:remT.trim()}))setRemT('')}}>Add reminder</button></div>
+      <div className={card}><div className="font-mono text-[10px] text-[#65F5C1] uppercase">Files (Nova on PC)</div>
+        <button type="button" className={btn+" font-mono text-[10px]"} onClick={loadFiles}>List files</button>
+        {files.slice(0,8).map((f,i)=>(<div key={i} className="font-mono text-[10px] text-slate-300">{f.folder}/{f.name} · {Math.round(f.size_bytes/1024)} KB</div>))}</div>
+      <div className={card}><div className="font-mono text-[10px] text-[#65F5C1] uppercase">Health Sync</div>
+        <div className="font-mono text-[11px] text-slate-200">Steps {h.steps??'UNRECORDED'} · HR {h.heart_rate_bpm??'UNRECORDED'} · Sleep {h.sleep_hours??'UNRECORDED'}h</div>
+        <div className="font-mono text-[9px] text-slate-400">{h.source||'UNRECORDED'}{h.last_synced_at?' · '+new Date(h.last_synced_at).toLocaleString():''}</div>
+        <div className="flex gap-2"><input className={inp} value={steps} onChange={e=>setSteps(e.target.value)} placeholder="Steps" inputMode="numeric" /><input className={inp} value={sleepH} onChange={e=>setSleepH(e.target.value)} placeholder="Sleep hrs" inputMode="decimal" /></div>
+        <button type="button" className={btn+" font-mono text-[10px]"} onClick={()=>post('Health sync','/health-sync',{steps:steps?Number(steps):null,sleep_hours:sleepH?Number(sleepH):null,source:'owner entry'})}>Sync health</button></div>
+    </div>
+    <div className={card}><div className="font-mono text-[10px] text-[#65F5C1] uppercase">Studios (drafts saved on PC)</div>
+      <div className="flex flex-wrap gap-2 font-mono text-[10px]">{['code','game','3d','app','research'].map(st=>(<button key={st} type="button" className={btn+(studio===st?' bg-[#65F5C1]/20':'')} onClick={()=>loadStudio(st)}>{st}</button>))}</div>
+      <textarea className={inp} rows={4} value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Studio draft / notes / code… saved to PC, no fake build output." />
+      <button type="button" className={btn+" font-mono text-[10px]"} onClick={()=>post('Studio save','/studios',{studio,text:draft})}>Save draft</button></div>
+    <div className={card}><div className="flex items-center justify-between gap-2"><span className="font-mono text-[10px] text-[#65F5C1] uppercase">Hand Tracking</span><button type="button" className={btn+" font-mono text-[10px]"} onClick={toggleCam}>{camOn?'Camera off':'Camera on'}</button></div>
+      <div className="font-mono text-[10px] text-slate-400">Hands detected: UNRECORDED until a hand model ships. Camera preview is real; no fake keypoints.</div>
+      {camOn&&<video ref={videoRef} autoPlay playsInline muted className="w-full rounded-lg border border-slate-700" />}</div>
+    {note&&<div className="font-mono text-[10px] text-slate-300">{note}</div>}
+  </div>);
+}
 const sensitiveUrl=(v)=>/(login|sign[-_ ]?in|password|checkout|payment|billing|bank|credit[-_ ]?card|buy[-_ ]?now|purchase|account\/settings|delete[-_ ]?account)/i.test(String(v||''));
 const browseLoad=async(link,raw)=>{const q=String(raw||'').trim();if(!q)throw new Error('Empty search');const base=normAddr(link.pcAddress),h=authH(link);
  if(/^https?:\/\//i.test(q)||isDomainLike(q)){const url=/^https?:\/\//i.test(q)?q:'https://'+q;const r=await fetchT(base+'/browser/fetch?url='+encodeURIComponent(url),{headers:h,timeoutMs:20000});const d=await r.json().catch(()=>({}));if(!r.ok||d.error)throw new Error(d.error||('Browser fetch HTTP '+r.status));return{url:d.url||url,title:d.title||url,content:d.text||'No readable text on page.',sources:[d.url||url],needsApproval:!!d.needs_approval||sensitiveUrl(url)}}
@@ -52,7 +137,7 @@ const STORAGE_KEY = 'nova_mobile_one_time_pairing_v1';
 /**
  * Initial mobile state for NOVA iPhone companion.
  * Zero fabricated telemetry or search results; RAM comes only from PC /system
- * and missing values display "UNRECORDED". Wired v5.3.16-ios.
+ * and missing values display "UNRECORDED". Wired v5.3.23-ios.
  */
 const INITIAL_MOBILE_STATE = {
   firstRun: {
@@ -135,17 +220,48 @@ const INITIAL_MOBILE_STATE = {
     },
   },
   updates: {
-    currentVersion: 'v5.3.16-ios',
+    currentVersion: 'v5.3.25-ios',
+    status: 'idle', checking: false, sizeBytes: null,
     availableUpdateVersion: null,
     rollbackVersion: null,
     whatsNew:
-      'Fixes More tab black screen crash (undefined totalTraceSteps in Settings) and adds a tab error boundary so a tab crash shows an error instead of black. No new IPA.',
+      'Manual updates only: nothing checks, downloads or applies by itself, open or closed. You tap Check, then Download, then Apply.',
     activeDownload: null,
     pendingApplyVersion: null,
     lastUpdateCheckNote: null,
     browsingSession: null,
   },
 };
+
+
+// Update loading display: one honest state machine for check/download.
+// idle != 0% stuck; checking = animated indeterminate; available = size +
+// tap Download; downloading = real percent/bytes/ETA; ready = 100% held;
+// uptodate = full bar + label. Never invent bytes: unknown size = no bytes.
+function otaDisplay(u) {
+  const dl = u?.activeDownload;
+  const status = u?.checking ? 'checking' : (u?.status || (dl ? 'downloading' : 'idle'));
+  const fmtB = (n) => { const v = Number(n); if (!Number.isFinite(v) || v <= 0) return null; return v >= 1048576 ? (v/1048576).toFixed(2)+' MB' : Math.max(1, Math.round(v/1024))+' KB'; };
+  const total = Number(dl?.totalBytes) || Number(u?.sizeBytes) || 0;
+  const got = Number(dl?.downloadedBytes) || 0;
+  let pct = dl && Number.isFinite(Number(dl.percent)) ? Math.max(0, Math.min(100, Number(dl.percent))) : 0;
+  if (status === 'ready' || status === 'uptodate' || status === 'applying') pct = 100;
+  const etaS = dl?.etaSeconds != null ? Number(dl.etaSeconds) : null;
+  const etaText = status === 'downloading' ? (etaS != null && Number.isFinite(etaS) ? (etaS <= 1 ? '~1s left' : `~${Math.ceil(etaS)}s left`) : 'estimating…') : (status === 'ready' ? 'done' : '—');
+  const bytesText = total > 0 ? `${fmtB(status==='ready'||status==='applying' ? total : got) || '0 KB'} / ${fmtB(total)}` : null;
+  const sizeText = total > 0 ? fmtB(total) : null;
+  let label;
+  if (status === 'checking') label = 'Checking for updates…';
+  else if (status === 'downloading') label = `Downloading ${pct.toFixed(1)}%${bytesText ? ' · ' + bytesText : ''} · ETA ${etaText}`;
+  else if (status === 'ready') label = `Downloaded 100%${bytesText ? ' · ' + bytesText : ''} — tap Apply & restart`;
+  else if (status === 'applying') label = 'Applying update & restarting…';
+  else if (status === 'available') label = `Update ${u.availableUpdateVersion || ''} available${sizeText ? ' · ' + sizeText : ''} — tap Download`;
+  else if (status === 'uptodate') label = `Up to date (${u.currentVersion})`;
+  else if (status === 'error') label = dl ? `Download stopped at ${pct.toFixed(1)}%${bytesText ? ' · ' + bytesText : ''} — tap Download to retry` : 'Update check failed — tap Check to retry';
+  else label = 'Tap Check for updates';
+  const barPct = status === 'checking' ? 40 : pct;
+  return { status, pct, barPct, label, etaText, bytesText, sizeText, downloading: status === 'downloading', checking: status === 'checking' };
+}
 
 function playOptionalWhoosh(enabled) {
   if (!enabled || typeof window === 'undefined') return;
@@ -273,12 +389,69 @@ function HelperSymbolBadge({ helper }) {
       </span>
     );
   }
-  return (
-    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-mono bg-[#A78BFA]/20 text-[#A78BFA] border border-[#A78BFA]/50">
-      <span>▲</span>
-      <span>Grok Bot</span>
-    </span>
-  );
+  if (normalized.includes('grok')) {
+    return (
+      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-mono bg-[#A78BFA]/20 text-[#A78BFA] border border-[#A78BFA]/50">
+        <span>▲</span>
+        <span>Grok Bot</span>
+      </span>
+    );
+  }
+  return null;
+}
+
+
+const HELPER_DESK=[
+ {helper:'Muse',label:'Muse/Cosmo',symbol:'◆',role:'Build / implementation',color:'#65F5C1',match:/muse|cosmo/i},
+ {helper:'ChatGPT',label:'ChatGPT',symbol:'●',role:'Training / architecture',color:'#FF806F',match:/chatgpt/i},
+ {helper:'Grok',label:'Grok Bot',symbol:'▲',role:'Review / alternative ideas',color:'#A78BFA',match:/grok/i}];
+
+function HelperDeskComposer({onPost,connected}){
+ const [seat,setSeat]=useState('Muse');const [category,setCategory]=useState('report');const [note,setNote]=useState('');const [busy,setBusy]=useState(false);const [msg,setMsg]=useState('');
+ const submit=async(e)=>{e.preventDefault();const text=note.trim();if(!text||busy)return;setBusy(true);setMsg('Posting to desk…');try{await onPost(seat,category,text);setNote('');setMsg('Posted live to Helper Desk. Owner approval still required for updates.');}catch(err){setMsg('Post failed: '+String(err.message||err));}finally{setBusy(false);}};
+ return (<form onSubmit={submit} className="rounded-xl bg-[#07121F] border border-slate-800 p-2 space-y-1.5">
+  <div className="flex flex-wrap items-center gap-1 font-mono text-[10px]">
+   <select aria-label="Helper seat" value={seat} onChange={(e)=>setSeat(e.target.value)} className="rounded bg-[#102B40] border border-slate-700 px-1.5 py-1 text-white">
+    <option value="Muse">◆ Muse</option><option value="ChatGPT">● ChatGPT</option><option value="Grok">▲ Grok</option>
+   </select>
+   <select aria-label="Entry type" value={category} onChange={(e)=>setCategory(e.target.value)} className="rounded bg-[#102B40] border border-slate-700 px-1.5 py-1 text-white">
+    <option value="report">Report</option><option value="update">Update</option><option value="training">Training</option>
+   </select>
+   <input type="text" value={note} onChange={(e)=>setNote(e.target.value)} maxLength={1000} placeholder="Post live report/update/training..." className="flex-1 min-w-[110px] rounded bg-[#102B40] border border-slate-700 px-2 py-1 text-white placeholder-slate-400" />
+   <button type="submit" disabled={busy||!note.trim()||connected===false} className="nova-mob-btn-press px-2 py-1 rounded bg-[#65F5C1]/20 border border-[#65F5C1] text-[#65F5C1] font-semibold cursor-pointer disabled:opacity-50">{busy?'Posting…':'Post'}</button>
+  </div>
+  {msg&&<div className="font-mono text-[9px] text-slate-300 break-words">{msg}</div>}
+  {connected===false&&<div className="font-mono text-[9px] text-[#FF806F]">PC offline — posting needs Nova PC running + paired.</div>}
+ </form>);
+}
+
+function HelperDesk({inbox}){
+ const items=(inbox||[]).filter(e=>HELPER_DESK.some(h=>h.match.test(String(e.helper||''))));
+ const totalUnread=items.filter(e=>e.unread).length;
+ return (<div className="rounded-2xl bg-[#102B40]/90 border border-[#A78BFA]/40 p-3 space-y-2.5 text-xs">
+  <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
+   <span className="text-[#A78BFA] font-semibold uppercase">Helper Desk · 3 Seats (Gemini = UI Design Only)</span>
+   <span className="px-2 py-0.5 rounded-full bg-[#07121F] border border-[#65F5C1]/40 text-[#65F5C1] shrink-0">{totalUnread} UNREAD</span></div>
+  <div className="grid grid-cols-1 gap-2">
+   {HELPER_DESK.map(h=>{const mine=items.filter(e=>h.match.test(String(e.helper||'')));
+    const unread=mine.filter(e=>e.unread).length; const latest=mine[0];
+    const status=unread?'REPORT WAITING':(mine.length?'IDLE':'NO REPORTS YET');
+    return (<div key={h.helper} className="rounded-xl bg-[#07121F] border p-2.5 flex flex-col justify-between gap-2" style={{borderColor:h.color+'55'}}>
+     <div className="rounded-xl bg-[#102B40] border border-slate-700/80 p-2 text-[11px] text-slate-100 leading-snug">
+      <div className="font-mono text-[9px] text-slate-400 uppercase mb-0.5">Latest{latest&&latest.version?' · v'+latest.version:''} · {h.role}</div>
+      <div className="break-words">{latest?latest.whatsNew:'No report yet — nothing invented.'}</div></div>
+     <div className="rounded-lg bg-[#102B40]/60 border border-slate-800 px-2 py-1.5 flex items-center justify-between gap-1.5">
+      <div className="flex items-center gap-2 min-w-0">
+       <div className="w-7 h-7 rounded-full bg-[#07121F] border-2 flex items-center justify-center font-mono text-xs font-bold shrink-0" style={{borderColor:h.color,color:h.color}}>{h.symbol}</div>
+       <div className="min-w-0">
+        <div className="flex items-center gap-1"><span className="font-bold text-[11px] truncate" style={{color:h.color}}>{h.label}</span>
+        {unread?<span className="px-1.5 rounded-full font-mono text-[9px] font-bold bg-[#FF806F]/20 text-[#FF806F] border border-[#FF806F]/60">{unread}</span>:null}</div>
+        <div className="font-mono text-[9px] text-slate-300">{status}</div></div></div>
+      <span className="font-mono text-[8px] px-1.5 py-0.5 rounded bg-[#07121F] text-slate-400 border border-slate-800">DESK</span></div>
+    </div>);})}
+  </div>
+  <div className="text-center font-mono text-[10px] text-slate-400">ONE DESK · SHARED THREAD BELOW · APPROVE / REJECT EACH REPORT</div>
+ </div>);
 }
 
 function HonestEmptyState({ title, whatIsMissing, compact = false }) {
@@ -682,7 +855,7 @@ export default function App() {
     return () => clearInterval(timer);
   }, []);
   useEffect(()=>{try{window.__NOVA_RENDERED__=true;window.ReactNativeWebView?.postMessage(JSON.stringify({type:'ota-healthy'}))}catch{}},[]);
-  useEffect(()=>{const apply=(x)=>{if(!x)return;setBrain(prev=>({...prev,updates:{...prev.updates,currentVersion:x.currentVersion||prev.updates.currentVersion,availableUpdateVersion:x.availableVersion||null,pendingApplyVersion:x.status==='ready'?x.availableVersion:(x.status==='uptodate'?null:prev.updates.pendingApplyVersion),rollbackVersion:x.canRollback?prev.updates.rollbackVersion:null,whatsNew:x.whatsNew||prev.updates.whatsNew,activeDownload:x.status==='downloading'?{percent:x.progress||0,etaIso:x.etaSeconds!=null?new Date(Date.now()+x.etaSeconds*1000).toISOString():null}:null,lastUpdateCheckNote:x.message||prev.updates.lastUpdateCheckNote}}))};apply(window.__NOVA_OTA_STATE__);const h=(e)=>apply(e.detail);window.addEventListener('nova-ota',h);return()=>window.removeEventListener('nova-ota',h)},[]);
+  useEffect(()=>{const apply=(x)=>{if(!x)return;setBrain(prev=>{const u=prev.updates;const total=Number(x.totalBytes)||Number(x.sizeBytes)||Number(u.sizeBytes)||Number(u.activeDownload?.totalBytes)||0;let dl=u.activeDownload;if(x.status==='downloading'){const raw=Number.isFinite(Number(x.progress))?Number(x.progress):(u.activeDownload?.percent||0);const pct=Math.max(u.activeDownload?.percent||0,Math.max(0,Math.min(100,raw)));dl={percent:pct,downloadedBytes:Number(x.downloadedBytes)||(total?Math.round(pct/100*total):0),totalBytes:total,etaSeconds:x.etaSeconds!=null?Number(x.etaSeconds):null}}else if(x.status==='ready'||x.status==='applying'){dl={percent:100,downloadedBytes:total,totalBytes:total,etaSeconds:0}}else if(x.status==='available'){dl=null}else if(x.status==='uptodate'){dl=null}else if(x.status==='error'){dl=u.activeDownload}return{...prev,updates:{...u,status:x.status||u.status,checking:x.status==='checking',sizeBytes:total||u.sizeBytes||null,currentVersion:x.currentVersion||u.currentVersion,availableUpdateVersion:x.availableVersion||(x.status==='uptodate'?null:u.availableUpdateVersion),pendingApplyVersion:x.status==='ready'?x.availableVersion:(x.status==='uptodate'?null:u.pendingApplyVersion),rollbackVersion:x.canRollback?u.rollbackVersion:null,whatsNew:x.whatsNew||u.whatsNew,activeDownload:dl,lastUpdateCheckNote:x.message||u.lastUpdateCheckNote}}})};apply(window.__NOVA_OTA_STATE__);const h=(e)=>apply(e.detail);window.addEventListener('nova-ota',h);return()=>window.removeEventListener('nova-ota',h)},[]);
   const settingsHashRef=useRef('');const settingsSyncedRef=useRef(false);
   useEffect(()=>{let dead=false,busy=false,seq=0;const load=async()=>{const link=loadPersistedPairing();if(!link?.pcAddress||busy)return;busy=true;const my=++seq;try{const h=authH(link);const rs=await Promise.all(['/state','/system','/training/status','/helpers','/activity','/settings','/pair/status'].map(x=>fetchT(normAddr(link.pcAddress)+x,{headers:h,timeoutMs:10000}).then(async r=>({status:r.status,data:r.ok?await r.json().catch(()=>null):null})).catch(()=>({status:0,data:null}))));if(dead||my!==seq)return;const[stR,sysR,trR,hlpR,actR,setgR,pairR]=rs;const st=stR.data,sys=sysR.data,tr=trR.data,hlp=hlpR.data,act=actR.data,setg=setgR?.data,pairSt=pairR?.data;
    if(stR.status===401){savePersistedPairing(null);try{window.ReactNativeWebView?.postMessage(JSON.stringify({type:'pair-record',value:''}))}catch{}setBrain(prev=>({...prev,phoneLink:{pairedOnce:false,pcAddress:'',pairedDeviceName:null,pairedAt:null,lastSeenAt:null,connectedToPc:false,connectionError:'Pairing expired/revoked — pair again with a fresh code.'},brainIdentity:{...prev.brainIdentity,syncState:'UNPAIRED'}}));return;}
@@ -690,7 +863,8 @@ export default function App() {
    setBrain(prev=>{let nextSettings=prev.settings;
    if(setg?.settings&&!settingsSyncedRef.current){settingsSyncedRef.current=true;const localAt=loadSettingsSavedAt();if(!localAt||!setg.updated_at||setg.updated_at>=localAt){nextSettings={...prev.settings,...setg.settings};settingsHashRef.current=JSON.stringify(nextSettings);saveSettings(nextSettings);}}
    return {...prev,pairStatus:pairSt||prev.pairStatus,settings:nextSettings,phoneLink:{...prev.phoneLink,pairedOnce:true,pcAddress:link.pcAddress,connectedToPc:!!st,connectionError:st?null:'PC offline — Nova backend not reachable. Is Nova open on PC? Same Wi-Fi/Tailscale?'},activityLog:act?.items||(st?prev.activityLog:[]),memoryStore:{...prev.memoryStore,verifiedCount:st?.memory_count??null,checkpointStep:st?.checkpoint_step??st?.checkpoint_meta?.step??null},activeTrainingSession:st&&tr?.running?{active:true,stageTitle:'BACKEND TRAINING RUN',startedAt:tr.started_at||null,stepCurrent:tr.step,stepTotal:tr.total_steps,estimatedFinishIso:tr.eta_s!=null?new Date(Date.now()+tr.eta_s*1000).toISOString():null,lossSeries:(tr.loss_history||[]).map(x=>x.loss??x),learningNow:{topic:tr.data_file||tr.data||'UNRECORDED'}}:null,lastTrainingRun:tr&&!tr.running?{lastRun:tr.last_run||null,lossSeries:(tr.loss_history||[]).map(x=>x.loss??x),kind:tr.loss_history_kind||'historical'}:prev.lastTrainingRun,lockdown:tr&&!tr.running&&prev.lockdown.engaged?{engaged:false,reason:'Training stopped / not running'}:prev.lockdown,liveTrainingProgress:tr?{live:!!tr.running}:null,helperInbox:entries||(st?prev.helperInbox:[]),notifications:entries?{items:helperAlerts(entries)}:(st?prev.notifications:{items:[]}),brainIdentity:{...prev.brainIdentity,syncState:st?'CONNECTED_TO_PC':'PC_OFFLINE',pcHardwareTelemetry:st?telemetryOf(sys,prev.brainIdentity.pcHardwareTelemetry):{cpuTemp:null,cpuLoad:null,gpuTemp:null,gpuLoad:null,ramSummary:null,ramLoad:null,weather:null,source:'PC OFFLINE',recordedAt:null}}}})}catch{}finally{busy=false}};load();const t=setInterval(load,5000);return()=>{dead=true;clearInterval(t)}},[brain.phoneLink.pairedOnce]);
-  const handleHelperAction=useCallback(async(action,entry)=>{const link=loadPersistedPairing();if(!link?.pcAddress)return;try{const r=await fetchT(normAddr(link.pcAddress)+'/helpers/'+action,{method:'POST',headers:{'Content-Type':'application/json',...authH(link)},body:JSON.stringify({id:entry.id})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Helper action failed');setBrain(prev=>{const helperInbox=(prev.helperInbox||[]).map(x=>x.id===entry.id?{...x,unread:false,status:action==='approve'?'APPROVED (NOT INSTALLED)':action==='reject'?'REJECTED':'READ'}:x);return{...prev,helperInbox,notifications:{items:helperAlerts(helperInbox)},updates:action==='approve'?{...prev.updates,lastUpdateCheckNote:`Approved ${entry.helper}. Checking for updates only \u2014 nothing auto-installed.`}:prev.updates}});if(action==='approve')otaPost('ota-check');}catch(e){setBrain(prev=>({...prev,updates:{...prev.updates,lastUpdateCheckNote:'Helper action failed: '+String(e.message||e)}}))}},[]);
+  const handlePostHelper=useCallback(async(helper,category,text)=>{const link=loadPersistedPairing();if(!link?.pcAddress)throw new Error('not paired to PC');const r=await fetchT(normAddr(link.pcAddress)+'/helpers/post',{method:'POST',headers:{'Content-Type':'application/json',...authH(link)},body:JSON.stringify({helper,category,text,version:brain.updates.currentVersion})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('HTTP '+r.status));const hlp=await fetchT(normAddr(link.pcAddress)+'/helpers',{headers:{...authH(link)}}).then(x=>x.ok?x.json():null).catch(()=>null);if(hlp){const entries=mapHelperEntries(hlp);setBrain(prev=>({...prev,helperInbox:entries,notifications:{items:helperAlerts(entries)}}));}return d;},[brain.updates.currentVersion]);
+  const handleHelperAction=useCallback(async(action,entry)=>{const link=loadPersistedPairing();if(!link?.pcAddress)return;try{const r=await fetchT(normAddr(link.pcAddress)+'/helpers/'+action,{method:'POST',headers:{'Content-Type':'application/json',...authH(link)},body:JSON.stringify({id:entry.id})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Helper action failed');setBrain(prev=>{const helperInbox=(prev.helperInbox||[]).map(x=>x.id===entry.id?{...x,unread:false,status:action==='approve'?'APPROVED (NOT INSTALLED)':action==='reject'?'REJECTED':'READ'}:x);return{...prev,helperInbox,notifications:{items:helperAlerts(helperInbox)},updates:action==='approve'?{...prev.updates,lastUpdateCheckNote:`Approved ${entry.helper}. Manual only \u2014 tap Check for update when ready; nothing auto-checks, downloads or installs.`}:prev.updates}});}catch(e){setBrain(prev=>({...prev,updates:{...prev.updates,lastUpdateCheckNote:'Helper action failed: '+String(e.message||e)}}))}},[]);
   const seenNotifyRef=useRef(new Set());const wasTrainingRef=useRef(false);const notifySeededRef=useRef(false);
   const [notifyPerm,setNotifyPerm]=useState('checking');
   useEffect(()=>{const h=(e)=>{if(e.detail?.status)setNotifyPerm(String(e.detail.status))};window.addEventListener('nova-notify-permission',h);return()=>window.removeEventListener('nova-notify-permission',h)},[]);
@@ -868,7 +1042,7 @@ export default function App() {
     const msgId=novaUid('m');
     setBrain(prev=>({...prev,workspaces:{...prev.workspaces,chat:{draft:'',messages:[...prev.workspaces.chat.messages.slice(-14),{id:msgId,prompt:text,reply:'Nova thinking\u2026'}]}}}));
     const link=loadPersistedPairing();
-    if(link){fetchT(normAddr(link.pcAddress)+'/chat',{method:'POST',headers:{'Content-Type':'application/json',...authH(link)},body:JSON.stringify({message:text}),timeoutMs:60000}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'HTTP '+r.status);return d}).then(d=>setBrain(prev=>({...prev,workspaces:{...prev.workspaces,chat:{...prev.workspaces.chat,messages:prev.workspaces.chat.messages.map(m=>m.id===msgId?{...m,reply:d.reply||'Backend connected, no reply text.'}:m)}}}))).catch(e=>setBrain(prev=>({...prev,workspaces:{...prev.workspaces,chat:{...prev.workspaces.chat,messages:prev.workspaces.chat.messages.map(m=>m.id===msgId?{...m,reply:'Nova backend offline/error ('+String(e.message||e)+'). Zero fabricated reply.'}:m)}}})))}
+    if(link){fetchT(normAddr(link.pcAddress)+'/chat',{method:'POST',headers:{'Content-Type':'application/json',...authH(link)},body:JSON.stringify({message:text}),timeoutMs:60000}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'HTTP '+r.status);return d}).then(d=>{if(brain.settings?.voiceEnabled!==false)speakNova(d.reply||'');setBrain(prev=>({...prev,workspaces:{...prev.workspaces,chat:{...prev.workspaces.chat,messages:prev.workspaces.chat.messages.map(m=>m.id===msgId?{...m,reply:d.reply||'Backend connected, no reply text.'}:m)}}}));}).catch(e=>setBrain(prev=>({...prev,workspaces:{...prev.workspaces,chat:{...prev.workspaces.chat,messages:prev.workspaces.chat.messages.map(m=>m.id===msgId?{...m,reply:'Nova backend offline/error ('+String(e.message||e)+'). Zero fabricated reply.'}:m)}}})))}
     else setBrain(prev=>({...prev,workspaces:{...prev.workspaces,chat:{...prev.workspaces.chat,messages:prev.workspaces.chat.messages.map(m=>m.id===msgId?{...m,reply:'Pair with Nova PC first. Zero fabricated reply.'}:m)}}}));
   }, [brain.workspaces.chat.draft, enqueuePopup, isTrainingActive]);
 
@@ -929,9 +1103,7 @@ export default function App() {
       case 'home': {
         const browse = brain.updates?.browsingSession;
         const showBrowserPopup = Boolean(browse && browse.active && brain.settings?.browserPopupEnabled !== false);
-        const dl = brain.updates?.activeDownload;
-        const hasRealDownload = Boolean(dl && Number.isFinite(Number(dl.percent)));
-        const dlPct = hasRealDownload ? Math.max(0, Math.min(100, Number(dl.percent))) : 0;
+        const od = otaDisplay(brain.updates);
         const hw = brain.brainIdentity.pcHardwareTelemetry;
 
         return (
@@ -1113,7 +1285,7 @@ export default function App() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => { otaPost('ota-check'); setMobSettingsNotice('Checking for updates\u2026'); }}
+                  onClick={() => { setBrain((prev) => ({ ...prev, updates: { ...prev.updates, checking: true, status: 'checking', lastUpdateCheckNote: 'Checking for updates\u2026' } })); otaPost('ota-check'); setMobSettingsNotice('Checking for updates\u2026'); }}
                   className="nova-mob-btn-press px-2.5 py-1.5 rounded-lg bg-[#07121F] border border-slate-700 text-slate-200 cursor-pointer"
                 >
                   Check Updates
@@ -1127,6 +1299,15 @@ export default function App() {
                   </div>
                 ))}
               </div>
+            </div>
+
+            <div className="rounded-2xl bg-[#102B40]/90 border border-[#A78BFA]/35 p-3.5 space-y-2 text-xs">
+              <div className="flex items-center justify-between font-mono text-[10px]">
+                <span className="text-[#A78BFA] font-semibold uppercase">Live Helper Desk ◆ ● ▲</span>
+                <span className="text-[#65F5C1]">{unreadInboxCount} UNREAD</span>
+              </div>
+              <HelperDeskComposer onPost={handlePostHelper} connected={isConnectedToPc} />
+              <HelperDesk inbox={brain.helperInbox || []} />
             </div>
 
             {activityOpen && isNovaWorking && (
@@ -1239,33 +1420,34 @@ export default function App() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => { otaPost('ota-check'); setBrain((prev) => ({ ...prev, updates: { ...prev.updates, lastUpdateCheckNote: 'Checking for updates\u2026' } })); }}
-                  className="nova-mob-btn-press px-2 py-0.5 rounded bg-[#07121F] border border-[#A78BFA]/60 text-[#A78BFA] cursor-pointer"
+                  disabled={od.checking || od.downloading}
+                  onClick={() => { setBrain((prev) => ({ ...prev, updates: { ...prev.updates, checking: true, status: 'checking', lastUpdateCheckNote: 'Checking for updates\u2026' } })); otaManifestSize().then((m) => { if (m) setBrain((prev) => ({ ...prev, updates: { ...prev.updates, sizeBytes: m.sizeBytes } })); }); otaPost('ota-check'); }}
+                  className="nova-mob-btn-press px-2 py-0.5 rounded bg-[#07121F] border border-[#A78BFA]/60 text-[#A78BFA] cursor-pointer disabled:opacity-50"
                 >
-                  Check for updates
+                  {od.checking ? 'Checking…' : 'Check for updates'}
                 </button>
               </div>
-              <div className="w-full h-1.5 rounded-full bg-[#07121F] overflow-hidden">
-                <div style={{ width: `${dlPct}%` }} className="h-full bg-[#A78BFA] transition-all duration-300" />
+              <div className="w-full h-2 rounded-full bg-[#07121F] overflow-hidden">
+                <div style={{ width: `${od.barPct}%` }} className={`h-full bg-gradient-to-r from-[#A78BFA] to-[#65F5C1] transition-all duration-300 ${od.checking ? 'animate-pulse' : ''}`} />
               </div>
               <div className="font-mono text-[10px] text-slate-300">
-                {hasRealDownload
-                  ? `${dlPct.toFixed(1)}% · ETA ${dl.etaIso ? formatLocalNewYork(dl.etaIso) : 'UNESTIMATED'}`
-                  : '0.0% · ETA UNESTIMATED'}
+                {od.label}
               </div>
               <div className="text-[11px] text-slate-200">{brain.updates.whatsNew}</div>
               <div className="flex flex-wrap gap-1.5 font-mono text-[10px]">
                 <button
                   type="button"
-                  onClick={() => { otaPost('ota-download'); setBrain((prev) => ({ ...prev, updates: { ...prev.updates, lastUpdateCheckNote: 'Downloading update\u2026' } })); }}
-                  className="nova-mob-btn-press px-2 py-1 rounded bg-[#65F5C1]/20 border border-[#65F5C1]/60 text-[#65F5C1] cursor-pointer"
+                  disabled={od.downloading || od.checking || od.status === 'ready' || !brain.updates.availableUpdateVersion}
+                  onClick={() => { setBrain((prev) => ({ ...prev, updates: { ...prev.updates, status: 'downloading', activeDownload: { percent: 0, downloadedBytes: 0, totalBytes: prev.updates.sizeBytes || 0, etaSeconds: null }, lastUpdateCheckNote: 'Downloading update\u2026' } })); otaManifestSize().then((m) => { if (m) setBrain((prev) => ({ ...prev, updates: { ...prev.updates, sizeBytes: m.sizeBytes, activeDownload: prev.updates.activeDownload ? { ...prev.updates.activeDownload, totalBytes: m.sizeBytes } : prev.updates.activeDownload } })); }); otaPost('ota-download'); }}
+                  className="nova-mob-btn-press px-2 py-1 rounded bg-[#65F5C1]/20 border border-[#65F5C1]/60 text-[#65F5C1] cursor-pointer disabled:opacity-50"
                 >
-                  Download
+                  {od.downloading ? `Downloading ${od.pct.toFixed(1)}%` : od.status === 'ready' ? 'Downloaded ✓' : 'Download'}
                 </button>
                 <button
                   type="button"
-                  onClick={() => { otaPost('ota-apply'); setBrain((prev) => ({ ...prev, updates: { ...prev.updates, lastUpdateCheckNote: 'Applying update & restarting\u2026' } })); }}
-                  className="nova-mob-btn-press px-2 py-1 rounded bg-[#07121F] border border-slate-700 text-slate-200 cursor-pointer"
+                  disabled={!brain.updates.pendingApplyVersion}
+                  onClick={() => { otaPost('ota-apply'); setBrain((prev) => ({ ...prev, updates: { ...prev.updates, status: 'applying', lastUpdateCheckNote: 'Applying update & restarting\u2026' } })); }}
+                  className="nova-mob-btn-press px-2 py-1 rounded bg-[#07121F] border border-slate-700 text-slate-200 cursor-pointer disabled:opacity-50"
                 >
                   Apply &amp; restart
                 </button>
@@ -1560,6 +1742,8 @@ export default function App() {
           </div>
         );
 
+      case 'tools':
+        return (<div className="nova-panel-slide space-y-4 text-xs"><LifePanel api={(path,opts={})=>{const link=loadPersistedPairing();if(!link?.pcAddress)return Promise.reject(new Error('Not paired'));return fetchT(normAddr(link.pcAddress)+path,{...opts,headers:{...(opts.headers||{}),...authH(link)}})}} /></div>);
       case 'settings':
       default: {
         const codeActive = Boolean(brain.pairStatus?.pairing_code_active);
@@ -1668,7 +1852,9 @@ export default function App() {
               )}
             </div>
 
-            <div className="rounded-xl bg-[#07121F] border border-slate-800 p-3 space-y-1">
+<SubsystemPanel api={(path,opts={})=>{const link=loadPersistedPairing();if(!link?.pcAddress)return Promise.reject(new Error('Not paired'));return fetchT(normAddr(link.pcAddress)+path,{...opts,headers:{...(opts.headers||{}),...authH(link)}})}} />
+<LifePanel api={(path,opts={})=>{const link=loadPersistedPairing();if(!link?.pcAddress)return Promise.reject(new Error('Not paired'));return fetchT(normAddr(link.pcAddress)+path,{...opts,headers:{...(opts.headers||{}),...authH(link)}})}} />
+                        <div className="rounded-xl bg-[#07121F] border border-slate-800 p-3 space-y-1">
               <div className="font-mono text-[10px] uppercase text-[#A78BFA] pb-1">
                 Settings · {brain.updates.currentVersion}
               </div>
@@ -1743,7 +1929,7 @@ export default function App() {
               <div className="pt-2 flex flex-wrap gap-1.5 font-mono text-[10px]">
                 <button
                   type="button"
-                  onClick={() => { otaPost('ota-check'); setMobSettingsNotice('Checking for updates\u2026'); }}
+                  onClick={() => { setBrain((prev) => ({ ...prev, updates: { ...prev.updates, checking: true, status: 'checking', lastUpdateCheckNote: 'Checking for updates\u2026' } })); otaPost('ota-check'); setMobSettingsNotice('Checking for updates\u2026'); }}
                   className="nova-mob-btn-press px-2 py-1 rounded bg-[#102B40] border border-[#A78BFA]/60 text-[#A78BFA] cursor-pointer"
                 >
                   Check for updates
@@ -1770,11 +1956,13 @@ export default function App() {
 
             <div className="rounded-xl bg-[#07121F] border border-[#A78BFA]/45 p-3 space-y-2">
               <div className="flex items-center justify-between gap-2 font-mono text-[10px] text-[#A78BFA]">
-                <span>HELPER INBOX ({unreadInboxCount} UNREAD)</span>
+                <span>HELPER DESK ◆ ● ▲ ({unreadInboxCount} UNREAD)</span>
                 <span className="text-[#65F5C1]">NO AUTO-INSTALL</span>
               </div>
+              <HelperDeskComposer onPost={handlePostHelper} connected={isConnectedToPc} />
+              <HelperDesk inbox={brain.helperInbox || []} />
               {(brain.helperInbox || []).length === 0 && (
-                <HonestEmptyState compact title="No helper reports yet" whatIsMissing="Real Muse / ChatGPT / Grok Bot reports from Nova PC appear here. Nothing is invented." />
+                <HonestEmptyState compact title="No helper reports yet" whatIsMissing="Real Muse ◆ / ChatGPT ● / Grok ▲ reports from Nova PC appear here. Nothing is invented." />
               )}
               {(brain.helperInbox || []).map((entry) => (
                 <div
@@ -2055,6 +2243,7 @@ export default function App() {
             { id: 'home', label: 'HUD' },
             { id: 'town', label: 'World' },
             { id: 'agents', label: 'Agents' },
+            { id: 'tools', label: 'Tools' },
             ...(isTrainingActive ? [{ id: 'pipeline', label: 'Train' }] : []),
             { id: 'settings', label: 'More' },
           ].map((tab) => {
