@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.35-ios",
-  "whatsNew": "Activity Log live in-progress actual messages, no automatic Done. Panel auto-opens for live work and stays open; Nova/helper actual words shown.",
+  "version": "v5.3.36-ios",
+  "whatsNew": "ChatGPT direct diagnosis visible: key/model/state/HTTP/code/exact error + billing/model/key fix. Activity Log live actual messages.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "3c6b7593c8559c256d9a0c5e2ca2466f2d7d3b6a81ca79d386b27229dac14b09",
-  "sizeBytes": 677322,
-  "publishedAt": "2026-12-16T16:11:23.587Z",
+  "sha256": "528274be0a6dd115c22bb74396aa728b656bd425f3b71f8f0808d0c11e03e8db",
+  "sizeBytes": 678266,
+  "publishedAt": "2026-12-16T16:14:53.782Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }

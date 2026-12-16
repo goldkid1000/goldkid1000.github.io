@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.35-pc",
-  "whatsNew": "Activity Log live in-progress actual messages, no automatic Done. Panel auto-opens for live work and stays open; Nova/helper actual words shown.",
+  "version": "v5.3.36-pc",
+  "whatsNew": "ChatGPT direct diagnosis visible: key/model/state/HTTP/code/exact error + billing/model/key fix. Activity Log live actual messages.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "e4635fa91445ccda8c5ad34bc6a4b007a1da4954238501e4c99ee6691654f642",
-  "sizeBytes": 701238,
-  "publishedAt": "2026-12-16T16:11:23.356Z",
+  "sha256": "5f3bf4c348e5745b733a35ad3ca82f9af1f6ceea9dbdfb912bdd188f50a11980",
+  "sizeBytes": 702382,
+  "publishedAt": "2026-12-16T16:14:53.581Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
