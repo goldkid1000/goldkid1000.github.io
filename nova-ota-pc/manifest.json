@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.46-pc",
-  "whatsNew": "Activity refix: newest-first ordering (live pinned), spam counts reset (no x9/x27), same-second stale Failed deleted, training/audit spam collapsed, long messages tap-to-expand. Manual updates only.",
+  "version": "v5.3.47-pc",
+  "whatsNew": "Approve fixed: Auto-approve ON now auto-approves + executes the finished plan safe steps itself; Approve + Execute works even with a stale run id and shows a clear executed X/Y result. Manual updates only.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "a7a018f38f4626a763359e244bf9cce10a4fcf072d745ff7956418f680346d08",
-  "sizeBytes": 714982,
-  "publishedAt": "2026-12-16T17:57:19.660Z",
+  "sha256": "4127876c231d3e1257691fea20a2c9470d398c23b929f5006902442fccc6b273",
+  "sizeBytes": 715427,
+  "publishedAt": "2026-12-16T18:02:14.141Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
