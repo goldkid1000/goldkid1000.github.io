@@ -1,0 +1,10 @@
+{
+  "version": "v5.1.1-ios",
+  "whatsNew": "OTA updates live: Nova HUD updates now download and apply inside the installed app — no new IPA, no Sideloadly reinstall.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
+  "sha256": "684b3893c42f0c6c0393d49dfa9720834a94c28dcf8195a700d9405aeccb27b9",
+  "sizeBytes": 191389,
+  "publishedAt": "2026-12-16T05:21:49.486Z",
+  "minNativeVersion": "v5.1.0-ios",
+  "note": "HUD/UI/logic OTA. Native module changes still need a new IPA."
+}
