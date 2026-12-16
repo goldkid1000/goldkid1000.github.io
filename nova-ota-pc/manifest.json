@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.11-pc",
-  "whatsNew": "Fix: Pair Phone code stays until expiry/cancel, no regenerate on re-tap or poll. Update bar in Settings with real percent, bytes, ETA and what's new.",
+  "version": "v5.3.12-pc",
+  "whatsNew": "Voice, memory search, Atlas worker, backup, MCP + Telegram wiring panel with real backend status. MCP/Telegram honestly NOT CONFIGURED until set up on PC (secure env/config only).",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "274bdd051c31324eaba1c3410e93114b4b427f9fd290ddb1a2364c5d3332ebe0",
-  "sizeBytes": 643951,
-  "publishedAt": "2026-12-16T07:29:07.040Z",
+  "sha256": "6fc9c4367553d1430590e8cf919606a94174158d3b86ec1377a2cf18972b752e",
+  "sizeBytes": 649562,
+  "publishedAt": "2026-12-16T07:34:31.584Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }

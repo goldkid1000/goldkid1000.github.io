@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.16-ios",
-  "whatsNew": "Real iPhone notifications: permission is now asked on launch (it was only asked when toggling, but Notifications is on by default), helper/update/training alerts, permission status + Test notification in More > Settings. No new IPA needed for this OTA; native shell hardening ships in next IPA.",
+  "version": "v5.3.17-ios",
+  "whatsNew": "Voice, memory search, Atlas worker, backup, MCP + Telegram wiring panel with real backend status. MCP/Telegram honestly NOT CONFIGURED until set up on PC.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "3f810e2c836293e36eebc2584b5d8dbe3f6f9fdc3cfe9cb498d7259120f34c3a",
-  "sizeBytes": 636991,
-  "publishedAt": "2026-12-16T07:32:01.801Z",
+  "sha256": "e972b1b6e8617bf592276f62d41f75a19ae10b02e3e3b6574bc3038c3f426ba5",
+  "sizeBytes": 642747,
+  "publishedAt": "2026-12-16T07:34:31.872Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }
