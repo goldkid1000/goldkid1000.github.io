@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.9-pc",
-  "whatsNew": "Enriched HUD: fuller home, quick actions, settings toggles that save, real pairing code/countdown, real browser, helper inbox, Activity Log only while working.",
+  "version": "v5.3.10-pc",
+  "whatsNew": "Living Town: mini-map, real-status speech bubbles, data packets to NOVA orb only while real work runs; idle agents stay home.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "70d05b0f5427c1fdc43c4cabf5dd061f9ec9597e0431b501bbea922a1bfb4707",
-  "sizeBytes": 634012,
-  "publishedAt": "2026-12-16T07:07:46.683Z",
+  "sha256": "1eca63b5533b64522259e0f6e74e527ba23b33b7a0e0ac9b0ceb85db113d148a",
+  "sizeBytes": 638941,
+  "publishedAt": "2026-12-16T07:25:38.968Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
