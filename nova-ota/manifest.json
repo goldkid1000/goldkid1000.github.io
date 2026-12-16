@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.40-ios",
-  "whatsNew": "OpenRouter free BOTH seats fallback when OpenAI no credits. Needs new PC backend + OpenRouter key env. Manual updates only.",
+  "version": "v5.3.41-ios",
+  "whatsNew": "Blank-screen fix: root crash guard with Retry/Reload/update recovery, helper/activity data sanitized and capped. Manual updates only.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "9b7440adc53e3269647dcd1199a8e4c7680d19fbd404bb38685ecfd95ca4f957",
-  "sizeBytes": 681766,
-  "publishedAt": "2026-12-16T17:10:28.444Z",
+  "sha256": "93667ac0a90cdecd9d72a8f5f85281adda0eeffe916ed1ed28292df4580f9bf9",
+  "sizeBytes": 685039,
+  "publishedAt": "2026-12-16T17:27:21.120Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }

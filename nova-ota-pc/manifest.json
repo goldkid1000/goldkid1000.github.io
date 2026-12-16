@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.40-pc",
-  "whatsNew": "OpenRouter free BOTH seats: one key, Muse Ember free for Muse, GLM-5.3 free fallback for ChatGPT seat when OpenAI has no credits (labelled, not ChatGPT app). Needs new backend server.py on PC + NOVA_OPENROUTER_API_KEY env. Manual updates only.",
+  "version": "v5.3.41-pc",
+  "whatsNew": "Blank-screen fix: root crash guard with Retry/Reload/update recovery, helper/activity data sanitized and capped. Run orchestrator can no longer leave a blank navy screen. Manual updates only.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "bfb8ad872602b9ab1787cf37e3bbe8a32b302f33c7da673c77734228021f7f8f",
-  "sizeBytes": 705829,
-  "publishedAt": "2026-12-16T17:10:28.234Z",
+  "sha256": "0866e0b4a4efbf63b881a374f0491d9483551ec8f92fcaa2d6d93390f005dddb",
+  "sizeBytes": 709876,
+  "publishedAt": "2026-12-16T17:27:20.901Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
