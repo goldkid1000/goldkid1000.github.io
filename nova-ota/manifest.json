@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.9-ios",
-  "whatsNew": "Pairing fix: health preflight with firewall/Tailscale guidance, clearer connect errors.",
+  "version": "v5.3.10-ios",
+  "whatsNew": "Bug audit fix: Activity Log only pops up while Nova is actively working (close hides it, no pairing/idle spam). Settings save to PC backend + phone and survive restart/update. Pairing clearer, browser Back/Fwd/Reload/sources/approval work, alerts read sticks, honest telemetry/training, Emergency Stop waits for PC confirmation.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "9ef342cd167cf8ccb74efe596c870fbac4d220967fb6fb99e6b7e6b120e33fe3",
-  "sizeBytes": 609806,
-  "publishedAt": "2026-12-16T06:41:56.324Z",
+  "sha256": "4ae5b514f0fe63577a8f6e251889a439d2f00168670c60c336be9b0ab233ab66",
+  "sizeBytes": 620155,
+  "publishedAt": "2026-12-16T06:53:08.716Z",
   "minNativeVersion": "v5.1.0-ios",
   "note": "HUD/UI/logic OTA. Native module changes still need a new IPA."
 }
