@@ -28,12 +28,23 @@ function loadNotifications() {
     Notifications = require('expo-notifications');
     Notifications.setNotificationHandler({
       handleNotification: async () => ({
-        shouldShowAlert: true, shouldPlaySound: false, shouldSetBadge: true,
+        shouldShowAlert: true, shouldPlaySound: true, shouldSetBadge: true,
         shouldShowBanner: true, shouldShowList: true,
       }),
     });
   } catch { Notifications = null; }
   return Notifications;
+}
+async function ensureNotificationPermission(): Promise<string> {
+  const N = loadNotifications();
+  if (!N?.getPermissionsAsync) return 'unavailable';
+  try {
+    let perm = await N.getPermissionsAsync();
+    if (!perm.granted && perm.canAskAgain !== false && N.requestPermissionsAsync) {
+      perm = await N.requestPermissionsAsync({ ios: { allowAlert: true, allowBadge: true, allowSound: true } });
+    }
+    return perm.granted ? 'granted' : (perm.status || 'denied');
+  } catch { return 'unavailable'; }
 }
 const PAIR_KEY = 'nova_mobile_paired_record_v1';
 const MIRROR_KEY = 'nova_pair_record_mirror_v1';
@@ -217,6 +228,12 @@ export default function App() {
       // (splash stays) instead of falling back to empty after a short timeout.
       const [mirror, currentRaw, previous, unconfirmed, pendingRaw, settingsMirror] = await bootLoad;
       setSettingsSeed(settingsMirror);
+      try {
+        const st = settingsMirror ? JSON.parse(settingsMirror) : null;
+        if (!st || st.notificationsEnabled !== false) {
+          setTimeout(() => { ensureNotificationPermission().catch(() => {}); }, 1500);
+        }
+      } catch { setTimeout(() => { ensureNotificationPermission().catch(() => {}); }, 1500); }
       let pending = pendingRaw;
       // Purge stale OTA bundle at/below embedded (crash-loop / downgrade guard).
       let current = currentRaw;
@@ -545,9 +562,19 @@ export default function App() {
               // don't make the user wait for the 9s healthy timeout.
               if (!healthyRef.current) setHudError('Nova HUD hit an error starting. Check for an update, then Apply downloaded update.');
             } else if (msg?.type === 'notify-permission') {
-              loadNotifications()?.requestPermissionsAsync?.().catch(()=>{});
+              ensureNotificationPermission().then((status) => {
+                webRef.current?.injectJavaScript(`window.dispatchEvent(new CustomEvent('nova-notify-permission',{detail:${JSON.stringify({ status })}}));true;`);
+              }).catch(() => {});
             } else if (msg?.type === 'notify') {
-              loadNotifications()?.scheduleNotificationAsync?.({content:{title:String(msg.title||'Nova').slice(0,80),body:String(msg.body||'').slice(0,240)},trigger:null}).catch(()=>{});
+              (async () => {
+                const status = await ensureNotificationPermission();
+                webRef.current?.injectJavaScript(`window.dispatchEvent(new CustomEvent('nova-notify-permission',{detail:${JSON.stringify({ status })}}));true;`);
+                if (status !== 'granted') return;
+                const N = loadNotifications();
+                const badge = Math.max(0, Math.min(99, Number(msg.badge) || 0));
+                await N?.scheduleNotificationAsync?.({ content: { title: String(msg.title || 'Nova').slice(0, 80), body: String(msg.body || '').slice(0, 240), sound: 'default', badge }, trigger: null });
+                if (badge > 0) await N?.setBadgeCountAsync?.(badge).catch(() => {});
+              })().catch(() => {});
                         } else if (msg?.type === 'nova-fetch') {
               // Native fetch bridge: WebView origin https://nova.local makes
               // http://LAN backend fetches mixed-content (Load failed in

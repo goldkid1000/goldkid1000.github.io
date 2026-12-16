@@ -52,7 +52,7 @@ const STORAGE_KEY = 'nova_mobile_one_time_pairing_v1';
 /**
  * Initial mobile state for NOVA iPhone companion.
  * Zero fabricated telemetry or search results; RAM comes only from PC /system
- * and missing values display "UNRECORDED". Wired v5.3.13-ios.
+ * and missing values display "UNRECORDED". Wired v5.3.16-ios.
  */
 const INITIAL_MOBILE_STATE = {
   firstRun: {
@@ -135,11 +135,11 @@ const INITIAL_MOBILE_STATE = {
     },
   },
   updates: {
-    currentVersion: 'v5.3.13-ios',
+    currentVersion: 'v5.3.16-ios',
     availableUpdateVersion: null,
     rollbackVersion: null,
     whatsNew:
-      'Gemini enriched mobile HUD wired to real Nova PC data: auto-find pairing, real chat/browser/helpers/alerts, honest UNRECORDED, OTA inside the app. No new IPA.',
+      'Fixes More tab black screen crash (undefined totalTraceSteps in Settings) and adds a tab error boundary so a tab crash shows an error instead of black. No new IPA.',
     activeDownload: null,
     pendingApplyVersion: null,
     lastUpdateCheckNote: null,
@@ -552,6 +552,25 @@ function MobilePopupCard({
   );
 }
 
+
+class NovaTabErrorBoundary extends React.Component {
+  constructor(props){super(props);this.state={err:null};}
+  static getDerivedStateFromError(err){return{err};}
+  componentDidCatch(err){try{window.ReactNativeWebView?.postMessage(JSON.stringify({type:'hud-tab-error',message:String(err&&err.message||err).slice(0,300)}))}catch{}}
+  componentDidUpdate(prev){if(prev.resetKey!==this.props.resetKey&&this.state.err)this.setState({err:null});}
+  render(){
+    if(this.state.err){
+      return (<div className="rounded-2xl bg-[#07121F] border border-[#FF806F]/60 p-4 space-y-2 text-xs">
+        <div className="font-mono text-[10px] uppercase text-[#FF806F]">This tab hit an error — Nova is still running</div>
+        <div className="font-mono text-[11px] text-slate-200 break-words">{String(this.state.err.message||this.state.err)}</div>
+        <button type="button" onClick={()=>this.setState({err:null})} className="nova-mob-btn-press px-3 py-1.5 rounded-lg bg-[#65F5C1]/20 border border-[#65F5C1] text-[#65F5C1] font-mono text-[11px] cursor-pointer">Retry tab</button>
+        <button type="button" onClick={()=>otaPost('ota-check')} className="nova-mob-btn-press ml-2 px-3 py-1.5 rounded-lg bg-[#102B40] border border-slate-700 text-slate-200 font-mono text-[11px] cursor-pointer">Check for update</button>
+      </div>);
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   const [brain, setBrain] = useState(()=>({...INITIAL_MOBILE_STATE,settings:{...INITIAL_MOBILE_STATE.settings,...loadSettings()}}));
   const [activeTab, setActiveTab] = useState('home');
@@ -673,7 +692,10 @@ export default function App() {
    return {...prev,pairStatus:pairSt||prev.pairStatus,settings:nextSettings,phoneLink:{...prev.phoneLink,pairedOnce:true,pcAddress:link.pcAddress,connectedToPc:!!st,connectionError:st?null:'PC offline — Nova backend not reachable. Is Nova open on PC? Same Wi-Fi/Tailscale?'},activityLog:act?.items||(st?prev.activityLog:[]),memoryStore:{...prev.memoryStore,verifiedCount:st?.memory_count??null,checkpointStep:st?.checkpoint_step??st?.checkpoint_meta?.step??null},activeTrainingSession:st&&tr?.running?{active:true,stageTitle:'BACKEND TRAINING RUN',startedAt:tr.started_at||null,stepCurrent:tr.step,stepTotal:tr.total_steps,estimatedFinishIso:tr.eta_s!=null?new Date(Date.now()+tr.eta_s*1000).toISOString():null,lossSeries:(tr.loss_history||[]).map(x=>x.loss??x),learningNow:{topic:tr.data_file||tr.data||'UNRECORDED'}}:null,lastTrainingRun:tr&&!tr.running?{lastRun:tr.last_run||null,lossSeries:(tr.loss_history||[]).map(x=>x.loss??x),kind:tr.loss_history_kind||'historical'}:prev.lastTrainingRun,lockdown:tr&&!tr.running&&prev.lockdown.engaged?{engaged:false,reason:'Training stopped / not running'}:prev.lockdown,liveTrainingProgress:tr?{live:!!tr.running}:null,helperInbox:entries||(st?prev.helperInbox:[]),notifications:entries?{items:helperAlerts(entries)}:(st?prev.notifications:{items:[]}),brainIdentity:{...prev.brainIdentity,syncState:st?'CONNECTED_TO_PC':'PC_OFFLINE',pcHardwareTelemetry:st?telemetryOf(sys,prev.brainIdentity.pcHardwareTelemetry):{cpuTemp:null,cpuLoad:null,gpuTemp:null,gpuLoad:null,ramSummary:null,ramLoad:null,weather:null,source:'PC OFFLINE',recordedAt:null}}}})}catch{}finally{busy=false}};load();const t=setInterval(load,5000);return()=>{dead=true;clearInterval(t)}},[brain.phoneLink.pairedOnce]);
   const handleHelperAction=useCallback(async(action,entry)=>{const link=loadPersistedPairing();if(!link?.pcAddress)return;try{const r=await fetchT(normAddr(link.pcAddress)+'/helpers/'+action,{method:'POST',headers:{'Content-Type':'application/json',...authH(link)},body:JSON.stringify({id:entry.id})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Helper action failed');setBrain(prev=>{const helperInbox=(prev.helperInbox||[]).map(x=>x.id===entry.id?{...x,unread:false,status:action==='approve'?'APPROVED (NOT INSTALLED)':action==='reject'?'REJECTED':'READ'}:x);return{...prev,helperInbox,notifications:{items:helperAlerts(helperInbox)},updates:action==='approve'?{...prev.updates,lastUpdateCheckNote:`Approved ${entry.helper}. Checking for updates only \u2014 nothing auto-installed.`}:prev.updates}});if(action==='approve')otaPost('ota-check');}catch(e){setBrain(prev=>({...prev,updates:{...prev.updates,lastUpdateCheckNote:'Helper action failed: '+String(e.message||e)}}))}},[]);
   const seenNotifyRef=useRef(new Set());const wasTrainingRef=useRef(false);const notifySeededRef=useRef(false);
-  useEffect(()=>{const notify=(title,body)=>{try{window.ReactNativeWebView?.postMessage(JSON.stringify({type:'notify',title,body}))}catch{}};
+  const [notifyPerm,setNotifyPerm]=useState('checking');
+  useEffect(()=>{const h=(e)=>{if(e.detail?.status)setNotifyPerm(String(e.detail.status))};window.addEventListener('nova-notify-permission',h);return()=>window.removeEventListener('nova-notify-permission',h)},[]);
+  useEffect(()=>{if(brain.settings?.notificationsEnabled!==false){try{window.ReactNativeWebView?.postMessage(JSON.stringify({type:'notify-permission'}))}catch{}}},[brain.settings?.notificationsEnabled]);
+  useEffect(()=>{const notify=(title,body)=>{try{window.ReactNativeWebView?.postMessage(JSON.stringify({type:'notify',title,body,badge:(brain.notifications?.items||[]).filter(n=>n.unread).length}))}catch{}};
     if(!notifySeededRef.current){if((brain.notifications?.items||[]).length||brain.phoneLink.connectedToPc){(brain.notifications?.items||[]).forEach(n=>seenNotifyRef.current.add(n.id));const u0=brain.updates?.availableUpdateVersion||brain.updates?.pendingApplyVersion;if(u0)seenNotifyRef.current.add('upd-'+u0);notifySeededRef.current=true;}wasTrainingRef.current=!!brain.activeTrainingSession?.active;return;}
     if(brain.settings?.notificationsEnabled===false){(brain.notifications?.items||[]).forEach(n=>seenNotifyRef.current.add(n.id));wasTrainingRef.current=!!brain.activeTrainingSession?.active;return;}
     (brain.notifications?.items||[]).filter(n=>n.unread&&!seenNotifyRef.current.has(n.id)).forEach(n=>{seenNotifyRef.current.add(n.id);notify('Nova helper update',n.title||'New helper alert');});
@@ -1348,67 +1370,146 @@ export default function App() {
       case 'town': {
         const nyHour = getNewYorkWallDate(utcClock)?.wallDate?.getUTCHours() ?? 23;
         const nightTown = nyHour < 6 || nyHour >= 20;
-        const driftX = Math.round(Math.cos(nowMs * 0.0012) * 14);
-        const driftY = Math.round(Math.sin(nowMs * 0.0012) * 8);
-        const agentNearLeftTop = Math.hypot(160 + driftX - 54, 72 + driftY - 34) < 52;
-        const agentNearRightTop = Math.hypot(160 - driftX - 266, 72 - driftY - 34) < 52;
+        const weatherGlow = brain.settings?.weatherGlow || 'clear';
+        const mobBuildings = [
+          { id: 'mb-mem', label: 'Memory Lib', x: 14, y: 16, w: 84, h: 34, color: '#65F5C1', isLib: true },
+          { id: 'mb-res', label: 'Research Uni', x: 222, y: 16, w: 84, h: 34, color: '#38BDF8', isLib: true },
+          { id: 'mb-cre', label: 'Create Studio', x: 14, y: 98, w: 84, h: 34, color: '#FF806F', isLib: false },
+          { id: 'mb-hal', label: 'Town Hall', x: 222, y: 98, w: 84, h: 34, color: '#A78BFA', isLib: false },
+        ];
+        const walkPhase = (Math.sin(nowMs * 0.0012) + 1) * 0.5;
+        const walkerX = Math.round(160 + (56 - 160) * walkPhase);
+        const walkerY = Math.round(73 + (33 - 73) * walkPhase);
+        const carX = Math.round(20 + (((nowMs * 0.00018) % 1 + 1) % 1) * 280);
+        const isWalkerNearMem = Math.hypot(walkerX - 56, walkerY - 33) < 42;
+
+        const workingLanes = new Set((brain.activityLog || []).filter((e) => e.status === 'In progress').map((e) => e.lane));
+        if (isTrainingActive) { workingLanes.add('main'); workingLanes.add('atlas'); }
+        if (brain.updates?.browsingSession?.active) workingLanes.add('atlas');
+        if ((brain.workspaces?.chat?.messages || []).some((m) => m.reply === 'Nova thinking\u2026')) workingLanes.add('echo');
+        const anyWorking = workingLanes.size > 0;
+        const latestByLane = {}; (brain.activityLog || []).forEach((e) => { if (e.lane) latestByLane[e.lane] = e; });
+        const agentHomes = [[56,33],[264,33],[56,115],[264,115]];
+        const mobAgents = (brain.agents || []).slice(0,4).map((ag, idx) => {
+          const isWorking = workingLanes.has(ag.id);
+          const ph = isWorking ? (Math.sin(nowMs * 0.0012 + idx * 1.55) + 1) * 0.5 : 0;
+          const [hx, hy] = agentHomes[idx % 4];
+          return { ...ag, isWorking, x: Math.round(hx + (160 - hx) * ph * 0.55), y: Math.round(hy + (73 - hy) * ph * 0.55),
+            bubble: !brain.phoneLink?.connectedToPc ? 'OFFLINE' : brain.lockdown?.engaged ? 'LOCKDOWN' : isWorking ? String(latestByLane[ag.id]?.stepTitle || (isTrainingActive ? 'TRAINING' : 'WORKING')).slice(0,14) : 'IDLE' };
+        });
         return (
           <div className="nova-mob-tab-enter space-y-2.5">
             <div className="flex items-center justify-between font-mono text-[10px] text-[#65F5C1]">
-              <span>LIVING TOWN ({nightTown ? 'NIGHT' : 'DAY'})</span>
-              <span className="text-slate-400">STREAK: {brain.learningStreakDays}d</span>
+              <span>LIVING TOWN ({nightTown ? 'NIGHT' : 'DAY'} · {weatherGlow.toUpperCase()})</span>
+              <span className="text-slate-400">{!brain.phoneLink?.connectedToPc ? 'PC OFFLINE' : anyWorking ? 'WORKING' : 'IDLE'}</span>
             </div>
-            <div className={`rounded-xl border border-[#65F5C1]/35 p-2 ${nightTown ? 'bg-[#07121F]' : 'bg-[#0e2d4a]'}`}>
-              <svg viewBox="0 0 320 145" className="w-full h-32" role="img" aria-label="Mobile living town">
-                <rect
-                  x="16"
-                  y="18"
-                  width="76"
-                  height="32"
-                  rx="6"
-                  fill={agentNearLeftTop ? '#1a4261' : '#102B40'}
-                  stroke="#65F5C1"
-                  strokeWidth={agentNearLeftTop ? '2.2' : '1.2'}
-                />
-                <text x="54" y="37" textAnchor="middle" fill="#FFFFFF" fontSize="8.5" fontFamily="JetBrains Mono, monospace">
-                  Memory Lib
-                </text>
-                <rect
-                  x="228"
-                  y="18"
-                  width="76"
-                  height="32"
-                  rx="6"
-                  fill={agentNearRightTop ? '#1a4261' : '#102B40'}
-                  stroke="#A78BFA"
-                  strokeWidth={agentNearRightTop ? '2.2' : '1.2'}
-                />
-                <text x="266" y="37" textAnchor="middle" fill="#FFFFFF" fontSize="8.5" fontFamily="JetBrains Mono, monospace">
-                  Workshop
-                </text>
-                <rect x="16" y="96" width="76" height="32" rx="6" fill="#102B40" stroke="#38BDF8" strokeWidth="1.2" />
-                <text x="54" y="115" textAnchor="middle" fill="#FFFFFF" fontSize="8.5" fontFamily="JetBrains Mono, monospace">
-                  Research Uni
-                </text>
-                <rect x="228" y="96" width="76" height="32" rx="6" fill="#102B40" stroke="#FF806F" strokeWidth="1.2" />
-                <text x="266" y="115" textAnchor="middle" fill="#FFFFFF" fontSize="8.5" fontFamily="JetBrains Mono, monospace">
-                  Create Studio
-                </text>
-                <circle cx={160 + driftX} cy={72 + driftY} r="7" fill="#07121F" stroke="#65F5C1" strokeWidth="1.8" />
-                <circle cx={160 - driftX} cy={72 - driftY} r="6" fill="#07121F" stroke="#A78BFA" strokeWidth="1.6" />
+            <div
+              className={`rounded-xl border p-2 relative overflow-hidden ${
+                nightTown ? 'bg-[#07121F]' : 'bg-[#0e2d4a]'
+              } ${isTrainingActive ? 'border-[#FF3B4F]' : 'border-[#65F5C1]/35'}`}
+            >
+              <svg viewBox="0 0 320 148" className="w-full h-36" role="img" aria-label="Mobile living town">
+                {/* Road paths */}
+                <path d="M 16 33 L 304 33 M 16 115 L 304 115 M 160 16 L 160 132" stroke="#1e3a52" strokeWidth="10" strokeLinecap="round" />
+                {/* Streetlights */}
+                {[112, 208].map((lx, i) => (
+                  <circle
+                    key={`m-lt-${i}`}
+                    cx={lx}
+                    cy="24"
+                    r={nightTown ? '4' : '2.5'}
+                    fill={nightTown ? '#65F5C1' : '#38BDF8'}
+                    opacity={nightTown ? '0.9' : '0.45'}
+                  />
+                ))}
+                {/* Data car: only while real work runs */}
+                {anyWorking && (
+                <g transform={`translate(${carX}, 115)`}>
+                  <rect x="-8" y="-3.5" width="16" height="7" rx="2" fill="#07121F" stroke="#65F5C1" strokeWidth="1.2" />
+                  <circle cx="10" cy="0" r={nightTown ? '3' : '1.8'} fill="#FFFFFF" opacity={nightTown ? '0.9' : '0.5'} />
+                </g>)}
+                {/* Buildings */}
+                {mobBuildings.map((b) => {
+                  const redPulse = isTrainingActive && b.id === 'mb-res';
+                  const lit = redPulse || mobAgents.some((a) => a.isWorking && Math.hypot(a.x-(b.x+b.w/2), a.y-(b.y+b.h/2)) < 52);
+                  return (
+                    <g
+                      key={b.id}
+                      onClick={() =>
+                        enqueuePopup({
+                          kind: 'hologram',
+                          title: `${b.label} Panel`,
+                          tone: redPulse ? 'red' : 'mint',
+                          payload: {
+                            detail: redPulse
+                              ? `${b.label} pulsing red during active training.`
+                              : `${b.label} (${lit ? 'WORKING AGENT HERE' : 'STANDBY'}) · items UNRECORDED.`,
+                          },
+                        })
+                      }
+                      className="cursor-pointer"
+                    >
+                      <rect
+                        x={b.x}
+                        y={b.y}
+                        width={b.w}
+                        height={b.h}
+                        rx="6"
+                        fill={redPulse ? '#3a111a' : lit ? '#173e5c' : '#102B40'}
+                        stroke={redPulse ? '#FF3B4F' : b.color}
+                        strokeWidth={lit || redPulse ? '2.2' : '1.2'}
+                      />
+                      <text x={b.x + b.w / 2} y={b.y + 20} textAnchor="middle" fill="#FFFFFF" fontSize="8.5" fontFamily="JetBrains Mono, monospace">
+                        {b.label}
+                      </text>
+                    </g>
+                  );
+                })}
+                {/* Central NOVA Orb */}
+                <circle cx="160" cy="73" r="11" fill="#102B40" stroke={isTrainingActive ? '#FF3B4F' : '#65F5C1'} strokeWidth="1.8" />
+                <text x="160" y="75.5" textAnchor="middle" fill="#65F5C1" fontSize="6.5" fontFamily="JetBrains Mono, monospace">NOVA</text>
+                {/* Data packets to orb: working agents only */}
+                {mobAgents.filter((a) => a.isWorking).map((a, idx) => {
+                  const pt = ((nowMs * 0.0006 + idx * 0.25) % 1 + 1) % 1;
+                  return <circle key={`pkt-${a.id}`} cx={Math.round(a.x + (160 - a.x) * pt)} cy={Math.round(a.y + (73 - a.y) * pt)} r="3" fill="#A78BFA" />;
+                })}
+                {/* Agents + real-status speech bubbles */}
+                {mobAgents.map((a) => (
+                  <g key={a.id} onClick={() => enqueuePopup({ kind: 'hologram', title: a.fullTitle || a.name, tone: 'mint', payload: { detail: a.isWorking ? (latestByLane[a.id]?.detail || latestByLane[a.id]?.stepTitle || 'Working now') : 'Idle — no real task running' } })} className="cursor-pointer">
+                    <g transform={`translate(${a.x}, ${a.y - 19})`}>
+                      <rect x="-24" y="-8" width="48" height="10" rx="4" fill="#07121F" stroke="#65F5C1" strokeWidth="0.9" />
+                      <text x="0" y="-0.5" textAnchor="middle" fill="#FFFFFF" fontSize="6.2" fontFamily="JetBrains Mono, monospace">{a.bubble}</text>
+                    </g>
+                    <circle cx={a.x} cy={a.y} r="6.5" fill="#07121F" stroke={a.isWorking ? '#65F5C1' : '#A78BFA'} strokeWidth="1.8" />
+                    <text x={a.x} y={a.y + 14} textAnchor="middle" fill="#65F5C1" fontSize="7.5" fontFamily="JetBrains Mono, monospace">{a.name}</text>
+                  </g>
+                ))}
               </svg>
             </div>
-            <div className="text-[10px] font-mono text-slate-400">
-              Mini-Map: 8 Districts · 4 Agents · Achievements: {brain.verifiedAchievements.length}
+            <div className="rounded-xl bg-[#07121F] border border-slate-800 p-2 flex items-center justify-between gap-2 text-[10px] font-mono">
+              <span className="text-[#65F5C1]">MINI-MAP · 8 DISTRICTS</span>
+              <span className="text-slate-400">4 AGENTS · {anyWorking ? 'PACKETS → NOVA' : 'IDLE — NO PACKETS'}</span>
             </div>
             {brain.districts.map((d) => (
-              <div key={d.id} className="rounded-xl bg-[#07121F] border border-slate-800 p-2.5 flex items-center justify-between text-xs">
+              <button
+                key={d.id}
+                type="button"
+                onClick={() =>
+                  enqueuePopup({
+                    kind: 'hologram',
+                    title: `${d.building} (${d.name})`,
+                    tone: 'violet',
+                    payload: { detail: `${d.building} opened · items UNRECORDED.` },
+                  })
+                }
+                className="nova-mob-btn-press w-full rounded-xl bg-[#07121F] border border-slate-800 p-2.5 flex items-center justify-between text-xs text-left cursor-pointer"
+              >
                 <div>
                   <div className="font-semibold text-white">{d.name}</div>
                   <div className="text-[10px] font-mono text-[#A78BFA]">{d.building}</div>
                 </div>
-                <span className="font-mono text-[10px] text-slate-400">0 REC</span>
-              </div>
+                <span className="font-mono text-[10px] text-slate-400">UNRECORDED</span>
+              </button>
             ))}
           </div>
         );
@@ -1573,6 +1674,15 @@ export default function App() {
               </div>
               {renderMobSwitch('notificationsEnabled', 'Notifications', `${unreadAlertsCount} unread alert(s)`)}
               <div className="flex items-center justify-between gap-2 py-1.5 border-b border-slate-800/70">
+                <div className="font-mono text-[9px] text-slate-400">
+                  iPhone permission: {notifyPerm}{notifyPerm==='denied' ? ' — turn on in iPhone Settings > Nova > Notifications' : ''}
+                </div>
+                <button type="button" className="font-mono text-[10px] text-[#65F5C1] border border-[#65F5C1]/50 rounded-lg px-2 py-1 shrink-0"
+                  onClick={()=>{try{window.ReactNativeWebView?.postMessage(JSON.stringify({type:'notify-permission'}));window.ReactNativeWebView?.postMessage(JSON.stringify({type:'notify',title:'Nova test notification',body:'Notifications are working. Helper, update and training alerts will show here.',badge:unreadAlertsCount}))}catch{}}}>
+                  Test notification
+                </button>
+              </div>
+              <div className="flex items-center justify-between gap-2 py-1.5 border-b border-slate-800/70">
                 <div>
                   <div className="text-[11px] font-medium text-white">Sound</div>
                   <div className="font-mono text-[9px] text-slate-400">
@@ -1611,7 +1721,7 @@ export default function App() {
               <div className="flex items-center justify-between gap-2 py-1.5 border-b border-slate-800/70">
                 <div>
                   <div className="text-[11px] font-medium text-white">Activity log</div>
-                  <div className="font-mono text-[9px] text-slate-400">{totalTraceSteps} real step(s)</div>
+                  <div className="font-mono text-[9px] text-slate-400">{totalMobileTraces} real step(s)</div>
                 </div>
                 <button
                   type="button"
@@ -1931,7 +2041,7 @@ export default function App() {
               </form>
             </div>
           ) : (
-            renderConnectedBody()
+            <NovaTabErrorBoundary resetKey={activeTab}>{renderConnectedBody()}</NovaTabErrorBoundary>
           )}
         </div>
 
