@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.27-ios",
-  "whatsNew": "Helper Desk thread fixed: no duplicate text, no local paths, honest OFFLINE status.",
+  "version": "v5.3.28-ios",
+  "whatsNew": "Live training bar + loss graph with real steps and loss. Desk thread fixes included.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "e4f5778ab5244818ec7edf8129e9bf5d2ceafd49c4b883858d75fe5fd1a63e61",
-  "sizeBytes": 661223,
-  "publishedAt": "2026-12-16T15:12:25.632Z",
+  "sha256": "6b047a219f66464b529d50410e10752969a1dbb296ae33c20eebaa3d46e43acc",
+  "sizeBytes": 663345,
+  "publishedAt": "2026-12-16T15:13:25.704Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }

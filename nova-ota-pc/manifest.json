@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.27-pc",
-  "whatsNew": "Helper Desk thread fixed: no duplicate text, no local paths, honest OFFLINE status. Auto-reports to all helper inboxes.",
+  "version": "v5.3.28-pc",
+  "whatsNew": "Live training bar + loss graph: real steps, real loss scale, 1s live updates. Desk thread fixes included.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "e4433ba87c7994b7254c92c0f0ae88eff01cb66f66c851c8f3cac11792ccd6fd",
-  "sizeBytes": 683541,
-  "publishedAt": "2026-12-16T15:12:25.408Z",
+  "sha256": "9b3f3053fc384d9ffd5ce3612fc5f9275f324f3f3e15bd2289a36d2481b192e3",
+  "sizeBytes": 685244,
+  "publishedAt": "2026-12-16T15:13:25.446Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
