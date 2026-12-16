@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.4-ios",
-  "whatsNew": "Training graph honest: LIVE only while training, else LAST TRAINING RUN historical, no fake progress/ETA.",
+  "version": "v5.3.6-ios",
+  "whatsNew": "Activity Log / Task Trace wired to real backend events, Helper Inbox ◆ ● ▲ real alerts, notifications, no black screen (inline Tailwind + boot guard + safe mode).",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "202422961c67a8661d933772dbca3fd10779d00edc99d2b96f07820a4d5e64ae",
-  "sizeBytes": 197194,
-  "publishedAt": "2026-12-16T06:01:46.823Z",
+  "sha256": "06271b1b3fea9e86c494e0120a5ef55465fc2344d682565cd55b9dfa64949e55",
+  "sizeBytes": 608227,
+  "publishedAt": "2026-12-16T06:30:59.495Z",
   "minNativeVersion": "v5.1.0-ios",
   "note": "HUD/UI/logic OTA. Native module changes still need a new IPA."
 }
