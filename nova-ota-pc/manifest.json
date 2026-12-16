@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.32-pc",
-  "whatsNew": "Helper ON/OFF buttons (Grok OFF by default, no reports while disabled). Desk thread groups one broadcast once with recipient badges; Muse build/fix and ChatGPT training-review get distinct jobs.",
+  "version": "v5.3.33-pc",
+  "whatsNew": "Desk seats show each AI's actual message, not Nova copies. Nova report is incoming mail; waiting state honest. Test direct ChatGPT API button.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "d4b9b2842418079f260e3fb4a852d123537b0cd2a66595e105fc7b48951fc67a",
-  "sizeBytes": 694651,
-  "publishedAt": "2026-12-16T15:35:48.357Z",
+  "sha256": "1c078f8b7f60b09d5ddcde39d66812505a951fbdb5ed7d245fedb4f70c0b37c2",
+  "sizeBytes": 697944,
+  "publishedAt": "2026-12-16T16:01:52.757Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }

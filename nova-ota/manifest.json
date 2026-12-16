@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.32-ios",
-  "whatsNew": "Helper ON/OFF buttons (Grok OFF by default). Desk thread groups one broadcast once with recipient badges; distinct Muse/ChatGPT jobs.",
+  "version": "v5.3.33-ios",
+  "whatsNew": "Desk seats show each AI's actual message, not Nova copies. Nova report is incoming mail; waiting state honest. Test direct ChatGPT API button.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "4307e72654d97c3a3c216e49daab7cd93ede42adb0bbac83cb92246aeb605e75",
-  "sizeBytes": 669730,
-  "publishedAt": "2026-12-16T15:35:50.545Z",
+  "sha256": "98989a567d11ad7f020118029a57ca14d549e430f3e1f8142c96834b3edc4af4",
+  "sizeBytes": 673868,
+  "publishedAt": "2026-12-16T16:01:53.028Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }
