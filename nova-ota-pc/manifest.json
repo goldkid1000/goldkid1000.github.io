@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.47-pc",
-  "whatsNew": "Approve fixed: Auto-approve ON now auto-approves + executes the finished plan safe steps itself; Approve + Execute works even with a stale run id and shows a clear executed X/Y result. Manual updates only.",
+  "version": "v5.3.48-pc",
+  "whatsNew": "Activity Log reworked: one chronological feed, live pinned top, filter chips (All/Live/Messages/Failed/Done), search, Delete duplicates button. Agents tab shows live/idle from real activity. Training fixes in backend: resume checkpoint, exam grades continuation only, promote only if better. Manual updates only.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "4127876c231d3e1257691fea20a2c9470d398c23b929f5006902442fccc6b273",
-  "sizeBytes": 715427,
-  "publishedAt": "2026-12-16T18:02:14.141Z",
+  "sha256": "3ecc88742bf99873d9fdf843c1d05a0e5a3c255e1b1b55944e62b3068a3e0e8e",
+  "sizeBytes": 722905,
+  "publishedAt": "2026-12-16T18:26:45.817Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }

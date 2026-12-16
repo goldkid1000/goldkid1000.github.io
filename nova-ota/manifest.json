@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.47-ios",
-  "whatsNew": "Approve fixed: Auto-approve ON now auto-approves + executes the finished plan safe steps itself; Approve + Execute works even with a stale run id and shows a clear executed X/Y result. Manual updates only.",
+  "version": "v5.3.48-ios",
+  "whatsNew": "Activity Log reworked: one chronological feed, live pinned top, filter chips, search, Delete duplicates. Train small test (50 steps) now startable from phone. Manual updates only.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "759b100ee931e767460d30207e8736d1cff08945efdf6354d3ed9a804770a0ff",
-  "sizeBytes": 690706,
-  "publishedAt": "2026-12-16T18:02:18.407Z",
+  "sha256": "7e69112a58c906ff601279f4277a7b44f23fb049c32773f65e0a2f1d189e87c8",
+  "sizeBytes": 694865,
+  "publishedAt": "2026-12-16T18:26:46.048Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }
