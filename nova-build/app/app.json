@@ -22,7 +22,16 @@
     "name": "Nova",
     "orientation": "portrait",
     "plugins": [
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "deploymentTarget": "15.5"
+          }
+        }
+      ],
+      "./plugins/withIosDeploymentTarget"
     ],
     "scheme": "nova",
     "slug": "nova",
