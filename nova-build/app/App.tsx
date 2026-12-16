@@ -42,6 +42,8 @@ const OTA_PREVIOUS = 'nova_ota_previous_v1';
 const OTA_PENDING = 'nova_ota_pending_v1'; // downloaded, not yet applied
 const OTA_UNCONFIRMED = 'nova_ota_unconfirmed_v1'; // version applied, awaiting healthy
 const OTA_FAILED = 'nova_ota_failed_v1'; // version that rolled back; do not retry
+const SETTINGS_KEY = 'nova_mobile_settings_v1';
+const SETTINGS_MIRROR = 'nova_settings_mirror_v1';
 
 // Minimal built-in HUD: no CDN, no Tailwind, inline CSS only. Shown if the
 // full HUD never reports healthy, so Nova is never a black screen.
@@ -120,6 +122,8 @@ function downloadWithProgress(
 
 export default function App() {
   const [seed, setSeed] = useState<string | null | undefined>(undefined);
+  const [settingsSeed, setSettingsSeed] = useState<string | null>(null);
+  const downloadingRef = useRef(false);
   const [html, setHtml] = useState<string | null>(null);
   const [bootKey, setBootKey] = useState(0);
   const [hudError, setHudError] = useState<string | null>(null);
@@ -153,7 +157,7 @@ export default function App() {
     async (reason: string) => {
       const failedVersion = otaRef.current.currentVersion;
       const prev = await loadBundle(OTA_PREVIOUS);
-      await AsyncStorage.multiRemove([OTA_CURRENT, OTA_UNCONFIRMED, OTA_PENDING]).catch(() => {});
+      await AsyncStorage.multiRemove([OTA_CURRENT, OTA_UNCONFIRMED, OTA_PENDING, OTA_PREVIOUS]).catch(() => {});
       if (failedVersion && failedVersion !== EMBEDDED_OTA_VERSION) {
         await AsyncStorage.setItem(OTA_FAILED, failedVersion).catch(() => {});
       }
@@ -201,18 +205,28 @@ export default function App() {
      try {
       const withTimeout = <T,>(p: Promise<T>, fallback: T) =>
         Promise.race([p, new Promise<T>((r) => setTimeout(() => r(fallback), 3000))]);
-      const [mirror, currentRaw, previous, unconfirmed, pending] = await withTimeout(Promise.all([
+      const bootLoad = Promise.all([
         AsyncStorage.getItem(MIRROR_KEY).catch(() => null),
         loadBundle(OTA_CURRENT),
         loadBundle(OTA_PREVIOUS),
         AsyncStorage.getItem(OTA_UNCONFIRMED).catch(() => null),
         loadBundle(OTA_PENDING),
-      ]), [null, null, null, null, null] as any);
+        AsyncStorage.getItem(SETTINGS_MIRROR).catch(() => null),
+      ]);
+      // Slow storage must not lose pairing/settings/OTA: wait for real values
+      // (splash stays) instead of falling back to empty after a short timeout.
+      const [mirror, currentRaw, previous, unconfirmed, pendingRaw, settingsMirror] = await bootLoad;
+      setSettingsSeed(settingsMirror);
+      let pending = pendingRaw;
       // Purge stale OTA bundle at/below embedded (crash-loop / downgrade guard).
       let current = currentRaw;
-      if (current && current.version <= EMBEDDED_OTA_VERSION) {
+      if (current && !isNewerVersion(current.version, EMBEDDED_OTA_VERSION)) {
         await AsyncStorage.multiRemove([OTA_CURRENT, OTA_UNCONFIRMED]).catch(() => {});
         current = null;
+      }
+      if (pending && !isNewerVersion(pending.version, current?.version || EMBEDDED_OTA_VERSION)) {
+        await AsyncStorage.removeItem(OTA_PENDING).catch(() => {});
+        pending = null;
       }
       setSeed(mirror);
       if (current && unconfirmed && unconfirmed === current.version) {
@@ -314,6 +328,8 @@ export default function App() {
 
   const downloadUpdate = useCallback(
     async (manifest?: any) => {
+      if (downloadingRef.current) return;
+      downloadingRef.current = true;
       let m = manifest;
       try {
         if (!m) {
@@ -322,6 +338,13 @@ export default function App() {
           m = await r.json();
         }
         const cur = otaRef.current;
+        if (!m || typeof m.version !== 'string' || typeof m.bundleUrl !== 'string') throw new Error('Bad update manifest');
+        if (!isNewerVersion(m.version, cur.currentVersion)) {
+          setOtaBoth({ ...cur, status: 'uptodate', message: `Nova is up to date (${cur.currentVersion}).` });
+          return;
+        }
+        if (!String(m.bundleUrl).startsWith('https://goldkid1000.github.io/')) throw new Error('Update host not allowed');
+        if (!m.sha256) throw new Error('Update manifest missing SHA-256');
         setOtaBoth({
           ...cur,
           status: 'downloading',
@@ -337,11 +360,12 @@ export default function App() {
         if (!bundleHtml.includes('id="root"') || bundleHtml.length < 10000) {
           throw new Error('Downloaded bundle looks incomplete');
         }
-        if (m.sha256) {
-          const digest = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, bundleHtml);
-          if (digest.toLowerCase() !== String(m.sha256).toLowerCase()) {
-            throw new Error('Update checksum mismatch — not applying');
-          }
+        const digest = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, bundleHtml);
+        if (digest.toLowerCase() !== String(m.sha256).toLowerCase()) {
+          throw new Error('Update checksum mismatch — not applying');
+        }
+        if (m.sizeBytes && unescape(encodeURIComponent(bundleHtml)).length !== Number(m.sizeBytes)) {
+          throw new Error('Update size mismatch — not applying');
         }
         const pending: OtaBundle = {
           version: m.version,
@@ -361,6 +385,8 @@ export default function App() {
         });
       } catch (e: any) {
         setOtaBoth({ ...otaRef.current, status: 'error', progress: undefined, message: `Update download failed: ${e?.message || e}` });
+      } finally {
+        downloadingRef.current = false;
       }
     },
     [setOtaBoth],
@@ -375,6 +401,11 @@ export default function App() {
       if (!pending) return;
     }
     const cur = currentRef.current;
+    if (!isNewerVersion(pending.version, cur?.version || EMBEDDED_OTA_VERSION)) {
+      await AsyncStorage.removeItem(OTA_PENDING).catch(() => {});
+      setOtaBoth({ ...otaRef.current, status: 'uptodate', message: 'Downloaded update is not newer — discarded.' });
+      return;
+    }
     if (cur) await AsyncStorage.setItem(OTA_PREVIOUS, JSON.stringify(cur)).catch(() => {});
     else await AsyncStorage.removeItem(OTA_PREVIOUS).catch(() => {});
     await AsyncStorage.setItem(OTA_CURRENT, JSON.stringify(pending));
@@ -434,6 +465,10 @@ export default function App() {
         if (seed && !window.localStorage.getItem('${PAIR_KEY}')) {
           window.localStorage.setItem('${PAIR_KEY}', seed);
         }
+        var settingsSeed = ${JSON.stringify(settingsSeed)};
+        if (settingsSeed && !window.localStorage.getItem('${SETTINGS_KEY}')) {
+          window.localStorage.setItem('${SETTINGS_KEY}', settingsSeed);
+        }
         window.__NOVA_OTA_STATE__ = ${JSON.stringify(ota)};
         var last = window.localStorage.getItem('${PAIR_KEY}');
         setInterval(function () {
@@ -442,6 +477,11 @@ export default function App() {
             if (cur !== last) {
               last = cur;
               window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'pair-record', value: cur }));
+            }
+            var st = window.localStorage.getItem('${SETTINGS_KEY}');
+            if (st !== window.__novaLastSettings) {
+              window.__novaLastSettings = st;
+              window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'settings-record', value: st }));
             }
           } catch (e) {}
         }, 1500);
@@ -458,7 +498,11 @@ export default function App() {
         ref={webRef}
         source={{ html, baseUrl: 'https://nova.local/' }}
         style={styles.web}
-        originWhitelist={['*']}
+        originWhitelist={['https://nova.local', 'about:*', 'data:*', 'blob:*']}
+        onShouldStartLoadWithRequest={(req: any) => {
+          const u = String(req?.url || '');
+          return u.startsWith('https://nova.local') || u.startsWith('about:') || u.startsWith('data:') || u.startsWith('blob:');
+        }}
         javaScriptEnabled
         domStorageEnabled
         allowsInlineMediaPlayback
@@ -474,10 +518,15 @@ export default function App() {
         }}
         onMessage={(event) => {
           try {
+            if (String(event.nativeEvent.data || '').length > 20000) return;
             const msg = JSON.parse(event.nativeEvent.data);
+            const allowed = ['pair-record','settings-record','ota-healthy','hud-error','notify-permission','notify','ota-check','ota-download','ota-apply','ota-rollback'];
+            if (!allowed.includes(msg?.type)) return;
             if (msg?.type === 'pair-record') {
-              if (msg.value) AsyncStorage.setItem(MIRROR_KEY, String(msg.value)).catch(() => {});
+              if (msg.value && String(msg.value).length < 4000) AsyncStorage.setItem(MIRROR_KEY, String(msg.value)).catch(() => {});
               else AsyncStorage.removeItem(MIRROR_KEY).catch(() => {});
+            } else if (msg?.type === 'settings-record') {
+              if (msg.value) AsyncStorage.setItem(SETTINGS_MIRROR, String(msg.value).slice(0, 4000)).catch(() => {});
             } else if (msg?.type === 'ota-healthy') {
               healthyRef.current = true;
               setHudError(null);

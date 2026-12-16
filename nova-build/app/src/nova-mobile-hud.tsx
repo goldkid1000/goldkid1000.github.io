@@ -5,6 +5,36 @@ const normAddr=a=>{a=String(a||'').trim().replace(/\s+/g,'').replace(/^https?:\/
 const mapHelperEntries=(hlp)=>{const seen=new Set(),out=[];for(const it of hlp?.items||[]){const k=it.id||it.hash;if(seen.has(k)||(it.hash&&seen.has(it.hash)))continue;seen.add(k);if(it.hash)seen.add(it.hash);out.push({id:it.id,hash:it.hash,helper:it.helper,symbol:it.symbol,kind:it.type||'message',version:String(it.version||'').replace(/^v/,''),whatsNew:it.title,report:[it.detail,(it.sources||[]).join(' \u00b7 ')].filter(Boolean).join(' \u2014 '),status:it.status==='unread'?'PENDING_APPROVAL':it.status==='approved'?'APPROVED (NOT INSTALLED)':String(it.status||'').toUpperCase(),unread:!!it.unread,timestamp:it.timestamp});}return out;};
 const helperAlerts=(entries)=>entries.map(e=>({id:e.id,helper:e.helper,unread:e.unread,title:`${e.symbol||''} ${e.helper}: ${e.whatsNew}`,detail:e.report}));
 const authH=(link)=>link?.token?{Authorization:'Bearer '+link.token}:{};
+const novaUid=(p)=>p+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,9);
+const fetchT=(url,opts={})=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),opts.timeoutMs||12000);const{timeoutMs,...rest}=opts;return fetch(url,{...rest,signal:c.signal}).finally(()=>clearTimeout(t))};
+const loadSettings=()=>{try{const d=JSON.parse(localStorage.getItem('nova_mobile_settings_v1')||'{}');return d.settings||d||{}}catch{return{}}};
+const loadSettingsSavedAt=()=>{try{return JSON.parse(localStorage.getItem('nova_mobile_settings_v1')||'{}').savedAt||null}catch{return null}};
+const saveSettings=(st)=>{try{localStorage.setItem('nova_mobile_settings_v1',JSON.stringify({settings:st,savedAt:new Date().toISOString()}))}catch{}};
+const isDomainLike=(v)=>/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(String(v||'').trim());
+const sensitiveUrl=(v)=>/(login|sign[-_ ]?in|password|checkout|payment|billing|bank|credit[-_ ]?card|buy[-_ ]?now|purchase|account\/settings|delete[-_ ]?account)/i.test(String(v||''));
+const browseLoad=async(link,raw)=>{const q=String(raw||'').trim();if(!q)throw new Error('Empty search');const base=normAddr(link.pcAddress),h=authH(link);
+ if(/^https?:\/\//i.test(q)||isDomainLike(q)){const url=/^https?:\/\//i.test(q)?q:'https://'+q;const r=await fetchT(base+'/browser/fetch?url='+encodeURIComponent(url),{headers:h,timeoutMs:20000});const d=await r.json().catch(()=>({}));if(!r.ok||d.error)throw new Error(d.error||('Browser fetch HTTP '+r.status));return{url:d.url||url,title:d.title||url,content:d.text||'No readable text on page.',sources:[d.url||url],needsApproval:!!d.needs_approval||sensitiveUrl(url)}}
+ const r=await fetchT(base+'/browser/search?q='+encodeURIComponent(q),{headers:h,timeoutMs:20000});const d=await r.json().catch(()=>({}));if(!r.ok||d.error)throw new Error(d.error||('Search HTTP '+r.status));const res=d.results||[];return{url:d.search_url||('https://duckduckgo.com/?q='+encodeURIComponent(q)),title:'Search: '+q,content:res.length?res.map(x=>x.title+(x.snippet?' — '+x.snippet:'')).join('\n'):'No sources found.',sources:res.map(x=>x.url).filter(Boolean),needsApproval:!!d.needs_approval||sensitiveUrl(q)}};
+
+const KNOWN_PC_ADDRS=['192.168.1.25:8765','100.107.170.76:8765'];
+const parsePairText=(raw)=>{const t=String(raw||'').trim();if(!t)return{};try{const j=JSON.parse(t);if(j&&(j.address||j.pcAddress||j.code))return{address:j.address||j.pcAddress||'',code:String(j.code||'').replace(/\D/g,'').slice(0,6)}}catch{}
+ const q=t.match(/[?&#](?:address|pc|host)=([^&#]+)/i),c=t.match(/[?&#]code=(\d{6})/i);
+ if(q||c)return{address:q?decodeURIComponent(q[1]):'',code:c?c[1]:''};
+ const ip=t.match(/\b(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?\b/),code=t.match(/\b(\d{6})\b/);
+ if(ip||code&&t.length>6)return{address:ip?ip[0]:'',code:code?code[1]:''};return{address:t,code:''}};
+const probePc=async(addr,timeoutMs=3000)=>{const base=normAddr(addr);try{const h=await fetchT(base+'/health',{timeoutMs});const hd=await h.json().catch(()=>({}));
+ if(!h.ok||hd.service!=='nova-backend')return{addr:base,ok:false,error:'answered, but not Nova backend (HTTP '+h.status+')'};
+ if(hd.bind_host==='127.0.0.1')return{addr:base,ok:false,localhostOnly:true,error:'Nova is running but localhost-only — fully quit Nova PC, reopen it, then fresh code'};
+ return{addr:base,ok:true,bindHost:hd.bind_host||''}}catch(e){return{addr:base,ok:false,error:e.name==='AbortError'?'no answer (timed out)':'could not reach (Load failed)'}}};
+const discoverPc=async(extra=[],scan=false,onNote)=>{const seen=new Set(),cands=[];
+ for(const a of[...extra,...KNOWN_PC_ADDRS]){if(!a||isFakeAddr(a))continue;const n=normAddr(a);if(!seen.has(n)){seen.add(n);cands.push(n)}}
+ const tried=[];
+ for(const a of cands){onNote&&onNote('Trying '+a.replace('http://','')+' …');const r=await probePc(a,3500);tried.push(r);if(r.ok)return{found:r,tried}}
+ if(scan){for(const net of['192.168.1.','192.168.0.','10.0.0.']){onNote&&onNote('Scanning Wi-Fi '+net+'x for Nova PC …');
+  for(let start=2;start<255;start+=32){const batch=[];for(let i=start;i<Math.min(start+32,255);i++){const a=net+i+':8765';if(seen.has(normAddr(a)))continue;batch.push(probePc(a,900))}
+   const rs=await Promise.all(batch);const hit=rs.find(r=>r.ok);if(hit)return{found:hit,tried:[...tried,...rs.filter(r=>r.localhostOnly)]}}}}
+ return{found:null,tried}};
+const telemetryOf=(sys,prev)=>sys?{cpuTemp:sys.cpu?.temp_c!=null?sys.cpu.temp_c+'\u00b0C':null,cpuLoad:sys.cpu?.load_percent!=null?sys.cpu.load_percent+'%':null,gpuTemp:sys.gpu?.temp_c!=null?sys.gpu.temp_c+'\u00b0C':null,gpuLoad:sys.gpu?.load_percent!=null?sys.gpu.load_percent+'%':null,ramSummary:sys.ram?.total_gb!=null?((sys.ram.used_gb??'UNRECORDED')+' / '+sys.ram.total_gb+' GB'):null,ramLoad:sys.ram?.percent!=null?sys.ram.percent+'%':null,source:'PC /system',recordedAt:sys.timestamp}:prev;
 
 
 const STORAGE_KEY = 'nova_mobile_one_time_pairing_v1';
@@ -31,7 +61,7 @@ const INITIAL_MOBILE_STATE = {
       cpuLoad: null,
       gpuTemp: null,
       gpuLoad: null,
-      ramSummary: '32.0 GB',
+      ramSummary: null,
       ramLoad: null,
       source: 'UNRECORDED',
       recordedAt: null,
@@ -77,7 +107,7 @@ const INITIAL_MOBILE_STATE = {
   ],
   settings: {
     notificationsEnabled: true, soundWhooshEnabled: false,
-    reducedMotionOverride: 'auto',
+    reducedMotionOverride: 'auto', weatherGlow: 'clear', faceAnimationEnabled: true, browserPopupEnabled: true,
   },
   notifications: { items: [] },
   helperInbox: [],
@@ -91,11 +121,11 @@ const INITIAL_MOBILE_STATE = {
     },
   },
   updates: {
-    currentVersion: 'v5.3.7-ios',
+    currentVersion: 'v5.3.11-ios',
     availableUpdateVersion: null,
-    rollbackVersion: 'v5.3.4-ios',
+    rollbackVersion: null,
     whatsNew:
-      'iPhone HUD with animated face & mood ring, home browser pop-up on browse commands, real-only telemetry (32.0 GB RAM), active-only training view, living town, and activity trace.',
+      'Easier pairing: Nova auto-finds your PC on Wi-Fi and Tailscale, paste a pairing QR link, clear errors. No new IPA.',
     activeDownload: null,
     pendingApplyVersion: null,
     lastUpdateCheckNote: null,
@@ -229,12 +259,10 @@ function HelperSymbolBadge({ helper }) {
       </span>
     );
   }
-  return (
-    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-mono bg-[#A78BFA]/20 text-[#A78BFA] border border-[#A78BFA]/50">
-      <span>▲</span>
-      <span>Grok Bot</span>
-    </span>
+  if (normalized.includes('grok')) return (
+    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-mono bg-[#A78BFA]/20 text-[#A78BFA] border border-[#A78BFA]/50"><span>▲</span><span>Grok Bot</span></span>
   );
+  return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-mono bg-[#102B40] text-slate-200 border border-slate-600"><span>•</span><span>{helper}</span></span>;
 }
 
 function HonestEmptyState({ title, whatIsMissing, compact = false }) {
@@ -509,10 +537,10 @@ function MobilePopupCard({
 }
 
 export default function App() {
-  const [brain, setBrain] = useState(INITIAL_MOBILE_STATE);
+  const [brain, setBrain] = useState(()=>({...INITIAL_MOBILE_STATE,settings:{...INITIAL_MOBILE_STATE.settings,...loadSettings()}}));
   const [activeTab, setActiveTab] = useState('home');
   const [bouncingTab, setBouncingTab] = useState(null);
-  const [activityOpen, setActivityOpen] = useState(true);
+  const [activityOpen, setActivityOpen] = useState(false);
   const [expandedTraceId, setExpandedTraceId] = useState(null);
   const [utcClock, setUtcClock] = useState(() => new Date().toISOString());
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -522,6 +550,8 @@ export default function App() {
   const [pairCodeInput, setPairCodeInput] = useState('');
   const [connectingFlag, setConnectingFlag] = useState(false);
   const [reconnectingFlag, setReconnectingFlag] = useState(false);
+  const [pairNote, setPairNote] = useState('');
+  const [discoveringFlag, setDiscoveringFlag] = useState(false);
 
   const isTrainingActive = Boolean(brain.activeTrainingSession?.active);
 
@@ -576,29 +606,27 @@ export default function App() {
       },
     }));
 
-    fetch(normAddr(savedLink.pcAddress)+'/state',{headers:authH(savedLink)}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(()=>{setReconnectingFlag(false);setBrain(prev=>({...prev,phoneLink:{...prev.phoneLink,connectedToPc:true,connectionError:null},brainIdentity:{...prev.brainIdentity,syncState:'CONNECTED_TO_PC'}}))}).catch(()=>{setReconnectingFlag(false);setBrain(prev=>({...prev,phoneLink:{...prev.phoneLink,connectedToPc:false,connectionError:'Could not reach Nova at '+normAddr(savedLink.pcAddress)+'. Is Nova running on the PC? Same Wi-Fi or Tailscale on?'},brainIdentity:{...prev.brainIdentity,syncState:'PC_OFFLINE'}}))});
+    fetchT(normAddr(savedLink.pcAddress)+'/state',{headers:authH(savedLink),timeoutMs:8000}).then(async r=>{if(r.status===401){savePersistedPairing(null);try{window.ReactNativeWebView?.postMessage(JSON.stringify({type:'pair-record',value:''}))}catch{}throw new Error('Pairing expired/revoked — pair again with a fresh code.')}if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(()=>{setReconnectingFlag(false);setBrain(prev=>({...prev,phoneLink:{...prev.phoneLink,connectedToPc:true,connectionError:null},brainIdentity:{...prev.brainIdentity,syncState:'CONNECTED_TO_PC'}}))}).catch(e=>{setReconnectingFlag(false);setBrain(prev=>({...prev,phoneLink:{...prev.phoneLink,pairedOnce:!/Pairing expired/.test(String(e.message||e)),connectedToPc:false,connectionError:'Could not reach Nova at '+normAddr(savedLink.pcAddress)+'. '+String(e.message||e)+' Is Nova running on the PC? Same Wi-Fi or Tailscale on?'},brainIdentity:{...prev.brainIdentity,syncState:'PC_OFFLINE'}}))});
   }, []);
 
   useEffect(() => {
     const saved = loadPersistedPairing();
     if (saved) {
       attemptBackendAutoReconnect(saved);
+    } else {
+      setPairNote('Looking for Nova PC on Wi-Fi / Tailscale…');
+      discoverPc([],false,setPairNote).then(({found})=>{if(found){setPairAddressInput(found.addr.replace('http://',''));setPairNote('Found Nova PC at '+found.addr.replace('http://','')+' — enter the 6-digit code from PC Settings → Pair Phone.')}else setPairNote('Nova PC not found yet. Open Nova on PC, same Wi-Fi (Settings → Nova → Local Network ON) or Tailscale ON, then tap Find Nova PC. Manual address / paste pairing link also works.')}).catch(()=>setPairNote(''));
     }
   }, [attemptBackendAutoReconnect]);
 
+  const wasTrainingTabRef=useRef(false);
   useEffect(() => {
-    if (isTrainingActive) {
+    if (isTrainingActive && !wasTrainingTabRef.current) {
       setActiveTab('pipeline');
-      enqueuePopup({
-        kind: 'hologram',
-        title: `Training Active: ${brain.activeTrainingSession?.stageTitle || 'Run'}`,
-        tone: 'red',
-        payload: { topic: 'Active Training Takeover — Chat Paused' },
-      });
-    } else if (activeTab === 'pipeline') {
-      setActiveTab('home');
-    }
-  }, [isTrainingActive, brain.activeTrainingSession?.stageTitle, activeTab, enqueuePopup]);
+      enqueuePopup({kind:'hologram',title:'Training Active',tone:'red',payload:{topic:'Active Training — Chat Paused'}});
+    } else if (!isTrainingActive && activeTab === 'pipeline') setActiveTab('home');
+    wasTrainingTabRef.current=isTrainingActive;
+  }, [isTrainingActive, activeTab, enqueuePopup]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -609,59 +637,72 @@ export default function App() {
     return () => clearInterval(timer);
   }, []);
   useEffect(()=>{try{window.__NOVA_RENDERED__=true;window.ReactNativeWebView?.postMessage(JSON.stringify({type:'ota-healthy'}))}catch{}},[]);
-  useEffect(()=>{const apply=(x)=>{if(!x)return;setBrain(prev=>({...prev,updates:{...prev.updates,currentVersion:x.currentVersion||prev.updates.currentVersion,availableUpdateVersion:x.availableVersion||null,pendingApplyVersion:x.status==='ready'?x.availableVersion:prev.updates.pendingApplyVersion,whatsNew:x.whatsNew||prev.updates.whatsNew,activeDownload:x.status==='downloading'?{percent:x.progress||0,etaIso:x.etaSeconds!=null?new Date(Date.now()+x.etaSeconds*1000).toISOString():null}:prev.updates.activeDownload,lastUpdateCheckNote:x.message||prev.updates.lastUpdateCheckNote}}))};apply(window.__NOVA_OTA_STATE__);const h=(e)=>apply(e.detail);window.addEventListener('nova-ota',h);return()=>window.removeEventListener('nova-ota',h)},[]);
-  useEffect(()=>{const link=loadPersistedPairing();if(!link?.pcAddress)return;let dead=false;const load=async()=>{try{const h=authH(link);const [st,sys,tr,hlp,act]=await Promise.all(['/state','/system','/training/status','/helpers','/activity'].map(x=>fetch(normAddr(link.pcAddress)+x,{headers:h}).then(r=>r.ok?r.json():null).catch(()=>null)));if(dead||!st)return;const entries=hlp?mapHelperEntries(hlp):null;setBrain(prev=>({...prev,phoneLink:{...prev.phoneLink,pairedOnce:true,pcAddress:link.pcAddress,connectedToPc:true,connectionError:null},activityLog:act?.items||prev.activityLog,memoryStore:{...prev.memoryStore,verifiedCount:st.memory_count??null,checkpointStep:st.checkpoint_step??st.checkpoint_meta?.step??null},activeTrainingSession:tr?.running?{active:true,stageTitle:'BACKEND TRAINING RUN',startedAt:tr.started_at||null,stepCurrent:tr.step,stepTotal:tr.total_steps,lossSeries:(tr.loss_history||[]).map(x=>x.loss??x),learningNow:{topic:tr.data||'UNRECORDED'}}:null,liveTrainingProgress:tr?{live:!!tr.running}:null,helperInbox:entries||prev.helperInbox,notifications:entries?{items:helperAlerts(entries)}:prev.notifications,brainIdentity:{...prev.brainIdentity,syncState:'CONNECTED_TO_PC',pcHardwareTelemetry:sys?{cpuTemp:sys.cpu?.temp_c!=null?sys.cpu.temp_c+'\u00b0C':null,cpuLoad:sys.cpu?.load_percent!=null?sys.cpu.load_percent+'%':null,gpuTemp:sys.gpu?.temp_c!=null?sys.gpu.temp_c+'\u00b0C':null,gpuLoad:sys.gpu?.load_percent!=null?sys.gpu.load_percent+'%':null,ramSummary:(sys.ram?.used_gb??'')+' / '+(sys.ram?.total_gb??32.0)+' GB',ramLoad:sys.ram?.percent!=null?sys.ram.percent+'%':null,source:'PC /system',recordedAt:sys.timestamp}:prev.brainIdentity.pcHardwareTelemetry}}))}catch{}};load();const t=setInterval(load,5000);return()=>{dead=true;clearInterval(t)}},[brain.phoneLink.connectedToPc]);
-  const handleHelperAction=useCallback(async(action,entry)=>{const link=loadPersistedPairing();if(!link?.pcAddress)return;try{const r=await fetch(normAddr(link.pcAddress)+'/helpers/'+action,{method:'POST',headers:{'Content-Type':'application/json',...authH(link)},body:JSON.stringify({id:entry.id})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Helper action failed');setBrain(prev=>{const helperInbox=(prev.helperInbox||[]).map(x=>x.id===entry.id?{...x,unread:false,status:action==='approve'?'APPROVED (NOT INSTALLED)':action==='reject'?'REJECTED':'READ'}:x);return{...prev,helperInbox,notifications:{items:helperAlerts(helperInbox)},updates:action==='approve'?{...prev.updates,lastUpdateCheckNote:`Approved ${entry.helper}. Checking for updates only \u2014 nothing auto-installed.`}:prev.updates}});if(action==='approve')otaPost('ota-check');}catch(e){setBrain(prev=>({...prev,updates:{...prev.updates,lastUpdateCheckNote:'Helper action failed: '+String(e.message||e)}}))}},[]);
-  const seenNotifyRef=useRef(new Set());const wasTrainingRef=useRef(false);
-  useEffect(()=>{if(brain.settings?.notificationsEnabled===false)return;const notify=(title,body)=>{try{window.ReactNativeWebView?.postMessage(JSON.stringify({type:'notify',title,body}))}catch{}};
+  useEffect(()=>{const apply=(x)=>{if(!x)return;setBrain(prev=>({...prev,updates:{...prev.updates,currentVersion:x.currentVersion||prev.updates.currentVersion,availableUpdateVersion:x.availableVersion||null,pendingApplyVersion:x.status==='ready'?x.availableVersion:(x.status==='uptodate'?null:prev.updates.pendingApplyVersion),rollbackVersion:x.canRollback?prev.updates.rollbackVersion:null,whatsNew:x.whatsNew||prev.updates.whatsNew,activeDownload:x.status==='downloading'?{percent:x.progress||0,etaIso:x.etaSeconds!=null?new Date(Date.now()+x.etaSeconds*1000).toISOString():null}:null,lastUpdateCheckNote:x.message||prev.updates.lastUpdateCheckNote}}))};apply(window.__NOVA_OTA_STATE__);const h=(e)=>apply(e.detail);window.addEventListener('nova-ota',h);return()=>window.removeEventListener('nova-ota',h)},[]);
+  const settingsHashRef=useRef('');const settingsSyncedRef=useRef(false);
+  useEffect(()=>{let dead=false,busy=false,seq=0;const load=async()=>{const link=loadPersistedPairing();if(!link?.pcAddress||busy)return;busy=true;const my=++seq;try{const h=authH(link);const rs=await Promise.all(['/state','/system','/training/status','/helpers','/activity','/settings'].map(x=>fetchT(normAddr(link.pcAddress)+x,{headers:h,timeoutMs:10000}).then(async r=>({status:r.status,data:r.ok?await r.json().catch(()=>null):null})).catch(()=>({status:0,data:null}))));if(dead||my!==seq)return;const[stR,sysR,trR,hlpR,actR,setgR]=rs;const st=stR.data,sys=sysR.data,tr=trR.data,hlp=hlpR.data,act=actR.data,setg=setgR?.data;
+   if(stR.status===401){savePersistedPairing(null);try{window.ReactNativeWebView?.postMessage(JSON.stringify({type:'pair-record',value:''}))}catch{}setBrain(prev=>({...prev,phoneLink:{pairedOnce:false,pcAddress:'',pairedDeviceName:null,pairedAt:null,lastSeenAt:null,connectedToPc:false,connectionError:'Pairing expired/revoked — pair again with a fresh code.'},brainIdentity:{...prev.brainIdentity,syncState:'UNPAIRED'}}));return;}
+   const entries=hlp?mapHelperEntries(hlp):null;
+   setBrain(prev=>{let nextSettings=prev.settings;
+   if(setg?.settings&&!settingsSyncedRef.current){settingsSyncedRef.current=true;const localAt=loadSettingsSavedAt();if(!localAt||!setg.updated_at||setg.updated_at>=localAt){nextSettings={...prev.settings,...setg.settings};settingsHashRef.current=JSON.stringify(nextSettings);saveSettings(nextSettings);}}
+   return {...prev,settings:nextSettings,phoneLink:{...prev.phoneLink,pairedOnce:true,pcAddress:link.pcAddress,connectedToPc:!!st,connectionError:st?null:'PC offline — Nova backend not reachable. Is Nova open on PC? Same Wi-Fi/Tailscale?'},activityLog:act?.items||(st?prev.activityLog:[]),memoryStore:{...prev.memoryStore,verifiedCount:st?.memory_count??null,checkpointStep:st?.checkpoint_step??st?.checkpoint_meta?.step??null},activeTrainingSession:st&&tr?.running?{active:true,stageTitle:'BACKEND TRAINING RUN',startedAt:tr.started_at||null,stepCurrent:tr.step,stepTotal:tr.total_steps,estimatedFinishIso:tr.eta_s!=null?new Date(Date.now()+tr.eta_s*1000).toISOString():null,lossSeries:(tr.loss_history||[]).map(x=>x.loss??x),learningNow:{topic:tr.data_file||tr.data||'UNRECORDED'}}:null,lastTrainingRun:tr&&!tr.running?{lastRun:tr.last_run||null,lossSeries:(tr.loss_history||[]).map(x=>x.loss??x),kind:tr.loss_history_kind||'historical'}:prev.lastTrainingRun,lockdown:tr&&!tr.running&&prev.lockdown.engaged?{engaged:false,reason:'Training stopped / not running'}:prev.lockdown,liveTrainingProgress:tr?{live:!!tr.running}:null,helperInbox:entries||(st?prev.helperInbox:[]),notifications:entries?{items:helperAlerts(entries)}:(st?prev.notifications:{items:[]}),brainIdentity:{...prev.brainIdentity,syncState:st?'CONNECTED_TO_PC':'PC_OFFLINE',pcHardwareTelemetry:st?telemetryOf(sys,prev.brainIdentity.pcHardwareTelemetry):{cpuTemp:null,cpuLoad:null,gpuTemp:null,gpuLoad:null,ramSummary:null,ramLoad:null,source:'PC OFFLINE',recordedAt:null}}}})}catch{}finally{busy=false}};load();const t=setInterval(load,5000);return()=>{dead=true;clearInterval(t)}},[brain.phoneLink.pairedOnce]);
+  const handleHelperAction=useCallback(async(action,entry)=>{const link=loadPersistedPairing();if(!link?.pcAddress)return;try{const r=await fetchT(normAddr(link.pcAddress)+'/helpers/'+action,{method:'POST',headers:{'Content-Type':'application/json',...authH(link)},body:JSON.stringify({id:entry.id})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Helper action failed');setBrain(prev=>{const helperInbox=(prev.helperInbox||[]).map(x=>x.id===entry.id?{...x,unread:false,status:action==='approve'?'APPROVED (NOT INSTALLED)':action==='reject'?'REJECTED':'READ'}:x);return{...prev,helperInbox,notifications:{items:helperAlerts(helperInbox)},updates:action==='approve'?{...prev.updates,lastUpdateCheckNote:`Approved ${entry.helper}. Checking for updates only \u2014 nothing auto-installed.`}:prev.updates}});if(action==='approve')otaPost('ota-check');}catch(e){setBrain(prev=>({...prev,updates:{...prev.updates,lastUpdateCheckNote:'Helper action failed: '+String(e.message||e)}}))}},[]);
+  const seenNotifyRef=useRef(new Set());const wasTrainingRef=useRef(false);const notifySeededRef=useRef(false);
+  useEffect(()=>{const notify=(title,body)=>{try{window.ReactNativeWebView?.postMessage(JSON.stringify({type:'notify',title,body}))}catch{}};
+    if(!notifySeededRef.current){if((brain.notifications?.items||[]).length||brain.phoneLink.connectedToPc){(brain.notifications?.items||[]).forEach(n=>seenNotifyRef.current.add(n.id));const u0=brain.updates?.availableUpdateVersion||brain.updates?.pendingApplyVersion;if(u0)seenNotifyRef.current.add('upd-'+u0);notifySeededRef.current=true;}wasTrainingRef.current=!!brain.activeTrainingSession?.active;return;}
+    if(brain.settings?.notificationsEnabled===false){(brain.notifications?.items||[]).forEach(n=>seenNotifyRef.current.add(n.id));wasTrainingRef.current=!!brain.activeTrainingSession?.active;return;}
     (brain.notifications?.items||[]).filter(n=>n.unread&&!seenNotifyRef.current.has(n.id)).forEach(n=>{seenNotifyRef.current.add(n.id);notify('Nova helper update',n.title||'New helper alert');});
     const upd=brain.updates?.availableUpdateVersion||brain.updates?.pendingApplyVersion;if(upd&&!seenNotifyRef.current.has('upd-'+upd)){seenNotifyRef.current.add('upd-'+upd);notify('Nova update ready',upd);}
     const live=!!brain.activeTrainingSession?.active;if(wasTrainingRef.current&&!live)notify('Nova training finished','Training run ended. Open Nova for report.');wasTrainingRef.current=live;
   },[brain.notifications?.items,brain.updates?.availableUpdateVersion,brain.updates?.pendingApplyVersion,brain.activeTrainingSession?.active,brain.settings?.notificationsEnabled]);
 
 
+  const handleFindPc = useCallback(async()=>{
+    setDiscoveringFlag(true);setPairNote('Searching for Nova PC…');
+    try{const parsed=parsePairText(pairAddressInput);const{found,tried}=await discoverPc([parsed.address],true,setPairNote);
+      if(found){setPairAddressInput(found.addr.replace('http://',''));setPairNote('Found Nova PC at '+found.addr.replace('http://','')+' — enter the 6-digit code from PC, then Pair Once.');setBrain(prev=>({...prev,phoneLink:{...prev.phoneLink,connectionError:null}}));}
+      else{const local=tried.find(r=>r.localhostOnly);setPairNote('');setBrain(prev=>({...prev,phoneLink:{...prev.phoneLink,connectionError:local?local.error:'Nova PC not found. Check: 1) Nova open on PC 2) same Wi-Fi + iPhone Settings → Nova → Local Network ON, or Tailscale ON on both 3) Windows Firewall allows port 8765. Tried: '+tried.map(r=>r.addr.replace('http://','')+' ('+r.error+')').join('; ')+'. You can still type the address from PC Settings → Pair Phone, or paste a pairing QR link.'}}));}
+    }catch(e){setBrain(prev=>({...prev,phoneLink:{...prev.phoneLink,connectionError:'Find failed: '+String(e.message||e)}}))}
+    setDiscoveringFlag(false);
+  },[pairAddressInput]);
+
+  const handlePastePairLink = useCallback(async()=>{
+    try{const t=await navigator.clipboard.readText();const parsed=parsePairText(t);
+      if(parsed.address)setPairAddressInput(parsed.address);if(parsed.code)setPairCodeInput(parsed.code);
+      setPairNote(parsed.address||parsed.code?'Pairing link pasted — tap Pair Once.':'Clipboard had no pairing address/code. Paste it into PC Address instead.');
+    }catch{setPairNote('Clipboard blocked. Long-press PC Address and Paste the pairing QR link there — address + code fill in automatically.')}
+  },[]);
+
   const handleOneTimeConnectSubmit = useCallback(
     (e) => {
       e.preventDefault();
-      const addr = pairAddressInput.trim();
-      const code = pairCodeInput.trim();
-
-      if (!addr || isFakeAddr(addr)) { if(isFakeAddr(addr))setPairAddressInput('');
-        setBrain((prev) => ({
-          ...prev,
-          phoneLink: {
-            ...prev.phoneLink,
-            connectionError: isFakeAddr(addr)?'That old nova-pc.local address is not real. Enter the PC address shown on Nova PC, like 192.168.1.25:8765.':'Enter the PC address shown on Nova PC, like 192.168.1.25:8765.',
-          },
-        }));
-        return;
-      }
+      const parsed=parsePairText(pairAddressInput);
+      const addr=(parsed.address||'').trim();
+      const code=(pairCodeInput.trim()||parsed.code||'').replace(/\D/g,'');
+      if(parsed.code&&!pairCodeInput.trim())setPairCodeInput(parsed.code);
       if (!/^\d{6}$/.test(code)) {
-        setBrain((prev) => ({
-          ...prev,
-          phoneLink: {
-            ...prev.phoneLink,
-            connectionError: 'Enter the 6-digit one-time pairing code from Nova PC.',
-          },
-        }));
+        setBrain((prev) => ({...prev,phoneLink:{...prev.phoneLink,connectionError:'Enter the 6-digit one-time pairing code from Nova PC (Settings → Pair Phone). Address can stay blank — Nova will auto-find the PC.'}}));
         return;
       }
-
-      setConnectingFlag(true);
-      setBrain((prev) => ({
-        ...prev,
-        phoneLink: {
-          ...prev.phoneLink,
-          connectionError: null,
-        },
-      }));
-
-      (async()=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),6000);try{const h=await fetch(normAddr(addr)+'/health',{signal:c.signal});if(!h.ok)throw new Error('Nova PC answered HTTP '+h.status)}catch(e){throw new Error(e.name==='AbortError'?'timed out reaching PC — check Windows Firewall allows Nova/Python port 8765, same Wi-Fi, Tailscale on for 100.x address':(e.message||'Load failed'))}finally{clearTimeout(t)}return fetch(normAddr(addr)+'/pair/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,device:'iPhone'})}).then(r=>r.json().then(d=>{if(!r.ok)throw new Error(d.error||'Pairing failed');return d})).then(d=>{setConnectingFlag(false);const link={pairedOnce:true,pcAddress:normAddr(addr),pairedDeviceName:'NOVA PC',pairedAt:new Date().toISOString(),token:d.token};savePersistedPairing(link);setBrain(prev=>({...prev,phoneLink:{...prev.phoneLink,...link,connectedToPc:true,connectionError:null},brainIdentity:{...prev.brainIdentity,syncState:'CONNECTED_TO_PC'}}))}).catch(e=>{setConnectingFlag(false);setBrain(prev=>({...prev,phoneLink:{...prev.phoneLink,pairedOnce:false,pcAddress:addr,connectedToPc:false,connectionError:'Could not reach Nova at '+normAddr(addr)+'. ('+e.message+')'}}))})})().catch(e=>{setConnectingFlag(false);setBrain(prev=>({...prev,phoneLink:{...prev.phoneLink,pairedOnce:false,pcAddress:addr,connectedToPc:false,connectionError:'Could not reach Nova at '+normAddr(addr)+'. '+e.message}}))});
+      setConnectingFlag(true);setPairNote(addr?'Trying '+addr+' …':'Auto-finding Nova PC (Wi-Fi + Tailscale)…');
+      setBrain((prev) => ({...prev,phoneLink:{...prev.phoneLink,connectionError:null}}));
+      (async()=>{
+        const{found,tried}=await discoverPc(addr&&!isFakeAddr(addr)?[addr]:[],false,setPairNote);
+        if(!found){const local=tried.find(r=>r.localhostOnly);throw new Error(local?local.error:'Nova PC not reachable. Tried: '+tried.map(r=>r.addr.replace('http://','')+' ('+r.error+')').join('; ')+'. Fix: Nova open on PC, same Wi-Fi + Local Network ON (iPhone Settings → Nova), or Tailscale ON on both, Windows Firewall port 8765 allowed. Then tap Find Nova PC for a full Wi-Fi scan.')}
+        setPairAddressInput(found.addr.replace('http://',''));setPairNote('Found Nova PC — checking code…');
+        const r=await fetchT(found.addr+'/pair/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,device:'iPhone'}),timeoutMs:8000});
+        const d=await r.json().catch(()=>({}));
+        if(!r.ok)throw new Error((d.error||('Pairing failed HTTP '+r.status))+' — codes expire in 10 minutes and work once. Tap New Pairing Code on PC and enter the fresh code.');
+        if(!d.token)throw new Error('Pairing response had no token — get a fresh code on PC and try again.');
+        setConnectingFlag(false);setPairNote('');
+        const link={pairedOnce:true,pcAddress:found.addr,pairedDeviceName:'NOVA PC',pairedAt:new Date().toISOString(),token:d.token};
+        savePersistedPairing(link);setPairCodeInput('');
+        setBrain(prev=>({...prev,phoneLink:{...prev.phoneLink,...link,connectedToPc:true,connectionError:null},brainIdentity:{...prev.brainIdentity,syncState:'CONNECTED_TO_PC'}}));
+      })().catch(err=>{setConnectingFlag(false);setPairNote('');setBrain(prev=>({...prev,phoneLink:{...prev.phoneLink,pairedOnce:false,connectedToPc:false,connectionError:String(err.message||err)}}))});
     },
     [pairAddressInput, pairCodeInput]
   );
 
-  const handleDisconnectAndPairAgain = useCallback(() => { const link=loadPersistedPairing(); if(link)fetch(normAddr(link.pcAddress)+'/pair/disconnect',{method:'POST',headers:authH(link)}).catch(()=>{}); savePersistedPairing(null); try{window.ReactNativeWebView?.postMessage(JSON.stringify({type:'pair-record',value:''}))}catch{}
+  const handleDisconnectAndPairAgain = useCallback(() => { const link=loadPersistedPairing(); if(link)fetchT(normAddr(link.pcAddress)+'/pair/disconnect',{method:'POST',headers:authH(link)}).catch(()=>{}); savePersistedPairing(null); try{window.ReactNativeWebView?.postMessage(JSON.stringify({type:'pair-record',value:''}))}catch{}
     setPairAddressInput('');
     setPairCodeInput('');
     setConnectingFlag(false);
@@ -685,7 +726,7 @@ export default function App() {
           cpuLoad: null,
           gpuTemp: null,
           gpuLoad: null,
-          ramSummary: '32.0 GB',
+          ramSummary: null,
           ramLoad: null,
           source: 'UNRECORDED',
           recordedAt: null,
@@ -694,21 +735,16 @@ export default function App() {
     }));
   }, []);
 
-  const handleEmergencyStop = useCallback(() => { const link=loadPersistedPairing(); if(link)fetch(normAddr(link.pcAddress)+'/training/stop',{method:'POST',headers:authH(link)}).catch(()=>{});
-    setBrain((prev) => ({
-      ...prev,
-      lockdown: {
-        engaged: true,
-        reason: 'Emergency Stop pressed on mobile companion',
-      },
-      activeTrainingSession: null,
-    }));
-    enqueuePopup({
-      kind: 'alert',
-      title: 'Emergency Stop Engaged',
-      tone: 'red',
-      payload: { detail: 'Lockdown engaged locally; active training cleared.' },
-    });
+  const handleEmergencyStop = useCallback(async () => {
+    const link=loadPersistedPairing();
+    enqueuePopup({kind:'alert',title:'Emergency Stop requested',tone:'red',payload:{detail:'Waiting for PC confirmation…'}});
+    if(!link){enqueuePopup({kind:'alert',title:'Emergency Stop FAILED',tone:'red',payload:{detail:'Not paired to PC.'}});return;}
+    try{
+      const r=await fetchT(normAddr(link.pcAddress)+'/training/stop',{method:'POST',headers:authH(link),timeoutMs:8000});
+      const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'HTTP '+r.status);
+      setBrain(prev=>({...prev,lockdown:{engaged:!!d.training?.running,reason:d.note||'Emergency Stop'}}));
+      enqueuePopup({kind:'alert',title:d.was_running?'Emergency Stop sent':'No training was running',tone:'red',payload:{detail:d.note||''}});
+    }catch(e){enqueuePopup({kind:'alert',title:'Emergency Stop FAILED',tone:'red',payload:{detail:'PC did not confirm: '+String(e.message||e)}});}
   }, [enqueuePopup]);
 
   const handleSendChat = useCallback(() => {
@@ -734,35 +770,43 @@ export default function App() {
             url: targetQuery.startsWith('http')
               ? targetQuery
               : (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(targetQuery)?'https://'+targetQuery:`https://duckduckgo.com/?q=${encodeURIComponent(targetQuery)}`),
-            history: [targetQuery],
+            history: [],
             historyIndex: 0,
-            loginPaymentApproved: false,
+            loginPaymentApproved: false, needsApproval: sensitiveUrl(targetQuery),
             pageTitle: `Query: ${targetQuery}`,
             pageContent: 'Searching\u2026',
             sources: [],
           },
         },
-      })); const link=loadPersistedPairing(); if(link)fetch(normAddr(link.pcAddress)+'/browser/search?q='+encodeURIComponent(targetQuery),{headers:authH(link)}).then(r=>r.json()).then(d=>setBrain(prev=>prev.updates.browsingSession?{...prev,updates:{...prev.updates,browsingSession:{...prev.updates.browsingSession,sources:(d.results||[]).map(x=>x.url||x.title),pageContent:(d.results||[]).map(x=>x.title).join(' \u00b7 ')||'No sources found.'}}}:prev)).catch(()=>{});
+      })); const link=loadPersistedPairing();
+      setBrain(prev=>({...prev,workspaces:{...prev.workspaces,chat:{draft:'',messages:[...prev.workspaces.chat.messages.slice(-14),{id:novaUid('m'),prompt:text,reply:'Opened browser pop-up, searching\u2026'}]}}}));
+      if(link)browseLoad(link,targetQuery).then(d=>setBrain(prev=>{const b=prev.updates.browsingSession;if(!b)return prev;const entry={url:d.url,title:d.title,content:d.content,sources:d.sources,needsApproval:d.needsApproval};return{...prev,updates:{...prev.updates,browsingSession:{...b,url:d.url,history:[entry],historyIndex:0,pageTitle:d.title,pageContent:d.content,sources:d.sources,needsApproval:d.needsApproval,loginPaymentApproved:false}}}})).catch(e=>setBrain(prev=>prev.updates.browsingSession?{...prev,updates:{...prev.updates,browsingSession:{...prev.updates.browsingSession,pageContent:'Browser failed: '+String(e.message||e),sources:[]}}}:prev));
+      else setBrain(prev=>prev.updates.browsingSession?{...prev,updates:{...prev.updates,browsingSession:{...prev.updates.browsingSession,pageContent:'Pair with Nova PC first to browse.',sources:[]}}}:prev);
+      return;
     } else if (lower.includes('going afk') || lower.includes('im going afk') || lower.includes("i'm going afk")) {
       enqueuePopup({
         kind: 'afk_going',
-        title: 'Going AFK — Confirm Bounded Session',
+        title: 'Going AFK — Not Built Yet',
         tone: 'coral',
         payload: {
           game: 'No game window detected',
-          whatNovaWillDo: 'Monitor state and stay within strict non-spend, non-cheat bounds.',
+          whatNovaWillDo: 'AFK gaming is not built yet. Nova cannot play or monitor a game right now.',
           rules: 'No anti-cheat bypass · No prohibited automation · No spending',
         },
       });
+      setBrain(prev=>({...prev,workspaces:{...prev.workspaces,chat:{draft:'',messages:[...prev.workspaces.chat.messages.slice(-14),{id:novaUid('m'),prompt:text,reply:'AFK gaming is not built yet — nothing was armed.'}]}}}));
+      return;
     } else if (lower.includes('im back') || lower.includes("i'm back") || lower.includes('back from afk')) {
       enqueuePopup({
         kind: 'afk_return',
         title: 'Welcome Back — Session Summary',
         tone: 'mint',
         payload: {
-          summary: 'No unverified remote actions executed while away.',
+          summary: 'No AFK session was running, so there is no AFK report.',
         },
       });
+      setBrain(prev=>({...prev,workspaces:{...prev.workspaces,chat:{draft:'',messages:[...prev.workspaces.chat.messages.slice(-14),{id:novaUid('m'),prompt:text,reply:'Welcome back. No AFK session was running.'}]}}}));
+      return;
     } else {
       enqueuePopup({
         kind: 'hologram',
@@ -772,28 +816,17 @@ export default function App() {
       });
     }
 
-    setBrain((prev) => ({
-      ...prev,
-      workspaces: {
-        ...prev.workspaces,
-        chat: {
-          draft: '',
-          messages: [
-            ...prev.workspaces.chat.messages.slice(-14),
-            {
-              id: `m_${Date.now()}`,
-              prompt: text,
-              reply: 'Nova thinking\u2026',
-            },
-          ],
-        },
-      },
-    }));
+    const msgId=novaUid('m');
+    setBrain(prev=>({...prev,workspaces:{...prev.workspaces,chat:{draft:'',messages:[...prev.workspaces.chat.messages.slice(-14),{id:msgId,prompt:text,reply:'Nova thinking\u2026'}]}}}));
     const link=loadPersistedPairing();
-    if(link){fetch(normAddr(link.pcAddress)+'/chat',{method:'POST',headers:{'Content-Type':'application/json',...authH(link)},body:JSON.stringify({message:text})}).then(r=>r.json()).then(d=>setBrain(prev=>{const msgs=[...prev.workspaces.chat.messages];if(msgs.length)msgs[msgs.length-1]={...msgs[msgs.length-1],reply:d.reply||'Backend connected, no reply text.'};return{...prev,workspaces:{...prev.workspaces,chat:{...prev.workspaces.chat,messages:msgs}}}})).catch(()=>setBrain(prev=>{const msgs=[...prev.workspaces.chat.messages];if(msgs.length)msgs[msgs.length-1]={...msgs[msgs.length-1],reply:'Nova backend offline. Zero fabricated reply.'};return{...prev,workspaces:{...prev.workspaces,chat:{...prev.workspaces.chat,messages:msgs}}}}))}
-    else setBrain(prev=>{const msgs=[...prev.workspaces.chat.messages];if(msgs.length)msgs[msgs.length-1]={...msgs[msgs.length-1],reply:'Pair with Nova PC first. Zero fabricated reply.'};return{...prev,workspaces:{...prev.workspaces,chat:{...prev.workspaces.chat,messages:msgs}}}});
+    if(link){fetchT(normAddr(link.pcAddress)+'/chat',{method:'POST',headers:{'Content-Type':'application/json',...authH(link)},body:JSON.stringify({message:text}),timeoutMs:60000}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'HTTP '+r.status);return d}).then(d=>setBrain(prev=>({...prev,workspaces:{...prev.workspaces,chat:{...prev.workspaces.chat,messages:prev.workspaces.chat.messages.map(m=>m.id===msgId?{...m,reply:d.reply||'Backend connected, no reply text.'}:m)}}}))).catch(e=>setBrain(prev=>({...prev,workspaces:{...prev.workspaces,chat:{...prev.workspaces.chat,messages:prev.workspaces.chat.messages.map(m=>m.id===msgId?{...m,reply:'Nova backend offline/error ('+String(e.message||e)+'). Zero fabricated reply.'}:m)}}})))}
+    else setBrain(prev=>({...prev,workspaces:{...prev.workspaces,chat:{...prev.workspaces.chat,messages:prev.workspaces.chat.messages.map(m=>m.id===msgId?{...m,reply:'Pair with Nova PC first. Zero fabricated reply.'}:m)}}}));
   }, [brain.workspaces.chat.draft, enqueuePopup, isTrainingActive]);
 
+  useEffect(()=>{saveSettings(brain.settings);const h=JSON.stringify(brain.settings);if(settingsSyncedRef.current&&h!==settingsHashRef.current){settingsHashRef.current=h;const link=loadPersistedPairing();if(!link)return;const t=setTimeout(()=>fetchT(normAddr(link.pcAddress)+'/settings',{method:'POST',headers:{'Content-Type':'application/json',...authH(link)},body:JSON.stringify({settings:brain.settings})}).catch(()=>{}),400);return()=>clearTimeout(t);}},[brain.settings]);
+  const activeTask = Boolean(isTrainingActive || brain.updates?.browsingSession?.active || (brain.workspaces.chat.messages||[]).some(m=>m.reply==='Nova thinking\u2026'));
+  const wasActiveTaskRef=useRef(false);
+  useEffect(()=>{if(activeTask&&!wasActiveTaskRef.current)setActivityOpen(true);wasActiveTaskRef.current=activeTask;},[activeTask]);
   const handleSelectTab = useCallback((tabId) => {
     setActiveTab(tabId);
     setBouncingTab(tabId);
@@ -816,10 +849,9 @@ export default function App() {
 
   const mobileTraceGroups = useMemo(() => {
     const groups = { main: [], atlas: [], pixel: [], cipher: [], echo: [] };
-    (brain.activityLog || []).forEach((e) => { const lane = groups[e.lane] ? e.lane : 'main'; groups[lane].push({ id: e.id, lane: lane.toUpperCase(), taskTitle: e.taskTitle, status: e.status, startedAt: e.startedAt, stepTitle: e.stepTitle, detail: e.detail, canStop: !!e.canStop }); });
-    if (brain.lockdown?.engaged) groups.main.push({ id: 'mob-lockdown-active', lane: 'MAIN', taskTitle: 'Lockdown / Stop', status: 'Failed', startedAt: utcClock, stepTitle: brain.lockdown.reason || 'Engaged', detail: 'Execution stopped.', canStop: false });
+    const _seen=new Set();(brain.activityLog || []).filter(e=>e.taskTitle!=='Phone Pairing').forEach((e) => { if(_seen.has(e.id))return;_seen.add(e.id); const lane = groups[e.lane] ? e.lane : 'main'; groups[lane].push({ id: e.id, lane: lane.toUpperCase(), taskTitle: e.taskTitle, status: e.status, startedAt: e.startedAt, stepTitle: e.stepTitle, detail: e.detail, canStop: !!e.canStop }); });
     return groups;
-  }, [brain.activityLog, brain.lockdown, utcClock]);
+  }, [brain.activityLog]);
 
   const totalMobileTraces = useMemo(
     () =>
@@ -831,6 +863,18 @@ export default function App() {
     [mobileTraceGroups]
   );
 
+  const browseNavigate = useCallback((raw, histOverride) => {
+    const link=loadPersistedPairing(); const q=String(raw||'').trim(); if(!q)return;
+    setBrain(prev=>{const b=prev.updates?.browsingSession;if(!b)return prev;return{...prev,updates:{...prev.updates,browsingSession:{...b,active:true,url:q,pageTitle:'Browsing: '+q,pageContent:'Searching\u2026',sources:[],needsApproval:sensitiveUrl(q),loginPaymentApproved:false}}}});
+    if(!link)return;
+    browseLoad(link,q).then(d=>setBrain(prev=>{const b=prev.updates?.browsingSession;if(!b)return prev;const entry={url:d.url,title:d.title,content:d.content,sources:d.sources,needsApproval:d.needsApproval};const hist=histOverride?histOverride.map((h,i)=>i===histOverride.length-1?entry:h):[...(b.history||[]).slice(0,(b.historyIndex||0)+1),entry];return{...prev,updates:{...prev.updates,browsingSession:{...b,url:d.url,history:hist,historyIndex:hist.length-1,pageTitle:d.title,pageContent:d.content,sources:d.sources,needsApproval:d.needsApproval,loginPaymentApproved:false}}}}))
+    .catch(e=>setBrain(prev=>prev.updates?.browsingSession?{...prev,updates:{...prev.updates,browsingSession:{...prev.updates.browsingSession,pageContent:'Browser failed: '+String(e.message||e),sources:[]}}}:prev));
+  }, []);
+  const browseGoHistory = useCallback((idx) => {
+    const b=brain.updates?.browsingSession; const entry=(b?.history||[])[idx]; if(!b||!entry)return;
+    if(typeof entry==='object')setBrain(prev=>({...prev,updates:{...prev.updates,browsingSession:{...b,url:entry.url,historyIndex:idx,pageTitle:entry.title,pageContent:entry.content,sources:entry.sources||[],needsApproval:!!entry.needsApproval,loginPaymentApproved:false}}}));
+    else browseNavigate(entry,(b.history||[]).slice(0,idx+1));
+  }, [brain.updates?.browsingSession, browseNavigate]);
   const renderConnectedBody = () => {
     switch (activeTab) {
       case 'home': {
@@ -859,64 +903,11 @@ export default function App() {
                     {browse.pageTitle || 'NOVA BROWSER'}
                   </span>
                   <div className="flex items-center gap-1 shrink-0">
+                    <button type="button" onClick={() => browseGoHistory(Math.max(0,(browse.historyIndex||0)-1))} className="nova-mob-btn-press px-1.5 py-0.5 rounded bg-[#07121F] border border-slate-700 text-slate-200 cursor-pointer">Back</button>
+                    <button type="button" onClick={() => browseGoHistory(Math.min((browse.history||[]).length-1,(browse.historyIndex||0)+1))} className="nova-mob-btn-press px-1.5 py-0.5 rounded bg-[#07121F] border border-slate-700 text-slate-200 cursor-pointer">Fwd</button>
                     <button
                       type="button"
-                      onClick={() =>
-                        setBrain((prev) => {
-                          const b = prev.updates?.browsingSession;
-                          if (!b) return prev;
-                          const idx = Math.max(0, (b.historyIndex || 0) - 1);
-                          return {
-                            ...prev,
-                            updates: {
-                              ...prev.updates,
-                              browsingSession: { ...b, historyIndex: idx },
-                            },
-                          };
-                        })
-                      }
-                      className="nova-mob-btn-press px-1.5 py-0.5 rounded bg-[#07121F] border border-slate-700 text-slate-200 cursor-pointer"
-                    >
-                      Back
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setBrain((prev) => {
-                          const b = prev.updates?.browsingSession;
-                          if (!b) return prev;
-                          const hist = Array.isArray(b.history) ? b.history : [];
-                          const idx = Math.min(Math.max(0, hist.length - 1), (b.historyIndex || 0) + 1);
-                          return {
-                            ...prev,
-                            updates: {
-                              ...prev.updates,
-                              browsingSession: { ...b, historyIndex: idx },
-                            },
-                          };
-                        })
-                      }
-                      className="nova-mob-btn-press px-1.5 py-0.5 rounded bg-[#07121F] border border-slate-700 text-slate-200 cursor-pointer"
-                    >
-                      Fwd
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setBrain((prev) => ({
-                          ...prev,
-                          updates: {
-                            ...prev.updates,
-                            browsingSession: prev.updates?.browsingSession
-                              ? {
-                                  ...prev.updates.browsingSession,
-                                  pageContent:
-                                    'Reloading\u2026',
-                                }
-                              : null,
-                          },
-                        }))
-                      }
+                      onClick={() => browseNavigate(browse.url,(browse.history||[]).slice(0,(browse.historyIndex||0)+1))}
                       className="nova-mob-btn-press px-1.5 py-0.5 rounded bg-[#07121F] border border-slate-700 text-slate-200 cursor-pointer"
                     >
                       Reload
@@ -941,16 +932,20 @@ export default function App() {
                 <div className="font-mono text-[10px] text-slate-300 bg-[#07121F] rounded px-2 py-1 border border-slate-800 break-all">
                   {browse.url || 'UNRECORDED'}
                 </div>
-                <div className="text-[11px] text-slate-200 leading-snug">
+                {(browse.needsApproval||sensitiveUrl(browse.url))&&!browse.loginPaymentApproved?(
+                  <div className="space-y-2">
+                    <div className="text-[11px] text-[#FF806F]">Owner approval required (login/payment page).</div>
+                    <button type="button" onClick={()=>setBrain(prev=>({...prev,updates:{...prev.updates,browsingSession:{...prev.updates.browsingSession,loginPaymentApproved:true}}}))} className="nova-mob-btn-press px-2 py-1 rounded bg-[#65F5C1]/20 border border-[#65F5C1] text-[#65F5C1] font-mono text-[10px] cursor-pointer">Approve Page</button>
+                  </div>
+                ):(
+                <div className="text-[11px] text-slate-200 leading-snug whitespace-pre-line">
                   {browse.pageContent || 'No live browser content recorded.'}
-                </div>
+                </div>)}
                 <div className="text-[10px] font-mono text-slate-400">
                   Sources:{' '}
                   {Array.isArray(browse.sources) && browse.sources.length > 0 ? (
-                    browse.sources.map((s, idx) => (
-                      <span key={idx} className="text-[#65F5C1] underline mr-2">
-                        {s}
-                      </span>
+                    browse.sources.map((src, idx) => (
+                      <button key={idx} type="button" onClick={()=>browseNavigate(src)} className="text-[#65F5C1] underline mr-2 cursor-pointer break-all text-left">{src}</button>
                     ))
                   ) : (
                     <span className="text-slate-400">UNRECORDED</span>
@@ -998,10 +993,26 @@ export default function App() {
                   GPU: {hw.gpuLoad ?? 'UNRECORDED'}
                 </div>
                 <div className="rounded bg-[#07121F] border border-slate-800 px-2 py-1">
-                  RAM: {hw.ramSummary || '32.0 GB'}
+                  RAM: {hw.ramSummary || 'UNRECORDED'}
                 </div>
               </div>
             </div>
+
+            {brain.lastTrainingRun?.lastRun && !isTrainingActive && (
+              <div className="rounded-2xl bg-[#102B40]/80 border border-slate-700 p-3 space-y-1.5 text-xs">
+                <div className="font-mono text-[10px] text-slate-300 uppercase">Last Training Run · Historical (Not Live)</div>
+                <div className="font-mono text-[10px] text-slate-400">
+                  {brain.lastTrainingRun.lastRun.finished_at ? formatLocalNewYork(brain.lastTrainingRun.lastRun.finished_at) : 'Date UNRECORDED'}
+                  {' · '}{brain.lastTrainingRun.lastRun.steps ?? 'UNRECORDED'} steps
+                  {' · final loss '}{brain.lastTrainingRun.lastRun.final_loss ?? 'UNRECORDED'}
+                </div>
+                {(brain.lastTrainingRun.lossSeries||[]).length>1&&(
+                  <svg viewBox="0 0 320 90" className="w-full h-20 bg-[#07121F] rounded-xl border border-slate-800">
+                    <polyline fill="none" stroke="#A78BFA" strokeWidth="2.5" points={brain.lastTrainingRun.lossSeries.map((pt,i,arr)=>{const maxL=Math.max(0.0001,...arr.map(v=>Number(v)||0));return `${12+(i/Math.max(1,arr.length-1))*296},${76-(Math.max(0,Number(pt)||0)/maxL)*62}`}).join(' ')} />
+                  </svg>
+                )}
+              </div>
+            )}
 
             {activityOpen && (
               <div className="nova-mob-popup-spring rounded-2xl bg-[#102B40]/90 border border-[#65F5C1]/40 p-3 space-y-2.5 text-xs">
@@ -1023,7 +1034,7 @@ export default function App() {
                   { key: 'pixel', label: 'Pixel' },
                   { key: 'cipher', label: 'Cipher' },
                   { key: 'echo', label: 'Echo' },
-                ].map((lane) => {
+                ].filter((lane)=>(mobileTraceGroups[lane.key]||[]).length>0).map((lane) => {
                   const steps = mobileTraceGroups[lane.key] || [];
                   return (
                     <div key={lane.key} className="rounded-xl bg-[#07121F]/90 border border-slate-800 p-2 space-y-1.5">
@@ -1241,7 +1252,7 @@ export default function App() {
           <div className="nova-mob-tab-enter space-y-2.5">
             <div className="flex items-center justify-between font-mono text-[10px] text-[#65F5C1]">
               <span>LIVING TOWN ({nightTown ? 'NIGHT' : 'DAY'})</span>
-              <span className="text-slate-400">STREAK: {brain.learningStreakDays}d</span>
+              <span className="text-slate-400">STREAK: UNRECORDED</span>
             </div>
             <div className={`rounded-xl border border-[#65F5C1]/35 p-2 ${nightTown ? 'bg-[#07121F]' : 'bg-[#0e2d4a]'}`}>
               <svg viewBox="0 0 320 145" className="w-full h-32" role="img" aria-label="Mobile living town">
@@ -1292,7 +1303,7 @@ export default function App() {
                   <div className="font-semibold text-white">{d.name}</div>
                   <div className="text-[10px] font-mono text-[#A78BFA]">{d.building}</div>
                 </div>
-                <span className="font-mono text-[10px] text-slate-400">0 REC</span>
+                <span className="font-mono text-[10px] text-slate-400">UNRECORDED</span>
               </div>
             ))}
           </div>
@@ -1333,6 +1344,19 @@ export default function App() {
               <div className="font-mono text-[11px] text-white">
                 {brain.activeTrainingSession?.stageTitle || 'UNRECORDED STAGE'}
               </div>
+              <div className="font-mono text-[11px] text-slate-200">
+                Step {brain.activeTrainingSession?.stepCurrent ?? 'UNRECORDED'} / {brain.activeTrainingSession?.stepTotal ?? 'UNRECORDED'}
+                {brain.activeTrainingSession?.estimatedFinishIso ? ' \u00b7 ETA ' + formatLocalNewYork(brain.activeTrainingSession.estimatedFinishIso) : ' \u00b7 ETA UNESTIMATED'}
+              </div>
+              <div className="w-full h-3 rounded-full bg-[#07121F] border border-slate-700 overflow-hidden">
+                <div style={{width:`${brain.activeTrainingSession?.stepTotal?Math.max(0,Math.min(100,(brain.activeTrainingSession.stepCurrent/brain.activeTrainingSession.stepTotal)*100)):0}%`}} className="h-full bg-[#FF806F] transition-all duration-300" />
+              </div>
+              {(brain.activeTrainingSession?.lossSeries||[]).length>1&&(
+                <svg viewBox="0 0 320 90" className="w-full h-24 bg-[#07121F] rounded-xl border border-slate-800">
+                  <polyline fill="none" stroke="#65F5C1" strokeWidth="2.5" points={brain.activeTrainingSession.lossSeries.map((pt,i,arr)=>{const maxL=Math.max(0.0001,...arr.map(v=>Number(v)||0));return `${12+(i/Math.max(1,arr.length-1))*296},${76-(Math.max(0,Number(pt)||0)/maxL)*62}`}).join(' ')} />
+                </svg>
+              )}
+              <div className="font-mono text-[10px] text-slate-400">Live loss graph \u00b7 Topic: {brain.activeTrainingSession?.learningNow?.topic||'UNRECORDED'}</div>
               <button
                 type="button"
                 onClick={handleEmergencyStop}
@@ -1356,14 +1380,7 @@ export default function App() {
               {(brain.helperInbox || []).map((entry) => (
                 <div
                   key={entry.id}
-                  onClick={() =>
-                    setBrain((prev) => ({
-                      ...prev,
-                      helperInbox: (prev.helperInbox || []).map((x) =>
-                        x.id === entry.id ? { ...x, unread: false } : x
-                      ),
-                    }))
-                  }
+                  onClick={() => { if(entry.unread)handleHelperAction('read',entry); }}
                   className="rounded-lg bg-[#102B40]/80 border border-slate-800 p-2.5 space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-1.5">
@@ -1595,16 +1612,7 @@ export default function App() {
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
-              onClick={() => {
-                setBrain((prev) => ({
-                  ...prev,
-                  notifications: {
-                    ...prev.notifications,
-                    items: (prev.notifications?.items || []).map((n) => ({ ...n, unread: false })),
-                  },
-                }));
-                setActiveTab('settings');
-              }}
+              onClick={async () => { for(const h of (brain.helperInbox||[]).filter(x=>x.unread))await handleHelperAction('read',h); setActiveTab('settings'); }}
               className="nova-mob-btn-press px-2 py-0.5 rounded-full bg-[#07121F] border border-[#A78BFA]/60 text-[#A78BFA] font-mono text-[10px] cursor-pointer"
             >
               Alerts ({unreadAlertsCount})
@@ -1635,7 +1643,7 @@ export default function App() {
                 </div>
                 <div className="text-sm font-bold text-white">Link iPhone to Nova PC</div>
                 <p className="text-[11px] text-slate-300 leading-relaxed">
-                  Enter the PC address and 6-digit one-time pairing code shown on Nova PC.
+                  Just enter the 6-digit code from Nova PC (Settings → Pair Phone). Nova auto-finds the PC on Wi-Fi / Tailscale. Address is optional — or paste a pairing QR link.
                 </p>
               </div>
 
@@ -1647,8 +1655,8 @@ export default function App() {
                   <input
                     type="text"
                     value={pairAddressInput}
-                    onChange={(e) => setPairAddressInput(e.target.value)}
-                    placeholder="nova-pc.local:8443"
+                    onChange={(e) => {const v=e.target.value;const parsed=parsePairText(v);if(parsed.code&&(v.includes('code=')||v.includes('nova://'))){setPairAddressInput(parsed.address||'');setPairCodeInput(parsed.code);setPairNote('Pairing link read — tap Pair Once.')}else setPairAddressInput(v)}}
+                    placeholder="Auto-find, or 192.168.1.25:8765 / paste QR link"
                     className="w-full rounded-xl bg-[#07121F] border border-[#65F5C1]/40 px-3 py-2 text-xs text-white placeholder-slate-500"
                   />
                 </div>
@@ -1667,6 +1675,11 @@ export default function App() {
                   />
                 </div>
 
+                {pairNote && (
+                  <div className="rounded-xl bg-[#07121F] border border-[#65F5C1]/50 p-2.5 font-mono text-[10px] text-[#65F5C1]">
+                    {pairNote}
+                  </div>
+                )}
                 {brain.phoneLink.connectionError && (
                   <div className="rounded-xl bg-[#07121F] border border-[#FF806F]/60 p-2.5 font-mono text-[10px] text-[#FF806F]">
                     {brain.phoneLink.connectionError}
@@ -1674,12 +1687,36 @@ export default function App() {
                 )}
 
                 <button
+                  type="button"
+                  onClick={handleFindPc}
+                  disabled={discoveringFlag || connectingFlag}
+                  className="nova-mob-btn-press w-full py-2.5 rounded-xl bg-[#65F5C1]/20 border border-[#65F5C1] text-[#65F5C1] font-mono text-xs font-bold uppercase cursor-pointer disabled:opacity-60"
+                >
+                  {discoveringFlag ? 'Searching Wi-Fi…' : 'Find Nova PC'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handlePastePairLink}
+                  className="nova-mob-btn-press w-full py-2.5 rounded-xl bg-[#102B40] border border-slate-700 text-slate-200 font-mono text-xs font-bold uppercase cursor-pointer"
+                >
+                  Paste Pairing QR Link
+                </button>
+                <button
                   type="submit"
                   disabled={connectingFlag}
                   className="nova-mob-btn-press w-full py-2.5 rounded-xl bg-[#65F5C1] text-[#07121F] font-mono text-xs font-bold uppercase cursor-pointer disabled:opacity-60"
                 >
-                  {connectingFlag ? 'Verifying...' : 'Pair Once'}
+                  {connectingFlag ? 'Finding PC / Verifying...' : 'Pair Once'}
                 </button>
+                {(brain.updates.pendingApplyVersion || brain.updates.availableUpdateVersion) && (
+                  <button type="button" onClick={() => otaPost('ota-apply')} className="nova-mob-btn-press w-full py-2.5 rounded-xl bg-[#A78BFA]/20 border border-[#A78BFA] text-[#A78BFA] font-mono text-xs font-bold uppercase cursor-pointer">
+                    Apply Update {brain.updates.pendingApplyVersion || brain.updates.availableUpdateVersion} First
+                  </button>
+                )}
+                <button type="button" onClick={() => otaPost('ota-check')} className="nova-mob-btn-press w-full py-2 rounded-xl bg-[#102B40] border border-slate-700 text-slate-200 font-mono text-[11px] cursor-pointer">
+                  Check For Update ({brain.updates.currentVersion})
+                </button>
+                {brain.updates.lastUpdateCheckNote && <div className="font-mono text-[10px] text-slate-300">{brain.updates.lastUpdateCheckNote}</div>}
               </form>
             </div>
           ) : (

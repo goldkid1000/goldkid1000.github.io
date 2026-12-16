@@ -52,9 +52,8 @@ const js = result.outputFiles[0].text;
 // (HUD text is styled only by Tailwind classes; unstyled = black on navy).
 // No network needed to render now.
 const twPath = join(root, 'scripts', 'tailwind-play.js');
-const tailwind = existsSync(twPath)
-  ? `<script>${readFileSync(twPath, 'utf8')}</script>`
-  : '<script async src="https://cdn.tailwindcss.com"></script>';
+if (!existsSync(twPath)) throw new Error('tailwind-play.js missing — refusing CDN fallback (black-screen risk)');
+const tailwind = `<script>${readFileSync(twPath, 'utf8')}</script>`;
 const boot = `<div id="nova-boot" style="color:#65F5C1;font-family:monospace;padding:48px 24px;text-align:center">NOVA<br/><span style="color:#94A3B8;font-size:12px">Loading HUD ${version}...</span></div>`;
 const guard = `<script>function __novaPost(t){try{window.ReactNativeWebView.postMessage(JSON.stringify({type:t}))}catch(e){}}window.addEventListener('error',function(e){var r=document.getElementById('root');if(r&&!window.__NOVA_RENDERED__){var msg=String(e.message||e.error||'unknown').slice(0,300);__novaPost('hud-error');r.innerHTML='<div style="color:#FF806F;font-family:monospace;padding:48px 24px">NOVA HUD ERROR<br/><span style="color:#EDF8FF;font-size:12px">'+msg+'</span><br/><button onclick="__novaPost(\'ota-check\')" style="display:block;width:100%;margin:16px 0 0;padding:14px;border-radius:12px;border:1px solid #65F5C1;background:#102B40;color:#65F5C1;font-size:15px">Check for update</button><button onclick="__novaPost(\'ota-apply\')" style="display:block;width:100%;margin:12px 0 0;padding:14px;border-radius:12px;border:1px solid #65F5C1;background:#102B40;color:#65F5C1;font-size:15px">Apply downloaded update</button></div>';}});setTimeout(function(){var b=document.getElementById('nova-boot');if(b&&!window.__NOVA_RENDERED__){b.innerHTML='NOVA<br/><span style="color:#FF806F;font-size:12px">HUD did not start in 8s. Tap Check for update, then Apply downloaded update.</span><button onclick="__novaPost(\'ota-check\')" style="display:block;width:100%;margin:16px 0 0;padding:14px;border-radius:12px;border:1px solid #65F5C1;background:#102B40;color:#65F5C1;font-size:15px">Check for update</button><button onclick="__novaPost(\'ota-apply\')" style="display:block;width:100%;margin:12px 0 0;padding:14px;border-radius:12px;border:1px solid #65F5C1;background:#102B40;color:#65F5C1;font-size:15px">Apply downloaded update</button>';}},8000);</script>`;
 const html = `<!doctype html><html><head><meta charset="utf-8"/>
@@ -63,6 +62,14 @@ const html = `<!doctype html><html><head><meta charset="utf-8"/>
 <style>html,body,#root{height:100%;margin:0;background:#07121F;color:#EDF8FF;font-family:system-ui,sans-serif}body{-webkit-tap-highlight-color:transparent}</style>
 </head><body><div id="root">${boot}</div>${guard}<script>${js}</script></body></html>`;
 
+
+// Audit guards: version must match HUD source, no external scripts, key features present.
+{
+  const srcText = readFileSync(join(root, 'src/nova-mobile-hud.tsx'), 'utf8');
+  if (!srcText.includes(version)) throw new Error(`HUD source does not contain version ${version} — bump source first`);
+  if (/<script[^>]+src=/i.test(html)) throw new Error('bundle contains external <script src> — refusing');
+  for (const marker of ['Activity Log', '/settings']) if (!html.includes(marker)) throw new Error(`bundle missing marker: ${marker}`);
+}
 const sha256 = createHash('sha256').update(html).digest('hex');
 const manifest = {
   version,
