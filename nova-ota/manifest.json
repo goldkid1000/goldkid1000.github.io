@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.15-ios",
-  "whatsNew": "Fixes More tab black screen crash (undefined totalTraceSteps in Settings) and adds a tab error boundary so a tab crash shows an error instead of black. No new IPA.",
+  "version": "v5.3.16-ios",
+  "whatsNew": "Real iPhone notifications: permission is now asked on launch (it was only asked when toggling, but Notifications is on by default), helper/update/training alerts, permission status + Test notification in More > Settings. No new IPA needed for this OTA; native shell hardening ships in next IPA.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "ef7d2bfbdeb20cd016ecd232cc261f8ad13f4066466d3fefa203dc7bd454b07c",
-  "sizeBytes": 635722,
-  "publishedAt": "2026-12-16T07:29:30.989Z",
+  "sha256": "3f810e2c836293e36eebc2584b5d8dbe3f6f9fdc3cfe9cb498d7259120f34c3a",
+  "sizeBytes": 636991,
+  "publishedAt": "2026-12-16T07:32:01.801Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }
