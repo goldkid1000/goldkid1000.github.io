@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.30-pc",
-  "whatsNew": "Helper Desk: every report broadcasts to all 3 seats Muse ChatGPT Grok. Auto-approve ON, Approved check visible. Nothing installs by itself.",
+  "version": "v5.3.31-pc",
+  "whatsNew": "Activity Log live: newest first, 1s updates, duplicates collapsed xN, full-width lanes, live training bar. Training screen first.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "367c5e4dcad70d2d1a4e4e9e319dfda8275c5c66149043e939015818181fc781",
-  "sizeBytes": 688247,
-  "publishedAt": "2026-12-16T15:24:20.817Z",
+  "sha256": "b15d968723d85c5f3ffa72b0ee8aa072ed3408bc597e1a120a7d086002ed64f2",
+  "sizeBytes": 689754,
+  "publishedAt": "2026-12-16T15:32:07.607Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }

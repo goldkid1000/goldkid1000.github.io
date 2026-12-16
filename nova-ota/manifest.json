@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.30-ios",
-  "whatsNew": "Helper Desk: every report broadcasts to all 3 seats Muse ChatGPT Grok. Auto-approve ON, Approved check visible. Nothing installs by itself.",
+  "version": "v5.3.31-ios",
+  "whatsNew": "Activity Log live: newest first, duplicates collapsed xN, live training bar.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "70f384570598f3df34b0bdac698bfe10e97e2f51d89280332ccebc7432d11637",
-  "sizeBytes": 665829,
-  "publishedAt": "2026-12-16T15:24:21.151Z",
+  "sha256": "92d8ff3cd44ed7fda55137416e498000bcc369b1c7e238cbd2664b388266aa5d",
+  "sizeBytes": 666722,
+  "publishedAt": "2026-12-16T15:32:07.819Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }
