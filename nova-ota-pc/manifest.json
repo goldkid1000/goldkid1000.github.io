@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.10-pc",
-  "whatsNew": "Living Town: mini-map, real-status speech bubbles, data packets to NOVA orb only while real work runs; idle agents stay home.",
+  "version": "v5.3.11-pc",
+  "whatsNew": "Fix: Pair Phone code stays until expiry/cancel, no regenerate on re-tap or poll. Update bar in Settings with real percent, bytes, ETA and what's new.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "1eca63b5533b64522259e0f6e74e527ba23b33b7a0e0ac9b0ceb85db113d148a",
-  "sizeBytes": 638941,
-  "publishedAt": "2026-12-16T07:25:38.968Z",
+  "sha256": "274bdd051c31324eaba1c3410e93114b4b427f9fd290ddb1a2364c5d3332ebe0",
+  "sizeBytes": 643951,
+  "publishedAt": "2026-12-16T07:29:07.040Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
