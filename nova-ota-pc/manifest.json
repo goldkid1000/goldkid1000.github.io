@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.42-pc",
-  "whatsNew": "Crash fix: helper-desk connection data sanitized + optional-chained so Run orchestrator can no longer crash the screen (reading 'model'). Manual updates only.",
+  "version": "v5.3.43-pc",
+  "whatsNew": "Live orchestrator: per-helper working rows with shimmer/dots/elapsed timer, exact per-turn errors on desk, free-router fallback if a free model rotates out, Activity overlap/duplicate fix. Manual updates only.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "ed18416be5f52a047cc672972ec958f9055ec88c5c8e2f467625fa870fa8f55f",
-  "sizeBytes": 711239,
-  "publishedAt": "2026-12-16T17:31:28.746Z",
+  "sha256": "1132a705e7e59bf0fe5abe9ab30ffdf1426c3f3d4ffee275ac2a73ac5aacc1ba",
+  "sizeBytes": 714263,
+  "publishedAt": "2026-12-16T17:42:10.092Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
