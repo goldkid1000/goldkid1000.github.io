@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.15-pc",
-  "whatsNew": "Desktop Command Console: new Studios & Hands + Briefing/Files/Health tabs wired to real PC backend (briefing/calendar/reminders/files/studios/health/camera), Gemini design, no fake data.",
+  "version": "v5.3.16-pc",
+  "whatsNew": "Helper Desk 4 AIs only: Muse ◆ build, ChatGPT ● training, Grok ▲ review, Gemini ✦ UI. 4 seats, real status/latest report, shared thread approve/reject. Claude removed.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "7baaf956fe7ee82772fe8853b371c9e1044d7b7efe86defbe67a6f9c2238019f",
-  "sizeBytes": 660377,
-  "publishedAt": "2026-12-16T14:15:07.323Z",
+  "sha256": "36c8ff230c4c1822266619b245d911111c6494e8a4b9df0695b11c5e7ceab809",
+  "sizeBytes": 663096,
+  "publishedAt": "2026-12-16T14:39:02.138Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
