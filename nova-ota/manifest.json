@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.34-ios",
-  "whatsNew": "Actual Muse/ChatGPT messages only in desk thread, Nova reports collapsed, older real messages collapsed, fade-in animation, direct ChatGPT test button.",
+  "version": "v5.3.35-ios",
+  "whatsNew": "Activity Log live in-progress actual messages, no automatic Done. Panel auto-opens for live work and stays open; Nova/helper actual words shown.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "a342d4e3c6cc4078ec7679c4e23156d659c0e3486bb29accdcf5b3af242f5b2d",
-  "sizeBytes": 675741,
-  "publishedAt": "2026-12-16T16:04:08.048Z",
+  "sha256": "3c6b7593c8559c256d9a0c5e2ca2466f2d7d3b6a81ca79d386b27229dac14b09",
+  "sizeBytes": 677322,
+  "publishedAt": "2026-12-16T16:11:23.587Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }

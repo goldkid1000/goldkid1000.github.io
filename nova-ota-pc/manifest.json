@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.34-pc",
-  "whatsNew": "Actual Muse/ChatGPT messages only in desk thread, Nova reports collapsed, older real messages collapsed, fade-in animation, direct ChatGPT test button.",
+  "version": "v5.3.35-pc",
+  "whatsNew": "Activity Log live in-progress actual messages, no automatic Done. Panel auto-opens for live work and stays open; Nova/helper actual words shown.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "541243fed61753a75081bfea87963650ca83cf78bfa063bb5f1f117f83650f8c",
-  "sizeBytes": 699725,
-  "publishedAt": "2026-12-16T16:04:07.824Z",
+  "sha256": "e4635fa91445ccda8c5ad34bc6a4b007a1da4954238501e4c99ee6691654f642",
+  "sizeBytes": 701238,
+  "publishedAt": "2026-12-16T16:11:23.356Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
