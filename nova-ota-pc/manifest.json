@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.26-pc",
-  "whatsNew": "Train button starts small training + lockdown, auto-report to Helper Desk, update bar clear when up to date, unicode fixed.",
+  "version": "v5.3.27-pc",
+  "whatsNew": "Helper Desk thread fixed: no duplicate text, no local paths, honest OFFLINE status. Auto-reports to all helper inboxes.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "2af909547cf32caa1a6f4bbae45b94938c5185b76a05c4ac9dc10a0f865b7c06",
-  "sizeBytes": 682921,
-  "publishedAt": "2026-12-16T15:05:02.271Z",
+  "sha256": "e4433ba87c7994b7254c92c0f0ae88eff01cb66f66c851c8f3cac11792ccd6fd",
+  "sizeBytes": 683541,
+  "publishedAt": "2026-12-16T15:12:25.408Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
