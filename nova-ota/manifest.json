@@ -1,10 +1,10 @@
 {
-  "version": "v5.2.0-ios",
-  "whatsNew": "Nova Browser pop-up: chat search/open, page visible on Home HUD, sources, back/forward/reload, sensitive-page approval.",
+  "version": "v5.3.0-ios",
+  "whatsNew": "Gemini v6, Jarvis browser pop-up, in-app updates",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "387fabc9c1fd4d99c25513f2b21f421dc9efad769a4b8184f16b3aaf7caa60e0",
-  "sizeBytes": 198664,
-  "publishedAt": "2026-12-16T05:27:04.668Z",
+  "sha256": "9855b7e86c146fec0e3a987a93dbb2ecdf8b67686fa9394105d73a7ab12ce95d",
+  "sizeBytes": 190498,
+  "publishedAt": "2026-12-16T05:38:48.996Z",
   "minNativeVersion": "v5.1.0-ios",
   "note": "HUD/UI/logic OTA. Native module changes still need a new IPA."
 }
