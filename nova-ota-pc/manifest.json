@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.49-pc",
-  "whatsNew": "Repaired PC design (Complete_Repaired_NovaPcApp) wired to real backend: orb/desk/sidebar kept, hardcoded helper inbox + fake 32GB RAM + NO LIVE MODEL chat removed — real helpers/activity/training/orchestrator data only. Manual updates only.",
+  "version": "v5.3.50-pc",
+  "whatsNew": "Helper toggle fix: tapping a seat back ON now sticks — background refresh can no longer flip it back OFF, and Nova verifies the PC backend actually saved ON/OFF. Manual updates only.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "9840f9d065b466ab4ab22ad18029f74d3448a33cb31302ff649feb0b7e77d8be",
-  "sizeBytes": 722976,
-  "publishedAt": "2026-12-16T18:44:40.746Z",
+  "sha256": "d1fac4e41bcc6ee0c66b9b085f7fa68486baefd22699f388af140d6ff69d5088",
+  "sizeBytes": 723385,
+  "publishedAt": "2026-12-16T18:49:35.112Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }

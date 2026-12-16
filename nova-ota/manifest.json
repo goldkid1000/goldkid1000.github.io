@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.49-ios",
-  "whatsNew": "Repaired mobile design (Complete_Repaired_NovaMobileApp) wired to real PC backend: breathing orb + bouncing tabs kept, hardcoded RAM/inbox removed — real paired-PC data only. Manual updates only.",
+  "version": "v5.3.50-ios",
+  "whatsNew": "Helper toggle fix: tapping a seat back ON now sticks — background refresh can no longer flip it back OFF; unpaired phone now says toggle did not save instead of silently reverting. Manual updates only.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "be95e3f443ecfe65703714508a1f7bd8ae66aeb9b7dd0792be9d78b8af9c6179",
-  "sizeBytes": 694943,
-  "publishedAt": "2026-12-16T18:44:40.950Z",
+  "sha256": "665ea5dae65d20f92eade98c3d8577ca7b620f1e146e78e0526b9cee59b6085c",
+  "sizeBytes": 695535,
+  "publishedAt": "2026-12-16T18:49:35.341Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }
