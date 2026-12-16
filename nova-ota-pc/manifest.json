@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.22-pc",
-  "whatsNew": "Live Helper Desk on Home under Console Chat. Studios & Hands and Briefing, Files & Health are now separate distinct tabs.",
+  "version": "v5.3.23-pc",
+  "whatsNew": "Update bar fixed: first Check now enables Download/Apply right away, no stuck full bar or second check needed.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "f9ec9c5a1562f3c6e718b04e8e8b0c8612a9d78be5a3950d0cc15d44301c55fe",
-  "sizeBytes": 676958,
-  "publishedAt": "2026-12-16T14:54:59.297Z",
+  "sha256": "33f91de1e0bd1e3b70e1c40574f35d90622db39389f12b403af6734371467685",
+  "sizeBytes": 678717,
+  "publishedAt": "2026-12-16T14:57:11.523Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
