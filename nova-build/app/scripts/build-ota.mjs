@@ -17,6 +17,18 @@ const whatsNew =
   process.argv[3] ||
   'OTA updates live: Nova HUD updates now download and apply inside the installed app — no new IPA, no Sideloadly reinstall.';
 
+
+// Hook-import guard: a hook used but not imported (e.g. useRef) compiles fine
+// with esbuild but crashes the HUD at runtime with ReferenceError. Fail here.
+{
+  const src = readFileSync(join(root, 'src', 'nova-mobile-hud.tsx'), 'utf8');
+  const m = src.match(/import React(?:,\s*\{([^}]*)\})?\s*from 'react'/);
+  const imported = new Set((m?.[1] || '').split(',').map((x) => x.trim().split(/\s+as\s+/).pop()).filter(Boolean));
+  const used = new Set([...src.matchAll(/\b(use[A-Z]\w*)\s*\(/g)].map((x) => x[1]));
+  const missing = [...used].filter((h) => !imported.has(h));
+  if (missing.length) throw new Error(`nova-mobile-hud.tsx uses hooks not imported from react: ${missing.join(', ')}`);
+}
+
 const entry = `
 import React from 'react';
 import { createRoot } from 'react-dom/client';
@@ -44,7 +56,7 @@ const tailwind = existsSync(twPath)
   ? `<script>${readFileSync(twPath, 'utf8')}</script>`
   : '<script async src="https://cdn.tailwindcss.com"></script>';
 const boot = `<div id="nova-boot" style="color:#65F5C1;font-family:monospace;padding:48px 24px;text-align:center">NOVA<br/><span style="color:#94A3B8;font-size:12px">Loading HUD ${version}...</span></div>`;
-const guard = `<script>window.addEventListener('error',function(e){var r=document.getElementById('root');if(r&&!window.__NOVA_RENDERED__){r.innerHTML='<div style="color:#FF806F;font-family:monospace;padding:48px 24px">NOVA HUD ERROR<br/><span style="color:#EDF8FF;font-size:12px">'+String(e.message||e.error||'unknown').slice(0,300)+'</span></div>';}});setTimeout(function(){var b=document.getElementById('nova-boot');if(b&&!window.__NOVA_RENDERED__){b.innerHTML='NOVA<br/><span style="color:#FF806F;font-size:12px">HUD did not start in 8s. Close and reopen Nova, or check for an update.</span>';}},8000);</script>`;
+const guard = `<script>function __novaPost(t){try{window.ReactNativeWebView.postMessage(JSON.stringify({type:t}))}catch(e){}}window.addEventListener('error',function(e){var r=document.getElementById('root');if(r&&!window.__NOVA_RENDERED__){var msg=String(e.message||e.error||'unknown').slice(0,300);__novaPost('hud-error');r.innerHTML='<div style="color:#FF806F;font-family:monospace;padding:48px 24px">NOVA HUD ERROR<br/><span style="color:#EDF8FF;font-size:12px">'+msg+'</span><br/><button onclick="__novaPost(\'ota-check\')" style="display:block;width:100%;margin:16px 0 0;padding:14px;border-radius:12px;border:1px solid #65F5C1;background:#102B40;color:#65F5C1;font-size:15px">Check for update</button><button onclick="__novaPost(\'ota-apply\')" style="display:block;width:100%;margin:12px 0 0;padding:14px;border-radius:12px;border:1px solid #65F5C1;background:#102B40;color:#65F5C1;font-size:15px">Apply downloaded update</button></div>';}});setTimeout(function(){var b=document.getElementById('nova-boot');if(b&&!window.__NOVA_RENDERED__){b.innerHTML='NOVA<br/><span style="color:#FF806F;font-size:12px">HUD did not start in 8s. Tap Check for update, then Apply downloaded update.</span><button onclick="__novaPost(\'ota-check\')" style="display:block;width:100%;margin:16px 0 0;padding:14px;border-radius:12px;border:1px solid #65F5C1;background:#102B40;color:#65F5C1;font-size:15px">Check for update</button><button onclick="__novaPost(\'ota-apply\')" style="display:block;width:100%;margin:12px 0 0;padding:14px;border-radius:12px;border:1px solid #65F5C1;background:#102B40;color:#65F5C1;font-size:15px">Apply downloaded update</button>';}},8000);</script>`;
 const html = `<!doctype html><html><head><meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"/>
 <title>NOVA</title>${tailwind}

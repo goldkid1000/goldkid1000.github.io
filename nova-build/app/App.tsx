@@ -367,10 +367,12 @@ export default function App() {
   );
 
   const applyUpdate = useCallback(async () => {
-    const pending = await loadBundle(OTA_PENDING);
+    let pending = await loadBundle(OTA_PENDING);
     if (!pending) {
+      // Safe-mode one-tap: download first, then apply in the same tap.
       await downloadUpdate();
-      return;
+      pending = await loadBundle(OTA_PENDING);
+      if (!pending) return;
     }
     const cur = currentRef.current;
     if (cur) await AsyncStorage.setItem(OTA_PREVIOUS, JSON.stringify(cur)).catch(() => {});
@@ -488,6 +490,10 @@ export default function App() {
                   message: `Nova ${otaRef.current.currentVersion} applied. No new IPA needed.`,
                 });
               }
+            } else if (msg?.type === 'hud-error') {
+              // HUD crashed before rendering: show safe-mode overlay now,
+              // don't make the user wait for the 9s healthy timeout.
+              if (!healthyRef.current) setHudError('Nova HUD hit an error starting. Check for an update, then Apply downloaded update.');
             } else if (msg?.type === 'notify-permission') {
               loadNotifications()?.requestPermissionsAsync?.().catch(()=>{});
             } else if (msg?.type === 'notify') {
@@ -527,6 +533,9 @@ export default function App() {
           </Pressable>
           <Pressable style={styles.errorBtn} onPress={() => checkForUpdate(false)}>
             <Text style={styles.errorBtnText}>Check for update</Text>
+          </Pressable>
+          <Pressable style={styles.errorBtn} onPress={() => { setHudError(null); applyUpdate(); }}>
+            <Text style={styles.errorBtnText}>Apply downloaded update{ota.availableVersion ? ` (${ota.availableVersion})` : ''}</Text>
           </Pressable>
           {ota.message ? <Text style={styles.errorSub}>{ota.message}</Text> : null}
         </View>
