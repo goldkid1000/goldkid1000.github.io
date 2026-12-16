@@ -109,3 +109,83 @@ workflows:
       - altstore/Nova.ipa
       - altstore/source.json
       - altstore/icon-512.png
+
+  nova-expo-ios:
+    name: Nova Expo IPA (OTA updater, unsigned)
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+      cancel_previous_builds: true
+    when:
+      changeset:
+        includes:
+          - 'nova-build/**'
+    environment:
+      xcode: latest
+      node: 20
+    scripts:
+      - name: Restore icon and install dependencies
+        script: |
+          set -euo pipefail
+          cd nova-build/app
+          base64 -D -i assets/icon.png.b64 -o assets/icon.png
+          npm install --no-audit --no-fund
+          npx tsc --noEmit
+      - name: Prebuild iOS project
+        script: |
+          set -euo pipefail
+          cd nova-build/app
+          npx expo prebuild --platform ios --clean
+          ls ios
+      - name: Build unsigned app
+        script: |
+          set -euo pipefail
+          cd nova-build/app
+          xcodebuild -workspace ios/Nova.xcworkspace -scheme Nova \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath ios/build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+      - name: Package unsigned IPA
+        script: |
+          set -euo pipefail
+          APP="nova-build/app/ios/build/Build/Products/Release-iphoneos/Nova.app"
+          test -d "$APP"
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          echo "Bundle ID: $BUNDLE_ID"
+          test "$BUNDLE_ID" = "com.goldkid1000.nova"
+          rm -rf Payload nova-build/Nova.ipa
+          mkdir -p Payload
+          ditto "$APP" Payload/Nova.app
+          zip -qry nova-build/Nova.ipa Payload
+          test -s nova-build/Nova.ipa
+          ls -lh nova-build/Nova.ipa
+          shasum -a 256 nova-build/Nova.ipa
+      - name: Publish IPA to Pages
+        script: |
+          set -euo pipefail
+          if [ -z "${GITHUB_TOKEN:-}" ]; then
+            echo "GITHUB_TOKEN not set in Codemagic env vars - artifacts only."
+            exit 0
+          fi
+          SIZE=$(stat -f%z nova-build/Nova.ipa)
+          SHA=$(shasum -a 256 nova-build/Nova.ipa | awk '{print $1}')
+          cat > nova-build/build-status.json <<JSON
+          {"status":"success","builder":"codemagic-mac-mini-m2","build_number":"$BUILD_NUMBER","commit":"$CM_COMMIT","ipa":"https://goldkid1000.github.io/nova-build/Nova.ipa","ipa_bytes":$SIZE,"ipa_sha256":"$SHA","bundle_id":"com.goldkid1000.nova","ota":"in-app updates, no new IPA for HUD updates"}
+          JSON
+          git config user.name "nova-ci"
+          git config user.email "nova-ci@users.noreply.github.com"
+          git add nova-build/Nova.ipa nova-build/build-status.json
+          git commit -m "Nova Expo IPA Codemagic build $BUILD_NUMBER [skip ci]" || exit 0
+          git push "https://x-access-token:$GITHUB_TOKEN@github.com/goldkid1000/goldkid1000.github.io.git" HEAD:main
+    artifacts:
+      - nova-build/Nova.ipa
+      - nova-build/build-status.json
