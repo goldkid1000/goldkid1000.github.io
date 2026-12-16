@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.33-ios",
-  "whatsNew": "Desk seats show each AI's actual message, not Nova copies. Nova report is incoming mail; waiting state honest. Test direct ChatGPT API button.",
+  "version": "v5.3.34-ios",
+  "whatsNew": "Actual Muse/ChatGPT messages only in desk thread, Nova reports collapsed, older real messages collapsed, fade-in animation, direct ChatGPT test button.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "98989a567d11ad7f020118029a57ca14d549e430f3e1f8142c96834b3edc4af4",
-  "sizeBytes": 673868,
-  "publishedAt": "2026-12-16T16:01:53.028Z",
+  "sha256": "a342d4e3c6cc4078ec7679c4e23156d659c0e3486bb29accdcf5b3af242f5b2d",
+  "sizeBytes": 675741,
+  "publishedAt": "2026-12-16T16:04:08.048Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }
