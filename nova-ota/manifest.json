@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.11-ios",
-  "whatsNew": "Easier pairing: auto-find Nova PC on Wi-Fi/Tailscale, Find Nova PC scan, paste pairing QR link, clear errors, update Apply on pairing screen. No new IPA.",
+  "version": "v5.3.12-ios",
+  "whatsNew": "Gemini enriched mobile HUD wired to real Nova PC data: auto-find pairing, real chat/browser/helpers/alerts, honest UNRECORDED. No new IPA.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "5e5333c6459ab39778716e0d21d725716b02edd982d1cfefd5c30c706fdb540d",
-  "sizeBytes": 625531,
-  "publishedAt": "2026-12-16T07:01:24.593Z",
+  "sha256": "e122ecc0ba84a75d40665cf5285bff315a11b39ba1ab1c60ba6c3f2020c733d6",
+  "sizeBytes": 630642,
+  "publishedAt": "2026-12-16T07:08:24.222Z",
   "minNativeVersion": "v5.1.0-ios",
   "note": "HUD/UI/logic OTA. Native module changes still need a new IPA."
 }
