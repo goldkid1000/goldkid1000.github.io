@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.21-pc",
-  "whatsNew": "Live Helper Desk on Home: see Muse, ChatGPT and Grok Bot reports, updates and training plan live under Console Chat, approve/reject right there.",
+  "version": "v5.3.22-pc",
+  "whatsNew": "Live Helper Desk on Home under Console Chat. Studios & Hands and Briefing, Files & Health are now separate distinct tabs.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "957da9df40c180227ad15a9a3ae5b9144c02b0cc85f6e8ea395dfce27f49e4e4",
-  "sizeBytes": 676575,
-  "publishedAt": "2026-12-16T14:53:55.315Z",
+  "sha256": "f9ec9c5a1562f3c6e718b04e8e8b0c8612a9d78be5a3950d0cc15d44301c55fe",
+  "sizeBytes": 676958,
+  "publishedAt": "2026-12-16T14:54:59.297Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
