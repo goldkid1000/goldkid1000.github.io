@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.37-ios",
-  "whatsNew": "Orchestrator: Nova passes reports between Muse and ChatGPT APIs in capped rounds (default 2, hard max 4), Grok optional OFF, ends waiting owner approval, nothing applies itself. Manual updates only.",
+  "version": "v5.3.38-ios",
+  "whatsNew": "OpenRouter free option for Muse seat (meta/muse-ember-1.1:free, free-only guard), orchestrator capped rounds, Grok optional OFF, owner approval. Nova brain from-scratch, no Ollama. Manual updates only.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "6ad07d7b1d68c02b9cc334a476866cd4b0beff7def39f8657bf67a36b61c426c",
-  "sizeBytes": 681295,
-  "publishedAt": "2026-12-16T16:31:34.767Z",
+  "sha256": "a36832175a9d3f034a173d191a93e1433acfe1d67dedd4834e2a7a4ffd8d05e7",
+  "sizeBytes": 681450,
+  "publishedAt": "2026-12-16T16:33:08.159Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }

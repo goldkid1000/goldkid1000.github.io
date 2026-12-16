@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.37-pc",
-  "whatsNew": "Orchestrator: Nova passes reports between Muse and ChatGPT APIs in capped rounds (default 2, hard max 4), Grok optional OFF, ends waiting owner approval, nothing applies itself. Manual updates only.",
+  "version": "v5.3.38-pc",
+  "whatsNew": "OpenRouter free option for Muse seat (meta/muse-ember-1.1:free, free-only guard), orchestrator capped rounds, Grok optional OFF, owner approval. Nova brain from-scratch, no Ollama. Manual updates only.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "e4e0c763dcac219e69fefd043320437b368f89aa1a76ae305356a89752528c74",
-  "sizeBytes": 705358,
-  "publishedAt": "2026-12-16T16:31:34.515Z",
+  "sha256": "f616041c5beba79228de62bc5fa8f382a659e67d1e45b9afab11a9f7d7206787",
+  "sizeBytes": 705513,
+  "publishedAt": "2026-12-16T16:33:07.935Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
