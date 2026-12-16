@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.0-ios",
-  "whatsNew": "Gemini v6, Jarvis browser pop-up, in-app updates",
+  "version": "v5.3.1-ios",
+  "whatsNew": "Fixes PC pairing: removes fake nova-pc.local:8443, enter 192.168.x.x:8765 shown on Nova PC",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "9855b7e86c146fec0e3a987a93dbb2ecdf8b67686fa9394105d73a7ab12ce95d",
-  "sizeBytes": 190498,
-  "publishedAt": "2026-12-16T05:38:48.996Z",
+  "sha256": "276902bed491bb84e88f3b7cae81374d5827cbcf2df7b768bc9afdf11a5cc415",
+  "sizeBytes": 190855,
+  "publishedAt": "2026-12-16T05:47:13.168Z",
   "minNativeVersion": "v5.1.0-ios",
   "note": "HUD/UI/logic OTA. Native module changes still need a new IPA."
 }
