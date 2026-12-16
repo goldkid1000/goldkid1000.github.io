@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.41-ios",
-  "whatsNew": "Blank-screen fix: root crash guard with Retry/Reload/update recovery, helper/activity data sanitized and capped. Manual updates only.",
+  "version": "v5.3.42-ios",
+  "whatsNew": "Crash fix: helper-desk connection data sanitized + optional-chained so Run orchestrator can no longer crash the screen (reading 'model'). Manual updates only.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "93667ac0a90cdecd9d72a8f5f85281adda0eeffe916ed1ed28292df4580f9bf9",
-  "sizeBytes": 685039,
-  "publishedAt": "2026-12-16T17:27:21.120Z",
+  "sha256": "091c07d0094f6a7c9eb98d69f5cbf0b8d0f5dca49442c1b5a83f5bae42d406dc",
+  "sizeBytes": 686394,
+  "publishedAt": "2026-12-16T17:31:28.952Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }

@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.41-pc",
-  "whatsNew": "Blank-screen fix: root crash guard with Retry/Reload/update recovery, helper/activity data sanitized and capped. Run orchestrator can no longer leave a blank navy screen. Manual updates only.",
+  "version": "v5.3.42-pc",
+  "whatsNew": "Crash fix: helper-desk connection data sanitized + optional-chained so Run orchestrator can no longer crash the screen (reading 'model'). Manual updates only.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "0866e0b4a4efbf63b881a374f0491d9483551ec8f92fcaa2d6d93390f005dddb",
-  "sizeBytes": 709876,
-  "publishedAt": "2026-12-16T17:27:20.901Z",
+  "sha256": "ed18416be5f52a047cc672972ec958f9055ec88c5c8e2f467625fa870fa8f55f",
+  "sizeBytes": 711239,
+  "publishedAt": "2026-12-16T17:31:28.746Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
