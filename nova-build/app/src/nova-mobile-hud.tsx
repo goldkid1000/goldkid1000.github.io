@@ -7,7 +7,18 @@ const mapHelperEntries=(hlp)=>{const seen=new Set(),out=[];for(const it of hlp?.
 const helperAlerts=(entries)=>entries.map(e=>({id:e.id,helper:e.helper,unread:e.unread,title:`${e.symbol||''} ${e.helper}: ${e.whatsNew}`,detail:e.report}));
 const authH=(link)=>link?.token?{Authorization:'Bearer '+link.token}:{};
 const novaUid=(p)=>p+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,9);
-const fetchT=(url,opts={})=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),opts.timeoutMs||12000);const{timeoutMs,...rest}=opts;return fetch(url,{...rest,signal:c.signal}).finally(()=>clearTimeout(t))};
+const __novaBridgePending={};let __novaBridgeSeq=0;
+try{window.addEventListener('nova-native-fetch',e=>{const d=e.detail||{};const p=__novaBridgePending[d.id];if(!p)return;delete __novaBridgePending[d.id];if(d.error)p.reject(new Error(d.error));else p.resolve({ok:d.status>=200&&d.status<300,status:d.status,json:async()=>JSON.parse(d.body||'{}'),text:async()=>d.body||''})})}catch{}
+const fetchT=(url,opts={})=>{const{timeoutMs,...rest}=opts;const ms=timeoutMs||12000;
+ // Native bridge: HUD page origin is https://nova.local, so WKWebView blocks
+ // http://LAN fetches as mixed content (Load failed) even though Safari works.
+ // React Native fetch is not mixed-content bound; App.tsx does the request.
+ if(window.__NOVA_NATIVE_FETCH__&&window.ReactNativeWebView&&/^http:\/\//i.test(String(url))){
+  return new Promise((resolve,reject)=>{const id='nf'+(++__novaBridgeSeq)+'_'+Date.now();
+   const timer=setTimeout(()=>{delete __novaBridgePending[id];const e=new Error('AbortError');e.name='AbortError';reject(e)},ms);
+   __novaBridgePending[id]={resolve:v=>{clearTimeout(timer);resolve(v)},reject:e=>{clearTimeout(timer);reject(e)}};
+   try{window.ReactNativeWebView.postMessage(JSON.stringify({type:'nova-fetch',id,url:String(url),method:rest.method||'GET',headers:rest.headers||{},body:rest.body||null,timeoutMs:ms}))}catch(e){delete __novaBridgePending[id];clearTimeout(timer);reject(e)}})}
+ const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(url,{...rest,signal:c.signal}).finally(()=>clearTimeout(t))};
 const loadSettings=()=>{try{const d=JSON.parse(localStorage.getItem('nova_mobile_settings_v1')||'{}');return d.settings||d||{}}catch{return{}}};
 const loadSettingsSavedAt=()=>{try{return JSON.parse(localStorage.getItem('nova_mobile_settings_v1')||'{}').savedAt||null}catch{return null}};
 const saveSettings=(st)=>{try{const v=JSON.stringify({settings:st,savedAt:new Date().toISOString()});localStorage.setItem('nova_mobile_settings_v1',v);try{window.ReactNativeWebView?.postMessage(JSON.stringify({type:'settings-record',value:v}))}catch{}}catch{}};
@@ -41,7 +52,7 @@ const STORAGE_KEY = 'nova_mobile_one_time_pairing_v1';
 /**
  * Initial mobile state for NOVA iPhone companion.
  * Zero fabricated telemetry or search results; RAM comes only from PC /system
- * and missing values display "UNRECORDED". Wired v5.3.12-ios.
+ * and missing values display "UNRECORDED". Wired v5.3.13-ios.
  */
 const INITIAL_MOBILE_STATE = {
   firstRun: {
@@ -124,7 +135,7 @@ const INITIAL_MOBILE_STATE = {
     },
   },
   updates: {
-    currentVersion: 'v5.3.12-ios',
+    currentVersion: 'v5.3.13-ios',
     availableUpdateVersion: null,
     rollbackVersion: null,
     whatsNew:

@@ -469,6 +469,7 @@ export default function App() {
         if (settingsSeed && !window.localStorage.getItem('${SETTINGS_KEY}')) {
           window.localStorage.setItem('${SETTINGS_KEY}', settingsSeed);
         }
+        window.__NOVA_NATIVE_FETCH__ = true;
         window.__NOVA_OTA_STATE__ = ${JSON.stringify(ota)};
         var last = window.localStorage.getItem('${PAIR_KEY}');
         setInterval(function () {
@@ -518,9 +519,9 @@ export default function App() {
         }}
         onMessage={(event) => {
           try {
-            if (String(event.nativeEvent.data || '').length > 20000) return;
+            if (String(event.nativeEvent.data || '').length > 200000) return;
             const msg = JSON.parse(event.nativeEvent.data);
-            const allowed = ['pair-record','settings-record','ota-healthy','hud-error','notify-permission','notify','ota-check','ota-download','ota-apply','ota-rollback'];
+            const allowed = ['pair-record','settings-record','ota-healthy','hud-error','notify-permission','notify','ota-check','ota-download','ota-apply','ota-rollback','nova-fetch'];
             if (!allowed.includes(msg?.type)) return;
             if (msg?.type === 'pair-record') {
               if (msg.value && String(msg.value).length < 4000) AsyncStorage.setItem(MIRROR_KEY, String(msg.value)).catch(() => {});
@@ -547,6 +548,30 @@ export default function App() {
               loadNotifications()?.requestPermissionsAsync?.().catch(()=>{});
             } else if (msg?.type === 'notify') {
               loadNotifications()?.scheduleNotificationAsync?.({content:{title:String(msg.title||'Nova').slice(0,80),body:String(msg.body||'').slice(0,240)},trigger:null}).catch(()=>{});
+                        } else if (msg?.type === 'nova-fetch') {
+              // Native fetch bridge: WebView origin https://nova.local makes
+              // http://LAN backend fetches mixed-content (Load failed in
+              // WKWebView, works in Safari). RN fetch + ATS arbitrary loads
+              // reaches the PC. Only private/LAN/Tailscale hosts, port 8765.
+              const reply = (payload: any) => {
+                const js = `window.dispatchEvent(new CustomEvent('nova-native-fetch',{detail:${JSON.stringify({ id: msg.id, ...payload })}}));true;`;
+                webRef.current?.injectJavaScript(js);
+              };
+              (async () => {
+                try {
+                  const u = new URL(String(msg.url || ''));
+                  const host = u.hostname;
+                  const priv = /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|127\.)/.test(host) || host.endsWith('.ts.net') || host === 'localhost';
+                  if (u.protocol !== 'http:' || !priv || (u.port && u.port !== '8765')) throw new Error('Blocked non-LAN fetch');
+                  const ctl = new AbortController();
+                  const timer = setTimeout(() => ctl.abort(), Math.min(30000, Number(msg.timeoutMs) || 12000));
+                  const r = await fetch(u.toString(), { method: msg.method || 'GET', headers: msg.headers || {}, body: msg.body || undefined, signal: ctl.signal }).finally(() => clearTimeout(timer));
+                  const body = (await r.text()).slice(0, 500000);
+                  reply({ status: r.status, body });
+                } catch (e: any) {
+                  reply({ error: e?.name === 'AbortError' ? 'AbortError' : String(e?.message || e || 'Load failed') });
+                }
+              })();
             } else if (msg?.type === 'ota-check') {
               checkForUpdate(false);
             } else if (msg?.type === 'ota-download') {
