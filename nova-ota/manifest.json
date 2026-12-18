@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.57-ios",
-  "whatsNew": "Removed what is not needed: Clarifying Question Local Only preview, fake sample/unlock/auto-cycle, manual Jarvis/Browser/Inspector/Holo buttons, duplicate and unwired buttons/panels/labels. Clarifying card now hidden until Nova actually asks (backend /chat clarifying_question or /state pending_question); answer sends through real /chat and Q/A shows in chat. Expressions, auto hologram/browser/inspector, lockdown auto-only + Developer Preview, pairing, manual updates kept. Brain/training unchanged, hold till Grok.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.57.html",
-  "sha256": "4440c69a8cad32c5ac7b4ae22f9defac41df50e561f6a5ab133987ac6b1ef34f",
-  "sizeBytes": 103250,
-  "publishedAt": "2026-12-18T05:48:29.052386Z",
+  "version": "v5.3.58-ios",
+  "whatsNew": "Activity Log now inline in chat like Claude: live Thinking line in the chat bubble, tap to open Summary (Thought for Xs) with step timeline, collapses when done. Clarifying question cards appear in chat. Separate Activity panel/tab removed. Expression buttons removed (auto only, small label, Developer preview). Removals, auto hologram/browser/inspector, lockdown auto-only + Developer Preview, pairing, manual updates kept. Brain/training unchanged, hold till Grok.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.58.html",
+  "sha256": "a424c6ada977ac4088a36c959bfff70b1a0a2d18063f614032079573cd1ea67a",
+  "sizeBytes": 109161,
+  "publishedAt": "2026-12-18T05:52:02.717058Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }

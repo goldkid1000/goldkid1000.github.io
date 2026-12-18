@@ -1776,10 +1776,7 @@ body.typing-mode .input-shell{bottom:calc(10px + env(safe-area-inset-bottom,0px)
 .tab-bar{z-index:50!important}
 .btn,.mode-chip,button{min-height:44px;white-space:normal;overflow:visible;text-overflow:clip}
 .mode-row,.mode-chip-row{display:flex;flex-wrap:wrap;gap:6px}
-#nova-expr-bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;position:relative;z-index:6}
-#nova-expr-bar button{flex:1 1 76px;min-height:44px;border-radius:10px;border:1px solid rgba(46,230,181,.5);background:rgba(16,43,64,.9);color:#d7fff3;font-weight:700;cursor:pointer}
-#nova-expr-bar button.active{background:rgba(46,230,181,.28);border-color:#2ee6b5}
-#nova-expr-bar button[data-expr="training"].active{background:rgba(255,59,92,.35);border-color:#ff3b5c}
+#nova-expr-label{display:inline-block;margin:6px 0;padding:3px 10px;border-radius:999px;border:1px solid rgba(46,230,181,.45);background:rgba(16,43,64,.8);color:#d7fff3;font-size:11px;font-weight:700;letter-spacing:.04em}
 body.mode-paused .eyes-group{transform:scaleY(.35)}
 body.mode-error .mouth-path{transform:scaleY(.25)}
 body.mode-listening .eyes-group{transform:scale(1.12)}
@@ -1790,6 +1787,20 @@ body.mode-listening .eyes-group{transform:scale(1.12)}
 #nova-lockdown .fill{height:100%;background:linear-gradient(90deg,#ff3b5c,#ff806f);width:0%}
 #nova-lockdown .pct{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:12px}
 .jarvis-box.open,.jarvis-stage.active{animation:novaFade .5s ease both}
+/* v5.3.58 inline Activity Log in chat */
+.nova-act{margin:8px 0;max-width:92%}
+.nova-act-head{display:flex;align-items:center;gap:8px;width:100%;text-align:left;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid rgba(167,139,250,.45);background:rgba(16,43,64,.75);color:#d5caff;cursor:pointer;font:inherit}
+.nova-act-spin{display:inline-block;animation:novaSpin 1.2s linear infinite;color:#65f5c1}
+.nova-act-spin.nova-act-done{animation:none}
+@keyframes novaSpin{to{transform:rotate(360deg)}}
+.nova-act-label{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nova-act-chev{opacity:.8}
+.nova-act-sheet{margin-top:6px;padding:10px 12px;border-radius:12px;border:1px solid rgba(101,245,193,.35);background:rgba(7,18,31,.85);animation:novaFade .3s ease both}
+.nova-act-sheet-title{font-weight:800;color:#d7fff3;margin-bottom:6px}
+.nova-act-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.nova-act-steps li{display:flex;gap:8px;align-items:flex-start;color:#cfe8ff}
+.nova-act-ico{color:#65f5c1;flex:0 0 auto}
+.nova-clarify-card{margin:8px 0;padding:12px;border-radius:14px;border:1px solid rgba(167,139,250,.55);background:rgba(16,43,64,.85);animation:novaFade .3s ease both}
 
 </style>
 
@@ -1806,9 +1817,9 @@ body.mode-listening .eyes-group{transform:scale(1.12)}
 @media (max-width:520px){#nova-bridge{top:calc(env(safe-area-inset-top,0px) + 118px)}}
 </style>
 <div id="nova-bridge" aria-label="Nova backend and manual updates">
- <button type="button" id="nova-bridge-toggle" aria-expanded="false">Nova v5.3.57-ios · <span id="nova-bridge-status">checking…</span> ▾</button>
+ <button type="button" id="nova-bridge-toggle" aria-expanded="false">Nova v5.3.58-ios · <span id="nova-bridge-status">checking…</span> ▾</button>
  <div id="nova-bridge-panel">
-  <div class="row"><strong>NOVA v5.3.57-ios · Little Town</strong></div>
+  <div class="row"><strong>NOVA v5.3.58-ios · Little Town</strong></div>
   <div class="row">
    <button type="button" id="nova-ota-check">Check for updates</button>
    <button type="button" id="nova-ota-download" disabled>Download</button>
@@ -1817,6 +1828,8 @@ body.mode-listening .eyes-group{transform:scale(1.12)}
    <button type="button" id="nova-bridge-hide">Close</button>
   </div>
   <div class="row"><button type="button" id="nova-preview-lockdown">Developer: Preview/Test Lockdown (preview only)</button></div>
+  <div class="row" aria-label="Developer expression preview"><span>Developer expression preview:</span>
+   <button type="button" data-expr-preview="idle">Idle</button><button type="button" data-expr-preview="listening">Listen</button><button type="button" data-expr-preview="thinking">Think</button><button type="button" data-expr-preview="talking">Speak</button><button type="button" data-expr-preview="training">Train Red</button><button type="button" data-expr-preview="paused">Paused</button><button type="button" data-expr-preview="error">Error</button></div>
   <div id="nova-pair-row" class="row" style="margin-top:6px">
    <input id="nova-pair-addr" inputmode="url" autocomplete="off" placeholder="PC address 192.168.x.x:8765" aria-label="PC address">
    <input id="nova-pair-code" inputmode="numeric" autocomplete="one-time-code" placeholder="Pair code" aria-label="Pair code">
@@ -1858,7 +1871,7 @@ function api(path,opts){var l=link();if(!l)return Promise.reject(new Error("Not 
   if(!r.ok)throw new Error(d.error||("HTTP "+r.status));return d})})}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function setText(id,t){var e=$(id);if(e)e.textContent=t}
-/* v5.3.57 remove what's not needed: previews, fakes, manual, duplicates, unwired. */
+/* v5.3.58 remove what's not needed: previews, fakes, manual, duplicates, unwired. */
 ["add-sample-step-btn","add-act-btn","insp-unlock-btn","auto-cycle-btn","unlock-gate-btn",
  "jarvis-toggle-btn","toggle-jarvis-btn","town-holo-btn","face-holo-toggle","face-holo-btn",
  "toggle-browser-pop","toggle-holo-pop","approve-browser-btn","reject-browser-btn","web-btn",
@@ -1867,37 +1880,91 @@ function setText(id,t){var e=$(id);if(e)e.textContent=t}
  "toggle-pc-banner-btn","town-dock-btn","hud-up-btn","hud-down-btn","thumb-up-btn","thumb-down-btn",
  "release-pc-btn"].forEach(function(id){var e=$(id);if(e&&e.parentNode)e.parentNode.removeChild(e)});
 document.querySelectorAll(".clarify-box,.clarify-card").forEach(function(e){e.remove()});
+/* v5.3.58 Activity Log inline in chat: remove separate Activity panel/tab/view + summary overlay duplicates. */
+["tab-activity","view-activity","summary-overlay","summary-drawer"].forEach(function(id){
+ var e=$(id);if(e&&e.parentNode)e.parentNode.removeChild(e)});
+document.querySelectorAll('[data-tab="activity"],[data-view="activity"]').forEach(function(e){e.remove()});
+var actTl=$("activity-timeline");
+if(actTl){var col=actTl.closest(".col-stack")||actTl.closest(".glass,.panel,.card");
+ if(col&&col.parentNode)col.parentNode.removeChild(col)}
+/* Hidden stubs so shell timers/handlers writing old ids cannot error. */
+var stub=document.createElement("div");stub.style.display="none";stub.setAttribute("aria-hidden","true");
+["activity-list","activity-timeline","full-timeline","hud-timeline","live-phase","activity-search"].forEach(function(id){
+ if(!$(id)){var s=document.createElement("div");s.id=id;stub.appendChild(s)}});
+document.body.appendChild(stub);
 /* Unwired panels by heading text (Files Local Only, Permissions, Gate unlock). */
 document.querySelectorAll(".card,.panel,.glass").forEach(function(e){
  var t=(e.textContent||"").slice(0,120);
- if(/Files( & Search)? \\((Local Only|real Nova backend|Wired)\\)|Owner Control|Face ID \\/ PIN Gate/.test(t))e.remove()});
+ if(/Files( & Search)? \((Local Only|real Nova backend|Wired)\)|Owner Control|Face ID \/ PIN Gate/.test(t))e.remove()});
 /* Strip leftover local-only labels from kept UI. */
 document.querySelectorAll("button,span,strong,div").forEach(function(e){
  if(e.children.length===0&&/Local Design State|Local Only/.test(e.textContent||""))
-  e.textContent=e.textContent.replace(/\\s*\\(Local Design State Only\\)|\\s*\\(Local Design State\\)|\\s*\\(Local Only\\)|Local Design State|Local Only/g,"").trim()});
+  e.textContent=e.textContent.replace(/\s*\(Local Design State Only\)|\s*\(Local Design State\)|\s*\(Local Only\)|Local Design State|Local Only/g,"").trim()});
 /* Real clarifying card: hidden until Nova asks via backend. */
 var clarify=document.createElement("div");clarify.id="nova-clarify";clarify.style.display="none";
 clarify.innerHTML="<div class='mono small' style='color:#d5caff'>Nova asks</div><div id='nova-clarify-q' style='font-weight:700;margin:6px 0'></div>"+
  "<div id='nova-clarify-opts' style='display:flex;flex-wrap:wrap;gap:6px'></div>"+
  "<form id='nova-clarify-form' style='display:flex;gap:6px;margin-top:8px'><input id='nova-clarify-input' placeholder='Type your own answer...' aria-label='Custom clarifying answer' style='flex:1;min-height:44px'>"+
  "<button type='submit' style='min-height:44px'>Submit</button></form>";
-var chatAnchor=$("chat-stream")||$("chat-log")||$("chat-form");
-if(chatAnchor&&chatAnchor.parentNode)chatAnchor.parentNode.insertBefore(clarify,chatAnchor.nextSibling);
+clarify.className="nova-clarify-card";
+var chatAnchor=$("chat-stream")||$("chat-log");
+if(chatAnchor)chatAnchor.appendChild(clarify);
 var clarifyQuestion=null;
 function showClarify(q){if(!q)return;var text=typeof q==="string"?q:(q.question||q.text||"");
  if(!text)return;clarifyQuestion=text;$("nova-clarify-q").textContent=text;
  var opts=(q&&q.options)||[],box=$("nova-clarify-opts");box.innerHTML="";
  opts.forEach(function(o){var b=document.createElement("button");b.type="button";b.textContent=String(o);
   b.style.cssText="min-height:44px;border-radius:999px;padding:8px 14px";b.onclick=function(){answerClarify(String(o))};box.appendChild(b)});
- clarify.style.display="block";clarify.scrollIntoView({behavior:"smooth",block:"nearest"})}
+ var log2=$("chat-stream")||$("chat-log");if(log2)log2.appendChild(clarify);
+ clarify.style.display="block";clarify.scrollIntoView({behavior:"smooth",block:"nearest"});
+ if(log2)log2.scrollTop=log2.scrollHeight}
 function answerClarify(ans){if(!ans||!clarifyQuestion)return;var q=clarifyQuestion;clarifyQuestion=null;clarify.style.display="none";
  var log=$("chat-stream")||$("chat-log");
  function add(who,t){if(log){var d=document.createElement("div");d.textContent=who+": "+t;log.appendChild(d);log.scrollTop=log.scrollHeight}}
- add("Nova asked",q);add("You",ans);add("Nova","thinking…");
- routeChat('Answer to your clarifying question "'+q+'": '+ans,add)}
+ add("Nova asked",q);add("You",ans);
+ routeChat('Answer to your clarifying question "'+q+'": '+ans,add,makeActivity())}
 $("nova-clarify-form").addEventListener("submit",function(e){e.preventDefault();
  var v=$("nova-clarify-input").value.trim();$("nova-clarify-input").value="";answerClarify(v)});
 window.__novaClarify=showClarify;
+/* ===== v5.3.58 inline Activity Log in chat (Claude-style) ===== */
+var currentAct=null,seenActKeys=null;
+function chatLogEl(){return $("chat-stream")||$("chat-log")}
+function makeActivity(){
+ var log=chatLogEl();var start=Date.now();var steps=[];var done=false;
+ var wrap=document.createElement("div");wrap.className="nova-act";
+ var head=document.createElement("button");head.type="button";head.className="nova-act-head";
+ head.setAttribute("aria-expanded","true");
+ var spin=document.createElement("span");spin.className="nova-act-spin";spin.textContent="◌";
+ var label=document.createElement("span");label.className="nova-act-label";label.textContent="Thinking…";
+ var chev=document.createElement("span");chev.className="nova-act-chev";chev.textContent="▾";
+ head.appendChild(spin);head.appendChild(label);head.appendChild(chev);
+ var sheet=document.createElement("div");sheet.className="nova-act-sheet";
+ var sheetTitle=document.createElement("div");sheetTitle.className="nova-act-sheet-title";
+ sheetTitle.textContent="Summary";sheet.appendChild(sheetTitle);
+ var ul=document.createElement("ul");ul.className="nova-act-steps";sheet.appendChild(ul);
+ wrap.appendChild(head);wrap.appendChild(sheet);
+ if(log){log.appendChild(wrap);log.scrollTop=log.scrollHeight}
+ var timer=setInterval(function(){if(!done)label.textContent="Thinking… "+Math.round((Date.now()-start)/1000)+"s"},500);
+ head.onclick=function(){var open=sheet.style.display!=="none";
+  sheet.style.display=open?"none":"block";
+  head.setAttribute("aria-expanded",open?"false":"true");chev.textContent=open?"▸":"▾"};
+ var act={step:function(text,icon){if(done)return;
+   var key=String(text);if(steps.indexOf(key)>=0)return;steps.push(key);
+   var li=document.createElement("li");
+   li.innerHTML="<span class='nova-act-ico'>"+esc(icon||"◆")+"</span><span>"+esc(text)+"</span>";
+   ul.appendChild(li);label.textContent=String(text).slice(0,60)+"…";
+   if(log)log.scrollTop=log.scrollHeight},
+  finish:function(ok,finalText){if(done)return;clearInterval(timer);
+   var secs=Math.max(1,Math.round((Date.now()-start)/1000));
+   act.step(finalText||(ok?"Done":"Failed"),ok?"✓":"✕");done=true;
+   spin.textContent=ok?"✓":"✕";spin.classList.add("nova-act-done");
+   label.textContent="Thought for "+secs+"s";
+   sheetTitle.textContent="Summary · Thought for "+secs+"s";
+   sheet.style.display="none";chev.textContent="▸";
+   head.setAttribute("aria-expanded","false");
+   if(currentAct===act)currentAct=null;
+   if(log)log.scrollTop=log.scrollHeight}};
+ currentAct=act;act.step("Thinking","◌");return act}
 var busy=false;
 function refresh(){if(busy)return;busy=true;
  Promise.all(["/state","/system","/training/status","/helpers","/activity"].map(function(p){
@@ -1917,25 +1984,32 @@ function refresh(){if(busy)return;busy=true;
   if(hl&&Array.isArray(items))hl.innerHTML=items.length?items.slice(0,12).map(function(i){
    return "<div>"+esc(i.symbol||"")+" "+esc(i.helper||i.name||"helper")+" · "+esc(i.status||(i.unread?"unread":"recorded"))+" · "+esc(i.whatsNew||i.title||"")+"</div>"}).join(""):"<div>Helpers: UNRECORDED</div>";
   var acts=(m["/activity"]&&(m["/activity"].items||m["/activity"].activity||m["/activity"].entries))||[];
-  ["activity-list","activity-timeline","full-timeline","hud-timeline"].forEach(function(id){var e=$(id);
-   if(e&&Array.isArray(acts))e.innerHTML=acts.length?acts.slice(0,20).map(function(a){
-    return "<div>"+esc(a.stepTitle||a.title||a.text||a.status||"activity")+" · "+esc(a.status||"")+"</div>"}).join(""):"<div>Activity: UNRECORDED</div>"});
+  if(Array.isArray(acts)){var keys=acts.map(function(a){
+    return String(a.id||((a.stepTitle||a.title||a.text||"")+"|"+(a.status||"")+"|"+(a.ts||a.time||"")))});
+   if(seenActKeys===null){seenActKeys={};keys.forEach(function(k){seenActKeys[k]=1})}
+   else{acts.forEach(function(a,i){if(!seenActKeys[keys[i]]){seenActKeys[keys[i]]=1;
+     if(currentAct)currentAct.step((a.stepTitle||a.title||a.text||a.status||"activity")+(a.status?" · "+a.status:""),
+      a.symbol||"◆")}})}};
  }).catch(function(){busy=false;status("OFFLINE / UNPAIRED")})}
 refresh();setInterval(refresh,5000);
 
 /* ===== v5.3.56 expressions + auto hologram/browser/inspector/lockdown ===== */
 var EXPR=[["idle","Idle"],["listening","Listen"],["thinking","Think"],["talking","Speak"],["training","Train Red"],["paused","Paused"],["error","Error"]];
-var exprBar=document.createElement("div");exprBar.id="nova-expr-bar";exprBar.setAttribute("aria-label","Nova expressions");
-EXPR.forEach(function(x){var b=document.createElement("button");b.type="button";b.dataset.expr=x[0];b.textContent=x[1];
- b.onclick=function(){setExpression(x[0],"preview")};exprBar.appendChild(b)});
+/* Expressions auto only: small label, no buttons. Preview lives in Developer (bridge panel). */
+var exprLabel=document.createElement("div");exprLabel.id="nova-expr-label";
+exprLabel.setAttribute("aria-live","polite");exprLabel.textContent="Idle";
 var anchor=document.querySelector(".orb-header-row")||document.querySelector(".orb-stage")||document.querySelector("header");
-if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(exprBar,anchor.nextSibling);
+if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(exprLabel,anchor.nextSibling);
+document.querySelectorAll("[data-expr-preview]").forEach(function(b){
+ b.onclick=function(){setExpression(b.dataset.exprPreview,"preview")}});
+document.querySelectorAll("[data-orb],[data-orb-mode]").forEach(function(b){b.remove()});
 function setExpression(mode,src){EXPR.forEach(function(x){document.body.classList.toggle("mode-"+x[0],x[0]===mode)});
  var label=mode==="talking"?"SPEAK":mode==="training"?"TRAIN RED":mode.toUpperCase();
  ["hud-mode-label","orb-mode-label"].forEach(function(id){setText(id,label+(src==="preview"?" (preview)":""))});
- exprBar.querySelectorAll("button").forEach(function(b){b.classList.toggle("active",b.dataset.expr===mode)});
- document.querySelectorAll("[data-orb],[data-orb-mode]").forEach(function(b){
-  b.classList.toggle("active",(b.dataset.orb||b.dataset.orbMode)===mode)});}
+ var nice=(EXPR.filter(function(x){return x[0]===mode})[0]||[])[1]||label;
+ exprLabel.textContent=nice+(src==="preview"?" (preview)":"");
+ document.querySelectorAll("[data-expr-preview]").forEach(function(b){
+  b.classList.toggle("active",b.dataset.exprPreview===mode)});}
 setExpression("idle");
 function showHolo(title,bodyHtml){document.body.classList.add("face-hologram");
  var box=$("hud-jarvis-box")||$("jarvis-stage")||$("town-holo-box")||$("town-holo-grid");
@@ -1976,33 +2050,34 @@ var moreTab=$("tab-more")||$("view-training");
 if(moreTab){var pb=document.createElement("button");pb.type="button";pb.className="btn";pb.textContent="Developer: Preview/Test Lockdown (preview only)";
  pb.style.cssText="width:100%;min-height:48px;margin:8px 0";pb.onclick=function(){showLockdown(true,null)};moreTab.appendChild(pb)}
 window.__novaAuto={setExpression:setExpression,showHolo:showHolo,showLockdown:showLockdown};
-function routeChat(text,add){
+function routeChat(text,add,act){act=act||makeActivity();
  var low=text.toLowerCase();
  if(/\b(research|look up|lookup|search|browse|find out|what is|who is|when is|where is)\b/.test(low)){
-  setExpression("thinking");showHolo("Browser — auto opened","Searching backend /browser/search…");
+  setExpression("thinking");act.step("Searching the web","◎");showHolo("Browser — auto opened","Searching backend /browser/search…");
   var q=text.replace(/^(please\s+)?(research|look up|lookup|search( for)?|browse|find out)\s+/i,"");
   return api("/browser/search?q="+encodeURIComponent(q),{timeoutMs:30000}).then(function(d){
    var rs=d.results||d.items||[];
    var html=rs.length?rs.slice(0,6).map(function(r){return "<div style='margin:8px 0'><strong>"+esc(r.title||r.url||"source")+"</strong><br>"+esc(r.snippet||r.description||"")+"<br><span class='mono small'>"+esc(r.url||"")+"</span></div>"}).join("")
     :esc(d.error||"No results recorded. Browser NOT CONFIGURED / no sources returned.");
    openPopover("browser-popover","Browser",html);showHolo("Browser results",html);
+   act.finish(true,rs.length?("Found "+rs.length+" source(s)"):"No results recorded");
    add("Nova",rs.length?("Found "+rs.length+" source(s) — shown in hologram/browser."):"Browser: no results recorded.");
    setExpression("talking");setTimeout(function(){setExpression("idle")},1800)})
-  .catch(function(e){setExpression("error");showHolo("Browser — NOT CONFIGURED / offline",esc(e.message));add("Nova","Browser failed: "+e.message)});}
+  .catch(function(e){setExpression("error");act.finish(false,"Browser failed");showHolo("Browser — NOT CONFIGURED / offline",esc(e.message));add("Nova","Browser failed: "+e.message)});}
  if(/\b(inspect|inspection|check yourself|diagnose|status report|system check)\b/.test(low)){
-  setExpression("thinking");showHolo("Inspector — auto opened","Reading /state + /system…");
+  setExpression("thinking");act.step("Inspecting Nova system","◎");showHolo("Inspector — auto opened","Reading /state + /system…");
   return Promise.all(["/state","/system","/training/status"].map(function(p){return api(p).catch(function(e){return{__err:e.message}})}))
   .then(function(rs){var html="<pre style='white-space:pre-wrap'>"+esc(JSON.stringify(rs,null,2).slice(0,3500))+"</pre>";
    openPopover("holo-popover","Inspector",html);showHolo("Inspector",html);
-   add("Nova","Inspector shown in hologram.");setExpression("talking");setTimeout(function(){setExpression("idle")},1800)})
-  .catch(function(e){setExpression("error");add("Nova","Inspector failed: "+e.message)});}
- setExpression("thinking");
+   act.finish(true,"Inspector ready");add("Nova","Inspector shown in hologram.");setExpression("talking");setTimeout(function(){setExpression("idle")},1800)})
+  .catch(function(e){setExpression("error");act.finish(false,"Inspector failed");add("Nova","Inspector failed: "+e.message)});}
+ setExpression("thinking");act.step("Asking Nova","◆");
  return api("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text}),timeoutMs:60000})
- .then(function(d){add("Nova",d.reply||d.text||"UNRECORDED reply");
+ .then(function(d){act.finish(true,"Reply received");add("Nova",d.reply||d.text||"UNRECORDED reply");
   if(d.clarifying_question||d.pending_question)showClarify(d.clarifying_question||d.pending_question);
   if(d.training_paused){showLockdown(false,null)}
   setExpression("talking");setTimeout(function(){setExpression("idle")},2200)})
- .catch(function(err){setExpression("error");add("Nova","Backend offline/unpaired: "+err.message)});}
+ .catch(function(err){setExpression("error");act.finish(false,"Backend offline/unpaired");add("Nova","Backend offline/unpaired: "+err.message)});}
 
 /* Chat -> real backend /chat. Capture phase beats design-shell handler. */
 var form=$("chat-form");
@@ -2011,8 +2086,8 @@ if(form)form.addEventListener("submit",function(e){e.preventDefault();e.stopImme
  if(inp)inp.value="";
  var log=$("chat-stream")||$("chat-log");
  function add(who,t){if(log){var d=document.createElement("div");d.textContent=who+": "+t;log.appendChild(d);log.scrollTop=log.scrollHeight}}
- add("You",text);add("Nova","thinking…");
- routeChat(text,add)},true);
+ add("You",text);
+ routeChat(text,add,makeActivity())},true);
 /* Emergency Stop -> training stop only. No training start in HUD update. */
 ["confirm-estop-btn","confirm-estop-btn-2"].forEach(function(id){var e=$(id);
  if(e)e.addEventListener("click",function(){api("/training/stop",{method:"POST"}).then(function(d){
