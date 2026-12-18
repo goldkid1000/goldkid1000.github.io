@@ -1,9 +1,10 @@
 {
-  "version": "v5.3.63-pc",
-  "whatsNew": "New slim home: Nova face center, chat main, small quick chips Research/Inspect/Town/Helpers/Studios, slim Little Town strip preview, status dot in header. Big Town/Helper/Studios/Training cards removed. No bridge pill/overlay; updates/pairing/developer in More/Settings only. Activity inline, expressions auto, lockdown kept. Brain/training hold till Grok.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.63.html",
-  "sha256": "d7e8b12defb86c213921a67cc711355afbe7d5888efbd4b6979ff368cbf8d33c",
-  "sizeBytes": 97212,
-  "publishedAt": "2026-12-18T06:09:44.968110Z",
-  "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
+  "version": "v5.3.64-pc",
+  "whatsNew": "Taro HUD wired to Nova backend: slim face+chat, 2 chips, auto Jarvis hologram, Thought for proof receipt, Memory Inspector truth delete/undo, clarifying real only, Helper Desk GitHub honest, lockdown preview labelled. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.64.html",
+  "sha256": "5ca5adaf111380d81f218c9bd1c945c439a7d1de98356e3088c469d8c4aa2fd8",
+  "size": 134506,
+  "sizeBytes": 134506,
+  "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe.",
+  "publishedAt": "2026-12-18T13:37:18.861496Z"
 }

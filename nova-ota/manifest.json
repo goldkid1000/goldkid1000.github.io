@@ -1,10 +1,11 @@
 {
-  "version": "v5.3.63-ios",
-  "whatsNew": "New slim home: Nova face center, chat main, small quick chips Research/Inspect/Town/Helpers/Studios, slim Little Town strip preview, status dot in header. Big Town/Helper/Studios/Training cards removed. No bridge pill/overlay; updates/pairing/developer in More/Settings only. Activity inline, expressions auto, lockdown kept. Brain/training hold till Grok.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.63.html",
-  "sha256": "abb21c2bd736ba78c5190ac8c9e9a4b2e7d9b97abcc3ecc561bd0f517bce33b5",
-  "sizeBytes": 97191,
-  "publishedAt": "2026-12-18T06:09:44.962087Z",
+  "version": "v5.3.64-ios",
+  "whatsNew": "Taro HUD wired to Nova backend: slim face+chat, 2 chips, auto Jarvis hologram, Thought for proof receipt, Memory Inspector truth delete/undo, clarifying real only, Helper Desk GitHub honest, lockdown preview labelled. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.64.html",
+  "sha256": "c63ea3bbfc3a9fe5d081a3b64991d435e29b00c7bc47754eae370ad6c272cc6a",
+  "size": 133691,
+  "sizeBytes": 133691,
+  "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA.",
   "minNativeVersion": "v5.3.13-ios",
-  "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
+  "publishedAt": "2026-12-18T13:37:18.861496Z"
 }
