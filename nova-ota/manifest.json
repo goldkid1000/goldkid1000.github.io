@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.62-ios",
-  "whatsNew": "Annoying bridge pill removed entirely: no overlay on home/top, nothing covering Nova. Updates, pairing and developer tools now live only in More (phone) / Studios & Settings (PC). Small status dot in header only (green connected, coral offline/unpaired). Home cards, Activity inline in chat, expressions auto, lockdown live bars kept. Brain/training unchanged, hold till Grok.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.62.html",
-  "sha256": "b3cc3fe1c6e991d1b3967a3d7e8fc1b5bd6ff85625be6a0859759eafbd2492c2",
-  "sizeBytes": 97273,
-  "publishedAt": "2026-12-18T06:09:03.712733Z",
+  "version": "v5.3.63-ios",
+  "whatsNew": "New slim home: Nova face center, chat main, small quick chips Research/Inspect/Town/Helpers/Studios, slim Little Town strip preview, status dot in header. Big Town/Helper/Studios/Training cards removed. No bridge pill/overlay; updates/pairing/developer in More/Settings only. Activity inline, expressions auto, lockdown kept. Brain/training hold till Grok.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.63.html",
+  "sha256": "abb21c2bd736ba78c5190ac8c9e9a4b2e7d9b97abcc3ecc561bd0f517bce33b5",
+  "sizeBytes": 97191,
+  "publishedAt": "2026-12-18T06:09:44.962087Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }

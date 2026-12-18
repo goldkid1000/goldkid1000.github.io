@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.62-pc",
-  "whatsNew": "Annoying bridge pill removed entirely: no overlay on home/top, nothing covering Nova. Updates, pairing and developer tools now live only in More (phone) / Studios & Settings (PC). Small status dot in header only (green connected, coral offline/unpaired). Home cards, Activity inline in chat, expressions auto, lockdown live bars kept. Brain/training unchanged, hold till Grok.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.62.html",
-  "sha256": "5753d49609b7b6e8ef979dc43edec0d3082e90f926fd71e57dff793b2739fd03",
-  "sizeBytes": 97294,
-  "publishedAt": "2026-12-18T06:09:03.731469Z",
+  "version": "v5.3.63-pc",
+  "whatsNew": "New slim home: Nova face center, chat main, small quick chips Research/Inspect/Town/Helpers/Studios, slim Little Town strip preview, status dot in header. Big Town/Helper/Studios/Training cards removed. No bridge pill/overlay; updates/pairing/developer in More/Settings only. Activity inline, expressions auto, lockdown kept. Brain/training hold till Grok.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.63.html",
+  "sha256": "d7e8b12defb86c213921a67cc711355afbe7d5888efbd4b6979ff368cbf8d33c",
+  "sizeBytes": 97212,
+  "publishedAt": "2026-12-18T06:09:44.968110Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
