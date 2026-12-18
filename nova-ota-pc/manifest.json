@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.50-pc",
-  "whatsNew": "Helper toggle fix: tapping a seat back ON now sticks — background refresh can no longer flip it back OFF, and Nova verifies the PC backend actually saved ON/OFF. Manual updates only.",
+  "version": "v5.3.51-pc",
+  "whatsNew": "Little Town HUD: Gemini town redesign wired to real backend (state/system/helpers/activity/training status, chat, Emergency Stop). Town buildings stay Planned/Empty Plot until real milestones are recorded. Manual updates only. Brain/training unchanged, hold till Grok.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "d1fac4e41bcc6ee0c66b9b085f7fa68486baefd22699f388af140d6ff69d5088",
-  "sizeBytes": 723385,
-  "publishedAt": "2026-12-16T18:49:35.112Z",
+  "sha256": "636b9de1deea72448799b4a7a2921029a18c6e671e6e1058db01a62ae09c5d83",
+  "sizeBytes": 84754,
+  "publishedAt": "2026-12-18T05:23:51.531124Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
