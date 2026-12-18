@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.51-ios",
-  "whatsNew": "Little Town HUD: Gemini town redesign wired to real backend (state/system/helpers/activity/training status, chat, Emergency Stop). Town buildings stay Planned/Empty Plot until real milestones are recorded. Manual updates only. Brain/training unchanged, hold till Grok.",
+  "version": "v5.3.52-ios",
+  "whatsNew": "Fix v5.3.51 download validator: bundle root marker added. Little Town HUD wired to real backend (state/system/helpers/activity/training status, chat, Emergency Stop). Town buildings stay Planned/Empty Plot until real milestones are recorded. Manual updates only. Brain/training unchanged, hold till Grok.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud.html",
-  "sha256": "30fb14759a4bf289085d779785de8c3baa3a29db10be0837f5d1471fe3cb1db2",
-  "sizeBytes": 85616,
-  "publishedAt": "2026-12-18T05:23:51.528581Z",
+  "sha256": "f23a9a6911fa4694572000045ac5e1414072b9d85aebab3e8aff2fde068d46b7",
+  "sizeBytes": 85626,
+  "publishedAt": "2026-12-18T05:27:13.550953Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }
