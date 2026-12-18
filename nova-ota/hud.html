@@ -1774,6 +1774,23 @@ body.typing-mode .input-shell{bottom:calc(10px + env(safe-area-inset-bottom,0px)
 .chat-textarea{min-width:0!important;width:100%;box-sizing:border-box}
 .chat-textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tab-bar{z-index:50!important}
+.btn,.mode-chip,button{min-height:44px;white-space:normal;overflow:visible;text-overflow:clip}
+.mode-row,.mode-chip-row{display:flex;flex-wrap:wrap;gap:6px}
+#nova-expr-bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;position:relative;z-index:6}
+#nova-expr-bar button{flex:1 1 76px;min-height:44px;border-radius:10px;border:1px solid rgba(46,230,181,.5);background:rgba(16,43,64,.9);color:#d7fff3;font-weight:700;cursor:pointer}
+#nova-expr-bar button.active{background:rgba(46,230,181,.28);border-color:#2ee6b5}
+#nova-expr-bar button[data-expr="training"].active{background:rgba(255,59,92,.35);border-color:#ff3b5c}
+body.mode-paused .eyes-group{transform:scaleY(.35)}
+body.mode-error .mouth-path{transform:scaleY(.25)}
+body.mode-listening .eyes-group{transform:scale(1.12)}
+#nova-lockdown{position:fixed;inset:0;z-index:10000;display:none;background:rgba(4,8,18,.97);color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px));overflow:auto}
+#nova-lockdown.open{display:block;animation:novaFade .45s ease both}
+@keyframes novaFade{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+#nova-lockdown .bar{height:26px;background:#102B40;border-radius:999px;overflow:hidden;margin:6px 0 12px;position:relative}
+#nova-lockdown .fill{height:100%;background:linear-gradient(90deg,#ff3b5c,#ff806f);width:0%}
+#nova-lockdown .pct{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:12px}
+.jarvis-box.open,.jarvis-stage.active{animation:novaFade .5s ease both}
+
 </style>
 
 <style>
@@ -1789,9 +1806,9 @@ body.typing-mode .input-shell{bottom:calc(10px + env(safe-area-inset-bottom,0px)
 @media (max-width:520px){#nova-bridge{top:calc(env(safe-area-inset-top,0px) + 118px)}}
 </style>
 <div id="nova-bridge" aria-label="Nova backend and manual updates">
- <button type="button" id="nova-bridge-toggle" aria-expanded="false">Nova v5.3.55-ios · <span id="nova-bridge-status">checking…</span> ▾</button>
+ <button type="button" id="nova-bridge-toggle" aria-expanded="false">Nova v5.3.56-ios · <span id="nova-bridge-status">checking…</span> ▾</button>
  <div id="nova-bridge-panel">
-  <div class="row"><strong>NOVA v5.3.55-ios · Little Town</strong></div>
+  <div class="row"><strong>NOVA v5.3.56-ios · Little Town</strong></div>
   <div class="row">
    <button type="button" id="nova-ota-check">Check for updates</button>
    <button type="button" id="nova-ota-download" disabled>Download</button>
@@ -1799,6 +1816,7 @@ body.typing-mode .input-shell{bottom:calc(10px + env(safe-area-inset-bottom,0px)
    <button type="button" id="nova-ota-rollback">Rollback</button>
    <button type="button" id="nova-bridge-hide">Close</button>
   </div>
+  <div class="row"><button type="button" id="nova-preview-lockdown">Developer: Preview/Test Lockdown (preview only)</button></div>
   <div id="nova-pair-row" class="row" style="margin-top:6px">
    <input id="nova-pair-addr" inputmode="url" autocomplete="off" placeholder="PC address 192.168.x.x:8765" aria-label="PC address">
    <input id="nova-pair-code" inputmode="numeric" autocomplete="one-time-code" placeholder="Pair code" aria-label="Pair code">
@@ -1851,6 +1869,10 @@ function refresh(){if(busy)return;busy=true;
   var ok=!m["/state"].__err;
   status(ok?"CONNECTED":"OFFLINE / UNPAIRED");
   var tr=m["/training/status"],running=!!(tr&&(tr.running||(tr.training&&tr.training.running)));
+  if(running){showLockdown(false,(tr&&tr.training)||tr)}
+  else if(lock.classList.contains("open")&&!lockPreview){lock.classList.remove("open");setExpression("paused")}
+  else if(!ok&&!lock.classList.contains("open")){setExpression("error")}
+  else if(ok&&tr&&tr.stopping){setExpression("paused")}
   setText("live-phase",ok?(running?"TRAINING (backend)":"IDLE (backend)"):"OFFLINE");
   setText("lockdown-meta",tr&&!tr.__err?("Training: "+(running?"RUNNING":"not running")+" · status from backend · bars UNRECORDED unless backend records subject evidence"):"Training status UNRECORDED (backend offline)");
   var hl=$("helpers-list"),items=(m["/helpers"]&&(m["/helpers"].items||m["/helpers"].helpers))||[];
@@ -1862,6 +1884,88 @@ function refresh(){if(busy)return;busy=true;
     return "<div>"+esc(a.stepTitle||a.title||a.text||a.status||"activity")+" · "+esc(a.status||"")+"</div>"}).join(""):"<div>Activity: UNRECORDED</div>"});
  }).catch(function(){busy=false;status("OFFLINE / UNPAIRED")})}
 refresh();setInterval(refresh,5000);
+
+/* ===== v5.3.56 expressions + auto hologram/browser/inspector/lockdown ===== */
+["jarvis-toggle-btn","toggle-jarvis-btn","town-holo-btn","face-holo-toggle","face-holo-btn","toggle-browser-pop","toggle-holo-pop"].forEach(function(id){var e=$(id);if(e)e.style.display="none"});
+var EXPR=[["idle","Idle"],["listening","Listen"],["thinking","Think"],["talking","Speak"],["training","Train Red"],["paused","Paused"],["error","Error"]];
+var exprBar=document.createElement("div");exprBar.id="nova-expr-bar";exprBar.setAttribute("aria-label","Nova expressions");
+EXPR.forEach(function(x){var b=document.createElement("button");b.type="button";b.dataset.expr=x[0];b.textContent=x[1];
+ b.onclick=function(){setExpression(x[0],"preview")};exprBar.appendChild(b)});
+var anchor=document.querySelector(".orb-header-row")||document.querySelector(".orb-stage")||document.querySelector("header");
+if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(exprBar,anchor.nextSibling);
+function setExpression(mode,src){EXPR.forEach(function(x){document.body.classList.toggle("mode-"+x[0],x[0]===mode)});
+ var label=mode==="talking"?"SPEAK":mode==="training"?"TRAIN RED":mode.toUpperCase();
+ ["hud-mode-label","orb-mode-label"].forEach(function(id){setText(id,label+(src==="preview"?" (preview)":""))});
+ exprBar.querySelectorAll("button").forEach(function(b){b.classList.toggle("active",b.dataset.expr===mode)});
+ document.querySelectorAll("[data-orb],[data-orb-mode]").forEach(function(b){
+  b.classList.toggle("active",(b.dataset.orb||b.dataset.orbMode)===mode)});}
+setExpression("idle");
+function showHolo(title,bodyHtml){document.body.classList.add("face-hologram");
+ var box=$("hud-jarvis-box")||$("jarvis-stage")||$("town-holo-box")||$("town-holo-grid");
+ if(box){box.classList.add("open");box.classList.add("active");box.scrollIntoView({behavior:"smooth",block:"nearest"})}
+ var c=box?box.querySelector(".jarvis-holo-center,.jarvis-center,.town-holo-center"):null;
+ if(c)c.innerHTML="<div class='mono small mint-text'>"+esc(title)+"</div><div class='small' style='margin-top:6px;white-space:pre-wrap;word-break:break-word'>"+bodyHtml+"</div>";
+ return box}
+function openPopover(id,title,html){var e=$(id);if(e){e.classList.add("open");e.style.display="block";
+  var m=e.querySelector(".mono");if(m&&html)m.innerHTML=html;e.scrollIntoView({behavior:"smooth",block:"nearest"});return e}
+ return showHolo(title,html)}
+/* Lockdown overlay: real only when backend training running; preview labelled. */
+var lock=document.createElement("div");lock.id="nova-lockdown";lock.setAttribute("role","dialog");lock.setAttribute("aria-label","Training Lockdown");
+lock.innerHTML="<h2 id='nova-lock-title'>Training Lockdown</h2><div id='nova-lock-meta' class='mono small'>UNRECORDED</div>"+
+ ["Book","Coding","Game Dev","Reasoning","Tool Use"].map(function(n){
+  return "<div>"+n+" <span class='mono small'>UNRECORDED unless backend records evidence</span></div><div class='bar'><div class='fill' data-subj='"+n+"'></div><div class='pct'>UNRECORDED</div></div>"}).join("")+
+ "<div class='row' style='display:flex;flex-wrap:wrap;gap:8px'><button type='button' id='nova-lock-estop' style='background:#be123c;color:#fff;border:0;border-radius:10px;padding:12px 16px;font-weight:900;min-height:48px'>Emergency Stop</button>"+
+ "<button type='button' id='nova-lock-close' style='display:none;border-radius:10px;padding:12px 16px;min-height:48px'>Close Preview</button></div>"+
+ "<p class='small'>Chat paused during real training. This Muse chat is not put into Nova; Nova learns only through approved Nova training/feedback.</p>";
+document.body.appendChild(lock);
+var lockPreview=false;
+function showLockdown(preview,tr){lockPreview=!!preview;lock.classList.add("open");
+ $("nova-lock-title").textContent=preview?"Training Lockdown — PREVIEW / TEST (not training)":"Training Lockdown — REAL (backend training running)";
+ $("nova-lock-close").style.display=preview?"":"none";
+ var pct=tr&&typeof tr.percent==="number"?Math.max(0,Math.min(100,tr.percent)):null;
+ $("nova-lock-meta").textContent=preview?"Preview only: no training started, bars UNRECORDED.":
+  ("Backend training running"+(tr&&tr.step!=null?" · step "+tr.step+"/"+(tr.total_steps||"UNRECORDED"):"")+(pct!=null?" · "+pct.toFixed(1)+"%":" · percent UNRECORDED"));
+ lock.querySelectorAll(".fill").forEach(function(f){f.style.width=(pct!=null&&!preview?pct:0)+"%"});
+ lock.querySelectorAll(".pct").forEach(function(f){f.textContent=(pct!=null&&!preview?pct.toFixed(1)+"% inside bar":"UNRECORDED")});
+ setExpression(preview?"paused":"training",preview?"preview":null)}
+function hideLockdown(){if(!lockPreview)return;lock.classList.remove("open");setExpression("idle")}
+$("nova-lock-close").onclick=hideLockdown;
+$("nova-lock-estop").onclick=function(){if(lockPreview){hideLockdown();note("Preview closed. No training was running.");return}
+ if(!confirm("Emergency Stop training?"))return;
+ api("/training/stop",{method:"POST"}).then(function(d){note("Emergency Stop sent: "+(d.note||"recorded"));lock.classList.remove("open");setExpression("paused");refresh()})
+ .catch(function(e){setExpression("error");note("Emergency Stop failed: "+e.message)})};
+var prevBtn=$("nova-preview-lockdown");if(prevBtn)prevBtn.onclick=function(){showLockdown(true,null)};
+var moreTab=$("tab-more")||$("view-training");
+if(moreTab){var pb=document.createElement("button");pb.type="button";pb.className="btn";pb.textContent="Developer: Preview/Test Lockdown (preview only)";
+ pb.style.cssText="width:100%;min-height:48px;margin:8px 0";pb.onclick=function(){showLockdown(true,null)};moreTab.appendChild(pb)}
+window.__novaAuto={setExpression:setExpression,showHolo:showHolo,showLockdown:showLockdown};
+function routeChat(text,add){
+ var low=text.toLowerCase();
+ if(/\b(research|look up|lookup|search|browse|find out|what is|who is|when is|where is)\b/.test(low)){
+  setExpression("thinking");showHolo("Browser — auto opened","Searching backend /browser/search…");
+  var q=text.replace(/^(please\s+)?(research|look up|lookup|search( for)?|browse|find out)\s+/i,"");
+  return api("/browser/search?q="+encodeURIComponent(q),{timeoutMs:30000}).then(function(d){
+   var rs=d.results||d.items||[];
+   var html=rs.length?rs.slice(0,6).map(function(r){return "<div style='margin:8px 0'><strong>"+esc(r.title||r.url||"source")+"</strong><br>"+esc(r.snippet||r.description||"")+"<br><span class='mono small'>"+esc(r.url||"")+"</span></div>"}).join("")
+    :esc(d.error||"No results recorded. Browser NOT CONFIGURED / no sources returned.");
+   openPopover("browser-popover","Browser",html);showHolo("Browser results",html);
+   add("Nova",rs.length?("Found "+rs.length+" source(s) — shown in hologram/browser."):"Browser: no results recorded.");
+   setExpression("talking");setTimeout(function(){setExpression("idle")},1800)})
+  .catch(function(e){setExpression("error");showHolo("Browser — NOT CONFIGURED / offline",esc(e.message));add("Nova","Browser failed: "+e.message)});}
+ if(/\b(inspect|inspection|check yourself|diagnose|status report|system check)\b/.test(low)){
+  setExpression("thinking");showHolo("Inspector — auto opened","Reading /state + /system…");
+  return Promise.all(["/state","/system","/training/status"].map(function(p){return api(p).catch(function(e){return{__err:e.message}})}))
+  .then(function(rs){var html="<pre style='white-space:pre-wrap'>"+esc(JSON.stringify(rs,null,2).slice(0,3500))+"</pre>";
+   openPopover("holo-popover","Inspector",html);showHolo("Inspector",html);
+   add("Nova","Inspector shown in hologram.");setExpression("talking");setTimeout(function(){setExpression("idle")},1800)})
+  .catch(function(e){setExpression("error");add("Nova","Inspector failed: "+e.message)});}
+ setExpression("thinking");
+ return api("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text}),timeoutMs:60000})
+ .then(function(d){add("Nova",d.reply||d.text||"UNRECORDED reply");
+  if(d.training_paused){showLockdown(false,null)}
+  setExpression("talking");setTimeout(function(){setExpression("idle")},2200)})
+ .catch(function(err){setExpression("error");add("Nova","Backend offline/unpaired: "+err.message)});}
+
 /* Chat -> real backend /chat. Capture phase beats design-shell handler. */
 var form=$("chat-form");
 if(form)form.addEventListener("submit",function(e){e.preventDefault();e.stopImmediatePropagation();
@@ -1870,9 +1974,7 @@ if(form)form.addEventListener("submit",function(e){e.preventDefault();e.stopImme
  var log=$("chat-stream")||$("chat-log");
  function add(who,t){if(log){var d=document.createElement("div");d.textContent=who+": "+t;log.appendChild(d);log.scrollTop=log.scrollHeight}}
  add("You",text);add("Nova","thinking…");
- api("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text}),timeoutMs:60000})
- .then(function(d){add("Nova",d.reply||d.text||"UNRECORDED reply")})
- .catch(function(err){add("Nova","Backend offline/unpaired: "+err.message)})},true);
+ routeChat(text,add)},true);
 /* Emergency Stop -> training stop only. No training start in HUD update. */
 ["confirm-estop-btn","confirm-estop-btn-2"].forEach(function(id){var e=$(id);
  if(e)e.addEventListener("click",function(){api("/training/stop",{method:"POST"}).then(function(d){

@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.55-pc",
-  "whatsNew": "Fix mobile HUD glitch: bridge panel is now a small collapsed pill at top (tap to open updates/pairing), so it no longer covers bottom tabs or chat input while scrolling. Header STOP, chat placeholder, safe-area bottom padding and scroll container fixed. Pairing form restored (PC address + code). Manual updates only. Brain/training unchanged, hold till Grok.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.55.html",
-  "sha256": "c73156a254b8fa0686fff2ffa64884cfb0b9d6ee4c3edf7b5b6dfc68ee0e0ce8",
-  "sizeBytes": 89043,
-  "publishedAt": "2026-12-18T05:37:47.938809Z",
+  "version": "v5.3.56-pc",
+  "whatsNew": "Expressions visible: Idle Listen Think Speak Train Red Paused Error, auto from real state. Manual Jarvis/Browser/Inspector buttons removed: hologram auto fades in when Nova brings something up, browser auto opens on research/lookup via backend /browser/search, inspector auto on inspect via /state+/system. Buttons wrap, not clipped. Training lockdown only auto-opens when backend training actually starts; honest Preview/Test Lockdown in bridge Developer + More, labelled preview, does not train. This Muse chat is NOT put into Nova. Manual updates only. Brain/training unchanged, hold till Grok.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.56.html",
+  "sha256": "e876713ae10673980c9a43d5dfb7111680530179367f3ccd4c70fff16b6b039d",
+  "sizeBytes": 98972,
+  "publishedAt": "2026-12-18T05:43:57.667091Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
