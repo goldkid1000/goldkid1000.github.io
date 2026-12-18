@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.59-pc",
-  "whatsNew": "Default clarifying card removed entirely (no Book/Coding/Game Dev preset); clarifying card only pops up in chat when Nova actually asks a real question via backend. Activity Log inline in chat like Claude: live Thinking line in the chat bubble, tap to open Summary (Thought for Xs) with step timeline, collapses when done. Clarifying question cards appear in chat. Separate Activity panel/tab removed. Expression buttons removed (auto only, small label, Developer preview). Removals, auto hologram/browser/inspector, lockdown auto-only + Developer Preview, pairing, manual updates kept. Brain/training unchanged, hold till Grok.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.59.html",
-  "sha256": "1783a64b5854db510aa178ca7fe175737c6a77f20775ae262bd338223082a6bf",
-  "sizeBytes": 107490,
-  "publishedAt": "2026-12-18T05:54:28.347406Z",
+  "version": "v5.3.60-pc",
+  "whatsNew": "New Gemini HUD/UI: 2.5D isometric Little Town, live lockdown bars with subject auto-switch, Activity Log inline in chat (Thinking line, Thought for Xs, Summary steps), expressions auto pop/fade only, hologram/browser/inspector auto-open, clarifying card only when Nova really asks, leftovers removed (no Activity tab, no default clarifying card, no expression buttons, no status-label lines). Wired to real Nova backend: pairing, chat, helpers/activity, manual updates Check/Download/Apply. Brain/training unchanged, hold till Grok.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.60.html",
+  "sha256": "600dd0f3c294df3bfc27dff5872bfcf6cdbfd260341ace298ec98935598308f4",
+  "sizeBytes": 91856,
+  "publishedAt": "2026-12-18T06:01:40.632547Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }

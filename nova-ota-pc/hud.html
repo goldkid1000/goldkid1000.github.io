@@ -3,27 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NOVA — PC Command Center HUD (Little Town wired HUD)</title>
+  <title>NOVA — PC Command Center HUD</title>
   <style>
     /* =====================================================================
-       NOVA PC COMMAND CENTER HUD — ZERO-CDN, INLINE CSS ONLY
-       Palette: Deep Space Navy (#060a14, #0c1428), Mint (#34e5b8),
-                Coral (#ff6b8b), Violet (#8b6eff) — NO orange theme.
-       Honest States: UNRECORDED / NOT CONFIGURED · Little Town wired HUD only.
+       NOVA PC COMMAND CENTER HUD — ZERO-CDN, ZERO-EXTERNAL-ASSET DESIGN SHELL
+       Palette: Deep Space Navy (#070b16 / #0c1428), Mint (#45f0c8),
+                Coral (#ff6b8b), Violet (#9b7bff).
+       Design shell only for Muse backend wiring. No fake data.
        ===================================================================== */
     :root {
-      --bg-void: #060a14;
+      --bg-void: #070b16;
       --bg-navy: #0c1428;
-      --glass: rgba(12, 20, 40, 0.78);
-      --glass-strong: rgba(16, 27, 54, 0.9);
-      --border: rgba(139, 110, 255, 0.22);
-      --border-mint: rgba(52, 229, 184, 0.36);
-      --text: #edf3ff;
-      --muted: #93a6c9;
-      --dim: #617499;
-      --mint: #34e5b8;
+      --glass: rgba(12, 20, 40, 0.86);
+      --border: rgba(155, 123, 255, 0.24);
+      --border-mint: rgba(69, 240, 200, 0.45);
+      --text: #eef4ff;
+      --muted: #98abc9;
+      --mint: #45f0c8;
       --coral: #ff6b8b;
-      --violet: #8b6eff;
+      --violet: #9b7bff;
       --danger: #e11d48;
       --danger-glow: rgba(225, 29, 72, 0.45);
       --ring: var(--mint);
@@ -35,27 +33,14 @@
       --ease: 260ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    body.mode-thinking { --ring: var(--violet); }
-    body.mode-talking  { --ring: var(--mint); }
-    body.mode-training { --ring: #ff3b5c; }
-    body.estop-active  { --ring: #ef4444; }
-
-    body.face-hologram .orb-core {
-      background: transparent !important;
-      box-shadow: none !important;
-      border-color: transparent !important;
-    }
-    body.face-hologram .orb-ring,
-    body.face-hologram .orb-ring-outer,
-    body.face-hologram .wave-bars {
-      opacity: 0 !important;
-      pointer-events: none;
-    }
-    body.face-hologram .orb-face {
-      width: 148px;
-      height: 96px;
-      filter: drop-shadow(0 0 12px var(--ring)) drop-shadow(0 0 26px rgba(52, 229, 184, 0.55));
-    }
+    body.expr-idle     { --ring: var(--mint); }
+    body.expr-listen   { --ring: var(--mint); }
+    body.expr-think    { --ring: var(--violet); }
+    body.expr-speak    { --ring: var(--mint); }
+    body.expr-train    { --ring: #ff3b5c; }
+    body.expr-paused   { --ring: #98abc9; }
+    body.expr-error    { --ring: var(--coral); }
+    body.estop-engaged { --ring: #ef4444; }
 
     * { box-sizing: border-box; }
 
@@ -76,9 +61,9 @@
       margin: 0;
       min-height: 100vh;
       background:
-        radial-gradient(circle at 50% 14%, rgba(52, 229, 184, 0.12), transparent 40%),
-        radial-gradient(circle at 82% 8%, rgba(139, 110, 255, 0.16), transparent 45%),
-        radial-gradient(circle at 15% 88%, rgba(255, 107, 139, 0.08), transparent 45%),
+        radial-gradient(circle at 50% 10%, rgba(69, 240, 200, 0.12), transparent 42%),
+        radial-gradient(circle at 86% 6%, rgba(155, 123, 255, 0.16), transparent 46%),
+        radial-gradient(circle at 12% 90%, rgba(255, 107, 139, 0.08), transparent 45%),
         var(--bg-void);
       color: var(--text);
       font-family: var(--font-sans);
@@ -88,41 +73,11 @@
     .mono { font-family: var(--font-mono); }
     .small { font-size: 12px; }
     .muted { color: var(--muted); }
+    .mint-text { color: var(--mint); }
+    .coral-text { color: var(--coral); }
+    .violet-text { color: #cbb8ff; }
 
-    /* Truth Strip */
-    .truth-strip {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 16px;
-      background: rgba(6, 10, 20, 0.92);
-      border-bottom: 1px solid rgba(139, 110, 255, 0.16);
-      font-family: var(--font-mono);
-      font-size: 11px;
-    }
-
-    .truth-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .pill {
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(147, 166, 201, 0.25);
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--muted);
-      white-space: nowrap;
-    }
-    .pill.mint { border-color: rgba(52, 229, 184, 0.45); color: var(--mint); background: rgba(52, 229, 184, 0.09); }
-    .pill.violet { border-color: rgba(139, 110, 255, 0.45); color: #c7b8ff; background: rgba(139, 110, 255, 0.12); }
-    .pill.coral { border-color: rgba(255, 107, 139, 0.5); color: var(--coral); background: rgba(255, 107, 139, 0.12); }
-
-    /* Top Navigation Bar */
+    /* Compact Top Bar: ONLY Backend, Unpaired/Paired, Model, Nav, Emergency Stop */
     .topbar {
       position: sticky;
       top: 0;
@@ -132,63 +87,62 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 16px;
-      background: rgba(6, 10, 20, 0.86);
+      padding: 9px 16px;
+      background: rgba(7, 11, 22, 0.94);
       backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
     }
 
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
+    .brand-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     .brand-orb {
-      width: 34px;
-      height: 34px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 28%, #ffffff, var(--mint) 48%, var(--violet) 90%);
-      box-shadow: 0 0 18px rgba(52, 229, 184, 0.4);
+      background: radial-gradient(circle at 30% 28%, #ffffff, var(--mint) 48%, var(--violet) 92%);
+      box-shadow: 0 0 14px rgba(69, 240, 200, 0.35);
       flex: 0 0 auto;
     }
+    .brand-title { font-weight: 800; letter-spacing: 0.08em; font-size: 14px; }
 
-    .brand-title { font-weight: 700; letter-spacing: 0.09em; font-size: 14px; }
-    .brand-sub { font-size: 11px; color: var(--muted); }
+    .truth-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(152, 171, 201, 0.25);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .pill.mint   { border-color: rgba(69, 240, 200, 0.45); color: var(--mint); background: rgba(69, 240, 200, 0.09); }
+    .pill.coral  { border-color: rgba(255, 107, 139, 0.5); color: var(--coral); background: rgba(255, 107, 139, 0.12); }
+    .pill.violet { border-color: rgba(155, 123, 255, 0.45); color: #d4c4ff; background: rgba(155, 123, 255, 0.12); }
 
     .nav-tabs {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 4px;
       padding: 4px;
-      border-radius: 13px;
-      background: rgba(12, 20, 40, 0.88);
+      border-radius: 12px;
+      background: var(--bg-navy);
       border: 1px solid var(--border);
     }
-
     .nav-btn {
       background: transparent;
       border: 1px solid transparent;
       color: var(--muted);
-      padding: 6px 11px;
-      border-radius: 9px;
+      padding: 6px 10px;
+      border-radius: 8px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       transition: var(--ease);
     }
     .nav-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
-    .nav-btn.active {
-      color: #06121a;
-      background: linear-gradient(135deg, var(--mint), #7ef5d8);
-    }
+    .nav-btn.active { color: #05131a; background: linear-gradient(135deg, var(--mint), #88ffe1); }
 
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
 
     .btn {
       background: rgba(255, 255, 255, 0.06);
@@ -201,39 +155,34 @@
       cursor: pointer;
       transition: var(--ease);
     }
-    .btn:hover { border-color: var(--mint); background: rgba(52, 229, 184, 0.1); }
-    .btn.mint { background: rgba(52, 229, 184, 0.16); border-color: var(--border-mint); color: var(--mint); }
-    .btn.coral { background: rgba(255, 107, 139, 0.16); border-color: rgba(255, 107, 139, 0.45); color: var(--coral); }
-    .btn.violet { background: rgba(139, 110, 255, 0.18); border-color: rgba(139, 110, 255, 0.5); color: #d5caff; }
+    .btn:hover { border-color: var(--mint); background: rgba(69, 240, 200, 0.11); }
+    .btn.mint   { background: rgba(69, 240, 200, 0.16); border-color: var(--border-mint); color: var(--mint); }
+    .btn.coral  { background: rgba(255, 107, 139, 0.16); border-color: rgba(255, 107, 139, 0.45); color: var(--coral); }
+    .btn.violet { background: rgba(155, 123, 255, 0.18); border-color: rgba(155, 123, 255, 0.5); color: #ddd0ff; }
 
     .estop-btn {
       background: linear-gradient(180deg, #f43f5e, #be123c);
       color: #ffffff;
-      border: 1.5px solid rgba(255, 210, 220, 0.65);
+      border: 1.5px solid rgba(255, 214, 224, 0.72);
       border-radius: var(--radius-sm);
-      padding: 8px 13px;
+      padding: 8px 14px;
       font-size: 12px;
       font-weight: 800;
       letter-spacing: 0.04em;
       cursor: pointer;
-      box-shadow: 0 0 22px var(--danger-glow);
+      box-shadow: 0 0 20px var(--danger-glow);
       transition: var(--ease);
     }
     .estop-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
-    .estop-btn.cleared {
-      background: linear-gradient(180deg, #10b981, #047857);
-      box-shadow: 0 0 16px rgba(16, 185, 129, 0.35);
-    }
 
-    /* Crash / Lockdown Banner */
     .crash-banner {
       display: none;
       margin: 12px 16px 0;
-      padding: 12px 16px;
+      padding: 11px 15px;
       border-radius: var(--radius-md);
-      border: 1px solid rgba(255, 107, 139, 0.65);
-      background: rgba(225, 29, 72, 0.16);
-      color: #ffd6df;
+      border: 1px solid rgba(255, 107, 139, 0.7);
+      background: rgba(225, 29, 72, 0.18);
+      color: #ffe0e7;
       font-weight: 700;
       font-size: 13px;
       align-items: center;
@@ -242,8 +191,7 @@
     }
     .crash-banner.visible { display: flex; }
 
-    /* Views */
-    .view { display: none; padding: 14px 16px 36px; max-width: 1520px; margin: 0 auto; }
+    .view { display: none; padding: 14px 16px 36px; max-width: 1560px; margin: 0 auto; }
     .view.active { display: block; animation: viewFade 240ms var(--ease); }
     @keyframes viewFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -252,9 +200,8 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       backdrop-filter: blur(18px);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
     }
-
     .panel { padding: 15px; }
     .panel-head {
       display: flex;
@@ -262,71 +209,52 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 11px;
+      margin-bottom: 10px;
     }
-    .panel-title { font-size: 13.5px; font-weight: 700; letter-spacing: 0.02em; }
+    .panel-title { font-size: 13.5px; font-weight: 700; }
 
-    /* Command HUD Grid: Conversation gets generous room */
     .cmd-grid {
       display: grid;
-      grid-template-columns: 285px minmax(460px, 1.45fr) 310px;
+      grid-template-columns: 270px minmax(520px, 1.6fr) 290px;
       gap: 14px;
       align-items: start;
     }
-    @media (max-width: 1220px) {
+    @media (max-width: 1240px) {
       .cmd-grid { grid-template-columns: 1fr 1fr; }
       .cmd-center { grid-column: 1 / -1; order: -1; }
     }
-    @media (max-width: 780px) {
-      .cmd-grid { grid-template-columns: 1fr; }
-    }
-
+    @media (max-width: 780px) { .cmd-grid { grid-template-columns: 1fr; } }
     .col-stack { display: flex; flex-direction: column; gap: 14px; }
 
-    /* Orb Stage */
+    /* Center Orb Stage: NO expression buttons, NO sitting mode label line */
     .orb-stage {
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 16px 14px 12px;
+      padding: 16px 12px 14px;
       border-radius: var(--radius-md);
-      background: radial-gradient(circle at 50% 42%, rgba(52, 229, 184, 0.14), rgba(139, 110, 255, 0.08) 56%, transparent 78%);
-      border: 1px solid rgba(139, 110, 255, 0.18);
+      background: radial-gradient(circle at 50% 45%, rgba(69, 240, 200, 0.13), rgba(155, 123, 255, 0.08) 58%, transparent 80%);
+      border: 1px solid rgba(155, 123, 255, 0.2);
     }
-
-    .orb-wrap {
-      position: relative;
-      width: 184px;
-      height: 184px;
-      display: grid;
-      place-items: center;
-    }
-
-    .orb-ring-outer {
+    .orb-wrap { position: relative; width: 176px; height: 176px; display: grid; place-items: center; }
+    .orb-halo-ring {
       position: absolute;
-      inset: 2px;
+      inset: 4px;
       border-radius: 50%;
-      border: 1.5px dashed var(--ring);
-      opacity: 0.65;
-      animation: spinRing 16s linear infinite;
-      transition: opacity var(--ease), border-color var(--ease);
+      border: 2px solid var(--ring);
+      opacity: 0.6;
+      transition: border-color var(--ease);
     }
-
-    .orb-ring {
-      position: absolute;
-      inset: 16px;
-      border-radius: 50%;
-      border: 2px solid transparent;
-      border-top-color: var(--ring);
-      border-right-color: rgba(139, 110, 255, 0.65);
-      animation: spinRing 7s linear infinite;
-      transition: opacity var(--ease), border-color var(--ease);
+    body.expr-think .orb-halo-ring {
+      border-style: solid;
+      border-color: var(--violet) transparent var(--mint) transparent;
+      animation: spinRing 2.2s linear infinite;
     }
-
-    body.mode-thinking .orb-ring { animation-duration: 1.5s; border-width: 3px; }
-    body.mode-training .orb-ring { animation-duration: 2.1s; border-color: #ff3b5c transparent #ff6b8b transparent; }
-
+    body.expr-train .orb-halo-ring {
+      border-color: #ff3b5c transparent #ff6b8b transparent;
+      animation: spinRing 2.8s linear infinite;
+    }
     @keyframes spinRing { to { transform: rotate(360deg); } }
 
     .orb-core {
@@ -334,26 +262,23 @@
       width: 132px;
       height: 132px;
       border-radius: 50%;
-      background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.72), rgba(52, 229, 184, 0.56) 44%, rgba(139, 110, 255, 0.85) 90%);
-      box-shadow: 0 0 36px rgba(52, 229, 184, 0.34), inset 0 0 20px rgba(255, 255, 255, 0.24);
+      background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.72), rgba(69, 240, 200, 0.55) 45%, rgba(155, 123, 255, 0.85) 92%);
+      box-shadow: 0 0 34px rgba(69, 240, 200, 0.32);
       display: grid;
       place-items: center;
       transition: var(--ease);
     }
-    body.mode-talking .orb-core,
-    body.mode-listening .orb-core {
-      animation: orbPulse 0.9s ease-in-out infinite alternate;
+    body.expr-listen .orb-core,
+    body.expr-speak .orb-core { animation: orbPulse 0.92s ease-in-out infinite alternate; }
+    body.expr-train .orb-core {
+      background: radial-gradient(circle at 32% 26%, rgba(255, 214, 224, 0.65), rgba(255, 59, 92, 0.86) 55%, #6b1228 100%);
+      box-shadow: 0 0 38px rgba(255, 59, 92, 0.45);
     }
-    body.mode-training .orb-core {
-      background: radial-gradient(circle at 32% 26%, rgba(255, 215, 225, 0.65), rgba(255, 59, 92, 0.84) 52%, #6b1228 100%);
-      box-shadow: 0 0 42px rgba(255, 59, 92, 0.45);
-    }
-    @keyframes orbPulse {
-      from { transform: scale(0.97); }
-      to { transform: scale(1.06); }
-    }
+    body.expr-paused .orb-core { filter: saturate(0.35) brightness(0.85); }
+    body.expr-error .orb-core { box-shadow: 0 0 34px rgba(255, 107, 139, 0.55); }
+    @keyframes orbPulse { from { transform: scale(0.97); } to { transform: scale(1.06); } }
 
-    .orb-face { width: 92px; height: 60px; transition: var(--ease); }
+    .orb-face { width: 96px; height: 64px; }
     .eyes-group { transform-origin: 60px 34px; animation: blinkLook 5.2s infinite; }
     @keyframes blinkLook {
       0%, 88%, 100% { transform: translateX(0) scaleY(1); }
@@ -362,101 +287,113 @@
       95% { transform: translateX(0) scaleY(0.1); }
       97% { transform: translateX(0) scaleY(1); }
     }
-    .mouth-path { transform-origin: 60px 52px; transition: var(--ease); }
-    body.mode-talking .mouth-path { animation: talkMouth 0.24s infinite alternate; }
-    @keyframes talkMouth { from { transform: scaleY(0.6); } to { transform: scaleY(1.42); } }
+    .mouth-path { transform-origin: 60px 54px; transition: var(--ease); }
+    body.expr-speak .mouth-path { animation: talkMouth 0.24s infinite alternate; }
+    body.expr-error .mouth-path { d: path("M44 58 Q60 47 76 58"); }
+    @keyframes talkMouth { from { transform: scaleY(0.65); } to { transform: scaleY(1.45); } }
 
-    .wave-bars {
-      display: flex;
-      gap: 3px;
-      height: 18px;
-      align-items: center;
-      margin-top: 8px;
-      transition: opacity var(--ease);
-    }
-    .wave-bars i {
-      display: block;
-      width: 3px;
-      height: 6px;
+    /* Auto-popping short mode toast (Idle is silent; pops & fades on state change) */
+    .mode-toast {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      padding: 4px 10px;
       border-radius: 999px;
-      background: var(--mint);
-      opacity: 0.45;
-    }
-    body.mode-talking .wave-bars i,
-    body.mode-listening .wave-bars i {
-      opacity: 1;
-      animation: waveEq 0.55s ease-in-out infinite alternate;
-    }
-    .wave-bars i:nth-child(2) { animation-delay: 0.1s; }
-    .wave-bars i:nth-child(3) { animation-delay: 0.2s; }
-    .wave-bars i:nth-child(4) { animation-delay: 0.3s; }
-    .wave-bars i:nth-child(5) { animation-delay: 0.15s; }
-    @keyframes waveEq { from { height: 4px; } to { height: 18px; } }
-
-    .mode-chip-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 10px;
-    }
-
-    /* Agents Collapsible Chip */
-    .agents-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text);
-      font-size: 12px;
+      border: 1px solid rgba(69, 240, 200, 0.5);
+      background: rgba(7, 11, 22, 0.92);
+      color: var(--mint);
+      font-family: var(--font-mono);
+      font-size: 11px;
       font-weight: 700;
-      cursor: pointer;
+      opacity: 0;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: opacity 220ms var(--ease), transform 220ms var(--ease);
     }
-    .agents-chip.working { border-color: var(--mint); color: var(--mint); }
+    .mode-toast.show { opacity: 1; transform: translateY(0); }
 
-    .agents-drawer {
+    /* Auto Hologram Pop-Overs (research/browser & code/files/system) */
+    .auto-holo-card {
       display: none;
       margin-top: 10px;
-      padding: 10px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: rgba(6, 10, 20, 0.55);
-      gap: 8px;
-      flex-direction: column;
+      padding: 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(69, 240, 200, 0.5);
+      background: linear-gradient(160deg, rgba(15, 28, 56, 0.94), rgba(8, 15, 32, 0.96));
+      box-shadow: 0 0 28px rgba(69, 240, 200, 0.14);
+      animation: holoFadeIn 320ms var(--ease) both;
     }
-    .agents-drawer.open { display: flex; }
+    .auto-holo-card.visible { display: block; }
+    @keyframes holoFadeIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
 
-    /* Conversation Feed & Clarifying Card */
+    /* Chat Stream + Inline Claude-style Activity */
     .chat-stream {
       display: flex;
       flex-direction: column;
       gap: 9px;
-      max-height: 360px;
+      max-height: 410px;
       overflow-y: auto;
       padding-right: 4px;
     }
     .msg {
       padding: 10px 12px;
       border-radius: var(--radius-sm);
-      border: 1px solid rgba(147, 166, 201, 0.16);
+      border: 1px solid rgba(152, 171, 201, 0.16);
       background: rgba(255, 255, 255, 0.03);
       font-size: 13px;
       line-height: 1.45;
     }
-    .msg.user { border-color: rgba(52, 229, 184, 0.35); background: rgba(52, 229, 184, 0.08); }
-    .msg.qa   { border-color: rgba(139, 110, 255, 0.35); background: rgba(139, 110, 255, 0.09); }
+    .msg.user { border-color: rgba(69, 240, 200, 0.35); background: rgba(69, 240, 200, 0.08); }
+    .msg.qa   { border-color: rgba(155, 123, 255, 0.35); background: rgba(155, 123, 255, 0.09); }
 
-    .clarify-card {
-      margin-top: 10px;
-      padding: 12px;
-      border-radius: var(--radius-md);
-      border: 1px solid rgba(139, 110, 255, 0.45);
-      background: rgba(139, 110, 255, 0.09);
+    .inline-activity {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(69, 240, 200, 0.32);
+      background: rgba(69, 240, 200, 0.06);
     }
-    .option-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .inline-act-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .summary-link {
+      background: transparent;
+      border: none;
+      color: var(--mint);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .step-timeline { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+    .step-timeline.collapsed { display: none; }
+    .step-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Clarifying Question Card: HIDDEN by default, only pops when Nova asks a real question */
+    .clarify-card {
+      display: none;
+      margin-top: 10px;
+      padding: 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(155, 123, 255, 0.45);
+      background: rgba(155, 123, 255, 0.09);
+    }
+    .clarify-card.visible { display: block; }
+    .option-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0; }
     .opt-btn {
       padding: 5px 10px;
       border-radius: 999px;
@@ -466,16 +403,12 @@
       font-size: 12px;
       cursor: pointer;
     }
-    .opt-btn.selected { border-color: var(--mint); background: rgba(52, 229, 184, 0.18); color: var(--mint); }
+    .opt-btn.selected { border-color: var(--mint); background: rgba(69, 240, 200, 0.18); color: var(--mint); }
 
-    .composer {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .composer { display: flex; gap: 8px; margin-top: 10px; }
     .input {
       flex: 1;
-      background: rgba(6, 10, 20, 0.72);
+      background: rgba(7, 11, 22, 0.82);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 9px 11px;
@@ -484,49 +417,20 @@
       font-family: inherit;
     }
 
-    /* Claude-style Activity Log */
-    .live-status-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 9px 11px;
-      border-radius: var(--radius-sm);
-      border: 1px solid rgba(52, 229, 184, 0.3);
-      background: rgba(52, 229, 184, 0.07);
-      cursor: pointer;
-      width: 100%;
-      color: var(--text);
-      text-align: left;
-    }
-    .timeline { display: flex; flex-direction: column; gap: 7px; margin-top: 9px; }
-    .timeline.collapsed { display: none; }
-    .step-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      border: 1px solid rgba(147, 166, 201, 0.15);
-      background: rgba(255, 255, 255, 0.03);
-      font-size: 12px;
-    }
-
-    /* Subject Bar Graphs (Training Lockdown) */
     .bar-track {
       position: relative;
       height: 24px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.07);
       overflow: hidden;
-      border: 1px solid rgba(147, 166, 201, 0.18);
+      border: 1px solid rgba(152, 171, 201, 0.18);
     }
     .bar-fill {
       height: 100%;
       width: 0%;
       border-radius: 999px;
       background: linear-gradient(90deg, var(--violet), var(--mint));
-      transition: width 550ms var(--ease);
+      transition: width 420ms var(--ease);
     }
     .bar-label-inside {
       position: absolute;
@@ -540,119 +444,49 @@
       color: var(--text);
     }
 
-    /* Jarvis Hologram Stage */
-    .jarvis-stage {
-      display: none;
-      position: relative;
-      min-height: 440px;
-      padding: 16px;
-      border-radius: var(--radius-lg);
-      border: 1px solid rgba(52, 229, 184, 0.35);
-      background: rgba(6, 10, 20, 0.85);
-      overflow: hidden;
-      gap: 16px;
-      align-items: center;
-    }
-    .jarvis-stage.active { display: grid; }
-    .jarvis-stage.dock-left { grid-template-columns: 230px minmax(320px, 1fr); }
-    .jarvis-stage.dock-right { grid-template-columns: minmax(320px, 1fr) 230px; }
-    .jarvis-stage.dock-right .jarvis-dock { order: 2; }
-    @media (max-width: 900px) {
-      .jarvis-stage.dock-left, .jarvis-stage.dock-right { grid-template-columns: 1fr; }
-      .jarvis-stage.dock-right .jarvis-dock { order: 0; }
-    }
-    .jarvis-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-    .jarvis-dock, .jarvis-center { position: relative; z-index: 2; }
-    .jarvis-center {
-      padding: 18px;
-      border-radius: var(--radius-lg);
-      border: 1px solid rgba(52, 229, 184, 0.45);
-      background: radial-gradient(circle at 50% 35%, rgba(52, 229, 184, 0.14), rgba(139, 110, 255, 0.1) 60%, rgba(6, 10, 20, 0.88));
-      box-shadow: 0 0 40px rgba(52, 229, 184, 0.18);
-      animation: jarvisReveal 560ms var(--ease) both;
-    }
-    @keyframes jarvisReveal {
-      from { opacity: 0; transform: scale(0.9) rotate(-2.5deg); }
-      to   { opacity: 1; transform: scale(1) rotate(0deg); }
-    }
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 
-    .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-
-    /* Interactive Little Town Canvas & Hologram Stage */
+    /* Full-Screen 2.5D Isometric Nova Little Town */
     .town-stage {
       position: relative;
       border-radius: var(--radius-lg);
-      border: 1px solid rgba(52, 229, 184, 0.34);
-      background: linear-gradient(180deg, #070d1e 0%, #0b142c 65%, #070b17 100%);
+      border: 1px solid rgba(69, 240, 200, 0.36);
+      background: #070b16;
       overflow: hidden;
-      min-height: 460px;
+      min-height: 520px;
     }
-
     .town-canvas {
       display: block;
       width: 100%;
-      height: 460px;
-      cursor: pointer;
+      height: 520px;
+      cursor: grab;
+      touch-action: none;
     }
+    .town-canvas:active { cursor: grabbing; }
 
-    .town-holo-grid {
-      display: none;
-      gap: 14px;
-      align-items: center;
-      padding: 14px;
-    }
-    .town-holo-grid.active { display: grid; }
-    .town-holo-grid.dock-left  { grid-template-columns: 220px minmax(320px, 1fr); }
-    .town-holo-grid.dock-right { grid-template-columns: minmax(320px, 1fr) 220px; }
-    .town-holo-grid.dock-right .town-holo-dock { order: 2; }
-    @media (max-width: 960px) {
-      .town-holo-grid.dock-left, .town-holo-grid.dock-right { grid-template-columns: 1fr; }
-      .town-holo-grid.dock-right .town-holo-dock { order: 0; }
-    }
-
-    .town-holo-center {
-      position: relative;
-      border-radius: var(--radius-lg);
-      border: 1px solid rgba(52, 229, 184, 0.45);
-      box-shadow: 0 0 38px rgba(52, 229, 184, 0.16);
+    .minimap-wrap {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      width: 168px;
+      height: 108px;
+      border-radius: 12px;
+      border: 1px solid rgba(69, 240, 200, 0.45);
+      background: rgba(7, 11, 22, 0.88);
       overflow: hidden;
-      animation: townHoloIn 520ms var(--ease) both;
+      pointer-events: none;
     }
-    @keyframes townHoloIn {
-      from { opacity: 0; transform: scale(0.92) rotate(-1.8deg); }
-      to   { opacity: 1; transform: scale(1) rotate(0deg); }
-    }
-
-    .holo-eyes-orb {
-      width: 156px;
-      height: 112px;
-      margin: 8px auto;
-      border-radius: 28px;
-      background: radial-gradient(circle at 50% 45%, rgba(52, 229, 184, 0.16), rgba(139, 110, 255, 0.08) 70%, transparent);
-      border: 1px solid rgba(52, 229, 184, 0.35);
-      display: grid;
-      place-items: center;
-      filter: drop-shadow(0 0 12px var(--mint));
-    }
+    .minimap-canvas { display: block; width: 168px; height: 108px; }
 
     .town-split {
       display: grid;
-      grid-template-columns: minmax(0, 1.7fr) minmax(300px, 0.95fr);
+      grid-template-columns: minmax(0, 1.6fr) minmax(300px, 0.95fr);
       gap: 14px;
       align-items: start;
+      margin-top: 14px;
     }
-    @media (max-width: 1120px) {
-      .town-split { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 1120px) { .town-split { grid-template-columns: 1fr; } }
 
-    .inspector-drawer {
-      padding: 15px;
-      border-radius: var(--radius-lg);
-      border: 1px solid rgba(139, 110, 255, 0.42);
-      background: var(--glass-strong);
-    }
-
-    /* Modals & Drawers */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -661,60 +495,33 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      background: rgba(3, 6, 14, 0.78);
+      background: rgba(3, 6, 14, 0.8);
       backdrop-filter: blur(8px);
     }
     .modal-backdrop.open { display: flex; }
-    .modal-card { width: min(500px, 100%); padding: 18px; }
-
-    .sheet-drawer {
-      position: fixed;
-      right: 16px;
-      bottom: 16px;
-      width: min(420px, calc(100vw - 32px));
-      z-index: 80;
-      display: none;
-      padding: 16px;
-      border-color: rgba(52, 229, 184, 0.5);
-    }
-    .sheet-drawer.open { display: block; animation: viewFade 220ms var(--ease); }
-
-    .collapsible-body.collapsed { display: none; }
+    .modal-card { width: min(490px, 100%); padding: 18px; }
   </style>
 </head>
-<body id="root" class="mode-idle"><script>
+<body id="root" class="expr-idle"><script>
 (function(){function healthy(){try{if(document.body&&document.body.innerText&&document.body.innerText.length>100&&window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify({type:"ota-healthy"}))}catch(e){}}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",healthy);else healthy();
 [500,2000,5000].forEach(function(ms){setTimeout(healthy,ms)});})();
 </script>
 
-  <!-- Truth Strip -->
-  <div class="truth-strip" role="region" aria-label="Honest System Truth Strip">
-    <div class="truth-badges">
-      <span class="pill">PAIRING: UNRECORDED</span>
-      <span class="pill">BACKEND: UNRECORDED</span>
-      <span class="pill mint">HUD: Little Town wired HUD</span>
-      <span class="pill">LAST SYNC: UNRECORDED</span>
-      <span class="pill violet">MODEL: NOT CONFIGURED</span>
-      <span class="pill" id="truth-notifs">NOTIFICATIONS: 0 LIVE / NOT CONFIGURED</span>
-    </div>
-    <div class="mono" id="truth-state" aria-live="polite">E-STOP: ARMED · Little Town wired HUD</div>
-  </div>
-
-  <!-- Top Bar -->
+  <!-- Compact Top Truth Strip: ONLY Backend, Unpaired/Paired, Model, Nav, Emergency Stop -->
   <header class="topbar">
     <div class="brand-group">
-      <button class="btn" id="back-btn" type="button" style="display:none;" aria-label="Back to Command HUD">Back</button>
       <div class="brand-orb" aria-hidden="true"></div>
-      <div>
-        <div class="brand-title">NOVA</div>
-        <div class="brand-sub">PC Command Center · Gemini UI Only (No Seat)</div>
+      <div class="brand-title">NOVA</div>
+      <div class="truth-pills" aria-label="Connection Truth Strip">
+        <span class="pill coral" id="backend-pill">Backend: OFFLINE</span>
+        <span class="pill" id="pair-pill">Unpaired</span>
+        <span class="pill violet" id="model-pill">Model: UNRECORDED</span>
       </div>
     </div>
 
-    <nav class="nav-tabs" aria-label="Primary Views">
+    <nav class="nav-tabs" aria-label="Primary Navigation">
       <button class="nav-btn active" data-view="command" type="button">Command HUD</button>
-      <button class="nav-btn" data-view="activity" type="button">Activity Log</button>
       <button class="nav-btn" data-view="helpers" type="button">Helper Desk</button>
       <button class="nav-btn" data-view="training" type="button">Training &amp; System</button>
       <button class="nav-btn" data-view="town" type="button">Town &amp; Agents</button>
@@ -723,62 +530,53 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     </nav>
 
     <div class="header-actions">
-      <button class="btn" id="face-holo-btn" type="button" aria-pressed="false">Face Holo: OFF</button>
-      <button class="estop-btn" id="estop-trigger-btn" type="button" aria-pressed="false">EMERGENCY STOP</button>
+      <button class="estop-btn" id="estop-trigger-btn" type="button" aria-pressed="false">Emergency Stop</button>
     </div>
   </header>
 
-  <!-- Training Crash / Unlock Banner -->
+  <!-- Training Crash / Chat Unlock Banner -->
   <div class="crash-banner" id="crash-banner" role="alert" aria-live="assertive">
-    <span id="crash-banner-text">TRAINING CRASHED — CHAT UNLOCKED (Little Town wired HUD)</span>
+    <span>Training crashed — chat unlocked</span>
     <button class="btn mint" id="clear-crash-btn" type="button">Acknowledge</button>
   </div>
 
-  <!-- VIEW 1: COMMAND HUD -->
+  <!-- VIEW 1: COMMAND HUD (No Activity Log tab/panel; activity lives inline in chat) -->
   <main class="view active" id="view-command">
     <div class="cmd-grid">
-      <!-- Left Column: Collapsible Training Dashboard + Milestone -->
+      <!-- Left: Training Gate & Helper Desk summary -->
       <div class="col-stack">
         <section class="glass panel">
           <div class="panel-head">
-            <div class="panel-title">Training Dashboard</div>
-            <button class="btn" id="toggle-train-dash" type="button" aria-expanded="true">Collapse</button>
+            <div class="panel-title">Pre-Training Gate</div>
+            <span class="pill coral">BLOCKED</span>
           </div>
-          <div class="collapsible-body" id="train-dash-body">
-            <div class="mono small muted" style="margin-bottom:6px;">Evidence: UNRECORDED (0% until proven)</div>
-            <div class="bar-track" style="margin-bottom:10px;">
-              <div class="bar-fill" id="dash-ev-bar" style="width:0%;"></div>
-              <div class="bar-label-inside"><span>Evidence</span><span id="dash-ev-pct">0% · UNRECORDED</span></div>
-            </div>
-            <div class="small muted">Milestone (plain steps, not intelligence %):</div>
-            <div class="mono small" style="margin-top:4px;">Step 0 / UNRECORDED · Gate: BLOCKED</div>
-            <div class="bar-track" style="margin-top:6px;"><div class="bar-fill" style="width:0%;"></div></div>
-            <div style="margin-top:10px;">
-              <button class="btn violet" id="jump-lockdown-btn" type="button" style="width:100%;">Open Training Lockdown</button>
-            </div>
+          <div class="mono small muted" style="margin-bottom:6px;">Checkpoint: UNRECORDED</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:0%;"></div>
+            <div class="bar-label-inside"><span>0%</span><span>UNRECORDED</span></div>
           </div>
         </section>
 
         <section class="glass panel">
           <div class="panel-head">
-            <div class="panel-title">Helper Desk (3 Seats)</div>
-            <span class="pill">Claude Excluded</span>
+            <div class="panel-title">Helper Desk</div>
+            <span class="pill">3 Seats</span>
           </div>
           <div class="small" style="display:flex;flex-direction:column;gap:6px;">
-            <div>◆ Muse/Cosmo — Builds · <span class="mono">READY</span></div>
-            <div>● ChatGPT — Trains · <span class="mono">IN FOCUS</span></div>
-            <div>▲ Grok Bot — Reviews · <span class="mono coral">PAUSED / OFF</span></div>
+            <div>◆ Muse/Cosmo — Builds · <span class="mono mint-text">READY</span></div>
+            <div>● ChatGPT — Trains · <span class="mono violet-text">IN FOCUS</span></div>
+            <div>▲ Grok Bot — Reviews · <span class="mono coral-text">OFF</span></div>
           </div>
         </section>
       </div>
 
-      <!-- Center Column: Orb Face + Generous Conversation + Clarifying Card -->
+      <!-- Center: Orb Face + Auto Mode Toast + Auto Hologram Pop-Overs + Chat with Inline Claude Activity -->
       <div class="col-stack cmd-center">
         <section class="glass panel">
           <div class="orb-stage">
+            <div class="mode-toast" id="mode-toast" role="status" aria-live="polite"></div>
             <div class="orb-wrap">
-              <div class="orb-ring-outer" aria-hidden="true"></div>
-              <div class="orb-ring" aria-hidden="true"></div>
+              <div class="orb-halo-ring" aria-hidden="true"></div>
               <div class="orb-core">
                 <svg class="orb-face" viewBox="0 0 120 80" aria-label="Nova Orb Face">
                   <g class="eyes-group">
@@ -789,319 +587,220 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
                 </svg>
               </div>
             </div>
-            <div class="wave-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="mono small" id="orb-mode-label" style="margin-top:6px;color:var(--mint);" aria-live="polite">IDLE</div>
-            <div class="mode-chip-row">
-              <button class="btn" data-orb-mode="idle" type="button">Blink</button>
-              <button class="btn" data-orb-mode="listening" type="button">Listen</button>
-              <button class="btn" data-orb-mode="thinking" type="button">Think</button>
-              <button class="btn" data-orb-mode="talking" type="button">Talk</button>
-              <button class="btn coral" data-orb-mode="training" type="button">Train Red</button>
-            </div>
           </div>
 
-          <!-- Collapsible Agents Chip -->
-          <div style="margin-top:12px;">
-            <button class="agents-chip" id="agents-chip-btn" type="button" aria-expanded="false">
-              <span>Agents: 3 idle</span>
-              <span class="mono small muted" id="agents-chip-hint">(expand)</span>
-            </button>
-            <div class="agents-drawer" id="agents-drawer">
-              <div class="small">Atlas — IDLE · <span class="mono muted">UNRECORDED</span></div>
-              <div class="small">Pixel — IDLE · <span class="mono muted">UNRECORDED</span></div>
-              <div class="small">Cipher — IDLE · <span class="mono muted">UNRECORDED</span></div>
+          <!-- Auto Hologram Pop-Over: Research / Browser -->
+          <section class="auto-holo-card" id="browser-holo-card" role="region" aria-label="Browser Hologram Pop-Over">
+            <div class="panel-head" style="margin-bottom:6px;">
+              <span class="mono small mint-text">BROWSER · NOT CONFIGURED</span>
+              <button class="btn" id="close-browser-holo" type="button">Dismiss</button>
             </div>
-          </div>
+            <div class="small muted" id="browser-holo-status">Owner decision: WAITING FOR OWNER APPROVAL</div>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button class="btn mint" id="approve-browser-btn" type="button">Approve</button>
+              <button class="btn coral" id="reject-browser-btn" type="button">Reject</button>
+            </div>
+          </section>
 
-          <!-- Conversation -->
-          <div class="chat-stream" id="chat-stream" style="margin-top:12px;" aria-live="polite">
+          <!-- Auto Hologram Pop-Over: Code / Files / System Inspector -->
+          <section class="auto-holo-card" id="inspector-holo-card" role="region" aria-label="Inspector Hologram Pop-Over">
+            <div class="panel-head" style="margin-bottom:6px;">
+              <span class="mono small violet-text">INSPECTOR · CODE / FILES / SYSTEM</span>
+              <button class="btn" id="close-inspector-holo" type="button">Dismiss</button>
+            </div>
+            <div class="mono small muted">Checkpoint: UNRECORDED · Sources: NOT CONFIGURED · Folded duplicates: 0</div>
+          </section>
+
+          <!-- Chat Stream + Inline Claude-style Activity -->
+          <div class="chat-stream" id="chat-stream" style="margin-top:10px;" aria-live="polite">
             <div class="msg">
-              <strong>Nova (Little Town wired HUD):</strong> Model is NOT CONFIGURED. Chat is unlocked and local-only.
+              <strong>Nova:</strong> Backend OFFLINE · Model UNRECORDED.
+            </div>
+
+            <div class="inline-activity" id="inline-activity">
+              <div class="inline-act-head">
+                <span class="mono small mint-text" id="inline-act-line">Standby</span>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <button class="summary-link" id="open-summary-btn" type="button">Thought for Xs</button>
+                  <button class="btn" id="toggle-inline-steps" type="button" style="padding:3px 8px;font-size:11px;">Collapse</button>
+                </div>
+              </div>
+              <div class="step-timeline" id="inline-step-timeline">
+                <div class="step-row"><span>◆</span><span>Muse/Cosmo: Standby</span></div>
+                <div class="step-row"><span>●</span><span>ChatGPT: UNRECORDED</span></div>
+                <div class="step-row"><span>▲</span><span>Grok Bot: OFF</span></div>
+              </div>
             </div>
           </div>
 
-          <!-- Clarifying Question Card -->
+          <!-- Clarifying Question Card: HIDDEN by default, only pops when Nova asks a real question -->
           <form id="clarify-form" style="display:none" aria-hidden="true"><input id="clarify-input" type="text"><input id="clarify-custom" type="text"></form>
 
-          <!-- Main Chat Composer -->
           <form class="composer" id="chat-form">
-            <input class="input" type="text" id="chat-input" placeholder="Message Nova (Little Town wired HUD, no API)..." aria-label="Message Nova" />
+            <input class="input" type="text" id="chat-input" placeholder="Message Nova..." aria-label="Message Nova" />
             <button class="btn mint" type="submit">Send</button>
           </form>
         </section>
       </div>
 
-      <!-- Right Column: Claude-style Activity Log -->
+      <!-- Right: Compact Agents Chip + Evidence Summary -->
       <div class="col-stack">
         <section class="glass panel">
           <div class="panel-head">
-            <div class="panel-title">Activity Log</div>
-            <div style="display:flex;gap:6px;">
-              <button class="btn" id="toggle-steps-btn" type="button">Collapse</button>
-              <button class="btn coral" id="stop-activity-btn" type="button">Stop</button>
-            </div>
+            <div class="panel-title">Agents</div>
+            <span class="pill mint">3 idle</span>
           </div>
-
-          <button class="live-status-row" id="open-summary-btn" type="button">
-            <span><strong id="live-phase">Thinking</strong> · <span class="mono small muted">Tap for Summary</span></span>
-            <span class="mono small" id="folded-badge">Dupes: 0</span>
-          </button>
-
-          <div class="timeline" id="activity-timeline">
-            <div class="step-item"><span>◆</span><span>Muse/Cosmo: Local UI frame ready</span></div>
-            <div class="step-item"><span>●</span><span>ChatGPT: No live run · UNRECORDED</span></div>
-            <div class="step-item"><span>▲</span><span>Grok Bot: PAUSED / OFF</span></div>
-          </div>
-
-          <div style="display:flex;gap:8px;margin-top:10px;">
-            <button class="btn" id="thumb-up-btn" type="button" aria-pressed="false">Thumbs Up</button>
-            <button class="btn" id="thumb-down-btn" type="button" aria-pressed="false">Thumbs Down</button>
+          <div class="small" style="display:flex;flex-direction:column;gap:6px;">
+            <div>Atlas — IDLE · <span class="mono muted">UNRECORDED</span></div>
+            <div>Pixel — IDLE · <span class="mono muted">UNRECORDED</span></div>
+            <div>Cipher — IDLE · <span class="mono muted">UNRECORDED</span></div>
           </div>
         </section>
       </div>
     </div>
   </main>
 
-  <!-- VIEW 2: ACTIVITY LOG -->
-  <section class="view" id="view-activity">
-    <div class="glass panel">
-      <div class="panel-head">
-        <div class="panel-title">Full Activity Log · Folded Duplicates: <span class="mono" id="full-folded">0</span></div>
-        <button class="btn" id="add-sample-step-btn" type="button">Record Local Step</button>
-      </div>
-      <div class="timeline" id="full-timeline"></div>
-    </div>
-  </section>
-
-  <!-- VIEW 3: HELPER DESK -->
+  <!-- VIEW 2: HELPER DESK (3 seats only; Gemini UI only, no seat; Claude excluded) -->
   <section class="view" id="view-helpers">
     <div class="glass panel">
-      <div class="panel-title" style="margin-bottom:10px;">Helper Desk — 3 Seats (Claude Excluded · Gemini UI Only)</div>
+      <div class="panel-head">
+        <div class="panel-title">Helper Desk — 3 Seats</div>
+        <span class="pill">Helper unread: 0</span>
+      </div>
       <div class="grid-cards">
-        <div class="glass panel"><strong>◆ Muse/Cosmo</strong><div class="mono small muted">Role: Builds · READY</div></div>
-        <div class="glass panel"><strong>● ChatGPT</strong><div class="mono small muted">Role: Trains · IN FOCUS</div></div>
-        <div class="glass panel"><strong>▲ Grok Bot</strong><div class="mono small coral">Role: Reviews · PAUSED / OFF</div></div>
+        <div class="glass panel"><strong>◆ Muse/Cosmo</strong><div class="mono small muted">Builds · READY · Unread: 0</div></div>
+        <div class="glass panel"><strong>● ChatGPT</strong><div class="mono small muted">Trains · IN FOCUS · Unread: 0</div></div>
+        <div class="glass panel"><strong>▲ Grok Bot</strong><div class="mono small coral-text">Reviews · OFF · Unread: 0</div></div>
       </div>
     </div>
   </section>
 
-  <!-- VIEW 4: TRAINING & SYSTEM (Training Lockdown + 7 Gates) -->
+  <!-- VIEW 3: TRAINING & SYSTEM -->
   <section class="view" id="view-training">
-    <div class="grid-cards" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));">
-      <div class="glass panel">
-        <div class="panel-head">
-          <div class="panel-title">Training Lockdown — Subject Bars</div>
-          <span class="pill coral">START BLOCKED</span>
-        </div>
-        <div class="mono small muted" id="subj-meta">Subject: Book · Steps: UNRECORDED · Time: UNRECORDED · ETA: UNRECORDED</div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;">
-          <button class="btn mint" id="cycle-subj-btn" type="button">Switch Subject</button>
-          <button class="btn" id="auto-cycle-btn" type="button">Auto Cycle</button>
-          <button class="btn coral" id="lockdown-estop-btn" type="button">Emergency Stop (Lockdown)</button>
-        </div>
-        <div id="subject-bars" style="display:flex;flex-direction:column;gap:9px;"></div>
+    <div class="glass panel">
+      <div class="panel-head">
+        <div class="panel-title">Training &amp; System Gate</div>
+        <span class="pill coral">START BLOCKED</span>
       </div>
-
-      <div class="glass panel">
-        <div class="panel-title" style="margin-bottom:10px;">Pre-Training Gate (7 Gates · Start Blocked)</div>
-        <div id="gates-list" style="display:flex;flex-direction:column;gap:7px;font-size:12px;"></div>
-      </div>
+      <div class="mono small muted" style="margin-bottom:8px;">Subjects: Book · Coding · Game Dev · Reasoning · Tool Use (UNRECORDED)</div>
+      <div class="bar-track"><div class="bar-fill" style="width:0%;"></div><div class="bar-label-inside"><span>0%</span><span>UNRECORDED</span></div></div>
     </div>
   </section>
 
-  <!-- VIEW 5: TOWN & AGENTS -->
+  <!-- VIEW 4: TOWN & AGENTS (Full-Screen 2.5D Isometric Little Town + Minimap + Pan/Zoom) -->
   <section class="view" id="view-town">
-    <div class="glass panel" style="margin-bottom:14px;">
+    <div class="glass panel">
       <div class="panel-head">
         <div>
-          <div class="panel-title">Nova Little Town — Interactive Isometric World</div>
-          <div class="mono small muted">Districts start Empty Plot / Planned until real proof milestones unlock them · RAM: 32.0 GB (Installed Total)</div>
+          <div class="panel-title">Nova Little Town — 2.5D Isometric</div>
+          <div class="mono small muted">Folded duplicates: 0 · Empty Plot / Planned</div>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-          <select class="input" id="town-time-select" style="width:auto;padding:6px 10px;" aria-label="Day or Night cycle">
-            <option value="night">Night (Lit Windows)</option>
-            <option value="day">Daylight</option>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select class="input" id="town-time-select" aria-label="Day or Night" style="flex:0 0 auto;padding:6px 10px;">
+            <option value="night">Night</option>
+            <option value="day">Day</option>
           </select>
-          <select class="input" id="town-weather-select" style="width:auto;padding:6px 10px;" aria-label="Town weather">
+          <select class="input" id="town-weather-select" aria-label="Weather" style="flex:0 0 auto;padding:6px 10px;">
             <option value="Clear">Clear</option>
             <option value="Rain">Rain</option>
             <option value="Mist">Mist</option>
             <option value="Snow">Snow</option>
           </select>
-          <button class="btn" id="town-holo-btn" type="button" aria-pressed="false">Town Holo: OFF</button>
-          <button class="btn" id="town-dock-btn" type="button">Dock: Left</button>
-          <button class="btn mint" id="town-snapshot-btn" type="button">Save Snapshot</button>
+          <button class="btn" id="town-reset-cam" type="button">Reset View</button>
         </div>
       </div>
 
-      <div class="town-holo-grid" id="town-holo-grid">
-        <div class="glass panel town-holo-dock" style="text-align:center;">
-          <div class="mono small mint-text" id="town-dock-label">ORB DOCK: LEFT</div>
-          <div class="holo-eyes-orb">
-            <svg class="orb-face" viewBox="0 0 120 80" aria-label="Nova Hologram Eyes and Mouth">
-              <g class="eyes-group">
-                <circle cx="38" cy="34" r="7" fill="#34e5b8" />
-                <circle cx="82" cy="34" r="7" fill="#34e5b8" />
-              </g>
-              <path class="mouth-path" d="M44 54 Q60 65 76 54" fill="none" stroke="#8b6eff" stroke-width="4.5" stroke-linecap="round" />
-            </svg>
-          </div>
-          <div class="mono small muted">Eyes + Mouth Only</div>
+      <div class="town-stage" id="town-stage">
+        <canvas class="town-canvas" id="town-canvas" aria-label="Nova Little Town 2.5D isometric canvas"></canvas>
+        <div class="minimap-wrap" aria-label="Town Minimap">
+          <canvas class="minimap-canvas" id="minimap-canvas" width="168" height="108"></canvas>
         </div>
-        <div class="town-holo-center" id="town-holo-mount"></div>
-      </div>
-
-      <div class="town-stage" id="town-stage-default">
-        <canvas class="town-canvas" id="town-canvas" aria-label="Interactive Nova Little Town isometric canvas"></canvas>
       </div>
     </div>
 
     <div class="town-split">
-      <div class="col-stack">
-        <div class="glass panel">
-          <div class="panel-head">
-            <div class="panel-title">Population, Resources &amp; Zones (Honest)</div>
-            <span class="pill">No Fake Data</span>
-          </div>
-          <div class="grid-cards">
-            <div class="glass panel"><strong>Population</strong><div class="mono small muted">4 NPCs (Atlas, Pixel, Cipher, Echo) · Active: UNRECORDED</div></div>
-            <div class="glass panel"><strong>Resources</strong><div class="mono small muted">Proofs: 0 · Checkpoints: UNRECORDED</div></div>
-            <div class="glass panel"><strong>Zones</strong><div class="mono small muted" id="town-zones-summary">0 / 14 Unlocked · Empty Plot / Planned</div></div>
-          </div>
-        </div>
-
-        <div class="glass panel">
-          <div class="panel-head">
-            <div class="panel-title">Town Changelog</div>
-            <span class="pill violet">Little Town wired HUD</span>
-          </div>
-          <div class="timeline" id="town-changelog"></div>
-        </div>
-
-        <div class="glass panel">
-          <div class="panel-head">
-            <div class="panel-title">Snapshot History</div>
-            <span class="mono small muted" id="town-snap-count">0 saved</span>
-          </div>
-          <div class="timeline" id="town-snapshots"></div>
-        </div>
+      <div class="glass panel">
+        <div class="panel-title" style="margin-bottom:8px;">Town Changelog</div>
+        <div class="step-timeline" id="town-changelog"></div>
       </div>
-
-      <aside class="inspector-drawer" id="town-inspector" aria-label="Building Inspector">
+      <aside class="glass panel" id="town-inspector" aria-label="Building Evidence Sheet">
         <div class="panel-head">
-          <div class="panel-title" id="insp-title">Tap a Building</div>
-          <span class="pill coral" id="insp-state">Empty Plot / Planned</span>
+          <div class="panel-title" id="insp-title">Library</div>
+          <span class="pill coral">Empty Plot</span>
         </div>
-        <div class="mono small muted" id="insp-milestone" style="margin-bottom:8px;">Milestone: UNRECORDED</div>
-        <div class="small" id="insp-learned" style="margin-bottom:6px;">What Nova learned: UNRECORDED</div>
-        <div class="mono small muted" id="insp-evidence" style="margin-bottom:6px;">Evidence: UNRECORDED</div>
-        <div class="mono small muted" id="insp-date" style="margin-bottom:12px;">Date unlocked: UNRECORDED</div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button class="btn mint" id="insp-unlock-btn" type="button">Simulate Proof Unlock</button>
-          <button class="btn" id="insp-reset-btn" type="button">Reset to Planned</button>
-        </div>
+        <div class="small" style="margin-bottom:6px;">Learned: UNRECORDED</div>
+        <div class="mono small muted" style="margin-bottom:6px;">Evidence: UNRECORDED</div>
+        <div class="mono small muted">Date unlocked: UNRECORDED</div>
       </aside>
     </div>
   </section>
 
-  <!-- VIEW 6: FILES & UPDATES -->
+  <!-- VIEW 5: FILES & UPDATES -->
   <section class="view" id="view-files">
     <div class="grid-cards" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));">
       <div class="glass panel">
-        <div class="panel-title" style="margin-bottom:10px;">Files &amp; Search (real Nova backend)</div>
-        <input class="input" type="search" id="file-filter" placeholder="Filter local files..." aria-label="Filter local files" />
-        <div id="file-rows" style="margin-top:10px;display:flex;flex-direction:column;gap:7px;"></div>
-        <div style="margin-top:10px;">
-          <button class="btn" id="export-btn" type="button">Export (NOT CONFIGURED)</button>
-          <span class="mono small muted" id="export-msg" style="margin-left:8px;">UNRECORDED</span>
-        </div>
+        <div class="panel-title" style="margin-bottom:10px;">Files</div>
+        <div class="step-row"><strong>nova-pc-hud.html</strong><span class="mono small muted" style="margin-left:auto;">UNRECORDED</span></div>
+        <div class="step-row" style="margin-top:6px;"><strong>checkpoint-hash.txt</strong><span class="mono small muted" style="margin-left:auto;">UNRECORDED</span></div>
       </div>
       <div class="glass panel">
-        <div class="panel-title" style="margin-bottom:10px;">Manual Updates (NOT CONFIGURED)</div>
-        <div class="mono small muted" id="upd-msg" style="margin-bottom:10px;">State: NOT CONFIGURED · 0% · Little Town wired HUD</div>
+        <div class="panel-title" style="margin-bottom:10px;">Manual Updates</div>
+        <div class="mono small muted" id="upd-msg" style="margin-bottom:10px;">NOT CONFIGURED · 0%</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;">
-          <button class="btn" data-upd="Check" type="button">Check</button>
-          <button class="btn mint" data-upd="Download" type="button">Download</button>
-          <button class="btn violet" data-upd="Apply" type="button">Apply</button>
-          <button class="btn coral" data-upd="Rollback" type="button">Rollback</button>
+          <button class="btn" id="upd-check-btn" type="button">Check</button>
+          <button class="btn mint" id="upd-download-btn" type="button">Download</button>
+          <button class="btn violet" id="upd-apply-btn" type="button">Apply</button>
+          <button class="btn coral" id="upd-rollback-btn" type="button">Rollback</button>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- VIEW 7: STUDIOS & SETTINGS (Includes Jarvis Studio Hologram Mode) -->
+  <!-- VIEW 6: STUDIOS & SETTINGS -->
   <section class="view" id="view-studios">
-    <div class="glass panel" style="margin-bottom:14px;">
-      <div class="panel-head">
-        <div class="panel-title">Jarvis Studio Hologram Mode</div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;">
-          <button class="btn" id="dock-left-btn" type="button">Orb Left</button>
-          <button class="btn" id="dock-right-btn" type="button">Orb Right</button>
-          <button class="btn mint" id="toggle-jarvis-btn" type="button">Toggle Hologram</button>
-        </div>
-      </div>
-      <div class="jarvis-stage active dock-left" id="jarvis-stage">
-        <canvas class="jarvis-canvas" id="jarvis-canvas"></canvas>
-        <div class="jarvis-dock glass panel" style="text-align:center;">
-          <div class="mono small" id="jarvis-dock-label">DOCK: LEFT</div>
-          <div class="orb-wrap" style="width:150px;height:150px;margin:8px auto;">
-            <div class="orb-ring"></div>
-            <div class="orb-core" style="width:108px;height:108px;">
-              <svg class="orb-face" viewBox="0 0 120 80">
-                <g class="eyes-group"><circle cx="38" cy="34" r="7" fill="#061224" /><circle cx="82" cy="34" r="7" fill="#061224" /></g>
-                <path class="mouth-path" d="M44 54 Q60 65 76 54" fill="none" stroke="#061224" stroke-width="4.5" stroke-linecap="round" />
-              </svg>
-            </div>
-          </div>
-          <div class="mono small muted">IDLE · Little Town wired HUD</div>
-        </div>
-        <div class="jarvis-center">
-          <div class="panel-head">
-            <div class="panel-title">Hologram Projection · Floating Glass</div>
-            <span class="pill mint">UNRECORDED TELEMETRY</span>
-          </div>
-          <div class="grid-cards">
-            <div class="glass panel"><strong>Model</strong><div class="mono small muted">NOT CONFIGURED</div></div>
-            <div class="glass panel"><strong>Checkpoint</strong><div class="mono small muted">UNRECORDED</div></div>
-            <div class="glass panel"><strong>Evidence</strong><div class="mono small muted">0% · UNRECORDED</div></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="glass panel" style="margin-bottom:14px;">
-      <div class="panel-title" style="margin-bottom:10px;">Studios — 8 Studios (All Draft · Built 0)</div>
+    <div class="glass panel">
+      <div class="panel-title" style="margin-bottom:10px;">Studios</div>
       <div class="grid-cards" id="studios-grid"></div>
     </div>
-
-    <div class="glass panel">
-      <div class="panel-title" style="margin-bottom:10px;">Settings (Little Town wired HUD)</div>
-      <div class="grid-cards">
-        <div class="glass panel"><strong>Memory Vault</strong><div class="mono small muted">Separate · NOT CONFIGURED</div></div>
-        <div class="glass panel"><strong>Permissions</strong><div class="mono small muted">Owner Control · Wired</div></div>
-        <div class="glass panel"><strong>Sync Bridge</strong><div class="mono small muted">UNRECORDED</div></div>
-      </div>
-    </div>
   </section>
 
-  <!-- Summary Sheet Drawer -->
-  <aside class="glass sheet-drawer" id="summary-drawer" role="dialog" aria-label="Activity Summary Sheet">
-    <div class="panel-head">
-      <div class="panel-title">Summary Sheet</div>
-      <button class="btn" id="close-summary-btn" type="button">Esc / Close</button>
+  <!-- AUTO-ONLY TRAINING LOCKDOWN (Developer Preview) -->
+  <div class="modal-backdrop" id="lockdown-modal" role="dialog" aria-modal="true" aria-labelledby="lockdown-title">
+    <div class="glass modal-card" style="width:min(580px,100%);">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title" id="lockdown-title">Training Lockdown — Developer Preview</div>
+          <div class="mono small muted" id="lockdown-meta">Subject: Book · Steps: UNRECORDED · Time: 0s · Rate: UNRECORDED · ETA: UNRECORDED</div>
+        </div>
+        <span class="pill coral">AUTO</span>
+      </div>
+      <div class="mono small muted" id="lockdown-evidence" style="margin-bottom:8px;">Evidence: UNRECORDED</div>
+      <div id="lockdown-bars" style="display:flex;flex-direction:column;gap:9px;margin:10px 0;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="estop-btn" id="lockdown-estop-btn" type="button">Emergency Stop</button>
+      </div>
     </div>
-    <div class="mono small" id="summary-thought">Thought for: UNRECORDED</div>
-    <p class="small muted" style="margin-top:8px;">No live backend telemetry is recorded in this design preview.</p>
-  </aside>
+  </div>
 
-  <!-- Emergency Stop Confirmation Modal -->
+  <!-- Summary Sheet Modal -->
+  <div class="modal-backdrop" id="summary-modal" role="dialog" aria-modal="true" aria-labelledby="summary-title">
+    <div class="glass modal-card">
+      <div class="panel-head">
+        <div class="panel-title" id="summary-title">Thought for Xs</div>
+        <button class="btn" id="close-summary-btn" type="button">Close</button>
+      </div>
+      <div class="mono small muted">Duration: UNRECORDED · Real steps only</div>
+    </div>
+  </div>
+
+  <!-- Emergency Stop Two-Step Confirmation Modal -->
   <div class="modal-backdrop" id="estop-modal" role="dialog" aria-modal="true" aria-labelledby="estop-title">
     <div class="glass modal-card">
       <div class="panel-head">
         <div class="panel-title" id="estop-title">Confirm Emergency Stop</div>
-        <button class="btn" id="cancel-estop-btn" type="button">Esc / Cancel</button>
+        <button class="btn" id="cancel-estop-btn" type="button">Cancel</button>
       </div>
-      <p class="small muted">Are you sure you want to trigger Emergency Stop? (Little Town wired HUD only — no backend call.)</p>
+      <p class="small muted">Stop active runs immediately?</p>
       <div style="display:flex;gap:8px;margin-top:12px;">
         <button class="estop-btn" id="confirm-estop-btn" type="button">Confirm Stop</button>
         <button class="btn" id="cancel-estop-btn-2" type="button">Keep Running</button>
@@ -1114,223 +813,191 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       "use strict";
 
       const SUBJECTS = ["Book", "Coding", "Game Dev", "Reasoning", "Tool Use"];
-      const GATES = [
-        "1. Checkpoint Preserved — UNRECORDED (hash + restore proof required)",
-        "2. Dataset Provenance — UNRECORDED",
-        "3. Eval Harness — NOT CONFIGURED",
-        "4. Memory Isolation — NOT CONFIGURED",
-        "5. Helper Desk Lock — NOT CONFIGURED",
-        "6. Rollback Target — UNRECORDED",
-        "7. Owner Sign-off — UNRECORDED"
-      ];
+      const STUDIOS = ["Game Studio", "App Studio", "3D Studio", "AI Research", "Image Studio", "Video Studio", "Animation Studio", "Gallery Studio"];
       const DISTRICTS = [
-        "Memory", "Coding", "Research", "Creations",
-        "Skills", "Goals", "Knowledge", "Marketing"
+        { id: "library", name: "Library", gx: -2.4, gy: -1.3, color: "#45f0c8", roof: "#24b898" },
+        { id: "observatory", name: "Observatory", gx: 0.0, gy: -1.6, color: "#9b7bff", roof: "#6e52d9" },
+        { id: "game-studio", name: "Game Studio", gx: 2.4, gy: -1.2, color: "#ff6b8b", roof: "#c94666" },
+        { id: "training-hall", name: "Training Hall", gx: -2.5, gy: 1.0, color: "#9b7bff", roof: "#6e52d9" },
+        { id: "market", name: "Market", gx: 0.0, gy: 0.8, color: "#45f0c8", roof: "#24b898" },
+        { id: "home-atlas", name: "Atlas Home", gx: 2.5, gy: 1.1, color: "#9b7bff", roof: "#6e52d9" },
+        { id: "home-pixel", name: "Pixel Home", gx: -1.3, gy: 2.9, color: "#ff6b8b", roof: "#c94666" },
+        { id: "home-cipher", name: "Cipher Home", gx: 1.4, gy: 2.9, color: "#45f0c8", roof: "#24b898" }
       ];
-      const TOWN_BUILDINGS = [
-        { id: "library", name: "Library", zone: "Knowledge", gx: 0, gy: 0, color: "#34e5b8", milestone: "Proven book-indexing eval" },
-        { id: "observatory", name: "Observatory", zone: "Research", gx: 1, gy: 0, color: "#8b6eff", milestone: "Proven reasoning benchmark" },
-        { id: "game-studio", name: "Game Studio", zone: "Creations", gx: 2, gy: 0, color: "#ff6b8b", milestone: "Proven Zombie Royal build" },
-        { id: "app-studio", name: "App Studio", zone: "Coding", gx: 3, gy: 0, color: "#34e5b8", milestone: "Proven app test pass" },
-        { id: "training-hall", name: "Training Hall", zone: "Skills", gx: 0, gy: 1, color: "#8b6eff", milestone: "7-gate pre-training sign-off" },
-        { id: "memory-archive", name: "Memory Archive", zone: "Memory", gx: 1, gy: 1, color: "#34e5b8", milestone: "Verified vault checksum" },
-        { id: "helper-house", name: "Helper Desk House", zone: "Goals", gx: 2, gy: 1, color: "#8b6eff", milestone: "3-seat desk lock verified" },
-        { id: "market", name: "Market", zone: "Marketing", gx: 3, gy: 1, color: "#ff6b8b", milestone: "Proven release checklist" },
-        { id: "park", name: "Park", zone: "Goals", gx: 1.5, gy: 2.15, color: "#34e5b8", milestone: "Baseline stability proof" },
-        { id: "home-atlas", name: "Atlas Home", zone: "Memory", gx: 0, gy: 2, color: "#8b6eff", milestone: "Atlas task proof" },
-        { id: "home-pixel", name: "Pixel Home", zone: "Creations", gx: 2, gy: 2, color: "#ff6b8b", milestone: "Pixel render proof" },
-        { id: "home-cipher", name: "Cipher Home", zone: "Coding", gx: 3, gy: 2, color: "#34e5b8", milestone: "Cipher audit proof" },
-        { id: "home-echo", name: "Echo Home", zone: "Research", gx: 3, gy: 1.0, color: "#8b6eff", milestone: "Echo sync proof" }
-      ];
-      const TOWN_NPCS = [
-        { name: "Atlas", role: "Idle", speech: "Idle · UNRECORDED", gx: 0.3, gy: 2.2, tx: 1.6, ty: 2.1, color: "#8b6eff" },
-        { name: "Pixel", role: "OFF", speech: "OFF · Local Preview", gx: 2.2, gy: 2.1, tx: 2.2, ty: 0.4, color: "#ff6b8b" },
-        { name: "Cipher", role: "Paused", speech: "Paused · NO RUN", gx: 3.1, gy: 2.1, tx: 0.4, ty: 0.5, color: "#34e5b8" },
-        { name: "Echo", role: "Sleep", speech: "Sleep · UNRECORDED", gx: 1.3, gy: 1.2, tx: 2.8, ty: 1.4, color: "#c7b8ff" }
-      ];
-      const FILES = [
-        { name: "nova-pc-hud.html", meta: "Wired" },
-        { name: "checkpoint-hash.txt", meta: "UNRECORDED" },
-        { name: "exam-scores.json", meta: "UNRECORDED" }
+      const NPCS = [
+        { name: "Atlas", role: "Idle", gx: 2.2, gy: 1.3, tx: 0.2, ty: 0.9, color: "#9b7bff" },
+        { name: "Pixel", role: "OFF", gx: -1.1, gy: 2.8, tx: -2.2, ty: 1.1, color: "#ff6b8b" },
+        { name: "Cipher", role: "Paused", gx: 1.2, gy: 2.8, tx: 0.0, ty: -1.3, color: "#45f0c8" },
+        { name: "Echo", role: "Sleep", gx: -2.1, gy: -1.1, tx: 0.0, ty: 0.7, color: "#d4c4ff" }
       ];
 
       const state = {
-        view: "command",
-        orbMode: "idle",
-        estopEngaged: false,
-        trainingCrashUnlocked: false,
+        expr: "idle",
+        toastTimer: null,
+        lockdownActive: false,
         subjectIdx: 0,
-        autoCycleTimer: null,
+        lockdownTimer: null,
+        lockdownStartMs: 0,
+        lockdownSteps: 0,
+        lockdownRates: [0, 0, 0, 0, 0],
+        lockdownDirs: [1, 1, 1, 1, 1],
+        lockdownEvidence: [null, null, null, null, null],
         selectedOption: "",
-        foldedDupes: 0,
-        jarvisDock: "left",
-        jarvisOpen: true,
+        selectedDistrictId: "library",
         townTime: "night",
         townWeather: "Clear",
-        townHolo: false,
-        townDock: "left",
-        selectedBuildingId: "library",
-        buildingState: {},
-        townChangelog: [
-          "Little Town wired HUD: All 13 town plots initialized as Empty Plot / Planned.",
-          "Honest Telemetry: No real proof milestones recorded yet."
-        ],
-        townSnapshots: [],
-        steps: [
-          "◆ Muse/Cosmo: Local UI frame ready",
-          "● ChatGPT: No live run · UNRECORDED",
-          "▲ Grok Bot: PAUSED / OFF"
-        ]
+        camZoom: 1,
+        camPanX: 0,
+        camPanY: 0,
+        dragging: false,
+        dragStartX: 0,
+        dragStartY: 0,
+        dragMoved: false,
+        changelog: ["All districts initialized as Empty Plot / Planned."]
       };
 
-      function setView(v) {
-        state.view = v;
-        document.querySelectorAll(".view").forEach(el => el.classList.toggle("active", el.id === "view-" + v));
-        document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.view === v));
-        document.getElementById("back-btn").style.display = v === "command" ? "none" : "inline-block";
+      function setExpression(expr) {
+        state.expr = expr;
+        document.body.classList.remove("expr-idle", "expr-listen", "expr-think", "expr-speak", "expr-train", "expr-paused", "expr-error");
+        document.body.classList.add("expr-" + expr);
+        const toastMap = { listen: "Listening", think: "Thinking", speak: "Speaking", train: "Training", paused: "Paused", error: "Error" };
+        const toast = document.getElementById("mode-toast");
+        if (expr === "idle" || !toastMap[expr]) { toast.classList.remove("show"); return; }
+        toast.textContent = toastMap[expr];
+        toast.classList.add("show");
+        if (state.toastTimer) clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
       }
 
-      function setOrbMode(mode) {
-        state.orbMode = mode;
-        document.body.classList.remove("mode-idle", "mode-listening", "mode-thinking", "mode-talking", "mode-training");
-        document.body.classList.add("mode-" + mode);
-        const labels = {
-          idle: "IDLE",
-          listening: "LISTEN",
-          thinking: "THINK",
-          talking: "TALK",
-          training: "TRAIN"
-        };
-        document.getElementById("orb-mode-label").textContent = labels[mode] || "IDLE";
+      function setView(viewId) {
+        document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + viewId));
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === viewId));
       }
 
-      function renderSubjects() {
-        const s = SUBJECTS[state.subjectIdx];
-        document.getElementById("subj-meta").textContent =
-          `Subject: ${s} · Steps: UNRECORDED · Time: UNRECORDED · ETA: UNRECORDED`;
-        document.getElementById("subject-bars").innerHTML = SUBJECTS.map((name, i) => `
-          <div>
-            <div class="mono small" style="margin-bottom:3px;color:${i === state.subjectIdx ? "var(--mint)" : "var(--muted)"};">${name}</div>
-            <div class="bar-track">
-              <div class="bar-fill" style="width:0%;"></div>
-              <div class="bar-label-inside"><span>0%</span><span>UNRECORDED</span></div>
+      function formatElapsed(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return m > 0 ? `${m}m ${rem}s` : `${rem}s`;
+      }
+
+      function renderLockdownBars() {
+        const activeSubject = SUBJECTS[state.subjectIdx];
+        const elapsedSec = state.lockdownStartMs ? (performance.now() - state.lockdownStartMs) / 1000 : 0;
+        const measuredStepsPerSec = elapsedSec > 0.25 ? state.lockdownSteps / elapsedSec : 0;
+        const targetSteps = 1000;
+        const remainingSteps = Math.max(0, targetSteps - state.lockdownSteps);
+        const etaText = measuredStepsPerSec > 0.05 ? formatElapsed(remainingSteps / measuredStepsPerSec) : "UNRECORDED";
+
+        document.getElementById("lockdown-meta").textContent =
+          `Subject: ${activeSubject} · Steps: ${state.lockdownSteps > 0 ? state.lockdownSteps : "UNRECORDED"} · Time: ${formatElapsed(elapsedSec)} · Rate: ${measuredStepsPerSec > 0 ? measuredStepsPerSec.toFixed(1) + " steps/s" : "UNRECORDED"} · ETA: ${etaText}`;
+
+        const activeEv = state.lockdownEvidence[state.subjectIdx];
+        document.getElementById("lockdown-evidence").textContent =
+          `Evidence (${activeSubject}): ${activeEv ? activeEv : "UNRECORDED"}`;
+
+        document.getElementById("lockdown-bars").innerHTML = SUBJECTS.map((name, i) => {
+          const pct = Math.max(0, Math.min(100, Math.round(state.lockdownRates[i])));
+          const isActive = i === state.subjectIdx;
+          const evLabel = state.lockdownEvidence[i] ? state.lockdownEvidence[i] : "UNRECORDED";
+          return `
+            <div>
+              <div class="panel-head" style="margin-bottom:3px;">
+                <span class="mono small" style="color:${isActive ? "var(--mint)" : "var(--muted)"};">${isActive ? "▸ " : ""}${name}</span>
+                <span class="mono small muted">Evidence: ${evLabel}</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${pct}%;"></div>
+                <div class="bar-label-inside">
+                  <span>${pct}%</span>
+                  <span>${isActive ? "ACTIVE · PREVIEW" : "UNRECORDED"}</span>
+                </div>
+              </div>
             </div>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       }
 
-      function renderTimelines() {
-        const html = state.steps.map(t => `<div class="step-item">${t}</div>`).join("");
-        document.getElementById("activity-timeline").innerHTML = html;
-        document.getElementById("full-timeline").innerHTML = html;
-        document.getElementById("folded-badge").textContent = `Dupes: ${state.foldedDupes}`;
-        document.getElementById("full-folded").textContent = String(state.foldedDupes);
+      function stepLockdownPreview() {
+        const idx = state.subjectIdx;
+        const delta = (Math.random() * 7 + 2) * state.lockdownDirs[idx];
+        let nextVal = state.lockdownRates[idx] + delta;
+        if (nextVal >= 92) { nextVal = 92; state.lockdownDirs[idx] = -1; }
+        else if (nextVal <= 8) { nextVal = 8; state.lockdownDirs[idx] = 1; }
+        state.lockdownRates[idx] = nextVal;
+        state.lockdownSteps += 12;
+
+        const elapsedSec = (performance.now() - state.lockdownStartMs) / 1000;
+        const expectedIdx = Math.floor(elapsedSec / 2.2) % SUBJECTS.length;
+        if (expectedIdx !== state.subjectIdx) {
+          state.subjectIdx = expectedIdx;
+          state.lockdownDirs[state.subjectIdx] = 1;
+        }
+        renderLockdownBars();
       }
 
-      function renderStaticLists() {
-        document.getElementById("gates-list").innerHTML = GATES.map(g => `<div class="step-item">${g}</div>`).join("");
-        document.getElementById("districts-cards").innerHTML = DISTRICTS.map(d => `
-          <div class="glass panel"><strong>${d}</strong><div class="mono small muted">Empty Plot / Planned</div></div>
-        `).join("");
-        document.getElementById("studios-grid").innerHTML = STUDIOS.map(s => `
-          <div class="glass panel"><strong>${s}</strong><div class="mono small muted">Draft · Built 0</div></div>
-        `).join("");
-        renderTownMeta();
-        renderInspector();
+      function startAutoLockdown() {
+        state.lockdownActive = true;
+        state.subjectIdx = 0;
+        state.lockdownStartMs = performance.now();
+        state.lockdownSteps = 0;
+        state.lockdownRates = [14, 0, 0, 0, 0];
+        state.lockdownDirs = [1, 1, 1, 1, 1];
+        state.lockdownEvidence = [null, null, null, null, null];
+        setExpression("train");
+        renderLockdownBars();
+        document.getElementById("lockdown-modal").classList.add("open");
+        if (state.lockdownTimer) clearInterval(state.lockdownTimer);
+        state.lockdownTimer = setInterval(stepLockdownPreview, 450);
       }
 
-      function initTownState() {
-        TOWN_BUILDINGS.forEach(b => {
-          state.buildingState[b.id] = {
-            unlocked: false,
-            buildingProgress: 0,
-            learned: "UNRECORDED",
-            evidence: "UNRECORDED",
-            dateUnlocked: "UNRECORDED"
-          };
-        });
-      }
-
-      function renderTownMeta() {
-        const unlockedCount = Object.values(state.buildingState).filter(s => s.unlocked).length;
-        const zEl = document.getElementById("town-zones-summary");
-        if (zEl) zEl.textContent = `${unlockedCount} / ${TOWN_BUILDINGS.length} Unlocked · Empty Plot / Planned`;
-        const logEl = document.getElementById("town-changelog");
-        if (logEl) logEl.innerHTML = state.townChangelog.map(x => `<div class="step-item">${x}</div>`).join("");
-        const snapEl = document.getElementById("town-snapshots");
-        const snapCnt = document.getElementById("town-snap-count");
-        if (snapCnt) snapCnt.textContent = `${state.townSnapshots.length} saved`;
-        if (snapEl) {
-          snapEl.innerHTML = state.townSnapshots.length
-            ? state.townSnapshots.map(s => `<div class="step-item"><span class="mono">${s}</span></div>`).join("")
-            : `<div class="small muted">No snapshots saved yet (Little Town wired HUD).</div>`;
+      function stopLockdown(crashed) {
+        state.lockdownActive = false;
+        if (state.lockdownTimer) { clearInterval(state.lockdownTimer); state.lockdownTimer = null; }
+        document.getElementById("lockdown-modal").classList.remove("open");
+        if (crashed) {
+          document.getElementById("crash-banner").classList.add("visible");
+          appendChat("qa", "Lockdown", "Training crashed — chat unlocked");
         }
       }
 
-      function renderInspector() {
-        const b = TOWN_BUILDINGS.find(item => item.id === state.selectedBuildingId) || TOWN_BUILDINGS[0];
-        const st = state.buildingState[b.id] || {};
-        document.getElementById("insp-title").textContent = `${b.name} (${b.zone})`;
-        const badge = document.getElementById("insp-state");
-        badge.textContent = st.unlocked ? "Unlocked" : "Empty Plot / Planned";
-        badge.className = st.unlocked ? "pill mint" : "pill coral";
-        document.getElementById("insp-milestone").textContent = `Milestone: ${b.milestone}`;
-        document.getElementById("insp-learned").textContent = `What Nova learned: ${st.learned}`;
-        document.getElementById("insp-evidence").textContent = `Evidence: ${st.evidence}`;
-        document.getElementById("insp-date").textContent = `Date unlocked: ${st.dateUnlocked}`;
-      }
-
-      function renderFiles(q = "") {
-        const needle = q.trim().toLowerCase();
-        const rows = FILES.filter(f => !needle || f.name.toLowerCase().includes(needle));
-        document.getElementById("file-rows").innerHTML = rows.map(f => `
-          <div class="step-item"><strong>${f.name}</strong><span class="mono small muted" style="margin-left:auto;">${f.meta}</span></div>
-        `).join("") || `<div class="small muted">No matching local files.</div>`;
-      }
-
       function appendChat(cls, author, text) {
-        const box = document.getElementById("chat-stream");
+        const stream = document.getElementById("chat-stream");
         const div = document.createElement("div");
         div.className = "msg " + cls;
         div.innerHTML = `<strong>${author}:</strong> ${text}`;
-        box.appendChild(div);
-        box.scrollTop = box.scrollHeight;
+        stream.insertBefore(div, document.getElementById("inline-activity"));
+        stream.scrollTop = stream.scrollHeight;
       }
 
-      // Navigation
+      function showClarifyingQuestion(questionText) {
+        document.getElementById("clarify-prompt").textContent = questionText;
+        document.getElementById("clarify-card").classList.add("visible");
+      }
+
       document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
-      document.getElementById("back-btn").addEventListener("click", () => setView("command"));
-      document.getElementById("jump-lockdown-btn").addEventListener("click", () => setView("training"));
 
-      // Orb modes
-      document.querySelectorAll("[data-orb-mode]").forEach(b => b.addEventListener("click", () => setOrbMode(b.dataset.orbMode)));
+      const inlineSteps = document.getElementById("inline-step-timeline");
+      const toggleStepsBtn = document.getElementById("toggle-inline-steps");
+      toggleStepsBtn.addEventListener("click", () => {
+        const col = inlineSteps.classList.toggle("collapsed");
+        toggleStepsBtn.textContent = col ? "Expand" : "Collapse";
+      });
+      const summaryModal = document.getElementById("summary-modal");
+      document.getElementById("open-summary-btn").addEventListener("click", () => summaryModal.classList.add("open"));
+      document.getElementById("close-summary-btn").addEventListener("click", () => summaryModal.classList.remove("open"));
 
-      // Face Hologram
-      const faceBtn = document.getElementById("face-holo-btn");
-      faceBtn.addEventListener("click", () => {
-        const on = document.body.classList.toggle("face-hologram");
-        faceBtn.textContent = `Face Holo: ${on ? "ON" : "OFF"}`;
-        faceBtn.setAttribute("aria-pressed", String(on));
+      const browserHolo = document.getElementById("browser-holo-card");
+      const inspectorHolo = document.getElementById("inspector-holo-card");
+      document.getElementById("close-browser-holo").addEventListener("click", () => browserHolo.classList.remove("visible"));
+      document.getElementById("close-inspector-holo").addEventListener("click", () => inspectorHolo.classList.remove("visible"));
+      document.getElementById("approve-browser-btn").addEventListener("click", () => {
+        document.getElementById("browser-holo-status").textContent = "Owner decision: APPROVED";
+      });
+      document.getElementById("reject-browser-btn").addEventListener("click", () => {
+        document.getElementById("browser-holo-status").textContent = "Owner decision: REJECTED";
       });
 
-      // Training Dashboard collapse
-      const dashBtn = document.getElementById("toggle-train-dash");
-      dashBtn.addEventListener("click", () => {
-        const body = document.getElementById("train-dash-body");
-        const collapsed = body.classList.toggle("collapsed");
-        dashBtn.textContent = collapsed ? "Expand" : "Collapse";
-        dashBtn.setAttribute("aria-expanded", String(!collapsed));
-      });
-
-      // Agents chip expand
-      const agentsBtn = document.getElementById("agents-chip-btn");
-      agentsBtn.addEventListener("click", () => {
-        const open = document.getElementById("agents-drawer").classList.toggle("open");
-        agentsBtn.classList.toggle("working", open);
-        agentsBtn.setAttribute("aria-expanded", String(open));
-      });
-
-      // Clarifying card
       document.querySelectorAll(".opt-btn").forEach(b => {
         b.addEventListener("click", () => {
           document.querySelectorAll(".opt-btn").forEach(x => x.classList.remove("selected"));
@@ -1340,420 +1007,252 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       });
       document.getElementById("clarify-form").addEventListener("submit", e => {
         e.preventDefault();
-        const custom = document.getElementById("clarify-custom").value.trim();
-        const answer = custom || state.selectedOption;
-        if (!answer) return;
-        appendChat("qa", "Q/A (real Nova backend)", `Subject focus: ${answer}`);
+        const ans = document.getElementById("clarify-custom").value.trim() || state.selectedOption;
+        if (!ans) return;
+        appendChat("qa", "Q/A", ans);
+        document.getElementById("clarify-card").classList.remove("visible");
         document.getElementById("clarify-custom").value = "";
       });
 
-      // Chat form
       document.getElementById("chat-form").addEventListener("submit", e => {
         e.preventDefault();
         const inp = document.getElementById("chat-input");
         const val = inp.value.trim();
         if (!val) return;
         appendChat("user", "You", val);
-        appendChat("", "Nova", "NOT CONFIGURED — Local preview only (no model backend attached).");
+        const low = val.toLowerCase();
+        document.getElementById("inline-act-line").textContent = "Thinking";
+        setExpression("think");
+
+        if (low.includes("train") || low.includes("lockdown")) {
+          startAutoLockdown();
+          appendChat("", "Nova", "Developer Preview lockdown started.");
+        } else if (low.includes("research") || low.includes("browser") || low.includes("lookup")) {
+          browserHolo.classList.add("visible");
+          appendChat("", "Nova", "NOT CONFIGURED");
+        } else if (low.includes("code") || low.includes("file") || low.includes("system")) {
+          inspectorHolo.classList.add("visible");
+          appendChat("", "Nova", "NOT CONFIGURED");
+        } else if (low.includes("?")) {
+          showClarifyingQuestion(val);
+        } else {
+          appendChat("", "Nova", "NOT CONFIGURED");
+        }
         inp.value = "";
       });
 
-      // Activity log controls
-      document.getElementById("toggle-steps-btn").addEventListener("click", () => {
-        const tl = document.getElementById("activity-timeline");
-        const collapsed = tl.classList.toggle("collapsed");
-        document.getElementById("toggle-steps-btn").textContent = collapsed ? "Expand" : "Collapse";
-      });
-      document.getElementById("stop-activity-btn").addEventListener("click", () => {
-        document.getElementById("live-phase").textContent = "Stopped";
-        setOrbMode("idle");
-      });
-      document.getElementById("add-sample-step-btn").addEventListener("click", () => {
-        const entry = "◆ Muse/Cosmo: Local preview step recorded";
-        if (state.steps[0] === entry) {
-          state.foldedDupes += 1;
-        } else {
-          state.steps.unshift(entry);
-        }
-        renderTimelines();
-      });
-
-      // Summary sheet
-      const summaryDrawer = document.getElementById("summary-drawer");
-      document.getElementById("open-summary-btn").addEventListener("click", () => summaryDrawer.classList.toggle("open"));
-      document.getElementById("close-summary-btn").addEventListener("click", () => summaryDrawer.classList.remove("open"));
-
-      // Thumbs up/down
-      ["thumb-up-btn", "thumb-down-btn"].forEach(id => {
-        document.getElementById(id).addEventListener("click", () => {
-          document.getElementById("thumb-up-btn").setAttribute("aria-pressed", String(id === "thumb-up-btn"));
-          document.getElementById("thumb-down-btn").setAttribute("aria-pressed", String(id === "thumb-down-btn"));
-        });
-      });
-
-      // Training Lockdown subject cycle
-      document.getElementById("cycle-subj-btn").addEventListener("click", () => {
-        state.subjectIdx = (state.subjectIdx + 1) % SUBJECTS.length;
-        renderSubjects();
-      });
-      document.getElementById("auto-cycle-btn").addEventListener("click", () => {
-        if (state.autoCycleTimer) {
-          clearInterval(state.autoCycleTimer);
-          state.autoCycleTimer = null;
-          return;
-        }
-        state.autoCycleTimer = setInterval(() => {
-          state.subjectIdx = (state.subjectIdx + 1) % SUBJECTS.length;
-          renderSubjects();
-        }, 1000);
-      });
-
-      // Emergency Stop Modal + Training Crash Unlock
       const estopModal = document.getElementById("estop-modal");
-      function openEstopModal() { estopModal.classList.add("open"); }
-      function closeEstopModal() { estopModal.classList.remove("open"); }
-
-      document.getElementById("estop-trigger-btn").addEventListener("click", openEstopModal);
-      document.getElementById("lockdown-estop-btn").addEventListener("click", openEstopModal);
-      document.getElementById("cancel-estop-btn").addEventListener("click", closeEstopModal);
-      document.getElementById("cancel-estop-btn-2").addEventListener("click", closeEstopModal);
-
+      function openEstop() { estopModal.classList.add("open"); }
+      function closeEstop() { estopModal.classList.remove("open"); }
+      document.getElementById("estop-trigger-btn").addEventListener("click", openEstop);
+      document.getElementById("lockdown-estop-btn").addEventListener("click", openEstop);
+      document.getElementById("cancel-estop-btn").addEventListener("click", closeEstop);
+      document.getElementById("cancel-estop-btn-2").addEventListener("click", closeEstop);
       document.getElementById("confirm-estop-btn").addEventListener("click", () => {
-        const wasTraining = state.view === "training" || state.orbMode === "training";
-        state.estopEngaged = true;
-        document.body.classList.add("estop-active");
-        setOrbMode("idle");
-        document.getElementById("truth-state").textContent = "E-STOP: ENGAGED · Little Town wired HUD";
+        const wasLockdown = state.lockdownActive || state.expr === "train";
+        document.body.classList.add("estop-engaged");
+        setExpression("paused");
         const trig = document.getElementById("estop-trigger-btn");
-        trig.textContent = "STOP ENGAGED";
+        trig.textContent = "Stopped";
         trig.setAttribute("aria-pressed", "true");
-        if (wasTraining) {
-          state.trainingCrashUnlocked = true;
-          document.getElementById("crash-banner").classList.add("visible");
-          setView("command");
-          appendChat("qa", "Lockdown", "TRAINING CRASHED — CHAT UNLOCKED (Little Town wired HUD)");
-        }
-        closeEstopModal();
+        stopLockdown(wasLockdown);
+        closeEstop();
       });
-
       document.getElementById("clear-crash-btn").addEventListener("click", () => {
         document.getElementById("crash-banner").classList.remove("visible");
       });
 
-      // Files, Export, Updates
-      document.getElementById("file-filter").addEventListener("input", e => renderFiles(e.target.value));
-      document.getElementById("export-btn").addEventListener("click", () => {
-        document.getElementById("export-msg").textContent = "NOT CONFIGURED";
-      });
-      document.querySelectorAll("[data-upd]").forEach(b => {
-        b.addEventListener("click", () => {
-          document.getElementById("upd-msg").textContent =
-            `${b.dataset.upd}: NOT CONFIGURED · 0% · Little Town wired HUD`;
-        });
-      });
-
-      // Jarvis Studio Hologram
-      const jarvisStage = document.getElementById("jarvis-stage");
-      function setJarvisDock(side) {
-        state.jarvisDock = side;
-        jarvisStage.classList.toggle("dock-left", side === "left");
-        jarvisStage.classList.toggle("dock-right", side === "right");
-        document.getElementById("jarvis-dock-label").textContent = `DOCK: ${side.toUpperCase()}`;
+      function setUpdateStatus(label) {
+        document.getElementById("upd-msg").textContent = `${label}: NOT CONFIGURED · 0%`;
       }
-      document.getElementById("dock-left-btn").addEventListener("click", () => setJarvisDock("left"));
-      document.getElementById("dock-right-btn").addEventListener("click", () => setJarvisDock("right"));
-      document.getElementById("toggle-jarvis-btn").addEventListener("click", () => {
-        state.jarvisOpen = !state.jarvisOpen;
-        jarvisStage.classList.toggle("active", state.jarvisOpen);
-      });
+      document.getElementById("upd-check-btn").addEventListener("click", () => setUpdateStatus("Check"));
+      document.getElementById("upd-download-btn").addEventListener("click", () => setUpdateStatus("Download"));
+      document.getElementById("upd-apply-btn").addEventListener("click", () => setUpdateStatus("Apply"));
+      document.getElementById("upd-rollback-btn").addEventListener("click", () => setUpdateStatus("Rollback"));
 
-      // Canvas Particle Field
-      const canvas = document.getElementById("jarvis-canvas");
-      if (canvas) {
-        const ctx = canvas.getContext("2d");
-        const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const dots = Array.from({ length: 26 }, (_, i) => ({
-          x: (i * 41) % 500,
-          y: (i * 59) % 360,
-          r: (i % 2) + 1.4,
-          vx: ((i % 3) - 1) * 0.22,
-          vy: ((i % 5) - 2) * 0.14
-        }));
-        function tick() {
-          const rect = canvas.parentElement.getBoundingClientRect();
-          canvas.width = Math.max(1, rect.width);
-          canvas.height = Math.max(1, rect.height);
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = "rgba(52, 229, 184, 0.42)";
-          for (const d of dots) {
-            if (!reduced) {
-              d.x = (d.x + d.vx + canvas.width) % canvas.width;
-              d.y = (d.y + d.vy + canvas.height) % canvas.height;
-            }
-            ctx.beginPath();
-            ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          if (!reduced) requestAnimationFrame(tick);
-        }
-        tick();
+      document.getElementById("studios-grid").innerHTML = STUDIOS.map(s => `
+        <div class="glass panel"><strong>${s}</strong><div class="mono small muted">Draft · Built 0</div></div>
+      `).join("");
+
+      document.getElementById("town-changelog").innerHTML = state.changelog.map(x => `<div class="step-row">• ${x}</div>`).join("");
+      function renderInspector() {
+        const d = DISTRICTS.find(x => x.id === state.selectedDistrictId) || DISTRICTS[0];
+        document.getElementById("insp-title").textContent = d.name;
       }
 
-      // Escape closes modals/drawers
-      document.addEventListener("keydown", e => {
-        if (e.key === "Escape") {
-          closeEstopModal();
-          summaryDrawer.classList.remove("open");
-        }
-      });
-
-      // Interactive Little Town controls & Isometric Canvas
       const townCanvas = document.getElementById("town-canvas");
-      const townCtx = townCanvas ? townCanvas.getContext("2d") : null;
-      const townWeatherParticles = Array.from({ length: 42 }, (_, i) => ({
-        x: (i * 37) % 900,
-        y: (i * 23) % 460,
-        spd: 1.4 + (i % 4) * 0.7
-      }));
-      let buildingScreenBoxes = [];
+      const townCtx = townCanvas.getContext("2d");
+      const miniCanvas = document.getElementById("minimap-canvas");
+      const miniCtx = miniCanvas.getContext("2d");
+      const weatherPts = Array.from({ length: 48 }, (_, i) => ({ x: (i * 37) % 1200, y: (i * 23) % 520, s: 1.5 + (i % 3) }));
+      let hitBoxes = [];
 
-      function isoProject(gx, gy, originX, originY, tileW, tileH) {
+      function iso(gx, gy, ox, oy, tw, th) {
         return {
-          x: originX + (gx - gy) * (tileW * 0.5),
-          y: originY + (gx + gy) * (tileH * 0.5)
+          x: ox + (gx - gy) * tw * 0.5 * state.camZoom + state.camPanX,
+          y: oy + (gx + gy) * th * 0.5 * state.camZoom + state.camPanY
         };
       }
 
-      function drawTownScene(canvas, ctx, now) {
-        if (!canvas || !ctx) return;
-        const rect = canvas.parentElement.getBoundingClientRect();
-        const w = Math.max(320, Math.floor(rect.width));
-        const h = 460;
-        if (canvas.width !== w || canvas.height !== h) {
-          canvas.width = w;
-          canvas.height = h;
-        }
+      function drawTown(now) {
+        const rect = townCanvas.parentElement.getBoundingClientRect();
+        const w = Math.max(360, Math.floor(rect.width));
+        const h = 520;
+        if (townCanvas.width !== w || townCanvas.height !== h) { townCanvas.width = w; townCanvas.height = h; }
+
         const isNight = state.townTime === "night";
-        ctx.clearRect(0, 0, w, h);
+        const sky = townCtx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, isNight ? "#070b16" : "#152b57");
+        sky.addColorStop(1, isNight ? "#0c1428" : "#1f4275");
+        townCtx.fillStyle = sky;
+        townCtx.fillRect(0, 0, w, h);
 
-        // Sky / ground gradient
-        const grad = ctx.createLinearGradient(0, 0, 0, h);
-        if (isNight) {
-          grad.addColorStop(0, "#060b1c");
-          grad.addColorStop(1, "#0d1730");
-        } else {
-          grad.addColorStop(0, "#14274d");
-          grad.addColorStop(1, "#1c3863");
-        }
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
+        const ox = w * 0.5, oy = 148, tw = 96, th = 48;
 
-        const originX = w * 0.5;
-        const originY = 92;
-        const tileW = Math.min(126, Math.max(82, w * 0.13));
-        const tileH = tileW * 0.5;
+        townCtx.strokeStyle = isNight ? "rgba(155, 123, 255, 0.34)" : "rgba(238, 244, 255, 0.38)";
+        townCtx.lineWidth = Math.max(4, 10 * state.camZoom);
+        const pA = iso(-3.2, 0.8, ox, oy, tw, th), pB = iso(3.2, 0.8, ox, oy, tw, th);
+        const pC = iso(0.0, -2.2, ox, oy, tw, th), pD = iso(0.0, 3.6, ox, oy, tw, th);
+        townCtx.beginPath(); townCtx.moveTo(pA.x, pA.y); townCtx.lineTo(pB.x, pB.y); townCtx.moveTo(pC.x, pC.y); townCtx.lineTo(pD.x, pD.y); townCtx.stroke();
 
-        // Paths (isometric cross roads)
-        ctx.strokeStyle = isNight ? "rgba(139, 110, 255, 0.35)" : "rgba(237, 243, 255, 0.38)";
-        ctx.lineWidth = 10;
-        for (let i = 0; i < 4; i++) {
-          const a = isoProject(i, 0, originX, originY, tileW, tileH);
-          const b = isoProject(i, 2.5, originX, originY, tileW, tileH);
-          ctx.beginPath(); ctx.moveTo(a.x, a.y + tileH * 0.5); ctx.lineTo(b.x, b.y + tileH * 0.5); ctx.stroke();
-        }
-
-        // Trees around perimeter
-        const treeCoords = [[ -0.8, 0.4 ], [ 4.1, 0.8 ], [ -0.6, 2.3 ], [ 3.9, 2.6 ]];
-        treeCoords.forEach(([tx, ty]) => {
-          const p = isoProject(tx, ty, originX, originY, tileW, tileH);
-          ctx.fillStyle = "#0e3b38";
-          ctx.beginPath(); ctx.arc(p.x, p.y - 6, 11, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "#34e5b8";
-          ctx.beginPath(); ctx.arc(p.x - 2, p.y - 10, 6, 0, Math.PI * 2); ctx.fill();
+        [[-3.4, -0.4], [3.4, -0.4], [-3.3, 2.3], [3.3, 2.3]].forEach(([tx, ty]) => {
+          const p = iso(tx, ty, ox, oy, tw, th);
+          townCtx.fillStyle = "#22a884";
+          townCtx.beginPath(); townCtx.arc(p.x, p.y - 8 * state.camZoom, 9 * state.camZoom, 0, Math.PI * 2); townCtx.fill();
+          townCtx.strokeStyle = isNight ? "#45f0c8" : "#eef4ff";
+          townCtx.lineWidth = 2;
+          townCtx.beginPath(); townCtx.moveTo(p.x + 14 * state.camZoom, p.y); townCtx.lineTo(p.x + 14 * state.camZoom, p.y - 18 * state.camZoom); townCtx.stroke();
+          if (isNight) {
+            townCtx.fillStyle = "#45f0c8";
+            townCtx.beginPath(); townCtx.arc(p.x + 14 * state.camZoom, p.y - 19 * state.camZoom, 3.5, 0, Math.PI * 2); townCtx.fill();
+          }
         });
 
-        // Buildings (Empty Plot / Planned vs Construction vs Unlocked with lit windows)
         const boxes = [];
-        TOWN_BUILDINGS.forEach(b => {
-          const st = state.buildingState[b.id] || { unlocked: false, buildingProgress: 0 };
-          const p = isoProject(b.gx, b.gy, originX, originY, tileW, tileH);
-          const selected = b.id === state.selectedBuildingId;
+        DISTRICTS.forEach(d => {
+          const p = iso(d.gx, d.gy, ox, oy, tw, th);
+          const sel = d.id === state.selectedDistrictId;
+          const bw = 44 * state.camZoom, bh = 28 * state.camZoom;
 
-          // Base plot diamond
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(p.x + tileW * 0.42, p.y + tileH * 0.42);
-          ctx.lineTo(p.x, p.y + tileH * 0.84);
-          ctx.lineTo(p.x - tileW * 0.42, p.y + tileH * 0.42);
-          ctx.closePath();
-          ctx.fillStyle = st.unlocked ? "rgba(52, 229, 184, 0.16)" : "rgba(147, 166, 201, 0.08)";
-          ctx.fill();
-          ctx.strokeStyle = selected ? "#34e5b8" : "rgba(139, 110, 255, 0.42)";
-          ctx.lineWidth = selected ? 2.4 : 1;
-          ctx.stroke();
+          townCtx.fillStyle = "rgba(12, 20, 40, 0.72)";
+          townCtx.strokeStyle = sel ? "#45f0c8" : "rgba(155, 123, 255, 0.45)";
+          townCtx.lineWidth = sel ? 2.5 : 1.2;
+          townCtx.fillRect(p.x - bw * 0.5, p.y - bh * 0.5, bw, bh);
+          townCtx.strokeRect(p.x - bw * 0.5, p.y - bh * 0.5, bw, bh);
 
-          if (st.unlocked || st.buildingProgress > 0) {
-            const prog = st.unlocked ? 1 : Math.min(1, st.buildingProgress);
-            const bh = 38 * prog;
-            ctx.fillStyle = b.color;
-            ctx.globalAlpha = st.unlocked ? 0.86 : 0.48;
-            ctx.fillRect(p.x - 18, p.y - bh + 16, 36, bh);
-            ctx.globalAlpha = 1;
-            if (st.unlocked) {
-              ctx.fillStyle = isNight ? "#fef08a" : "#0b1428";
-              ctx.fillRect(p.x - 11, p.y - bh + 23, 7, 7);
-              ctx.fillRect(p.x + 4, p.y - bh + 23, 7, 7);
-            }
-          } else {
-            // Scaffolding / plot marker
-            ctx.strokeStyle = "rgba(255, 107, 139, 0.5)";
-            ctx.setLineDash([3, 3]);
-            ctx.strokeRect(p.x - 14, p.y - 4, 28, 16);
-            ctx.setLineDash([]);
-          }
+          townCtx.fillStyle = d.roof;
+          townCtx.beginPath();
+          townCtx.moveTo(p.x - bw * 0.58, p.y - bh * 0.5);
+          townCtx.lineTo(p.x, p.y - bh * 1.15);
+          townCtx.lineTo(p.x + bw * 0.58, p.y - bh * 0.5);
+          townCtx.closePath();
+          townCtx.fill();
 
-          ctx.fillStyle = "#edf3ff";
-          ctx.font = "10px ui-monospace, monospace";
-          ctx.textAlign = "center";
-          ctx.fillText(b.name, p.x, p.y + tileH + 10);
-          boxes.push({ id: b.id, x: p.x - 36, y: p.y - 26, w: 72, h: 66 });
+          townCtx.fillStyle = isNight ? "#fef08a" : "#0b1730";
+          townCtx.fillRect(p.x - bw * 0.32, p.y - bh * 0.2, 6 * state.camZoom, 6 * state.camZoom);
+          townCtx.fillRect(p.x + bw * 0.14, p.y - bh * 0.2, 6 * state.camZoom, 6 * state.camZoom);
+          townCtx.fillStyle = "#070b16";
+          townCtx.fillRect(p.x - 3 * state.camZoom, p.y + bh * 0.02, 6 * state.camZoom, 10 * state.camZoom);
+
+          townCtx.fillStyle = "rgba(7, 11, 22, 0.88)";
+          townCtx.fillRect(p.x - 46, p.y + bh * 0.62, 92, 18);
+          townCtx.fillStyle = "#eef4ff";
+          townCtx.font = "10px ui-monospace, monospace";
+          townCtx.textAlign = "center";
+          townCtx.fillText(`${d.name} · Empty`, p.x, p.y + bh * 0.62 + 12);
+
+          boxes.push({ id: d.id, x: p.x - bw * 0.65, y: p.y - bh * 1.2, w: bw * 1.3, h: bh * 2.1 });
         });
-        if (canvas === townCanvas) buildingScreenBoxes = boxes;
+        hitBoxes = boxes;
 
-        // NPCs walking along paths with honest speech bubbles
         const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        TOWN_NPCS.forEach((npc, idx) => {
-          if (!reduced) {
-            const t = (Math.sin(now * 0.0005 + idx * 1.6) + 1) * 0.5;
-            npc.cx = npc.gx + (npc.tx - npc.gx) * t;
-            npc.cy = npc.gy + (npc.ty - npc.gy) * t;
-          }
-          const p = isoProject(npc.cx ?? npc.gx, npc.cy ?? npc.gy, originX, originY, tileW, tileH);
-          ctx.fillStyle = npc.color;
-          ctx.beginPath(); ctx.arc(p.x, p.y + 8, 5.5, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "rgba(6, 10, 20, 0.86)";
-          ctx.fillRect(p.x - 42, p.y - 16, 84, 15);
-          ctx.fillStyle = "#edf3ff";
-          ctx.font = "9px ui-monospace, monospace";
-          ctx.textAlign = "center";
-          ctx.fillText(`${npc.name}: ${npc.role}`, p.x, p.y - 6);
+        NPCS.forEach((npc, idx) => {
+          const t = reduced ? 0 : (Math.sin(now * 0.00045 + idx * 1.6) + 1) * 0.5;
+          const p = iso(npc.gx + (npc.tx - npc.gx) * t, npc.gy + (npc.ty - npc.gy) * t, ox, oy, tw, th);
+          townCtx.fillStyle = npc.color;
+          townCtx.beginPath(); townCtx.arc(p.x, p.y, 5.5, 0, Math.PI * 2); townCtx.fill();
+          townCtx.fillStyle = "rgba(7, 11, 22, 0.9)";
+          townCtx.fillRect(p.x - 34, p.y - 22, 68, 13);
+          townCtx.fillStyle = "#eef4ff";
+          townCtx.font = "9px ui-monospace, monospace";
+          townCtx.textAlign = "center";
+          townCtx.fillText(`${npc.name}: ${npc.role}`, p.x, p.y - 12);
         });
 
-        // Weather overlay (Clear / Rain / Mist / Snow)
         if (state.townWeather === "Mist") {
-          ctx.fillStyle = "rgba(139, 110, 255, 0.14)";
-          ctx.fillRect(0, 0, w, h);
+          townCtx.fillStyle = "rgba(155, 123, 255, 0.14)";
+          townCtx.fillRect(0, 0, w, h);
         } else if (state.townWeather === "Rain" || state.townWeather === "Snow") {
-          ctx.fillStyle = state.townWeather === "Snow" ? "rgba(237, 243, 255, 0.72)" : "rgba(52, 229, 184, 0.55)";
-          townWeatherParticles.forEach(pt => {
+          townCtx.fillStyle = state.townWeather === "Snow" ? "rgba(238, 244, 255, 0.72)" : "rgba(69, 240, 200, 0.55)";
+          weatherPts.forEach(pt => {
             if (!reduced) {
-              pt.y = (pt.y + pt.spd * (state.townWeather === "Rain" ? 3.2 : 1.1)) % h;
-              pt.x = (pt.x + (state.townWeather === "Rain" ? -0.8 : Math.sin(now * 0.002 + pt.y) * 0.4) + w) % w;
+              pt.y = (pt.y + pt.s * (state.townWeather === "Rain" ? 3.2 : 1.1)) % h;
+              pt.x = (pt.x + (state.townWeather === "Rain" ? -0.7 : 0.2) + w) % w;
             }
-            if (state.townWeather === "Rain") {
-              ctx.fillRect(pt.x, pt.y, 1.5, 9);
-            } else {
-              ctx.beginPath(); ctx.arc(pt.x, pt.y, 2.2, 0, Math.PI * 2); ctx.fill();
-            }
+            if (state.townWeather === "Rain") townCtx.fillRect(pt.x, pt.y, 1.4, 8);
+            else { townCtx.beginPath(); townCtx.arc(pt.x, pt.y, 2, 0, Math.PI * 2); townCtx.fill(); }
           });
         }
+
+        miniCtx.clearRect(0, 0, 168, 108);
+        miniCtx.fillStyle = "#070b16";
+        miniCtx.fillRect(0, 0, 168, 108);
+        DISTRICTS.forEach(d => {
+          const mx = 84 + d.gx * 18 + state.camPanX * 0.08;
+          const my = 46 + d.gy * 14 + state.camPanY * 0.08;
+          miniCtx.fillStyle = d.id === state.selectedDistrictId ? "#45f0c8" : d.color;
+          miniCtx.fillRect(mx - 5, my - 4, 10, 8);
+        });
       }
 
-      if (townCanvas && townCtx) {
-        townCanvas.addEventListener("click", e => {
-          const r = townCanvas.getBoundingClientRect();
-          const x = e.clientX - r.left;
-          const y = e.clientY - r.top;
-          const hit = buildingScreenBoxes.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
-          if (hit) {
-            state.selectedBuildingId = hit.id;
-            renderInspector();
-          }
-        });
+      townCanvas.addEventListener("wheel", e => {
+        e.preventDefault();
+        state.camZoom = Math.min(1.8, Math.max(0.65, state.camZoom + (e.deltaY < 0 ? 0.1 : -0.1)));
+      }, { passive: false });
 
-        document.getElementById("town-time-select").addEventListener("change", e => { state.townTime = e.target.value; });
-        document.getElementById("town-weather-select").addEventListener("change", e => { state.townWeather = e.target.value; });
+      townCanvas.addEventListener("mousedown", e => {
+        state.dragging = true;
+        state.dragStartX = e.clientX - state.camPanX;
+        state.dragStartY = e.clientY - state.camPanY;
+        state.dragMoved = false;
+      });
+      window.addEventListener("mousemove", e => {
+        if (!state.dragging) return;
+        const nx = e.clientX - state.dragStartX;
+        const ny = e.clientY - state.dragStartY;
+        if (Math.hypot(nx - state.camPanX, ny - state.camPanY) > 4) state.dragMoved = true;
+        state.camPanX = nx;
+        state.camPanY = ny;
+      });
+      window.addEventListener("mouseup", () => { state.dragging = false; });
 
-        const townHoloBtn = document.getElementById("town-holo-btn");
-        const townHoloGrid = document.getElementById("town-holo-grid");
-        const townHoloMount = document.getElementById("town-holo-mount");
-        const townStageDef = document.getElementById("town-stage-default");
-        townHoloBtn.addEventListener("click", () => {
-          state.townHolo = !state.townHolo;
-          townHoloBtn.textContent = `Town Holo: ${state.townHolo ? "ON" : "OFF"}`;
-          townHoloBtn.setAttribute("aria-pressed", String(state.townHolo));
-          townHoloGrid.classList.toggle("active", state.townHolo);
-          if (state.townHolo) {
-            townHoloMount.appendChild(townCanvas);
-          } else {
-            townStageDef.appendChild(townCanvas);
-          }
-        });
+      townCanvas.addEventListener("click", e => {
+        if (state.dragMoved) return;
+        const r = townCanvas.getBoundingClientRect();
+        const x = e.clientX - r.left, y = e.clientY - r.top;
+        const hit = hitBoxes.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
+        if (hit) { state.selectedDistrictId = hit.id; renderInspector(); }
+      });
 
-        const townDockBtn = document.getElementById("town-dock-btn");
-        townDockBtn.addEventListener("click", () => {
-          state.townDock = state.townDock === "left" ? "right" : "left";
-          townHoloGrid.classList.toggle("dock-left", state.townDock === "left");
-          townHoloGrid.classList.toggle("dock-right", state.townDock === "right");
-          townDockBtn.textContent = `Dock: ${state.townDock === "left" ? "Left" : "Right"}`;
-          document.getElementById("town-dock-label").textContent = `ORB DOCK: ${state.townDock.toUpperCase()}`;
-        });
+      document.getElementById("town-reset-cam").addEventListener("click", () => {
+        state.camZoom = 1; state.camPanX = 0; state.camPanY = 0;
+      });
+      document.getElementById("town-time-select").addEventListener("change", e => { state.townTime = e.target.value; });
+      document.getElementById("town-weather-select").addEventListener("change", e => { state.townWeather = e.target.value; });
 
-        document.getElementById("town-snapshot-btn").addEventListener("click", () => {
-          const unlocked = Object.values(state.buildingState).filter(s => s.unlocked).length;
-          state.townSnapshots.unshift(`Snapshot · ${unlocked}/13 unlocked · ${state.townTime} · ${state.townWeather} `);
-          renderTownMeta();
-        });
+      function townLoop(now) { drawTown(now || 0); requestAnimationFrame(townLoop); }
+      requestAnimationFrame(townLoop);
 
-        document.getElementById("insp-unlock-btn").addEventListener("click", () => {
-          const id = state.selectedBuildingId;
-          const b = TOWN_BUILDINGS.find(x => x.id === id);
-          const st = state.buildingState[id];
-          if (!st || st.unlocked) return;
-          st.buildingProgress = 0.25;
-          const iv = setInterval(() => {
-            st.buildingProgress += 0.25;
-            if (st.buildingProgress >= 1) {
-              clearInterval(iv);
-              st.unlocked = true;
-              st.buildingProgress = 1;
-              st.learned = `Local proof simulated for ${b.name}`;
-              st.evidence = "Little Town wired HUD check (unverified backend)";
-              st.dateUnlocked = new Date().toISOString().slice(0, 10);
-              state.townChangelog.unshift(`Constructed ${b.name} (Little Town wired HUD simulation).`);
-              renderTownMeta();
-              renderInspector();
-            }
-          }, 180);
-        });
-
-        document.getElementById("insp-reset-btn").addEventListener("click", () => {
-          const id = state.selectedBuildingId;
-          const b = TOWN_BUILDINGS.find(x => x.id === id);
-          state.buildingState[id] = {
-            unlocked: false,
-            buildingProgress: 0,
-            learned: "UNRECORDED",
-            evidence: "UNRECORDED",
-            dateUnlocked: "UNRECORDED"
-          };
-          state.townChangelog.unshift(`Reset ${b.name} to Empty Plot / Planned.`);
-          renderTownMeta();
-          renderInspector();
-        });
-
-        function townLoop(now) {
-          drawTownScene(townCanvas, townCtx, now || 0);
-          requestAnimationFrame(townLoop);
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          closeEstop();
+          summaryModal.classList.remove("open");
+          browserHolo.classList.remove("visible");
+          inspectorHolo.classList.remove("visible");
         }
-        requestAnimationFrame(townLoop);
-      }
+      });
 
-      initTownState();
-      renderSubjects();
-      renderTimelines();
-      renderStaticLists();
-      renderFiles();
+      renderInspector();
     })();
   </script>
 
@@ -1816,9 +1315,9 @@ body.mode-listening .eyes-group{transform:scale(1.12)}
 @media (max-width:520px){#nova-bridge{top:calc(env(safe-area-inset-top,0px) + 118px)}}
 </style>
 <div id="nova-bridge" aria-label="Nova backend and manual updates">
- <button type="button" id="nova-bridge-toggle" aria-expanded="false">Nova v5.3.59-pc · <span id="nova-bridge-status">checking…</span> ▾</button>
+ <button type="button" id="nova-bridge-toggle" aria-expanded="false">Nova v5.3.60-pc · <span id="nova-bridge-status">checking…</span> ▾</button>
  <div id="nova-bridge-panel">
-  <div class="row"><strong>NOVA v5.3.59-pc · Little Town</strong></div>
+  <div class="row"><strong>NOVA v5.3.60-pc · Little Town</strong></div>
   <div class="row">
    <button type="button" id="nova-ota-check">Check for updates</button>
    <button type="button" id="nova-ota-download" disabled>Download</button>
@@ -1842,7 +1341,7 @@ body.mode-listening .eyes-group{transform:scale(1.12)}
 "use strict";
 var IS_PC = true;
 var $=function(id){return document.getElementById(id)};
-var note=function(t){var n=$("nova-bridge-note");if(n)n.textContent=t};
+var note=function(t){var n=$("nova-bridge-note");if(n)n.textContent=t;["upd-msg","upd-status"].forEach(function(id){var e=$(id);if(e)e.textContent=t})};
 var status=function(t){var n=$("nova-bridge-status");if(n)n.textContent=t};
 function normAddr(a){a=String(a||"").trim().replace(/\s+/g,"").replace(/^https?:\/\//i,"").replace(/\/.*$/,"");a=a.replace(/:8443$/i,":8765");if(a&&!/:\d+$/.test(a))a+=":8765";return a?"http://"+a:""}
 function link(){if(IS_PC)return{base:"http://127.0.0.1:8765",token:null};
@@ -1877,8 +1376,13 @@ function setText(id,t){var e=$(id);if(e)e.textContent=t}
  "del-dupes-btn","del-dupes-overlay","town-snapshot-btn","town-reset-btn","insp-reset-btn",
  "jump-lockdown-btn","cycle-subj-btn","cycle-subject-btn","export-btn","more-export-btn",
  "toggle-pc-banner-btn","town-dock-btn","hud-up-btn","hud-down-btn","thumb-up-btn","thumb-down-btn",
- "release-pc-btn"].forEach(function(id){var e=$(id);if(e&&e.parentNode)e.parentNode.removeChild(e)});
-document.querySelectorAll(".clarify-box,.clarify-card").forEach(function(e){e.remove()});
+ "release-pc-btn","inline-activity","inline-act","summary-modal","summary-overlay",
+ "clarify-card","clarify-inline","approve-browser-btn","reject-browser-btn","approve-browser","reject-browser",
+ "browser-holo-status","browser-decision","more-export"].forEach(function(id){var e=$(id);if(e&&e.parentNode)e.parentNode.removeChild(e)});
+document.querySelectorAll(".clarify-box,.clarify-card,.clarify-inline").forEach(function(e){e.remove()});
+document.querySelectorAll("span,div,button").forEach(function(e){
+ if(e.children.length===0&&/^(Helper unread:|Unread:)/.test((e.textContent||"").trim()))e.remove();
+ else if(e.children.length===0)e.textContent=(e.textContent||"").replace(/\s*·\s*Unread:\s*0/g,"").replace(/Owner decision:.*$/,"").trim()});
 /* v5.3.58 Activity Log inline in chat: remove separate Activity panel/tab/view + summary overlay duplicates. */
 ["tab-activity","view-activity","summary-overlay","summary-drawer"].forEach(function(id){
  var e=$(id);if(e&&e.parentNode)e.parentNode.removeChild(e)});
@@ -1972,10 +1476,14 @@ function refresh(){if(busy)return;busy=true;
   var ok=!m["/state"].__err;
   if(ok&&m["/state"]&&(m["/state"].pending_question||m["/state"].clarifying_question))showClarify(m["/state"].pending_question||m["/state"].clarifying_question);
   status(ok?"CONNECTED":"OFFLINE / UNPAIRED");
+  setText("backend-pill","Backend: "+(ok?"CONNECTED":"OFFLINE"));
+  setText("pair-pill",link()?"Paired":"Unpaired");
+  var model=(m["/state"]&&(m["/state"].model||m["/state"].model_name))||null;
+  setText("model-pill","Model: "+(model||"UNRECORDED"));
   var tr=m["/training/status"],running=!!(tr&&(tr.running||(tr.training&&tr.training.running)));
   if(running){showLockdown(false,(tr&&tr.training)||tr)}
-  else if(lock.classList.contains("open")&&!lockPreview){lock.classList.remove("open");setExpression("paused")}
-  else if(!ok&&!lock.classList.contains("open")){setExpression("error")}
+  else if(lock&&lock.classList.contains("open")&&!lockPreview){hideLockdown();setExpression("paused")}
+  else if(!ok&&!(lock&&lock.classList.contains("open"))){setExpression("error")}
   else if(ok&&tr&&tr.stopping){setExpression("paused")}
   setText("live-phase",ok?(running?"TRAINING (backend)":"IDLE (backend)"):"OFFLINE");
   setText("lockdown-meta",tr&&!tr.__err?("Training: "+(running?"RUNNING":"not running")+" · status from backend · bars UNRECORDED unless backend records subject evidence"):"Training status UNRECORDED (backend offline)");
@@ -1995,57 +1503,92 @@ refresh();setInterval(refresh,5000);
 /* ===== v5.3.56 expressions + auto hologram/browser/inspector/lockdown ===== */
 var EXPR=[["idle","Idle"],["listening","Listen"],["thinking","Think"],["talking","Speak"],["training","Train Red"],["paused","Paused"],["error","Error"]];
 /* Expressions auto only: small label, no buttons. Preview lives in Developer (bridge panel). */
-var exprLabel=document.createElement("div");exprLabel.id="nova-expr-label";
-exprLabel.setAttribute("aria-live","polite");exprLabel.textContent="Idle";
-var anchor=document.querySelector(".orb-header-row")||document.querySelector(".orb-stage")||document.querySelector("header");
-if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(exprLabel,anchor.nextSibling);
+var exprLabel=null; /* no sitting label: shell mode-toast pops/fades on actual state */
 document.querySelectorAll("[data-expr-preview]").forEach(function(b){
  b.onclick=function(){setExpression(b.dataset.exprPreview,"preview")}});
 document.querySelectorAll("[data-orb],[data-orb-mode]").forEach(function(b){b.remove()});
+var exprToastTimer=null;
 function setExpression(mode,src){EXPR.forEach(function(x){document.body.classList.toggle("mode-"+x[0],x[0]===mode)});
+ var shellExpr={idle:"idle",listening:"listen",thinking:"think",talking:"speak",training:"train",paused:"paused",error:"error"}[mode]||"idle";
+ ["idle","listen","think","speak","train","paused","error"].forEach(function(x){document.body.classList.toggle("expr-"+x,x===shellExpr)});
+ var toast=$("mode-toast");
+ if(toast){if(mode==="idle"){toast.classList.remove("show")}
+  else{toast.textContent=({listening:"Listening",thinking:"Thinking",talking:"Speaking",training:"Training",paused:"Paused",error:"Error"}[mode]||mode)+(src==="preview"?" (preview)":"");
+   toast.classList.add("show");clearTimeout(exprToastTimer);
+   exprToastTimer=setTimeout(function(){toast.classList.remove("show")},1800)}}
  var label=mode==="talking"?"SPEAK":mode==="training"?"TRAIN RED":mode.toUpperCase();
  ["hud-mode-label","orb-mode-label"].forEach(function(id){setText(id,label+(src==="preview"?" (preview)":""))});
  var nice=(EXPR.filter(function(x){return x[0]===mode})[0]||[])[1]||label;
- exprLabel.textContent=nice+(src==="preview"?" (preview)":"");
+ /* toast handled above */
  document.querySelectorAll("[data-expr-preview]").forEach(function(b){
   b.classList.toggle("active",b.dataset.exprPreview===mode)});}
 setExpression("idle");
 function showHolo(title,bodyHtml){document.body.classList.add("face-hologram");
- var box=$("hud-jarvis-box")||$("jarvis-stage")||$("town-holo-box")||$("town-holo-grid");
- if(box){box.classList.add("open");box.classList.add("active");box.scrollIntoView({behavior:"smooth",block:"nearest"})}
- var c=box?box.querySelector(".jarvis-holo-center,.jarvis-center,.town-holo-center"):null;
+ var box=$("browser-holo-card")||$("inspector-holo-card")||$("browser-holo")||$("inspector-holo")||$("hud-jarvis-box")||$("jarvis-stage");
+ if(box){box.classList.add("open");box.classList.add("active");box.classList.add("visible");box.scrollIntoView({behavior:"smooth",block:"nearest"})}
+ var c=box?(box.querySelector(".jarvis-holo-center,.jarvis-center,.town-holo-center")||box):null;
  if(c)c.innerHTML="<div class='mono small mint-text'>"+esc(title)+"</div><div class='small' style='margin-top:6px;white-space:pre-wrap;word-break:break-word'>"+bodyHtml+"</div>";
  return box}
-function openPopover(id,title,html){var e=$(id);if(e){e.classList.add("open");e.style.display="block";
-  var m=e.querySelector(".mono");if(m&&html)m.innerHTML=html;e.scrollIntoView({behavior:"smooth",block:"nearest"});return e}
+function openPopover(id,title,html){
+ var map={"browser-popover":["browser-holo-card","browser-holo"],"holo-popover":["inspector-holo-card","inspector-holo"]};
+ var ids=map[id]||[id],e=null;for(var i=0;i<ids.length;i++){e=$(ids[i]);if(e)break}
+ if(e){e.classList.add("visible");e.classList.add("open");e.style.display="block";
+  var body=document.createElement("div");body.className="nova-holo-body";body.innerHTML=html;
+  var old=e.querySelector(".nova-holo-body");if(old)old.remove();e.appendChild(body);
+  e.scrollIntoView({behavior:"smooth",block:"nearest"});return e}
  return showHolo(title,html)}
-/* Lockdown overlay: real only when backend training running; preview labelled. */
-var lock=document.createElement("div");lock.id="nova-lockdown";lock.setAttribute("role","dialog");lock.setAttribute("aria-label","Training Lockdown");
-lock.innerHTML="<h2 id='nova-lock-title'>Training Lockdown</h2><div id='nova-lock-meta' class='mono small'>UNRECORDED</div>"+
- ["Book","Coding","Game Dev","Reasoning","Tool Use"].map(function(n){
-  return "<div>"+n+" <span class='mono small'>UNRECORDED unless backend records evidence</span></div><div class='bar'><div class='fill' data-subj='"+n+"'></div><div class='pct'>UNRECORDED</div></div>"}).join("")+
- "<div class='row' style='display:flex;flex-wrap:wrap;gap:8px'><button type='button' id='nova-lock-estop' style='background:#be123c;color:#fff;border:0;border-radius:10px;padding:12px 16px;font-weight:900;min-height:48px'>Emergency Stop</button>"+
- "<button type='button' id='nova-lock-close' style='display:none;border-radius:10px;padding:12px 16px;min-height:48px'>Close Preview</button></div>"+
- "<p class='small'>Chat paused during real training. This Muse chat is not put into Nova; Nova learns only through approved Nova training/feedback.</p>";
-document.body.appendChild(lock);
-var lockPreview=false;
-function showLockdown(preview,tr){lockPreview=!!preview;lock.classList.add("open");
- $("nova-lock-title").textContent=preview?"Training Lockdown — PREVIEW / TEST (not training)":"Training Lockdown — REAL (backend training running)";
- $("nova-lock-close").style.display=preview?"":"none";
- var pct=tr&&typeof tr.percent==="number"?Math.max(0,Math.min(100,tr.percent)):null;
- $("nova-lock-meta").textContent=preview?"Preview only: no training started, bars UNRECORDED.":
-  ("Backend training running"+(tr&&tr.step!=null?" · step "+tr.step+"/"+(tr.total_steps||"UNRECORDED"):"")+(pct!=null?" · "+pct.toFixed(1)+"%":" · percent UNRECORDED"));
- lock.querySelectorAll(".fill").forEach(function(f){f.style.width=(pct!=null&&!preview?pct:0)+"%"});
- lock.querySelectorAll(".pct").forEach(function(f){f.textContent=(pct!=null&&!preview?pct.toFixed(1)+"% inside bar":"UNRECORDED")});
+/* Lockdown: native Gemini modal/overlay, live bars, subject auto-switch.
+   Real: backend subject evidence only. Preview: labelled animation. */
+var lock=$("lockdown-modal")||$("lockdown-overlay");
+var lockPreview=false,lockTimer=null,lockSubjectIdx=0,lockRates=[0,0,0,0,0],lockDirs=[1,1,1,1,1],lockStart=0,lockSteps=0;
+var SUBJECTS=["Book","Coding","Game Dev","Reasoning","Tool Use"];
+function lockOpen(open){if(!lock)return;lock.classList.toggle("open",!!open);lock.style.display=open?"":"none"}
+function renderLockBars(preview,tr){
+ var bars=$("lockdown-bars");if(!bars)return;
+ var ev=(tr&&(tr.subject_evidence||tr.subjects||tr.evidence_by_subject))||null;
+ var activeName=(tr&&(tr.subject||tr.current_subject))||SUBJECTS[lockSubjectIdx];
+ var ai=SUBJECTS.indexOf(activeName);if(ai<0)ai=lockSubjectIdx;lockSubjectIdx=ai;
+ bars.innerHTML=SUBJECTS.map(function(name,i){
+  var val=null,label="UNRECORDED";
+  if(preview){val=Math.round(lockRates[i]);label=(i===ai?"ACTIVE · PREVIEW":"PREVIEW")}
+  else if(ev){var e=Array.isArray(ev)?ev[i]:ev[name];
+   if(typeof e==="number"){val=e;label="Evidence recorded"}
+   else if(e&&typeof e.percent==="number"){val=e.percent;label=String(e.evidence||e.label||"Evidence recorded")}
+   else if(e){label=String(e.evidence||e.label||e)}}
+  else if(tr&&typeof tr.percent==="number"&&i===ai){val=tr.percent;label="Backend training percent"}
+  var pct=val==null?0:Math.max(0,Math.min(100,val));
+  return "<div><div style='display:flex;justify-content:space-between;gap:8px'><span class='mono small' style='color:"+(i===ai?"var(--mint,#65f5c1)":"var(--muted,#98abc9)")+"'>"+(i===ai?"▸ ":"")+esc(name)+"</span><span class='mono small'>"+esc(label)+"</span></div>"+
+   "<div class='bar-track' style='height:26px;background:#102B40;border-radius:999px;overflow:hidden;position:relative;margin:4px 0 8px'>"+
+   "<div class='bar-fill' style='height:100%;width:"+pct+"%;background:linear-gradient(90deg,#ff3b5c,#ff806f);transition:width .45s ease'></div>"+
+   "<div style='position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff'>"+(val==null?"UNRECORDED":pct.toFixed(1)+"%")+"</div></div></div>"}).join("");
+ var meta=$("lockdown-meta")||$("lockdown-sub");
+ if(meta)meta.textContent=(preview?"PREVIEW / TEST — not training · ":"REAL — backend training running · ")+
+  "Subject: "+SUBJECTS[ai]+" · Steps: "+(tr&&tr.step!=null?tr.step+"/"+(tr.total_steps||"UNRECORDED"):(preview?lockSteps:"UNRECORDED"))+
+  " · Time: "+Math.round((Date.now()-lockStart)/1000)+"s";
+ var evEl=$("lockdown-evidence");
+ if(evEl)evEl.textContent=preview?"Evidence: PREVIEW animation only — no training, no fake evidence.":"Evidence: backend subject evidence only; UNRECORDED where none recorded.";
+ var title=$("lockdown-title");if(title)title.textContent=preview?"Training Lockdown — Developer Preview":"Training Lockdown — REAL";}
+function stepPreview(){var i=lockSubjectIdx;
+ lockRates[i]+= (Math.random()*7+2)*lockDirs[i];
+ if(lockRates[i]>=92){lockRates[i]=92;lockDirs[i]=-1}else if(lockRates[i]<=8){lockRates[i]=8;lockDirs[i]=1}
+ lockSteps+=12;
+ var expected=Math.floor((Date.now()-lockStart)/2200)%SUBJECTS.length;
+ if(expected!==lockSubjectIdx){lockSubjectIdx=expected;lockDirs[expected]=1}
+ renderLockBars(true,null)}
+function showLockdown(preview,tr){lockPreview=!!preview;lockStart=lockStart||Date.now();
+ if(preview){lockStart=Date.now();lockSteps=0;lockSubjectIdx=0;lockRates=[14,0,0,0,0];lockDirs=[1,1,1,1,1];
+  clearInterval(lockTimer);lockTimer=setInterval(stepPreview,450)}
+ lockOpen(true);renderLockBars(preview,tr);
  setExpression(preview?"paused":"training",preview?"preview":null)}
-function hideLockdown(){if(!lockPreview)return;lock.classList.remove("open");setExpression("idle")}
-$("nova-lock-close").onclick=hideLockdown;
-$("nova-lock-estop").onclick=function(){if(lockPreview){hideLockdown();note("Preview closed. No training was running.");return}
- if(!confirm("Emergency Stop training?"))return;
- api("/training/stop",{method:"POST"}).then(function(d){note("Emergency Stop sent: "+(d.note||"recorded"));lock.classList.remove("open");setExpression("paused");refresh()})
- .catch(function(e){setExpression("error");note("Emergency Stop failed: "+e.message)})};
+function hideLockdown(){clearInterval(lockTimer);lockTimer=null;lockOpen(false);lockStart=0;setExpression("idle")}
+["lockdown-estop-btn","lockdown-estop"].forEach(function(id){var e=$(id);if(e)e.onclick=function(){
+ if(lockPreview){hideLockdown();note("Preview closed. No training was running.");return}
+ var modal=$("estop-modal")||$("estop-overlay");if(modal){modal.classList.add("open");return}
+ if(!confirm("Emergency Stop training?"))return;stopTraining()}});
+function stopTraining(){api("/training/stop",{method:"POST"}).then(function(d){note("Emergency Stop sent: "+(d.note||"recorded"));hideLockdown();setExpression("paused");refresh()})
+ .catch(function(e){setExpression("error");note("Emergency Stop failed: "+e.message)})}
 var prevBtn=$("nova-preview-lockdown");if(prevBtn)prevBtn.onclick=function(){showLockdown(true,null)};
-var moreTab=$("tab-more")||$("view-training");
+var moreTab=$("view-training")||$("tab-more");
 if(moreTab){var pb=document.createElement("button");pb.type="button";pb.className="btn";pb.textContent="Developer: Preview/Test Lockdown (preview only)";
  pb.style.cssText="width:100%;min-height:48px;margin:8px 0";pb.onclick=function(){showLockdown(true,null)};moreTab.appendChild(pb)}
 window.__novaAuto={setExpression:setExpression,showHolo:showHolo,showLockdown:showLockdown};
@@ -2088,9 +1631,9 @@ if(form)form.addEventListener("submit",function(e){e.preventDefault();e.stopImme
  add("You",text);
  routeChat(text,add,makeActivity())},true);
 /* Emergency Stop -> training stop only. No training start in HUD update. */
-["confirm-estop-btn","confirm-estop-btn-2"].forEach(function(id){var e=$(id);
+["confirm-estop-btn","confirm-estop"].forEach(function(id){var e=$(id);
  if(e)e.addEventListener("click",function(){api("/training/stop",{method:"POST"}).then(function(d){
-  note("Emergency Stop sent. Backend: "+(d.note||d.warning||"training stop recorded"));refresh()})
+  note("Emergency Stop sent. Backend: "+(d.note||d.warning||"training stop recorded"));hideLockdown();setExpression("paused");refresh()})
  .catch(function(err){note("Emergency Stop failed: "+err.message)})},true)});
 /* Manual OTA only. */
 var dl=$("nova-ota-download"),ap=$("nova-ota-apply");
@@ -2115,6 +1658,11 @@ if(IS_PC){var b=window.novaOTA;
  ap.onclick=function(){note("Applying & restarting…");otaPost("ota-apply")};
  $("nova-ota-rollback").onclick=function(){note("Rolling back…");otaPost("ota-rollback")};
 }
+[["upd-check-btn","nova-ota-check"],["upd-download-btn","nova-ota-download"],["upd-apply-btn","nova-ota-apply"],["upd-rollback-btn","nova-ota-rollback"]].forEach(function(pair){
+ var a=$(pair[0]),b=$(pair[1]);if(a&&b)a.onclick=function(){b.click()}});
+document.querySelectorAll("[data-upd]").forEach(function(btn){btn.onclick=function(){
+ var map={Check:"nova-ota-check",Download:"nova-ota-download",Apply:"nova-ota-apply",Rollback:"nova-ota-rollback"};
+ var t=$(map[btn.dataset.upd]);if(t)t.click()}});
 var bridgeEl=$("nova-bridge"),toggleEl=$("nova-bridge-toggle");
 toggleEl.onclick=function(){var open=bridgeEl.classList.toggle("open");toggleEl.setAttribute("aria-expanded",open?"true":"false")};
 $("nova-bridge-hide").onclick=function(){bridgeEl.classList.remove("open");toggleEl.setAttribute("aria-expanded","false")};

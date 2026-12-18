@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NOVA — iPhone HUD</title>
+  <style>
+    /* =====================================================================
+       NOVA iPHONE HUD — ZERO-CDN, ZERO-EXTERNAL-ASSET DESIGN SHELL
+       Palette: Deep Space Navy (#070b16 / #0c1428), Mint (#45f0c8),
+                Coral (#ff6b8b), Violet (#9b7bff).
+       Design shell only for Muse backend wiring. No fake data.
+       ===================================================================== */
+    :root {
+      --bg-void: #070b16;
+      --bg-navy: #0c1428;
+      --glass: rgba(12, 20, 40, 0.88);
+      --glass-strong: rgba(16, 27, 54, 0.96);
+      --border: rgba(155, 123, 255, 0.25);
+      --border-mint: rgba(69, 240, 200, 0.45);
+      --text: #eef4ff;
+      --muted: #98abc9;
+      --mint: #45f0c8;
+      --coral: #ff6b8b;
+      --violet: #9b7bff;
+      --danger: #e11d48;
+      --danger-glow: rgba(225, 29, 72, 0.45);
+      --ring: var(--mint);
+      --radius-lg: 20px;
+      --radius-md: 15px;
+      --radius-sm: 11px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ease: 250ms cubic-bezier(0.22, 1, 0.36, 1);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body.expr-idle   { --ring: var(--mint); }
+    body.expr-listen { --ring: var(--mint); }
+    body.expr-think  { --ring: var(--violet); }
+    body.expr-speak  { --ring: var(--mint); }
+    body.expr-train  { --ring: #ff3b5c; }
+    body.expr-paused { --ring: #98abc9; }
+    body.expr-error  { --ring: var(--coral); }
+    body.estop-engaged { --ring: #ef4444; }
+
+    * { box-sizing: border-box; }
+
+    :focus-visible {
+      outline: 2px solid var(--mint);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 50% 8%, rgba(69, 240, 200, 0.13), transparent 44%),
+        radial-gradient(circle at 86% 6%, rgba(155, 123, 255, 0.16), transparent 46%),
+        radial-gradient(circle at 12% 90%, rgba(255, 107, 139, 0.08), transparent 45%),
+        var(--bg-void);
+      color: var(--text);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: calc(10px + var(--safe-top)) 12px calc(92px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    body.typing-mode .shell { padding-bottom: calc(18px + var(--safe-bottom)); }
+
+    .mono { font-family: var(--font-mono); }
+    .small { font-size: 12px; }
+    .muted { color: var(--muted); }
+    .mint-text { color: var(--mint); }
+    .coral-text { color: var(--coral); }
+    .violet-text { color: #d4c4ff; }
+
+    /* Compact Top Strip: ONLY Backend, Unpaired/Paired, Model, Emergency Stop */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+    }
+    .truth-col { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(152, 171, 201, 0.25);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .pill.mint   { border-color: rgba(69, 240, 200, 0.45); color: var(--mint); background: rgba(69, 240, 200, 0.09); }
+    .pill.coral  { border-color: rgba(255, 107, 139, 0.5); color: var(--coral); background: rgba(255, 107, 139, 0.12); }
+    .pill.violet { border-color: rgba(155, 123, 255, 0.45); color: #d4c4ff; background: rgba(155, 123, 255, 0.12); }
+
+    .estop-btn {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid rgba(255, 214, 224, 0.72);
+      background: linear-gradient(180deg, #f43f5e, #be123c);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: 0 0 18px var(--danger-glow);
+      flex-shrink: 0;
+    }
+
+    .crash-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 107, 139, 0.7);
+      background: rgba(225, 29, 72, 0.18);
+      color: #ffe0e7;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .crash-banner.visible { display: flex; }
+
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      backdrop-filter: blur(16px);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .card-title { font-size: 14px; font-weight: 700; }
+
+    .btn {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: var(--ease);
+    }
+    .btn:hover { border-color: var(--mint); background: rgba(69, 240, 200, 0.12); }
+    .btn.mint   { border-color: var(--border-mint); background: rgba(69, 240, 200, 0.16); color: var(--mint); }
+    .btn.coral  { border-color: rgba(255, 107, 139, 0.5); background: rgba(255, 107, 139, 0.15); color: var(--coral); }
+    .btn.violet { border-color: rgba(155, 123, 255, 0.5); background: rgba(155, 123, 255, 0.16); color: #ddd0ff; }
+
+    .tab-pane { display: none; flex-direction: column; gap: 10px; }
+    .tab-pane.active { display: flex; }
+
+    /* Orb Stage: steps aside while typing; NO expression buttons, NO sitting mode label */
+    .orb-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: radial-gradient(circle at 50% 45%, rgba(69, 240, 200, 0.13), rgba(155, 123, 255, 0.08) 62%, transparent 82%);
+      border: 1px solid rgba(155, 123, 255, 0.2);
+      transition: var(--ease);
+    }
+    body.typing-mode .orb-stage { justify-content: flex-start; padding: 8px 12px; }
+
+    .orb-wrap { position: relative; width: 132px; height: 132px; display: grid; place-items: center; transition: var(--ease); }
+    body.typing-mode .orb-wrap { width: 64px; height: 64px; }
+
+    .orb-ring {
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      border: 2px solid var(--ring);
+      opacity: 0.65;
+      transition: border-color var(--ease);
+    }
+    body.expr-think .orb-ring {
+      border-color: var(--violet) transparent var(--mint) transparent;
+      animation: spinRing 2.2s linear infinite;
+    }
+    body.expr-train .orb-ring {
+      border-color: #ff3b5c transparent #ff6b8b transparent;
+      animation: spinRing 2.6s linear infinite;
+    }
+    @keyframes spinRing { to { transform: rotate(360deg); } }
+
+    .orb-core {
+      position: relative;
+      width: 98px;
+      height: 98px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.72), rgba(69, 240, 200, 0.56) 45%, rgba(155, 123, 255, 0.86) 92%);
+      box-shadow: 0 0 28px rgba(69, 240, 200, 0.34);
+      display: grid;
+      place-items: center;
+      transition: var(--ease);
+    }
+    body.typing-mode .orb-core { width: 50px; height: 50px; }
+    body.expr-listen .orb-core,
+    body.expr-speak .orb-core { animation: orbPulse 0.9s ease-in-out infinite alternate; }
+    body.expr-train .orb-core {
+      background: radial-gradient(circle at 32% 26%, rgba(255, 214, 224, 0.65), rgba(255, 59, 92, 0.86) 55%, #6b1228 100%);
+    }
+    body.expr-paused .orb-core { filter: saturate(0.35) brightness(0.85); }
+    @keyframes orbPulse { from { transform: scale(0.96); } to { transform: scale(1.06); } }
+
+    .orb-face { width: 70px; height: 46px; transition: var(--ease); }
+    body.typing-mode .orb-face { width: 36px; height: 24px; }
+    .eyes-group { transform-origin: 60px 34px; animation: blinkLook 5.2s infinite; }
+    @keyframes blinkLook {
+      0%, 88%, 100% { transform: translateX(0) scaleY(1); }
+      90% { transform: translateX(-4px) scaleY(1); }
+      93% { transform: translateX(4px) scaleY(0.1); }
+      95% { transform: translateX(0) scaleY(0.1); }
+      97% { transform: translateX(0) scaleY(1); }
+    }
+    .mouth-path { transform-origin: 60px 54px; transition: var(--ease); }
+    body.expr-speak .mouth-path { animation: talkMouth 0.24s infinite alternate; }
+    body.expr-error .mouth-path { d: path("M44 58 Q60 47 76 58"); }
+    @keyframes talkMouth { from { transform: scaleY(0.65); } to { transform: scaleY(1.45); } }
+
+    /* Transient mode toast (pops & fades on actual listen/think/speak/train) */
+    .mode-toast {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(69, 240, 200, 0.5);
+      background: rgba(7, 11, 22, 0.92);
+      color: var(--mint);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: opacity 220ms var(--ease), transform 220ms var(--ease);
+    }
+    .mode-toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Auto-triggered Hologram Pop-Overs (NO manual toggle) */
+    .auto-holo {
+      display: none;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(69, 240, 200, 0.5);
+      background: linear-gradient(160deg, rgba(16, 30, 60, 0.95), rgba(8, 14, 30, 0.98));
+      animation: holoIn 300ms var(--ease) both;
+    }
+    .auto-holo.visible { display: block; }
+    @keyframes holoIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Chat + Inline Claude-style Activity */
+    .chat-card { display: flex; flex-direction: column; gap: 8px; min-height: 54dvh; }
+    body.typing-mode .chat-card { min-height: 68dvh; }
+
+    .chat-log {
+      flex: 1;
+      max-height: 44dvh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-right: 2px;
+    }
+    body.typing-mode .chat-log { max-height: 56dvh; }
+
+    .bubble {
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(152, 171, 201, 0.18);
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 13px;
+      line-height: 1.42;
+      word-break: break-word;
+    }
+    .bubble.user { border-color: rgba(69, 240, 200, 0.42); background: rgba(69, 240, 200, 0.1); }
+    .bubble.qa   { border-color: rgba(155, 123, 255, 0.45); background: rgba(155, 123, 255, 0.12); }
+
+    .inline-act {
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(69, 240, 200, 0.32);
+      background: rgba(69, 240, 200, 0.06);
+    }
+    .inline-act-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .summary-btn {
+      min-height: 44px;
+      padding: 0 8px;
+      background: transparent;
+      border: none;
+      color: var(--mint);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .timeline { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+    .timeline.collapsed { display: none; }
+    .row-item {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(152, 171, 201, 0.16);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 12px;
+    }
+
+    /* Clarifying card inside chat: HIDDEN by default, only pops when triggered */
+    .clarify-inline {
+      display: none;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(155, 123, 255, 0.48);
+      background: rgba(155, 123, 255, 0.1);
+    }
+    .clarify-inline.visible { display: block; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0; }
+    .opt-chip {
+      min-height: 44px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .opt-chip.selected { border-color: var(--mint); color: var(--mint); background: rgba(69, 240, 200, 0.18); }
+
+    /* Auto-growing input (up to 5 lines) */
+    .input-shell {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 16px;
+      border: 1px solid var(--border-mint);
+      background: rgba(7, 11, 22, 0.92);
+    }
+    .chat-textarea {
+      flex: 1;
+      min-height: 44px;
+      max-height: 120px;
+      resize: none;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.38;
+      padding: 10px 4px;
+    }
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .icon-btn.send { border-color: var(--border-mint); background: rgba(69, 240, 200, 0.2); color: var(--mint); }
+
+    /* Town 2.5D Isometric Canvas + Minimap */
+    .town-stage {
+      position: relative;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(69, 240, 200, 0.38);
+      background: #070b16;
+      overflow: hidden;
+    }
+    .town-canvas { display: block; width: 100%; height: 340px; touch-action: none; }
+    .minimap-wrap {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      width: 118px;
+      height: 76px;
+      border-radius: 10px;
+      border: 1px solid rgba(69, 240, 200, 0.45);
+      background: rgba(7, 11, 22, 0.9);
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .minimap-canvas { display: block; width: 118px; height: 76px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(7, 11, 22, 0.82);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .bar-track {
+      position: relative;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(152, 171, 201, 0.2);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--violet), var(--mint));
+      transition: width 500ms var(--ease);
+    }
+    .bar-inside {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    /* 4 Bottom Tabs (NO Activity tab) */
+    .tab-bar {
+      position: fixed;
+      left: 50%;
+      bottom: calc(8px + var(--safe-bottom));
+      transform: translateX(-50%);
+      width: min(444px, calc(100% - 16px));
+      z-index: 50;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      padding: 5px;
+      border-radius: 18px;
+      background: rgba(7, 11, 22, 0.96);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+    }
+    body.typing-mode .tab-bar { display: none; }
+
+    .tab-btn {
+      min-height: 50px;
+      border: none;
+      border-radius: 13px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .tab-btn.active { color: var(--mint); background: rgba(69, 240, 200, 0.14); }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(3, 6, 14, 0.82);
+      backdrop-filter: blur(8px);
+    }
+    .overlay.open { display: flex; }
+    .sheet { width: min(430px, 100%); max-height: 82dvh; overflow-y: auto; }
+  </style>
+</head>
+<body id="root" class="expr-idle"><script>
+(function(){function healthy(){try{if(document.body&&document.body.innerText&&document.body.innerText.length>100&&window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify({type:"ota-healthy"}))}catch(e){}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",healthy);else healthy();
+[500,2000,5000].forEach(function(ms){setTimeout(healthy,ms)});})();
+</script>
+
+  <div class="shell">
+    <!-- Compact Header: ONLY Backend, Unpaired/Paired, Model, Emergency Stop -->
+    <header class="topbar">
+      <div class="truth-col" aria-label="Connection Status">
+        <span class="pill coral">Backend: OFFLINE</span>
+        <span class="pill">Unpaired</span>
+        <span class="pill violet">Model: UNRECORDED</span>
+      </div>
+      <button class="estop-btn" id="estop-btn" type="button" aria-pressed="false">Emergency Stop</button>
+    </header>
+
+    <!-- Training Crash / Chat Unlock Banner -->
+    <div class="crash-banner" id="crash-banner" role="alert" aria-live="assertive">
+      <span>Training crashed — chat unlocked</span>
+      <button class="btn mint" id="dismiss-crash-btn" type="button">OK</button>
+    </div>
+
+    <!-- TAB 1: HUD -->
+    <main class="tab-pane active" id="tab-hud">
+      <section class="orb-stage">
+        <div class="mode-toast" id="mode-toast" role="status" aria-live="polite"></div>
+        <div class="orb-wrap">
+          <div class="orb-ring" aria-hidden="true"></div>
+          <div class="orb-core">
+            <svg class="orb-face" viewBox="0 0 120 80" aria-label="Nova Orb Face">
+              <g class="eyes-group">
+                <circle cx="38" cy="34" r="7" fill="#061224" />
+                <circle cx="82" cy="34" r="7" fill="#061224" />
+              </g>
+              <path class="mouth-path" d="M44 54 Q60 65 76 54" fill="none" stroke="#061224" stroke-width="4.5" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Auto-Triggered Hologram Pop-Over: Browser / Research -->
+      <section class="auto-holo" id="browser-holo" role="region" aria-label="Browser Hologram Pop-Over">
+        <div class="card-head" style="margin-bottom:4px;">
+          <span class="mono small mint-text">BROWSER · NOT CONFIGURED</span>
+          <button class="btn" id="close-browser-holo" type="button" style="min-height:44px;">Dismiss</button>
+        </div>
+        <div class="small muted" id="browser-decision">Owner decision: UNRECORDED</div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button class="btn mint" id="approve-browser" type="button" style="flex:1;">Approve</button>
+          <button class="btn coral" id="reject-browser" type="button" style="flex:1;">Reject</button>
+        </div>
+      </section>
+
+      <!-- Auto-Triggered Hologram Pop-Over: Code / Files / System Inspector -->
+      <section class="auto-holo" id="inspector-holo" role="region" aria-label="Inspector Hologram Pop-Over">
+        <div class="card-head" style="margin-bottom:4px;">
+          <span class="mono small violet-text">INSPECTOR · CODE / FILES / SYSTEM</span>
+          <button class="btn" id="close-inspector-holo" type="button" style="min-height:44px;">Dismiss</button>
+        </div>
+        <div class="mono small muted">Checkpoint: UNRECORDED · Sources: NOT CONFIGURED</div>
+      </section>
+
+      <!-- Chat + Claude-style Inline Activity -->
+      <section class="card chat-card">
+        <div class="chat-log" id="chat-log" aria-live="polite">
+          <div class="bubble"><strong>Nova:</strong> Backend OFFLINE · Model UNRECORDED.</div>
+
+          <div class="inline-act" id="inline-act">
+            <div class="inline-act-top">
+              <span class="mono small mint-text" id="inline-act-line">Standby</span>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <button class="summary-btn" id="open-summary-btn" type="button">Thought for Xs</button>
+                <button class="btn" id="collapse-steps-btn" type="button" style="min-height:44px;">Collapse</button>
+              </div>
+            </div>
+            <div class="timeline" id="inline-timeline">
+              <div class="row-item">◆ Muse/Cosmo: Standby</div>
+              <div class="row-item">● ChatGPT: UNRECORDED</div>
+              <div class="row-item">▲ Grok Bot: OFF</div>
+            </div>
+          </div>
+
+          <!-- Clarifying Question Card: HIDDEN by default, only pops inside chat when triggered -->
+          <form id="clarify-form" style="display:none" aria-hidden="true"><input id="clarify-input" type="text"><input id="clarify-custom" type="text"></form>
+        </div>
+
+        <form class="input-shell" id="chat-form">
+          <textarea class="chat-textarea" id="chat-textarea" rows="1" placeholder="Message Nova..." aria-label="Message Nova"></textarea>
+          <button class="icon-btn" id="mic-btn" type="button" aria-label="Voice input">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3" />
+              <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+            </svg>
+          </button>
+          <button class="icon-btn send" type="submit" aria-label="Send message">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+            </svg>
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <!-- TAB 2: HELPERS (Exact 3 seats, Gemini UI only, Claude excluded) -->
+    <section class="tab-pane" id="tab-helpers">
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">Helper Desk (3 Seats)</span>
+          <span class="pill">Unread: 0</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="row-item">
+            <div class="card-head" style="margin-bottom:2px;"><strong>◆ Muse/Cosmo</strong><span class="pill mint">READY</span></div>
+            <div class="mono small muted">Builds · NOT CONFIGURED · Unread: 0</div>
+          </div>
+          <div class="row-item">
+            <div class="card-head" style="margin-bottom:2px;"><strong>● ChatGPT</strong><span class="pill violet">IN FOCUS</span></div>
+            <div class="mono small muted">Trains · NOT CONFIGURED · Unread: 0</div>
+          </div>
+          <div class="row-item">
+            <div class="card-head" style="margin-bottom:2px;"><strong>▲ Grok Bot</strong><span class="pill coral">OFF / PAUSED</span></div>
+            <div class="mono small muted">Reviews · NOT CONFIGURED · Unread: 0</div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- TAB 3: TOWN (Full-screen 2.5D Isometric Little Town + Minimap + Pan/Pinch Zoom + Changelog) -->
+    <section class="tab-pane" id="tab-town">
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">Nova Little Town · 2.5D</span>
+          <button class="btn" id="town-reset-cam" type="button">Reset</button>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <select class="input" id="town-time" aria-label="Day or Night">
+            <option value="night">Night</option>
+            <option value="day">Day</option>
+          </select>
+          <select class="input" id="town-weather" aria-label="Weather">
+            <option value="Clear">Clear</option>
+            <option value="Rain">Rain</option>
+            <option value="Mist">Mist</option>
+            <option value="Snow">Snow</option>
+          </select>
+        </div>
+        <div class="town-stage">
+          <canvas class="town-canvas" id="town-canvas" aria-label="Nova Little Town 2.5D isometric canvas"></canvas>
+          <div class="minimap-wrap" aria-label="Town Minimap">
+            <canvas class="minimap-canvas" id="minimap-canvas" width="118" height="76"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="town-inspector" aria-label="Building Evidence Sheet">
+        <div class="card-head">
+          <span class="card-title" id="insp-title">Library</span>
+          <span class="pill coral">Empty Plot</span>
+        </div>
+        <div class="small muted">Learned: UNRECORDED</div>
+        <div class="mono small muted" style="margin-top:3px;">Evidence: UNRECORDED</div>
+        <div class="mono small muted" style="margin-top:3px;">Date unlocked: UNRECORDED</div>
+      </section>
+
+      <section class="card">
+        <div class="card-title" style="margin-bottom:6px;">Town Changelog</div>
+        <div class="timeline" id="town-changelog"></div>
+      </section>
+    </section>
+
+    <!-- TAB 4: MORE -->
+    <section class="tab-pane" id="tab-more">
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">Pre-Training Gate · Developer Preview</span>
+          <span class="pill coral">BLOCKED</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:0%;"></div>
+          <div class="bar-inside"><span>0%</span><span>UNRECORDED</span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title" style="margin-bottom:8px;">Studios</div>
+        <div class="grid-2" id="studios-grid"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-title" style="margin-bottom:8px;">Files</div>
+        <div class="row-item">nova-iphone-hud.html · <span class="mono muted">UNRECORDED</span></div>
+        <div class="row-item" style="margin-top:6px;">checkpoint-hash.txt · <span class="mono muted">UNRECORDED</span></div>
+      </section>
+
+      <section class="card">
+        <div class="card-title" style="margin-bottom:6px;">Manual Updates</div>
+        <div class="mono small muted" id="upd-status" style="margin-bottom:8px;">NOT CONFIGURED · 0%</div>
+        <div class="grid-2">
+          <button class="btn" data-upd="Check" type="button">Check</button>
+          <button class="btn mint" data-upd="Download" type="button">Download</button>
+          <button class="btn violet" data-upd="Apply" type="button">Apply</button>
+          <button class="btn coral" data-upd="Rollback" type="button">Rollback</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title" style="margin-bottom:8px;">Settings &amp; Notifications</div>
+        <div class="row-item">Notifications: <span class="mono muted">NOT CONFIGURED</span></div>
+        <div class="row-item" style="margin-top:6px;">Settings: <span class="mono muted">NOT CONFIGURED</span></div>
+      </section>
+
+      <section class="card">
+        <div class="card-title" style="margin-bottom:8px;">Search &amp; Export</div>
+        <input class="input" type="search" id="more-search" placeholder="Search..." aria-label="Search" />
+        <button class="btn" id="more-export" type="button" style="width:100%;margin-top:8px;">Export</button>
+      </section>
+    </section>
+  </div>
+
+  <!-- 4 Bottom Tabs (NO Activity tab) -->
+  <nav class="tab-bar" aria-label="Primary Navigation">
+    <button class="tab-btn active" data-tab="hud" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8" /></svg>
+      <span>HUD</span>
+    </button>
+    <button class="tab-btn" data-tab="helpers" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /></svg>
+      <span>Helpers</span>
+    </button>
+    <button class="tab-btn" data-tab="town" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14" /></svg>
+      <span>Town</span>
+    </button>
+    <button class="tab-btn" data-tab="more" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
+      <span>More</span>
+    </button>
+  </nav>
+
+  <!-- Summary Sheet Modal -->
+  <div class="overlay" id="summary-overlay" role="dialog" aria-modal="true" aria-label="Summary Sheet">
+    <div class="card sheet">
+      <div class="card-head">
+        <span class="card-title">Thought for Xs</span>
+        <button class="btn" id="close-summary-btn" type="button">Close</button>
+      </div>
+      <div class="mono small muted">Duration: UNRECORDED · Real steps only</div>
+    </div>
+  </div>
+
+  <!-- Auto-only Training Lockdown Modal (Developer Preview) -->
+  <div class="overlay" id="lockdown-overlay" role="dialog" aria-modal="true" aria-label="Training Lockdown">
+    <div class="card sheet">
+      <div class="card-head">
+        <span class="card-title">Training Lockdown · Developer Preview</span>
+        <span class="pill coral">AUTO</span>
+      </div>
+      <div class="mono small muted" id="lockdown-sub" style="margin-bottom:4px;">Subject: Book · Steps: UNRECORDED · Time: 0s · ETA: UNRECORDED</div>
+      <div class="mono small muted" id="lockdown-evidence" style="margin-bottom:8px;">Evidence: UNRECORDED</div>
+      <div id="lockdown-bars" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;"></div>
+      <button class="estop-btn" id="lockdown-estop" type="button" style="width:100%;">Emergency Stop</button>
+    </div>
+  </div>
+
+  <!-- Emergency Stop Two-Step Confirmation Modal -->
+  <div class="overlay" id="estop-overlay" role="dialog" aria-modal="true" aria-labelledby="estop-title">
+    <div class="card sheet">
+      <div class="card-head">
+        <span class="card-title" id="estop-title">Confirm Emergency Stop</span>
+        <button class="btn" id="cancel-estop" type="button">Cancel</button>
+      </div>
+      <p class="small muted">Stop active runs immediately?</p>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button class="estop-btn" id="confirm-estop" type="button" style="flex:1;">Confirm Stop</button>
+        <button class="btn" id="keep-running" type="button" style="flex:1;">Keep Running</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const SUBJECTS = ["Book", "Coding", "Game Dev", "Reasoning", "Tool Use"];
+      const STUDIOS = ["Game", "App", "3D", "AI Research", "Image", "Video", "Animation", "Gallery"];
+      const DISTRICTS = [
+        { id: "library", name: "Library", gx: -1.8, gy: -1.1, color: "#45f0c8", roof: "#24b898" },
+        { id: "observatory", name: "Observatory", gx: 0.2, gy: -1.3, color: "#9b7bff", roof: "#6e52d9" },
+        { id: "game-studio", name: "Game Studio", gx: 2.0, gy: -0.9, color: "#ff6b8b", roof: "#c94666" },
+        { id: "training-hall", name: "Training Hall", gx: -1.9, gy: 0.9, color: "#9b7bff", roof: "#6e52d9" },
+        { id: "market", name: "Market", gx: 0.1, gy: 0.8, color: "#45f0c8", roof: "#24b898" },
+        { id: "home-atlas", name: "Atlas Home", gx: 1.9, gy: 1.0, color: "#9b7bff", roof: "#6e52d9" },
+        { id: "home-pixel", name: "Pixel Home", gx: -1.0, gy: 2.4, color: "#ff6b8b", roof: "#c94666" },
+        { id: "home-cipher", name: "Cipher Home", gx: 1.1, gy: 2.4, color: "#45f0c8", roof: "#24b898" }
+      ];
+      const NPCS = [
+        { name: "Atlas", role: "Idle", gx: 1.7, gy: 1.1, tx: 0.2, ty: 0.8, color: "#9b7bff" },
+        { name: "Pixel", role: "OFF", gx: -0.9, gy: 2.3, tx: -1.7, ty: 1.0, color: "#ff6b8b" },
+        { name: "Cipher", role: "Paused", gx: 1.0, gy: 2.3, tx: 0.2, ty: -1.0, color: "#45f0c8" },
+        { name: "Echo", role: "Sleep", gx: -1.6, gy: -0.9, tx: 0.1, ty: 0.7, color: "#d4c4ff" }
+      ];
+
+      const state = {
+        expr: "idle",
+        toastTimer: null,
+        lockdownActive: false,
+        subjectIdx: 0,
+        lockdownTimer: null,
+        lockdownStartMs: 0,
+        lockdownSteps: 0,
+        lockdownRates: [0, 0, 0, 0, 0],
+        lockdownDirs: [1, 1, 1, 1, 1],
+        lockdownEvidence: [null, null, null, null, null],
+        selectedOption: "",
+        selectedDistrictId: "library",
+        townTime: "night",
+        townWeather: "Clear",
+        camZoom: 1,
+        camPanX: 0,
+        camPanY: 0,
+        pinchDist: 0,
+        dragging: false,
+        dragX: 0,
+        dragY: 0,
+        dragMoved: false,
+        changelog: ["All districts initialized as Empty Plot / Planned."]
+      };
+
+      function setExpr(expr) {
+        state.expr = expr;
+        document.body.classList.remove("expr-idle", "expr-listen", "expr-think", "expr-speak", "expr-train", "expr-paused", "expr-error");
+        document.body.classList.add("expr-" + expr);
+        const toastMap = { listen: "Listening", think: "Thinking", speak: "Speaking", train: "Training", paused: "Paused", error: "Error" };
+        const toast = document.getElementById("mode-toast");
+        if (expr === "idle" || !toastMap[expr]) { toast.classList.remove("show"); return; }
+        toast.textContent = toastMap[expr];
+        toast.classList.add("show");
+        if (state.toastTimer) clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+      }
+
+      // Tabs
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const t = btn.dataset.tab;
+          document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === "tab-" + t));
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      // Inline activity collapse & summary
+      const inlineTimeline = document.getElementById("inline-timeline");
+      const collapseBtn = document.getElementById("collapse-steps-btn");
+      collapseBtn.addEventListener("click", () => {
+        const col = inlineTimeline.classList.toggle("collapsed");
+        collapseBtn.textContent = col ? "Expand" : "Collapse";
+      });
+      const summaryOverlay = document.getElementById("summary-overlay");
+      document.getElementById("open-summary-btn").addEventListener("click", () => summaryOverlay.classList.add("open"));
+      document.getElementById("close-summary-btn").addEventListener("click", () => summaryOverlay.classList.remove("open"));
+
+      // Auto hologram pop-overs
+      const browserHolo = document.getElementById("browser-holo");
+      const inspectorHolo = document.getElementById("inspector-holo");
+      document.getElementById("close-browser-holo").addEventListener("click", () => browserHolo.classList.remove("visible"));
+      document.getElementById("close-inspector-holo").addEventListener("click", () => inspectorHolo.classList.remove("visible"));
+      document.getElementById("approve-browser").addEventListener("click", () => {
+        document.getElementById("browser-decision").textContent = "Owner decision: APPROVED";
+      });
+      document.getElementById("reject-browser").addEventListener("click", () => {
+        document.getElementById("browser-decision").textContent = "Owner decision: REJECTED";
+      });
+
+      // Clarifying question inside chat (only pops on '?')
+      const clarifyBox = document.getElementById("clarify-inline");
+      document.querySelectorAll(".opt-chip").forEach(ch => {
+        ch.addEventListener("click", () => {
+          document.querySelectorAll(".opt-chip").forEach(x => x.classList.remove("selected"));
+          ch.classList.add("selected");
+          state.selectedOption = ch.dataset.opt;
+        });
+      });
+      document.getElementById("clarify-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const ans = document.getElementById("clarify-input").value.trim() || state.selectedOption;
+        if (!ans) return;
+        appendBubble("qa", "Q/A", ans);
+        clarifyBox.classList.remove("visible");
+        document.getElementById("clarify-input").value = "";
+      });
+
+      // Auto-growing textarea (up to 5 lines), hides tab bar while typing, preserves draft
+      const ta = document.getElementById("chat-textarea");
+      function resizeTa() {
+        ta.style.height = "auto";
+        ta.style.height = Math.min(120, Math.max(44, ta.scrollHeight)) + "px";
+      }
+      ta.addEventListener("focus", () => document.body.classList.add("typing-mode"));
+      ta.addEventListener("blur", () => document.body.classList.remove("typing-mode"));
+      ta.addEventListener("input", resizeTa);
+
+      function appendBubble(cls, who, text) {
+        const log = document.getElementById("chat-log");
+        const d = document.createElement("div");
+        d.className = "bubble " + cls;
+        d.innerHTML = `<strong>${who}:</strong> ${text}`;
+        log.insertBefore(d, document.getElementById("inline-act"));
+        log.scrollTop = log.scrollHeight;
+      }
+
+      // Auto-only Training Lockdown
+      const lockdownOverlay = document.getElementById("lockdown-overlay");
+      function formatElapsed(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return m > 0 ? `${m}m ${rem}s` : `${rem}s`;
+      }
+      function renderLockdown() {
+        const s = SUBJECTS[state.subjectIdx];
+        const elapsedSec = state.lockdownStartMs ? (performance.now() - state.lockdownStartMs) / 1000 : 0;
+        const rate = elapsedSec > 0.25 ? state.lockdownSteps / elapsedSec : 0;
+        const etaText = rate > 0.05 ? formatElapsed(Math.max(0, 1000 - state.lockdownSteps) / rate) : "UNRECORDED";
+        document.getElementById("lockdown-sub").textContent =
+          `Subject: ${s} · Steps: ${state.lockdownSteps > 0 ? state.lockdownSteps : "UNRECORDED"} · Time: ${formatElapsed(elapsedSec)} · ETA: ${etaText}`;
+        const ev = state.lockdownEvidence[state.subjectIdx];
+        document.getElementById("lockdown-evidence").textContent = `Evidence (${s}): ${ev ? ev : "UNRECORDED"}`;
+        document.getElementById("lockdown-bars").innerHTML = SUBJECTS.map((name, i) => {
+          const pct = Math.max(0, Math.min(100, Math.round(state.lockdownRates[i])));
+          const isActive = i === state.subjectIdx;
+          return `
+            <div>
+              <div class="mono small" style="color:${isActive ? "var(--mint)" : "var(--muted)"};">${isActive ? "▸ " : ""}${name} · ${state.lockdownEvidence[i] || "UNRECORDED"}</div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div><div class="bar-inside"><span>${pct}%</span><span>${isActive ? "ACTIVE" : "UNRECORDED"}</span></div></div>
+            </div>
+          `;
+        }).join("");
+      }
+      function stepLockdown() {
+        const idx = state.subjectIdx;
+        const delta = (Math.random() * 7 + 2) * state.lockdownDirs[idx];
+        let nextVal = state.lockdownRates[idx] + delta;
+        if (nextVal >= 92) { nextVal = 92; state.lockdownDirs[idx] = -1; }
+        else if (nextVal <= 8) { nextVal = 8; state.lockdownDirs[idx] = 1; }
+        state.lockdownRates[idx] = nextVal;
+        state.lockdownSteps += 12;
+        const elapsedSec = (performance.now() - state.lockdownStartMs) / 1000;
+        const expectedIdx = Math.floor(elapsedSec / 2.2) % SUBJECTS.length;
+        if (expectedIdx !== state.subjectIdx) {
+          state.subjectIdx = expectedIdx;
+          state.lockdownDirs[state.subjectIdx] = 1;
+        }
+        renderLockdown();
+      }
+      function startLockdown() {
+        state.lockdownActive = true;
+        state.subjectIdx = 0;
+        state.lockdownStartMs = performance.now();
+        state.lockdownSteps = 0;
+        state.lockdownRates = [14, 0, 0, 0, 0];
+        state.lockdownDirs = [1, 1, 1, 1, 1];
+        state.lockdownEvidence = [null, null, null, null, null];
+        setExpr("train");
+        renderLockdown();
+        lockdownOverlay.classList.add("open");
+        if (state.lockdownTimer) clearInterval(state.lockdownTimer);
+        state.lockdownTimer = setInterval(stepLockdown, 450);
+      }
+      function startLockdown() {
+        state.lockdownActive = true;
+        setExpr("train");
+        renderLockdown();
+        lockdownOverlay.classList.add("open");
+        if (state.lockdownTimer) clearInterval(state.lockdownTimer);
+        state.lockdownTimer = setInterval(() => {
+          state.subjectIdx = (state.subjectIdx + 1) % SUBJECTS.length;
+          renderLockdown();
+        }, 1600);
+      }
+      function stopLockdown(crashed) {
+        state.lockdownActive = false;
+        if (state.lockdownTimer) { clearInterval(state.lockdownTimer); state.lockdownTimer = null; }
+        lockdownOverlay.classList.remove("open");
+        if (crashed) {
+          document.getElementById("crash-banner").classList.add("visible");
+          appendBubble("qa", "Lockdown", "Training crashed — chat unlocked");
+        }
+      }
+
+      document.getElementById("chat-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const val = ta.value.trim();
+        if (!val) return;
+        appendBubble("user", "You", val);
+        const low = val.toLowerCase();
+        document.getElementById("inline-act-line").textContent = "Thinking";
+        setExpr("think");
+        if (low.includes("train") || low.includes("lockdown")) {
+          startLockdown();
+          appendBubble("", "Nova", "Developer Preview lockdown started.");
+        } else if (low.includes("research") || low.includes("browser") || low.includes("lookup")) {
+          browserHolo.classList.add("visible");
+          appendBubble("", "Nova", "NOT CONFIGURED");
+        } else if (low.includes("code") || low.includes("file") || low.includes("system")) {
+          inspectorHolo.classList.add("visible");
+          appendBubble("", "Nova", "NOT CONFIGURED");
+        } else if (low.includes("?")) {
+          document.getElementById("clarify-prompt").textContent = val;
+          clarifyBox.classList.add("visible");
+        } else {
+          appendBubble("", "Nova", "NOT CONFIGURED");
+        }
+        ta.value = "";
+        resizeTa();
+      });
+
+      document.getElementById("mic-btn").addEventListener("click", () => {
+        setExpr("listen");
+        appendBubble("", "Voice", "NOT CONFIGURED");
+      });
+
+      // Emergency Stop 2-step confirmation
+      const estopOverlay = document.getElementById("estop-overlay");
+      function openEstop() { estopOverlay.classList.add("open"); }
+      function closeEstop() { estopOverlay.classList.remove("open"); }
+      document.getElementById("estop-btn").addEventListener("click", openEstop);
+      document.getElementById("lockdown-estop").addEventListener("click", openEstop);
+      document.getElementById("cancel-estop").addEventListener("click", closeEstop);
+      document.getElementById("keep-running").addEventListener("click", closeEstop);
+      document.getElementById("confirm-estop").addEventListener("click", () => {
+        const wasLock = state.lockdownActive || state.expr === "train";
+        document.body.classList.add("estop-engaged");
+        setExpr("paused");
+        const b = document.getElementById("estop-btn");
+        b.textContent = "Stopped";
+        b.setAttribute("aria-pressed", "true");
+        stopLockdown(wasLock);
+        closeEstop();
+      });
+      document.getElementById("dismiss-crash-btn").addEventListener("click", () => {
+        document.getElementById("crash-banner").classList.remove("visible");
+      });
+
+      // More static sections
+      document.getElementById("studios-grid").innerHTML = STUDIOS.map(s => `
+        <div class="row-item"><strong>${s}</strong><div class="mono small muted">Draft · Built 0</div></div>
+      `).join("");
+      document.querySelectorAll("[data-upd]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("upd-status").textContent = `${btn.dataset.upd}: NOT CONFIGURED · 0%`;
+        });
+      });
+      document.getElementById("more-export").addEventListener("click", () => {
+        document.getElementById("more-search").value = "Export: NOT CONFIGURED";
+      });
+
+      // Town 2.5D Isometric Canvas + Minimap + Pan/Pinch Zoom
+      const townCanvas = document.getElementById("town-canvas");
+      const townCtx = townCanvas.getContext("2d");
+      const miniCanvas = document.getElementById("minimap-canvas");
+      const miniCtx = miniCanvas.getContext("2d");
+      const weatherPts = Array.from({ length: 32 }, (_, i) => ({ x: (i * 31) % 440, y: (i * 19) % 340, s: 1.4 + (i % 3) }));
+      let hitBoxes = [];
+
+      document.getElementById("town-changelog").innerHTML = state.changelog.map(x => `<div class="row-item">• ${x}</div>`).join("");
+
+      function iso(gx, gy, ox, oy, tw, th) {
+        return {
+          x: ox + (gx - gy) * tw * 0.5 * state.camZoom + state.camPanX,
+          y: oy + (gx + gy) * th * 0.5 * state.camZoom + state.camPanY
+        };
+      }
+
+      function drawTown(now) {
+        const rect = townCanvas.parentElement.getBoundingClientRect();
+        const w = Math.max(300, Math.floor(rect.width));
+        const h = 340;
+        if (townCanvas.width !== w || townCanvas.height !== h) { townCanvas.width = w; townCanvas.height = h; }
+
+        const isNight = state.townTime === "night";
+        const sky = townCtx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, isNight ? "#070b16" : "#152b57");
+        sky.addColorStop(1, isNight ? "#0c1428" : "#1f4275");
+        townCtx.fillStyle = sky;
+        townCtx.fillRect(0, 0, w, h);
+
+        const ox = w * 0.5, oy = 112, tw = 74, th = 37;
+
+        // Paths
+        townCtx.strokeStyle = isNight ? "rgba(155, 123, 255, 0.34)" : "rgba(238, 244, 255, 0.38)";
+        townCtx.lineWidth = Math.max(3, 7 * state.camZoom);
+        const pA = iso(-2.4, 0.8, ox, oy, tw, th), pB = iso(2.5, 0.8, ox, oy, tw, th);
+        const pC = iso(0.0, -1.7, ox, oy, tw, th), pD = iso(0.0, 2.9, ox, oy, tw, th);
+        townCtx.beginPath(); townCtx.moveTo(pA.x, pA.y); townCtx.lineTo(pB.x, pB.y); townCtx.moveTo(pC.x, pC.y); townCtx.lineTo(pD.x, pD.y); townCtx.stroke();
+
+        // Trees & lamps
+        [[-2.5, -0.2], [2.6, -0.2], [-2.4, 2.0], [2.5, 2.0]].forEach(([tx, ty]) => {
+          const p = iso(tx, ty, ox, oy, tw, th);
+          townCtx.fillStyle = "#22a884";
+          townCtx.beginPath(); townCtx.arc(p.x, p.y - 6 * state.camZoom, 7 * state.camZoom, 0, Math.PI * 2); townCtx.fill();
+          if (isNight) {
+            townCtx.fillStyle = "#45f0c8";
+            townCtx.beginPath(); townCtx.arc(p.x + 10 * state.camZoom, p.y - 12 * state.camZoom, 3, 0, Math.PI * 2); townCtx.fill();
+          }
+        });
+
+        // Buildings
+        const boxes = [];
+        DISTRICTS.forEach(d => {
+          const p = iso(d.gx, d.gy, ox, oy, tw, th);
+          const sel = d.id === state.selectedDistrictId;
+          const bw = 36 * state.camZoom, bh = 22 * state.camZoom;
+
+          townCtx.fillStyle = "rgba(12, 20, 40, 0.74)";
+          townCtx.strokeStyle = sel ? "#45f0c8" : "rgba(155, 123, 255, 0.45)";
+          townCtx.lineWidth = sel ? 2 : 1;
+          townCtx.fillRect(p.x - bw * 0.5, p.y - bh * 0.5, bw, bh);
+          townCtx.strokeRect(p.x - bw * 0.5, p.y - bh * 0.5, bw, bh);
+
+          townCtx.fillStyle = d.roof;
+          townCtx.beginPath();
+          townCtx.moveTo(p.x - bw * 0.58, p.y - bh * 0.5);
+          townCtx.lineTo(p.x, p.y - bh * 1.15);
+          townCtx.lineTo(p.x + bw * 0.58, p.y - bh * 0.5);
+          townCtx.closePath();
+          townCtx.fill();
+
+          townCtx.fillStyle = isNight ? "#fef08a" : "#0b1730";
+          townCtx.fillRect(p.x - bw * 0.3, p.y - bh * 0.2, 5 * state.camZoom, 5 * state.camZoom);
+          townCtx.fillRect(p.x + bw * 0.14, p.y - bh * 0.2, 5 * state.camZoom, 5 * state.camZoom);
+          townCtx.fillStyle = "#070b16";
+          townCtx.fillRect(p.x - 2.5 * state.camZoom, p.y + bh * 0.04, 5 * state.camZoom, 8 * state.camZoom);
+
+          townCtx.fillStyle = "rgba(7, 11, 22, 0.88)";
+          townCtx.fillRect(p.x - 38, p.y + bh * 0.62, 76, 15);
+          townCtx.fillStyle = "#eef4ff";
+          townCtx.font = "9px ui-monospace, monospace";
+          townCtx.textAlign = "center";
+          townCtx.fillText(`${d.name} · Empty`, p.x, p.y + bh * 0.62 + 10);
+
+          boxes.push({ id: d.id, x: p.x - bw * 0.65, y: p.y - bh * 1.2, w: bw * 1.3, h: bh * 2.1 });
+        });
+        hitBoxes = boxes;
+
+        // NPCs
+        const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        NPCS.forEach((npc, idx) => {
+          const t = reduced ? 0 : (Math.sin(now * 0.00045 + idx * 1.6) + 1) * 0.5;
+          const p = iso(npc.gx + (npc.tx - npc.gx) * t, npc.gy + (npc.ty - npc.gy) * t, ox, oy, tw, th);
+          townCtx.fillStyle = npc.color;
+          townCtx.beginPath(); townCtx.arc(p.x, p.y, 4.5, 0, Math.PI * 2); townCtx.fill();
+          townCtx.fillStyle = "rgba(7, 11, 22, 0.9)";
+          townCtx.fillRect(p.x - 28, p.y - 18, 56, 12);
+          townCtx.fillStyle = "#eef4ff";
+          townCtx.font = "8px ui-monospace, monospace";
+          townCtx.textAlign = "center";
+          townCtx.fillText(`${npc.name}:${npc.role}`, p.x, p.y - 9);
+        });
+
+        // Weather
+        if (state.townWeather === "Mist") {
+          townCtx.fillStyle = "rgba(155, 123, 255, 0.14)";
+          townCtx.fillRect(0, 0, w, h);
+        } else if (state.townWeather === "Rain" || state.townWeather === "Snow") {
+          townCtx.fillStyle = state.townWeather === "Snow" ? "rgba(238, 244, 255, 0.72)" : "rgba(69, 240, 200, 0.55)";
+          weatherPts.forEach(pt => {
+            if (!reduced) {
+              pt.y = (pt.y + pt.s * (state.townWeather === "Rain" ? 3 : 1)) % h;
+              pt.x = (pt.x + (state.townWeather === "Rain" ? -0.6 : 0.2) + w) % w;
+            }
+            if (state.townWeather === "Rain") townCtx.fillRect(pt.x, pt.y, 1.2, 7);
+            else { townCtx.beginPath(); townCtx.arc(pt.x, pt.y, 1.8, 0, Math.PI * 2); townCtx.fill(); }
+          });
+        }
+
+        // Minimap
+        miniCtx.clearRect(0, 0, 118, 76);
+        miniCtx.fillStyle = "#070b16";
+        miniCtx.fillRect(0, 0, 118, 76);
+        DISTRICTS.forEach(d => {
+          const mx = 59 + d.gx * 16 + state.camPanX * 0.06;
+          const my = 34 + d.gy * 11 + state.camPanY * 0.06;
+          miniCtx.fillStyle = d.id === state.selectedDistrictId ? "#45f0c8" : d.color;
+          miniCtx.fillRect(mx - 4, my - 3, 8, 6);
+        });
+      }
+
+      townCanvas.addEventListener("touchstart", e => {
+        if (e.touches.length === 2) {
+          state.pinchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+        } else if (e.touches.length === 1) {
+          state.dragging = true;
+          state.dragX = e.touches[0].clientX - state.camPanX;
+          state.dragY = e.touches[0].clientY - state.camPanY;
+          state.dragMoved = false;
+        }
+      }, { passive: true });
+
+      townCanvas.addEventListener("touchmove", e => {
+        if (e.touches.length === 2) {
+          const d = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          if (state.pinchDist > 0) {
+            state.camZoom = Math.min(1.8, Math.max(0.65, state.camZoom * (d / state.pinchDist)));
+          }
+          state.pinchDist = d;
+        } else if (e.touches.length === 1 && state.dragging) {
+          const nx = e.touches[0].clientX - state.dragX;
+          const ny = e.touches[0].clientY - state.dragY;
+          if (Math.hypot(nx - state.camPanX, ny - state.camPanY) > 4) state.dragMoved = true;
+          state.camPanX = nx;
+          state.camPanY = ny;
+        }
+      }, { passive: true });
+
+      townCanvas.addEventListener("touchend", () => { state.dragging = false; state.pinchDist = 0; });
+
+      townCanvas.addEventListener("click", e => {
+        if (state.dragMoved) return;
+        const r = townCanvas.getBoundingClientRect();
+        const x = e.clientX - r.left, y = e.clientY - r.top;
+        const hit = hitBoxes.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
+        if (hit) {
+          state.selectedDistrictId = hit.id;
+          const d = DISTRICTS.find(item => item.id === hit.id);
+          if (d) document.getElementById("insp-title").textContent = d.name;
+        }
+      });
+
+      document.getElementById("town-reset-cam").addEventListener("click", () => {
+        state.camZoom = 1; state.camPanX = 0; state.camPanY = 0;
+      });
+      document.getElementById("town-time").addEventListener("change", e => { state.townTime = e.target.value; });
+      document.getElementById("town-weather").addEventListener("change", e => { state.townWeather = e.target.value; });
+
+      function townLoop(now) { drawTown(now || 0); requestAnimationFrame(townLoop); }
+      requestAnimationFrame(townLoop);
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          closeEstop();
+          summaryOverlay.classList.remove("open");
+          browserHolo.classList.remove("visible");
+          inspectorHolo.classList.remove("visible");
+        }
+      });
+    })();
+  </script>
+
+<style>
+/* v5.3.55 overlap/scroll fixes */
+html,body{height:auto!important;overflow-y:auto!important;overflow-x:hidden!important}
+.phone-shell{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box}
+body.typing-mode .phone-shell{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important}
+.header{position:relative;z-index:5;flex-wrap:nowrap}
+.brand-col{flex:1 1 auto;min-width:0}
+.header-right{flex:0 0 auto}
+.estop-btn{min-width:64px;white-space:normal}
+.card,.tab-pane{position:relative;z-index:0}
+.chat-card{min-height:0!important}
+.input-shell{position:sticky;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:40;min-width:0}
+body.typing-mode .input-shell{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.chat-textarea{min-width:0!important;width:100%;box-sizing:border-box}
+.chat-textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab-bar{z-index:50!important}
+.btn,.mode-chip,button{min-height:44px;white-space:normal;overflow:visible;text-overflow:clip}
+.mode-row,.mode-chip-row{display:flex;flex-wrap:wrap;gap:6px}
+#nova-expr-label{display:inline-block;margin:6px 0;padding:3px 10px;border-radius:999px;border:1px solid rgba(46,230,181,.45);background:rgba(16,43,64,.8);color:#d7fff3;font-size:11px;font-weight:700;letter-spacing:.04em}
+body.mode-paused .eyes-group{transform:scaleY(.35)}
+body.mode-error .mouth-path{transform:scaleY(.25)}
+body.mode-listening .eyes-group{transform:scale(1.12)}
+#nova-lockdown{position:fixed;inset:0;z-index:10000;display:none;background:rgba(4,8,18,.97);color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px));overflow:auto}
+#nova-lockdown.open{display:block;animation:novaFade .45s ease both}
+@keyframes novaFade{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+#nova-lockdown .bar{height:26px;background:#102B40;border-radius:999px;overflow:hidden;margin:6px 0 12px;position:relative}
+#nova-lockdown .fill{height:100%;background:linear-gradient(90deg,#ff3b5c,#ff806f);width:0%}
+#nova-lockdown .pct{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:12px}
+.jarvis-box.open,.jarvis-stage.active{animation:novaFade .5s ease both}
+/* v5.3.58 inline Activity Log in chat */
+.nova-act{margin:8px 0;max-width:92%}
+.nova-act-head{display:flex;align-items:center;gap:8px;width:100%;text-align:left;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid rgba(167,139,250,.45);background:rgba(16,43,64,.75);color:#d5caff;cursor:pointer;font:inherit}
+.nova-act-spin{display:inline-block;animation:novaSpin 1.2s linear infinite;color:#65f5c1}
+.nova-act-spin.nova-act-done{animation:none}
+@keyframes novaSpin{to{transform:rotate(360deg)}}
+.nova-act-label{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nova-act-chev{opacity:.8}
+.nova-act-sheet{margin-top:6px;padding:10px 12px;border-radius:12px;border:1px solid rgba(101,245,193,.35);background:rgba(7,18,31,.85);animation:novaFade .3s ease both}
+.nova-act-sheet-title{font-weight:800;color:#d7fff3;margin-bottom:6px}
+.nova-act-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.nova-act-steps li{display:flex;gap:8px;align-items:flex-start;color:#cfe8ff}
+.nova-act-ico{color:#65f5c1;flex:0 0 auto}
+.nova-clarify-card{margin:8px 0;padding:12px;border-radius:14px;border:1px solid rgba(167,139,250,.55);background:rgba(16,43,64,.85);animation:novaFade .3s ease both}
+
+</style>
+
+<style>
+#nova-bridge{position:fixed;top:calc(env(safe-area-inset-top,0px) + 64px);right:8px;z-index:9999;font:11px ui-monospace,monospace;color:#d7fff3}
+#nova-bridge-toggle{background:rgba(6,11,24,.94);color:#d7fff3;border:1px solid rgba(46,230,181,.65);border-radius:999px;padding:7px 11px;min-height:36px;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+#nova-bridge-panel{display:none;width:min(360px,calc(100vw - 16px));max-height:62dvh;overflow:auto;margin-top:6px;background:rgba(6,11,24,.97);border:1px solid rgba(46,230,181,.55);border-radius:14px;padding:10px}
+#nova-bridge.open #nova-bridge-panel{display:block}
+#nova-bridge button{background:#102B40;color:#d7fff3;border:1px solid rgba(46,230,181,.6);border-radius:8px;padding:6px 9px;margin:2px;min-height:40px;cursor:pointer}
+#nova-bridge button:disabled{opacity:.45;cursor:default}
+#nova-bridge .row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+#nova-bridge input{flex:1 1 130px;min-width:0;min-height:40px;background:#07121F;color:#fff;border:1px solid rgba(46,230,181,.5);border-radius:8px;padding:6px 8px;font:12px ui-monospace,monospace}
+#nova-bridge-note{white-space:pre-wrap;word-break:break-word;margin-top:6px;color:#a7f3d0}
+@media (max-width:520px){#nova-bridge{top:calc(env(safe-area-inset-top,0px) + 118px)}}
+</style>
+<div id="nova-bridge" aria-label="Nova backend and manual updates">
+ <button type="button" id="nova-bridge-toggle" aria-expanded="false">Nova v5.3.60-ios · <span id="nova-bridge-status">checking…</span> ▾</button>
+ <div id="nova-bridge-panel">
+  <div class="row"><strong>NOVA v5.3.60-ios · Little Town</strong></div>
+  <div class="row">
+   <button type="button" id="nova-ota-check">Check for updates</button>
+   <button type="button" id="nova-ota-download" disabled>Download</button>
+   <button type="button" id="nova-ota-apply" disabled>Apply &amp; restart</button>
+   <button type="button" id="nova-ota-rollback">Rollback</button>
+   <button type="button" id="nova-bridge-hide">Close</button>
+  </div>
+  <div class="row"><button type="button" id="nova-preview-lockdown">Developer: Preview/Test Lockdown (preview only)</button></div>
+  <div class="row" aria-label="Developer expression preview"><span>Developer expression preview:</span>
+   <button type="button" data-expr-preview="idle">Idle</button><button type="button" data-expr-preview="listening">Listen</button><button type="button" data-expr-preview="thinking">Think</button><button type="button" data-expr-preview="talking">Speak</button><button type="button" data-expr-preview="training">Train Red</button><button type="button" data-expr-preview="paused">Paused</button><button type="button" data-expr-preview="error">Error</button></div>
+  <div id="nova-pair-row" class="row" style="margin-top:6px">
+   <input id="nova-pair-addr" inputmode="url" autocomplete="off" placeholder="PC address 192.168.x.x:8765" aria-label="PC address">
+   <input id="nova-pair-code" inputmode="numeric" autocomplete="one-time-code" placeholder="Pair code" aria-label="Pair code">
+   <button type="button" id="nova-pair-btn">Pair phone</button>
+  </div>
+  <div id="nova-bridge-note">Manual updates only. If Backend OFFLINE/UNPAIRED: on PC tap Pair Phone for code + address, enter both here. Town Planned/Empty Plot is honest.</div>
+ </div>
+</div>
+<script>
+(function(){
+"use strict";
+var IS_PC = false;
+var $=function(id){return document.getElementById(id)};
+var note=function(t){var n=$("nova-bridge-note");if(n)n.textContent=t;["upd-msg","upd-status"].forEach(function(id){var e=$(id);if(e)e.textContent=t})};
+var status=function(t){var n=$("nova-bridge-status");if(n)n.textContent=t};
+function normAddr(a){a=String(a||"").trim().replace(/\s+/g,"").replace(/^https?:\/\//i,"").replace(/\/.*$/,"");a=a.replace(/:8443$/i,":8765");if(a&&!/:\d+$/.test(a))a+=":8765";return a?"http://"+a:""}
+function link(){if(IS_PC)return{base:"http://127.0.0.1:8765",token:null};
+ try{var p=JSON.parse(localStorage.getItem("nova_mobile_one_time_pairing_v1")||"null");
+ if(p&&p.pairedOnce&&p.pcAddress)return{base:normAddr(p.pcAddress),token:p.token||null}}catch(e){}
+ return null}
+var pending={},seq=0;
+window.addEventListener("nova-native-fetch",function(e){var d=e.detail||{},p=pending[d.id];if(!p)return;delete pending[d.id];
+ if(d.error)p.reject(new Error(d.error));else p.resolve({ok:d.status>=200&&d.status<300,status:d.status,
+ json:function(){return Promise.resolve(JSON.parse(d.body||"{}"))},text:function(){return Promise.resolve(d.body||"")}} )});
+function fetchT(url,opts){opts=opts||{};var ms=opts.timeoutMs||10000;
+ if(!IS_PC&&window.__NOVA_NATIVE_FETCH__&&window.ReactNativeWebView&&/^http:\/\//i.test(url)){
+  return new Promise(function(resolve,reject){var id="nf"+(++seq)+"_"+Date.now();
+   var t=setTimeout(function(){delete pending[id];reject(new Error("timeout"))},ms);
+   pending[id]={resolve:function(v){clearTimeout(t);resolve(v)},reject:function(e){clearTimeout(t);reject(e)}};
+   try{window.ReactNativeWebView.postMessage(JSON.stringify({type:"nova-fetch",id:id,url:url,method:opts.method||"GET",headers:opts.headers||{},body:opts.body||null,timeoutMs:ms}))}
+   catch(e){delete pending[id];clearTimeout(t);reject(e)}})}
+ var c=new AbortController(),t2=setTimeout(function(){c.abort()},ms);
+ var o={method:opts.method||"GET",headers:opts.headers||{},body:opts.body,signal:c.signal};
+ return fetch(url,o).finally(function(){clearTimeout(t2)})}
+function api(path,opts){var l=link();if(!l)return Promise.reject(new Error("Not paired — pair phone with Nova PC first."));
+ opts=opts||{};opts.headers=Object.assign({},opts.headers||{});
+ if(l.token)opts.headers.Authorization="Bearer "+l.token;
+ return fetchT(l.base+path,opts).then(function(r){return r.json().catch(function(){return{}}).then(function(d){
+  if(!r.ok)throw new Error(d.error||("HTTP "+r.status));return d})})}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function setText(id,t){var e=$(id);if(e)e.textContent=t}
+/* v5.3.58 remove what's not needed: previews, fakes, manual, duplicates, unwired. */
+["add-sample-step-btn","add-act-btn","insp-unlock-btn","auto-cycle-btn","unlock-gate-btn",
+ "jarvis-toggle-btn","toggle-jarvis-btn","town-holo-btn","face-holo-toggle","face-holo-btn",
+ "toggle-browser-pop","toggle-holo-pop","approve-browser-btn","reject-browser-btn","web-btn",
+ "del-dupes-btn","del-dupes-overlay","town-snapshot-btn","town-reset-btn","insp-reset-btn",
+ "jump-lockdown-btn","cycle-subj-btn","cycle-subject-btn","export-btn","more-export-btn",
+ "toggle-pc-banner-btn","town-dock-btn","hud-up-btn","hud-down-btn","thumb-up-btn","thumb-down-btn",
+ "release-pc-btn","inline-activity","inline-act","summary-modal","summary-overlay",
+ "clarify-card","clarify-inline","approve-browser-btn","reject-browser-btn","approve-browser","reject-browser",
+ "browser-holo-status","browser-decision","more-export"].forEach(function(id){var e=$(id);if(e&&e.parentNode)e.parentNode.removeChild(e)});
+document.querySelectorAll(".clarify-box,.clarify-card,.clarify-inline").forEach(function(e){e.remove()});
+document.querySelectorAll("span,div,button").forEach(function(e){
+ if(e.children.length===0&&/^(Helper unread:|Unread:)/.test((e.textContent||"").trim()))e.remove();
+ else if(e.children.length===0)e.textContent=(e.textContent||"").replace(/\s*·\s*Unread:\s*0/g,"").replace(/Owner decision:.*$/,"").trim()});
+/* v5.3.58 Activity Log inline in chat: remove separate Activity panel/tab/view + summary overlay duplicates. */
+["tab-activity","view-activity","summary-overlay","summary-drawer"].forEach(function(id){
+ var e=$(id);if(e&&e.parentNode)e.parentNode.removeChild(e)});
+document.querySelectorAll('[data-tab="activity"],[data-view="activity"]').forEach(function(e){e.remove()});
+var actTl=$("activity-timeline");
+if(actTl){var col=actTl.closest(".col-stack")||actTl.closest(".glass,.panel,.card");
+ if(col&&col.parentNode)col.parentNode.removeChild(col)}
+/* Hidden stubs so shell timers/handlers writing old ids cannot error. */
+var stub=document.createElement("div");stub.style.display="none";stub.setAttribute("aria-hidden","true");
+["activity-list","activity-timeline","full-timeline","hud-timeline","live-phase","activity-search"].forEach(function(id){
+ if(!$(id)){var s=document.createElement("div");s.id=id;stub.appendChild(s)}});
+document.body.appendChild(stub);
+/* Unwired panels by heading text (Files Local Only, Permissions, Gate unlock). */
+document.querySelectorAll(".card,.panel,.glass").forEach(function(e){
+ var t=(e.textContent||"").slice(0,120);
+ if(/Files( & Search)? \((Local Only|real Nova backend|Wired)\)|Owner Control|Face ID \/ PIN Gate/.test(t))e.remove()});
+/* Strip leftover local-only labels from kept UI. */
+document.querySelectorAll("button,span,strong,div").forEach(function(e){
+ if(e.children.length===0&&/Local Design State|Local Only/.test(e.textContent||""))
+  e.textContent=e.textContent.replace(/\s*\(Local Design State Only\)|\s*\(Local Design State\)|\s*\(Local Only\)|Local Design State|Local Only/g,"").trim()});
+/* Real clarifying card: hidden until Nova asks via backend. */
+var clarify=document.createElement("div");clarify.id="nova-clarify";clarify.style.display="none";
+clarify.innerHTML="<div class='mono small' style='color:#d5caff'>Nova asks</div><div id='nova-clarify-q' style='font-weight:700;margin:6px 0'></div>"+
+ "<div id='nova-clarify-opts' style='display:flex;flex-wrap:wrap;gap:6px'></div>"+
+ "<form id='nova-clarify-form' style='display:flex;gap:6px;margin-top:8px'><input id='nova-clarify-input' placeholder='Type your own answer...' aria-label='Custom clarifying answer' style='flex:1;min-height:44px'>"+
+ "<button type='submit' style='min-height:44px'>Submit</button></form>";
+clarify.className="nova-clarify-card";
+var chatAnchor=$("chat-stream")||$("chat-log");
+if(chatAnchor)chatAnchor.appendChild(clarify);
+var clarifyQuestion=null;
+function showClarify(q){if(!q)return;var text=typeof q==="string"?q:(q.question||q.text||"");
+ if(!text)return;clarifyQuestion=text;$("nova-clarify-q").textContent=text;
+ var opts=(q&&q.options)||[],box=$("nova-clarify-opts");box.innerHTML="";
+ opts.forEach(function(o){var b=document.createElement("button");b.type="button";b.textContent=String(o);
+  b.style.cssText="min-height:44px;border-radius:999px;padding:8px 14px";b.onclick=function(){answerClarify(String(o))};box.appendChild(b)});
+ var log2=$("chat-stream")||$("chat-log");if(log2)log2.appendChild(clarify);
+ clarify.style.display="block";clarify.scrollIntoView({behavior:"smooth",block:"nearest"});
+ if(log2)log2.scrollTop=log2.scrollHeight}
+function answerClarify(ans){if(!ans||!clarifyQuestion)return;var q=clarifyQuestion;clarifyQuestion=null;clarify.style.display="none";
+ var log=$("chat-stream")||$("chat-log");
+ function add(who,t){if(log){var d=document.createElement("div");d.textContent=who+": "+t;log.appendChild(d);log.scrollTop=log.scrollHeight}}
+ add("Nova asked",q);add("You",ans);
+ routeChat('Answer to your clarifying question "'+q+'": '+ans,add,makeActivity())}
+$("nova-clarify-form").addEventListener("submit",function(e){e.preventDefault();
+ var v=$("nova-clarify-input").value.trim();$("nova-clarify-input").value="";answerClarify(v)});
+window.__novaClarify=showClarify;
+/* ===== v5.3.58 inline Activity Log in chat (Claude-style) ===== */
+var currentAct=null,seenActKeys=null;
+function chatLogEl(){return $("chat-stream")||$("chat-log")}
+function makeActivity(){
+ var log=chatLogEl();var start=Date.now();var steps=[];var done=false;
+ var wrap=document.createElement("div");wrap.className="nova-act";
+ var head=document.createElement("button");head.type="button";head.className="nova-act-head";
+ head.setAttribute("aria-expanded","true");
+ var spin=document.createElement("span");spin.className="nova-act-spin";spin.textContent="◌";
+ var label=document.createElement("span");label.className="nova-act-label";label.textContent="Thinking…";
+ var chev=document.createElement("span");chev.className="nova-act-chev";chev.textContent="▾";
+ head.appendChild(spin);head.appendChild(label);head.appendChild(chev);
+ var sheet=document.createElement("div");sheet.className="nova-act-sheet";
+ var sheetTitle=document.createElement("div");sheetTitle.className="nova-act-sheet-title";
+ sheetTitle.textContent="Summary";sheet.appendChild(sheetTitle);
+ var ul=document.createElement("ul");ul.className="nova-act-steps";sheet.appendChild(ul);
+ wrap.appendChild(head);wrap.appendChild(sheet);
+ if(log){log.appendChild(wrap);log.scrollTop=log.scrollHeight}
+ var timer=setInterval(function(){if(!done)label.textContent="Thinking… "+Math.round((Date.now()-start)/1000)+"s"},500);
+ head.onclick=function(){var open=sheet.style.display!=="none";
+  sheet.style.display=open?"none":"block";
+  head.setAttribute("aria-expanded",open?"false":"true");chev.textContent=open?"▸":"▾"};
+ var act={step:function(text,icon){if(done)return;
+   var key=String(text);if(steps.indexOf(key)>=0)return;steps.push(key);
+   var li=document.createElement("li");
+   li.innerHTML="<span class='nova-act-ico'>"+esc(icon||"◆")+"</span><span>"+esc(text)+"</span>";
+   ul.appendChild(li);label.textContent=String(text).slice(0,60)+"…";
+   if(log)log.scrollTop=log.scrollHeight},
+  finish:function(ok,finalText){if(done)return;clearInterval(timer);
+   var secs=Math.max(1,Math.round((Date.now()-start)/1000));
+   act.step(finalText||(ok?"Done":"Failed"),ok?"✓":"✕");done=true;
+   spin.textContent=ok?"✓":"✕";spin.classList.add("nova-act-done");
+   label.textContent="Thought for "+secs+"s";
+   sheetTitle.textContent="Summary · Thought for "+secs+"s";
+   sheet.style.display="none";chev.textContent="▸";
+   head.setAttribute("aria-expanded","false");
+   if(currentAct===act)currentAct=null;
+   if(log)log.scrollTop=log.scrollHeight}};
+ currentAct=act;act.step("Thinking","◌");return act}
+var busy=false;
+function refresh(){if(busy)return;busy=true;
+ Promise.all(["/state","/system","/training/status","/helpers","/activity"].map(function(p){
+  return api(p).then(function(d){return[p,d]}).catch(function(e){return[p,{__err:String(e.message||e)}]})}))
+ .then(function(rs){busy=false;var m={};rs.forEach(function(x){m[x[0]]=x[1]});
+  var ok=!m["/state"].__err;
+  if(ok&&m["/state"]&&(m["/state"].pending_question||m["/state"].clarifying_question))showClarify(m["/state"].pending_question||m["/state"].clarifying_question);
+  status(ok?"CONNECTED":"OFFLINE / UNPAIRED");
+  setText("backend-pill","Backend: "+(ok?"CONNECTED":"OFFLINE"));
+  setText("pair-pill",link()?"Paired":"Unpaired");
+  var model=(m["/state"]&&(m["/state"].model||m["/state"].model_name))||null;
+  setText("model-pill","Model: "+(model||"UNRECORDED"));
+  var tr=m["/training/status"],running=!!(tr&&(tr.running||(tr.training&&tr.training.running)));
+  if(running){showLockdown(false,(tr&&tr.training)||tr)}
+  else if(lock&&lock.classList.contains("open")&&!lockPreview){hideLockdown();setExpression("paused")}
+  else if(!ok&&!(lock&&lock.classList.contains("open"))){setExpression("error")}
+  else if(ok&&tr&&tr.stopping){setExpression("paused")}
+  setText("live-phase",ok?(running?"TRAINING (backend)":"IDLE (backend)"):"OFFLINE");
+  setText("lockdown-meta",tr&&!tr.__err?("Training: "+(running?"RUNNING":"not running")+" · status from backend · bars UNRECORDED unless backend records subject evidence"):"Training status UNRECORDED (backend offline)");
+  var hl=$("helpers-list"),items=(m["/helpers"]&&(m["/helpers"].items||m["/helpers"].helpers))||[];
+  if(hl&&Array.isArray(items))hl.innerHTML=items.length?items.slice(0,12).map(function(i){
+   return "<div>"+esc(i.symbol||"")+" "+esc(i.helper||i.name||"helper")+" · "+esc(i.status||(i.unread?"unread":"recorded"))+" · "+esc(i.whatsNew||i.title||"")+"</div>"}).join(""):"<div>Helpers: UNRECORDED</div>";
+  var acts=(m["/activity"]&&(m["/activity"].items||m["/activity"].activity||m["/activity"].entries))||[];
+  if(Array.isArray(acts)){var keys=acts.map(function(a){
+    return String(a.id||((a.stepTitle||a.title||a.text||"")+"|"+(a.status||"")+"|"+(a.ts||a.time||"")))});
+   if(seenActKeys===null){seenActKeys={};keys.forEach(function(k){seenActKeys[k]=1})}
+   else{acts.forEach(function(a,i){if(!seenActKeys[keys[i]]){seenActKeys[keys[i]]=1;
+     if(currentAct)currentAct.step((a.stepTitle||a.title||a.text||a.status||"activity")+(a.status?" · "+a.status:""),
+      a.symbol||"◆")}})}};
+ }).catch(function(){busy=false;status("OFFLINE / UNPAIRED")})}
+refresh();setInterval(refresh,5000);
+
+/* ===== v5.3.56 expressions + auto hologram/browser/inspector/lockdown ===== */
+var EXPR=[["idle","Idle"],["listening","Listen"],["thinking","Think"],["talking","Speak"],["training","Train Red"],["paused","Paused"],["error","Error"]];
+/* Expressions auto only: small label, no buttons. Preview lives in Developer (bridge panel). */
+var exprLabel=null; /* no sitting label: shell mode-toast pops/fades on actual state */
+document.querySelectorAll("[data-expr-preview]").forEach(function(b){
+ b.onclick=function(){setExpression(b.dataset.exprPreview,"preview")}});
+document.querySelectorAll("[data-orb],[data-orb-mode]").forEach(function(b){b.remove()});
+var exprToastTimer=null;
+function setExpression(mode,src){EXPR.forEach(function(x){document.body.classList.toggle("mode-"+x[0],x[0]===mode)});
+ var shellExpr={idle:"idle",listening:"listen",thinking:"think",talking:"speak",training:"train",paused:"paused",error:"error"}[mode]||"idle";
+ ["idle","listen","think","speak","train","paused","error"].forEach(function(x){document.body.classList.toggle("expr-"+x,x===shellExpr)});
+ var toast=$("mode-toast");
+ if(toast){if(mode==="idle"){toast.classList.remove("show")}
+  else{toast.textContent=({listening:"Listening",thinking:"Thinking",talking:"Speaking",training:"Training",paused:"Paused",error:"Error"}[mode]||mode)+(src==="preview"?" (preview)":"");
+   toast.classList.add("show");clearTimeout(exprToastTimer);
+   exprToastTimer=setTimeout(function(){toast.classList.remove("show")},1800)}}
+ var label=mode==="talking"?"SPEAK":mode==="training"?"TRAIN RED":mode.toUpperCase();
+ ["hud-mode-label","orb-mode-label"].forEach(function(id){setText(id,label+(src==="preview"?" (preview)":""))});
+ var nice=(EXPR.filter(function(x){return x[0]===mode})[0]||[])[1]||label;
+ /* toast handled above */
+ document.querySelectorAll("[data-expr-preview]").forEach(function(b){
+  b.classList.toggle("active",b.dataset.exprPreview===mode)});}
+setExpression("idle");
+function showHolo(title,bodyHtml){document.body.classList.add("face-hologram");
+ var box=$("browser-holo-card")||$("inspector-holo-card")||$("browser-holo")||$("inspector-holo")||$("hud-jarvis-box")||$("jarvis-stage");
+ if(box){box.classList.add("open");box.classList.add("active");box.classList.add("visible");box.scrollIntoView({behavior:"smooth",block:"nearest"})}
+ var c=box?(box.querySelector(".jarvis-holo-center,.jarvis-center,.town-holo-center")||box):null;
+ if(c)c.innerHTML="<div class='mono small mint-text'>"+esc(title)+"</div><div class='small' style='margin-top:6px;white-space:pre-wrap;word-break:break-word'>"+bodyHtml+"</div>";
+ return box}
+function openPopover(id,title,html){
+ var map={"browser-popover":["browser-holo-card","browser-holo"],"holo-popover":["inspector-holo-card","inspector-holo"]};
+ var ids=map[id]||[id],e=null;for(var i=0;i<ids.length;i++){e=$(ids[i]);if(e)break}
+ if(e){e.classList.add("visible");e.classList.add("open");e.style.display="block";
+  var body=document.createElement("div");body.className="nova-holo-body";body.innerHTML=html;
+  var old=e.querySelector(".nova-holo-body");if(old)old.remove();e.appendChild(body);
+  e.scrollIntoView({behavior:"smooth",block:"nearest"});return e}
+ return showHolo(title,html)}
+/* Lockdown: native Gemini modal/overlay, live bars, subject auto-switch.
+   Real: backend subject evidence only. Preview: labelled animation. */
+var lock=$("lockdown-modal")||$("lockdown-overlay");
+var lockPreview=false,lockTimer=null,lockSubjectIdx=0,lockRates=[0,0,0,0,0],lockDirs=[1,1,1,1,1],lockStart=0,lockSteps=0;
+var SUBJECTS=["Book","Coding","Game Dev","Reasoning","Tool Use"];
+function lockOpen(open){if(!lock)return;lock.classList.toggle("open",!!open);lock.style.display=open?"":"none"}
+function renderLockBars(preview,tr){
+ var bars=$("lockdown-bars");if(!bars)return;
+ var ev=(tr&&(tr.subject_evidence||tr.subjects||tr.evidence_by_subject))||null;
+ var activeName=(tr&&(tr.subject||tr.current_subject))||SUBJECTS[lockSubjectIdx];
+ var ai=SUBJECTS.indexOf(activeName);if(ai<0)ai=lockSubjectIdx;lockSubjectIdx=ai;
+ bars.innerHTML=SUBJECTS.map(function(name,i){
+  var val=null,label="UNRECORDED";
+  if(preview){val=Math.round(lockRates[i]);label=(i===ai?"ACTIVE · PREVIEW":"PREVIEW")}
+  else if(ev){var e=Array.isArray(ev)?ev[i]:ev[name];
+   if(typeof e==="number"){val=e;label="Evidence recorded"}
+   else if(e&&typeof e.percent==="number"){val=e.percent;label=String(e.evidence||e.label||"Evidence recorded")}
+   else if(e){label=String(e.evidence||e.label||e)}}
+  else if(tr&&typeof tr.percent==="number"&&i===ai){val=tr.percent;label="Backend training percent"}
+  var pct=val==null?0:Math.max(0,Math.min(100,val));
+  return "<div><div style='display:flex;justify-content:space-between;gap:8px'><span class='mono small' style='color:"+(i===ai?"var(--mint,#65f5c1)":"var(--muted,#98abc9)")+"'>"+(i===ai?"▸ ":"")+esc(name)+"</span><span class='mono small'>"+esc(label)+"</span></div>"+
+   "<div class='bar-track' style='height:26px;background:#102B40;border-radius:999px;overflow:hidden;position:relative;margin:4px 0 8px'>"+
+   "<div class='bar-fill' style='height:100%;width:"+pct+"%;background:linear-gradient(90deg,#ff3b5c,#ff806f);transition:width .45s ease'></div>"+
+   "<div style='position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff'>"+(val==null?"UNRECORDED":pct.toFixed(1)+"%")+"</div></div></div>"}).join("");
+ var meta=$("lockdown-meta")||$("lockdown-sub");
+ if(meta)meta.textContent=(preview?"PREVIEW / TEST — not training · ":"REAL — backend training running · ")+
+  "Subject: "+SUBJECTS[ai]+" · Steps: "+(tr&&tr.step!=null?tr.step+"/"+(tr.total_steps||"UNRECORDED"):(preview?lockSteps:"UNRECORDED"))+
+  " · Time: "+Math.round((Date.now()-lockStart)/1000)+"s";
+ var evEl=$("lockdown-evidence");
+ if(evEl)evEl.textContent=preview?"Evidence: PREVIEW animation only — no training, no fake evidence.":"Evidence: backend subject evidence only; UNRECORDED where none recorded.";
+ var title=$("lockdown-title");if(title)title.textContent=preview?"Training Lockdown — Developer Preview":"Training Lockdown — REAL";}
+function stepPreview(){var i=lockSubjectIdx;
+ lockRates[i]+= (Math.random()*7+2)*lockDirs[i];
+ if(lockRates[i]>=92){lockRates[i]=92;lockDirs[i]=-1}else if(lockRates[i]<=8){lockRates[i]=8;lockDirs[i]=1}
+ lockSteps+=12;
+ var expected=Math.floor((Date.now()-lockStart)/2200)%SUBJECTS.length;
+ if(expected!==lockSubjectIdx){lockSubjectIdx=expected;lockDirs[expected]=1}
+ renderLockBars(true,null)}
+function showLockdown(preview,tr){lockPreview=!!preview;lockStart=lockStart||Date.now();
+ if(preview){lockStart=Date.now();lockSteps=0;lockSubjectIdx=0;lockRates=[14,0,0,0,0];lockDirs=[1,1,1,1,1];
+  clearInterval(lockTimer);lockTimer=setInterval(stepPreview,450)}
+ lockOpen(true);renderLockBars(preview,tr);
+ setExpression(preview?"paused":"training",preview?"preview":null)}
+function hideLockdown(){clearInterval(lockTimer);lockTimer=null;lockOpen(false);lockStart=0;setExpression("idle")}
+["lockdown-estop-btn","lockdown-estop"].forEach(function(id){var e=$(id);if(e)e.onclick=function(){
+ if(lockPreview){hideLockdown();note("Preview closed. No training was running.");return}
+ var modal=$("estop-modal")||$("estop-overlay");if(modal){modal.classList.add("open");return}
+ if(!confirm("Emergency Stop training?"))return;stopTraining()}});
+function stopTraining(){api("/training/stop",{method:"POST"}).then(function(d){note("Emergency Stop sent: "+(d.note||"recorded"));hideLockdown();setExpression("paused");refresh()})
+ .catch(function(e){setExpression("error");note("Emergency Stop failed: "+e.message)})}
+var prevBtn=$("nova-preview-lockdown");if(prevBtn)prevBtn.onclick=function(){showLockdown(true,null)};
+var moreTab=$("view-training")||$("tab-more");
+if(moreTab){var pb=document.createElement("button");pb.type="button";pb.className="btn";pb.textContent="Developer: Preview/Test Lockdown (preview only)";
+ pb.style.cssText="width:100%;min-height:48px;margin:8px 0";pb.onclick=function(){showLockdown(true,null)};moreTab.appendChild(pb)}
+window.__novaAuto={setExpression:setExpression,showHolo:showHolo,showLockdown:showLockdown};
+function routeChat(text,add,act){act=act||makeActivity();
+ var low=text.toLowerCase();
+ if(/\b(research|look up|lookup|search|browse|find out|what is|who is|when is|where is)\b/.test(low)){
+  setExpression("thinking");act.step("Searching the web","◎");showHolo("Browser — auto opened","Searching backend /browser/search…");
+  var q=text.replace(/^(please\s+)?(research|look up|lookup|search( for)?|browse|find out)\s+/i,"");
+  return api("/browser/search?q="+encodeURIComponent(q),{timeoutMs:30000}).then(function(d){
+   var rs=d.results||d.items||[];
+   var html=rs.length?rs.slice(0,6).map(function(r){return "<div style='margin:8px 0'><strong>"+esc(r.title||r.url||"source")+"</strong><br>"+esc(r.snippet||r.description||"")+"<br><span class='mono small'>"+esc(r.url||"")+"</span></div>"}).join("")
+    :esc(d.error||"No results recorded. Browser NOT CONFIGURED / no sources returned.");
+   openPopover("browser-popover","Browser",html);showHolo("Browser results",html);
+   act.finish(true,rs.length?("Found "+rs.length+" source(s)"):"No results recorded");
+   add("Nova",rs.length?("Found "+rs.length+" source(s) — shown in hologram/browser."):"Browser: no results recorded.");
+   setExpression("talking");setTimeout(function(){setExpression("idle")},1800)})
+  .catch(function(e){setExpression("error");act.finish(false,"Browser failed");showHolo("Browser — NOT CONFIGURED / offline",esc(e.message));add("Nova","Browser failed: "+e.message)});}
+ if(/\b(inspect|inspection|check yourself|diagnose|status report|system check)\b/.test(low)){
+  setExpression("thinking");act.step("Inspecting Nova system","◎");showHolo("Inspector — auto opened","Reading /state + /system…");
+  return Promise.all(["/state","/system","/training/status"].map(function(p){return api(p).catch(function(e){return{__err:e.message}})}))
+  .then(function(rs){var html="<pre style='white-space:pre-wrap'>"+esc(JSON.stringify(rs,null,2).slice(0,3500))+"</pre>";
+   openPopover("holo-popover","Inspector",html);showHolo("Inspector",html);
+   act.finish(true,"Inspector ready");add("Nova","Inspector shown in hologram.");setExpression("talking");setTimeout(function(){setExpression("idle")},1800)})
+  .catch(function(e){setExpression("error");act.finish(false,"Inspector failed");add("Nova","Inspector failed: "+e.message)});}
+ setExpression("thinking");act.step("Asking Nova","◆");
+ return api("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text}),timeoutMs:60000})
+ .then(function(d){act.finish(true,"Reply received");add("Nova",d.reply||d.text||"UNRECORDED reply");
+  if(d.clarifying_question||d.pending_question)showClarify(d.clarifying_question||d.pending_question);
+  if(d.training_paused){showLockdown(false,null)}
+  setExpression("talking");setTimeout(function(){setExpression("idle")},2200)})
+ .catch(function(err){setExpression("error");act.finish(false,"Backend offline/unpaired");add("Nova","Backend offline/unpaired: "+err.message)});}
+
+/* Chat -> real backend /chat. Capture phase beats design-shell handler. */
+var form=$("chat-form");
+if(form)form.addEventListener("submit",function(e){e.preventDefault();e.stopImmediatePropagation();
+ var inp=$("chat-input")||$("chat-textarea");var text=inp?inp.value.trim():"";if(!text)return;
+ if(inp)inp.value="";
+ var log=$("chat-stream")||$("chat-log");
+ function add(who,t){if(log){var d=document.createElement("div");d.textContent=who+": "+t;log.appendChild(d);log.scrollTop=log.scrollHeight}}
+ add("You",text);
+ routeChat(text,add,makeActivity())},true);
+/* Emergency Stop -> training stop only. No training start in HUD update. */
+["confirm-estop-btn","confirm-estop"].forEach(function(id){var e=$(id);
+ if(e)e.addEventListener("click",function(){api("/training/stop",{method:"POST"}).then(function(d){
+  note("Emergency Stop sent. Backend: "+(d.note||d.warning||"training stop recorded"));hideLockdown();setExpression("paused");refresh()})
+ .catch(function(err){note("Emergency Stop failed: "+err.message)})},true)});
+/* Manual OTA only. */
+var dl=$("nova-ota-download"),ap=$("nova-ota-apply");
+function otaPost(t){try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify({type:t}))}catch(e){}}
+if(IS_PC){var b=window.novaOTA;
+ if(b&&b.onProgress)b.onProgress(function(p){note("Downloading "+Number(p.percent||0).toFixed(1)+"% · "+(p.downloadedBytes||0)+"/"+(p.totalBytes||0)+" bytes")});
+ $("nova-ota-check").onclick=function(){if(!b)return note("Update bridge unavailable in this window.");
+  note("Checking for updates…");b.check().then(function(x){note(x.error||(x.availableVersion?("Update available: "+x.availableVersion+" — tap Download"):"Up to date "+(x.currentVersion||"")));
+  dl.disabled=!x.availableVersion;ap.disabled=!x.hasPending}).catch(function(e){note("Check failed: "+e.message)})};
+ dl.onclick=function(){if(!b)return;note("Downloading…");b.download().then(function(x){
+  note(x.error||"Downloaded 100%. Tap Apply & restart.");ap.disabled=!!x.error}).catch(function(e){note("Download failed: "+e.message)})};
+ ap.onclick=function(){if(!b)return;note("Applying & restarting…");b.apply().then(function(x){
+  if(x&&x.error)note("Apply failed: "+x.error)}).catch(function(e){note("Apply failed: "+e.message)})};
+ $("nova-ota-rollback").onclick=function(){if(b&&b.rollback)b.rollback().then(function(x){note((x&&x.error)||"Rollback requested")}).catch(function(e){note("Rollback failed: "+e.message)});else note("Rollback unavailable in this window.")};
+}else{
+ window.addEventListener("nova-ota",function(e){var x=e.detail||{};
+  note(x.message||x.error||("Update status: "+(x.status||"UNRECORDED")+" "+(x.availableVersion||x.pendingVersion||x.currentVersion||"")));
+  dl.disabled=!(x.availableVersion||x.updateAvailable);ap.disabled=!(x.hasPending||x.status==="ready")});
+ if(window.__NOVA_OTA_STATE__)window.dispatchEvent(new CustomEvent("nova-ota",{detail:window.__NOVA_OTA_STATE__}));
+ $("nova-ota-check").onclick=function(){note("Checking for updates…");otaPost("ota-check")};
+ dl.onclick=function(){note("Downloading…");otaPost("ota-download")};
+ ap.onclick=function(){note("Applying & restarting…");otaPost("ota-apply")};
+ $("nova-ota-rollback").onclick=function(){note("Rolling back…");otaPost("ota-rollback")};
+}
+[["upd-check-btn","nova-ota-check"],["upd-download-btn","nova-ota-download"],["upd-apply-btn","nova-ota-apply"],["upd-rollback-btn","nova-ota-rollback"]].forEach(function(pair){
+ var a=$(pair[0]),b=$(pair[1]);if(a&&b)a.onclick=function(){b.click()}});
+document.querySelectorAll("[data-upd]").forEach(function(btn){btn.onclick=function(){
+ var map={Check:"nova-ota-check",Download:"nova-ota-download",Apply:"nova-ota-apply",Rollback:"nova-ota-rollback"};
+ var t=$(map[btn.dataset.upd]);if(t)t.click()}});
+var bridgeEl=$("nova-bridge"),toggleEl=$("nova-bridge-toggle");
+toggleEl.onclick=function(){var open=bridgeEl.classList.toggle("open");toggleEl.setAttribute("aria-expanded",open?"true":"false")};
+$("nova-bridge-hide").onclick=function(){bridgeEl.classList.remove("open");toggleEl.setAttribute("aria-expanded","false")};
+if(IS_PC){var pr=$("nova-pair-row");if(pr)pr.style.display="none"}
+else{try{var saved=JSON.parse(localStorage.getItem("nova_mobile_one_time_pairing_v1")||"null");
+ if(saved&&saved.pcAddress)$("nova-pair-addr").value=saved.pcAddress}catch(e){}
+ $("nova-pair-btn").onclick=function(){var addr=normAddr($("nova-pair-addr").value),code=$("nova-pair-code").value.trim();
+  if(!addr||!code)return note("Enter PC address and pair code from Nova on PC (Pair Phone).");
+  note("Pairing…");
+  fetchT(addr+"/pair/claim",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code,device:"iPhone"}),timeoutMs:10000})
+  .then(function(r){return r.json().catch(function(){return{}}).then(function(d){if(!r.ok)throw new Error(d.error||("HTTP "+r.status));return d})})
+  .then(function(d){var rec={pairedOnce:true,pcAddress:addr.replace(/^http:\/\//,""),pairedDeviceName:"NOVA PC",pairedAt:new Date().toISOString(),token:d.token};
+   try{localStorage.setItem("nova_mobile_one_time_pairing_v1",JSON.stringify(rec))}catch(e){}
+   try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify({type:"pair-record",value:JSON.stringify(rec)}))}catch(e){}
+   note("Paired. Checking backend…");refresh()})
+  .catch(function(err){note("Pairing failed: "+err.message+" — check Nova open on PC, same Wi-Fi/Tailscale, fresh code.")})}}
+})();
+</script>
+
+</body>
+</html>

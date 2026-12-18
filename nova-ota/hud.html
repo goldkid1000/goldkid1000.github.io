@@ -3,69 +3,53 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>NOVA — iPhone HUD (Little Town wired HUD)</title>
+  <title>NOVA — iPhone HUD</title>
   <style>
     /* =====================================================================
-       NOVA iPHONE HUD — ZERO-CDN, ZERO-EXTERNAL-ASSET INLINE CSS
-       Palette: Deep Space Navy (#060b18, #0a1226), Mint (#2ee6b5),
-                Coral (#ff6b8b), Violet (#8b7cf6) — NO orange theme.
-       Honest States: UNRECORDED / NOT CONFIGURED · Little Town wired HUD only.
+       NOVA iPHONE HUD — ZERO-CDN, ZERO-EXTERNAL-ASSET DESIGN SHELL
+       Palette: Deep Space Navy (#070b16 / #0c1428), Mint (#45f0c8),
+                Coral (#ff6b8b), Violet (#9b7bff).
+       Design shell only for Muse backend wiring. No fake data.
        ===================================================================== */
     :root {
-      --bg-void: #060b18;
-      --bg-navy: #0a1226;
-      --glass: rgba(10, 18, 38, 0.85);
-      --glass-strong: rgba(15, 25, 52, 0.95);
-      --border: rgba(139, 124, 246, 0.25);
-      --border-mint: rgba(46, 230, 181, 0.42);
+      --bg-void: #070b16;
+      --bg-navy: #0c1428;
+      --glass: rgba(12, 20, 40, 0.88);
+      --glass-strong: rgba(16, 27, 54, 0.96);
+      --border: rgba(155, 123, 255, 0.25);
+      --border-mint: rgba(69, 240, 200, 0.45);
       --text: #eef4ff;
       --muted: #98abc9;
-      --dim: #64779a;
-      --mint: #2ee6b5;
+      --mint: #45f0c8;
       --coral: #ff6b8b;
-      --violet: #8b7cf6;
+      --violet: #9b7bff;
       --danger: #e11d48;
-      --danger-glow: rgba(225, 29, 72, 0.48);
+      --danger-glow: rgba(225, 29, 72, 0.45);
       --ring: var(--mint);
       --radius-lg: 20px;
       --radius-md: 15px;
       --radius-sm: 11px;
       --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --ease: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      --ease: 250ms cubic-bezier(0.22, 1, 0.36, 1);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    body.mode-thinking { --ring: var(--violet); }
-    body.mode-talking  { --ring: var(--mint); }
-    body.mode-training { --ring: #ff3b5c; }
-    body.mode-paused   { --ring: #98abc9; }
-    body.mode-error    { --ring: #ff6b8b; }
+    body.expr-idle   { --ring: var(--mint); }
+    body.expr-listen { --ring: var(--mint); }
+    body.expr-think  { --ring: var(--violet); }
+    body.expr-speak  { --ring: var(--mint); }
+    body.expr-train  { --ring: #ff3b5c; }
+    body.expr-paused { --ring: #98abc9; }
+    body.expr-error  { --ring: var(--coral); }
     body.estop-engaged { --ring: #ef4444; }
 
-    body.face-hologram .orb-core {
-      background: transparent !important;
-      box-shadow: none !important;
-      border-color: transparent !important;
-    }
-    body.face-hologram .orb-ring,
-    body.face-hologram .orb-wave {
-      opacity: 0 !important;
-      pointer-events: none;
-    }
-    body.face-hologram .orb-face {
-      width: 116px;
-      height: 76px;
-      filter: drop-shadow(0 0 10px var(--ring)) drop-shadow(0 0 22px rgba(46, 230, 181, 0.55));
-    }
+    * { box-sizing: border-box; }
 
-    body.reduced-motion *,
-    body.reduced-motion *::before,
-    body.reduced-motion *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+    :focus-visible {
+      outline: 2px solid var(--mint);
+      outline-offset: 2px;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -76,20 +60,13 @@
       }
     }
 
-    * { box-sizing: border-box; }
-
-    :focus-visible {
-      outline: 2px solid var(--mint);
-      outline-offset: 2px;
-    }
-
     html, body {
       margin: 0;
-      min-height: 100%;
+      min-height: 100dvh;
       background:
-        radial-gradient(circle at 50% 10%, rgba(46, 230, 181, 0.13), transparent 42%),
-        radial-gradient(circle at 85% 6%, rgba(139, 124, 246, 0.16), transparent 46%),
-        radial-gradient(circle at 12% 88%, rgba(255, 107, 139, 0.08), transparent 44%),
+        radial-gradient(circle at 50% 8%, rgba(69, 240, 200, 0.13), transparent 44%),
+        radial-gradient(circle at 86% 6%, rgba(155, 123, 255, 0.16), transparent 46%),
+        radial-gradient(circle at 12% 90%, rgba(255, 107, 139, 0.08), transparent 45%),
         var(--bg-void);
       color: var(--text);
       font-family: var(--font-sans);
@@ -97,60 +74,27 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    .phone-shell {
+    .shell {
       width: 100%;
       max-width: 460px;
       min-height: 100dvh;
       margin: 0 auto;
-      padding: calc(10px + var(--safe-top)) 12px calc(98px + var(--safe-bottom));
+      padding: calc(10px + var(--safe-top)) 12px calc(92px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
-
-    body.typing-mode .phone-shell {
-      padding-bottom: calc(20px + var(--safe-bottom));
-    }
+    body.typing-mode .shell { padding-bottom: calc(18px + var(--safe-bottom)); }
 
     .mono { font-family: var(--font-mono); }
-    .small { font-size: 0.8rem; }
+    .small { font-size: 12px; }
     .muted { color: var(--muted); }
-    .coral-text { color: var(--coral); }
     .mint-text { color: var(--mint); }
+    .coral-text { color: var(--coral); }
+    .violet-text { color: #d4c4ff; }
 
-    /* PC-control banner: HIDDEN by default, only shown while actively toggled on */
-    .pc-control-banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 9px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid rgba(139, 124, 246, 0.55);
-      background: rgba(139, 124, 246, 0.16);
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-    .pc-control-banner.active { display: flex; }
-
-    /* Crash / Lockdown banner */
-    .crash-banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid rgba(255, 107, 139, 0.72);
-      background: rgba(225, 29, 72, 0.18);
-      color: #ffe1e7;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-    .crash-banner.visible { display: flex; }
-
-    /* Compact Header */
-    .header {
+    /* Compact Top Strip: ONLY Backend, Unpaired/Paired, Model, Emergency Stop */
+    .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -161,46 +105,53 @@
       border: 1px solid var(--border);
       backdrop-filter: blur(16px);
     }
-
-    .brand-col { min-width: 0; }
-    .brand-title { font-size: 0.98rem; font-weight: 800; letter-spacing: 0.06em; line-height: 1.15; }
-    .brand-sub { font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-
-    .web-badge {
-      min-height: 44px;
-      padding: 0 10px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-mint);
-      background: rgba(46, 230, 181, 0.12);
-      color: var(--mint);
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
+    .truth-col { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(152, 171, 201, 0.25);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      white-space: nowrap;
     }
+    .pill.mint   { border-color: rgba(69, 240, 200, 0.45); color: var(--mint); background: rgba(69, 240, 200, 0.09); }
+    .pill.coral  { border-color: rgba(255, 107, 139, 0.5); color: var(--coral); background: rgba(255, 107, 139, 0.12); }
+    .pill.violet { border-color: rgba(155, 123, 255, 0.45); color: #d4c4ff; background: rgba(155, 123, 255, 0.12); }
 
     .estop-btn {
       min-height: 44px;
-      padding: 0 11px;
+      padding: 0 12px;
       border-radius: var(--radius-sm);
-      border: 1.5px solid rgba(255, 214, 224, 0.7);
+      border: 1.5px solid rgba(255, 214, 224, 0.72);
       background: linear-gradient(180deg, #f43f5e, #be123c);
       color: #ffffff;
-      font-size: 0.72rem;
-      font-weight: 900;
-      letter-spacing: 0.03em;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
       cursor: pointer;
       box-shadow: 0 0 18px var(--danger-glow);
-      line-height: 1.15;
-      text-align: center;
-    }
-    .estop-btn.cleared {
-      background: linear-gradient(180deg, #10b981, #047857);
-      box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
+      flex-shrink: 0;
     }
 
-    /* Glass Cards & Buttons */
+    .crash-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 107, 139, 0.7);
+      background: rgba(225, 29, 72, 0.18);
+      color: #ffe0e7;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .crash-banner.visible { display: flex; }
+
     .card {
       background: var(--glass);
       border: 1px solid var(--border);
@@ -208,7 +159,6 @@
       padding: 12px;
       backdrop-filter: blur(16px);
     }
-
     .card-head {
       display: flex;
       align-items: center;
@@ -217,8 +167,7 @@
       margin-bottom: 8px;
       flex-wrap: wrap;
     }
-
-    .card-title { font-size: 0.88rem; font-weight: 700; }
+    .card-title { font-size: 14px; font-weight: 700; }
 
     .btn {
       min-height: 44px;
@@ -227,7 +176,7 @@
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.06);
       color: var(--text);
-      font-size: 0.8rem;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -236,96 +185,71 @@
       gap: 6px;
       transition: var(--ease);
     }
-    .btn:hover { border-color: var(--mint); background: rgba(46, 230, 181, 0.12); }
-    .btn.mint { border-color: var(--border-mint); background: rgba(46, 230, 181, 0.16); color: var(--mint); }
-    .btn.coral { border-color: rgba(255, 107, 139, 0.5); background: rgba(255, 107, 139, 0.15); color: var(--coral); }
-    .btn.violet { border-color: rgba(139, 124, 246, 0.5); background: rgba(139, 124, 246, 0.16); color: #ddd2ff; }
-    .btn.active { border-color: var(--mint); color: var(--mint); background: rgba(46, 230, 181, 0.2); }
+    .btn:hover { border-color: var(--mint); background: rgba(69, 240, 200, 0.12); }
+    .btn.mint   { border-color: var(--border-mint); background: rgba(69, 240, 200, 0.16); color: var(--mint); }
+    .btn.coral  { border-color: rgba(255, 107, 139, 0.5); background: rgba(255, 107, 139, 0.15); color: var(--coral); }
+    .btn.violet { border-color: rgba(155, 123, 255, 0.5); background: rgba(155, 123, 255, 0.16); color: #ddd0ff; }
 
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 7px;
-      border-radius: 999px;
-      border: 1px solid rgba(152, 171, 201, 0.28);
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--muted);
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      white-space: nowrap;
-    }
-    .pill.mint { border-color: rgba(46, 230, 181, 0.45); color: var(--mint); }
-    .pill.coral { border-color: rgba(255, 107, 139, 0.5); color: var(--coral); }
-    .pill.violet { border-color: rgba(139, 124, 246, 0.5); color: #d8ccff; }
-
-    /* Truth Strip */
-    .truth-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      background: rgba(6, 10, 22, 0.85);
-      border: 1px solid rgba(139, 124, 246, 0.18);
-    }
-
-    /* Tabs */
     .tab-pane { display: none; flex-direction: column; gap: 10px; }
     .tab-pane.active { display: flex; }
 
-    /* Orb Stage: steps aside while chatting so chat occupies 65%+ of screen */
-    .orb-header-row {
+    /* Orb Stage: steps aside while typing; NO expression buttons, NO sitting mode label */
+    .orb-stage {
+      position: relative;
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: center;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: radial-gradient(circle at 50% 45%, rgba(69, 240, 200, 0.13), rgba(155, 123, 255, 0.08) 62%, transparent 82%);
+      border: 1px solid rgba(155, 123, 255, 0.2);
       transition: var(--ease);
     }
-    body.typing-mode .orb-header-row { gap: 8px; }
+    body.typing-mode .orb-stage { justify-content: flex-start; padding: 8px 12px; }
 
-    .orb-wrap {
-      position: relative;
-      width: 118px;
-      height: 118px;
-      flex: 0 0 auto;
-      display: grid;
-      place-items: center;
-      transition: var(--ease);
-    }
-    body.typing-mode .orb-wrap { width: 66px; height: 66px; }
+    .orb-wrap { position: relative; width: 132px; height: 132px; display: grid; place-items: center; transition: var(--ease); }
+    body.typing-mode .orb-wrap { width: 64px; height: 64px; }
 
     .orb-ring {
       position: absolute;
-      inset: 2px;
+      inset: 3px;
       border-radius: 50%;
-      border: 2px dashed var(--ring);
-      animation: orbSpin 14s linear infinite;
-      transition: opacity var(--ease), border-color var(--ease);
+      border: 2px solid var(--ring);
+      opacity: 0.65;
+      transition: border-color var(--ease);
     }
-    body.mode-thinking .orb-ring { animation-duration: 1.7s; border-style: solid; border-color: var(--ring) transparent var(--violet) transparent; }
-    body.mode-training .orb-ring { animation-duration: 2.1s; border-style: solid; border-color: #ff3b5c transparent #ff6b8b transparent; }
-    @keyframes orbSpin { to { transform: rotate(360deg); } }
+    body.expr-think .orb-ring {
+      border-color: var(--violet) transparent var(--mint) transparent;
+      animation: spinRing 2.2s linear infinite;
+    }
+    body.expr-train .orb-ring {
+      border-color: #ff3b5c transparent #ff6b8b transparent;
+      animation: spinRing 2.6s linear infinite;
+    }
+    @keyframes spinRing { to { transform: rotate(360deg); } }
 
     .orb-core {
       position: relative;
-      width: 92px;
-      height: 92px;
+      width: 98px;
+      height: 98px;
       border-radius: 50%;
-      background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.72), rgba(46, 230, 181, 0.58) 45%, rgba(139, 124, 246, 0.86) 92%);
-      box-shadow: 0 0 26px rgba(46, 230, 181, 0.34);
+      background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.72), rgba(69, 240, 200, 0.56) 45%, rgba(155, 123, 255, 0.86) 92%);
+      box-shadow: 0 0 28px rgba(69, 240, 200, 0.34);
       display: grid;
       place-items: center;
       transition: var(--ease);
     }
-    body.typing-mode .orb-core { width: 52px; height: 52px; }
-    body.mode-talking .orb-core,
-    body.mode-listening .orb-core { animation: orbPulse 0.9s ease-in-out infinite alternate; }
-    body.mode-training .orb-core {
-      background: radial-gradient(circle at 32% 26%, rgba(255, 215, 225, 0.65), rgba(255, 59, 92, 0.85) 55%, #6b1228 100%);
+    body.typing-mode .orb-core { width: 50px; height: 50px; }
+    body.expr-listen .orb-core,
+    body.expr-speak .orb-core { animation: orbPulse 0.9s ease-in-out infinite alternate; }
+    body.expr-train .orb-core {
+      background: radial-gradient(circle at 32% 26%, rgba(255, 214, 224, 0.65), rgba(255, 59, 92, 0.86) 55%, #6b1228 100%);
     }
-    @keyframes orbPulse { from { transform: scale(0.96); } to { transform: scale(1.07); } }
+    body.expr-paused .orb-core { filter: saturate(0.35) brightness(0.85); }
+    @keyframes orbPulse { from { transform: scale(0.96); } to { transform: scale(1.06); } }
 
-    .orb-face { width: 64px; height: 42px; transition: var(--ease); }
-    body.typing-mode .orb-face { width: 38px; height: 26px; }
+    .orb-face { width: 70px; height: 46px; transition: var(--ease); }
+    body.typing-mode .orb-face { width: 36px; height: 24px; }
     .eyes-group { transform-origin: 60px 34px; animation: blinkLook 5.2s infinite; }
     @keyframes blinkLook {
       0%, 88%, 100% { transform: translateX(0) scaleY(1); }
@@ -334,50 +258,48 @@
       95% { transform: translateX(0) scaleY(0.1); }
       97% { transform: translateX(0) scaleY(1); }
     }
-    .mouth-path { transform-origin: 60px 52px; }
-    body.mode-talking .mouth-path { animation: talkMouth 0.24s infinite alternate; }
-    @keyframes talkMouth { from { transform: scaleY(0.6); } to { transform: scaleY(1.4); } }
+    .mouth-path { transform-origin: 60px 54px; transition: var(--ease); }
+    body.expr-speak .mouth-path { animation: talkMouth 0.24s infinite alternate; }
+    body.expr-error .mouth-path { d: path("M44 58 Q60 47 76 58"); }
+    @keyframes talkMouth { from { transform: scaleY(0.65); } to { transform: scaleY(1.45); } }
 
-    .orb-wave { display: flex; gap: 3px; height: 14px; align-items: center; margin-top: 6px; }
-    .orb-wave i { display: block; width: 3px; height: 5px; border-radius: 999px; background: var(--mint); opacity: 0.45; }
-    body.mode-talking .orb-wave i,
-    body.mode-listening .orb-wave i { opacity: 1; animation: waveEq 0.55s ease-in-out infinite alternate; }
-    .orb-wave i:nth-child(2) { animation-delay: 0.1s; }
-    .orb-wave i:nth-child(3) { animation-delay: 0.2s; }
-    .orb-wave i:nth-child(4) { animation-delay: 0.3s; }
-    @keyframes waveEq { from { height: 4px; } to { height: 14px; } }
-
-    .mode-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
-    .mode-chip {
-      min-height: 44px;
-      padding: 0 9px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text);
-      font-size: 0.72rem;
-      font-weight: 600;
-      cursor: pointer;
+    /* Transient mode toast (pops & fades on actual listen/think/speak/train) */
+    .mode-toast {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(69, 240, 200, 0.5);
+      background: rgba(7, 11, 22, 0.92);
+      color: var(--mint);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: opacity 220ms var(--ease), transform 220ms var(--ease);
     }
-    .mode-chip.active { border-color: var(--mint); color: var(--mint); background: rgba(46, 230, 181, 0.16); }
+    .mode-toast.show { opacity: 1; transform: translateY(0); }
 
-    /* Pop-overs (hidden by default) */
-    .popover {
+    /* Auto-triggered Hologram Pop-Overs (NO manual toggle) */
+    .auto-holo {
       display: none;
+      padding: 11px 12px;
       border-radius: var(--radius-md);
-      border: 1px solid rgba(139, 124, 246, 0.48);
-      background: rgba(15, 25, 52, 0.96);
-      padding: 12px;
+      border: 1px solid rgba(69, 240, 200, 0.5);
+      background: linear-gradient(160deg, rgba(16, 30, 60, 0.95), rgba(8, 14, 30, 0.98));
+      animation: holoIn 300ms var(--ease) both;
     }
-    .popover.open { display: block; }
+    .auto-holo.visible { display: block; }
+    @keyframes holoIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
 
-    /* Chat Area */
-    .chat-card {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-height: 54dvh;
-    }
+    /* Chat + Inline Claude-style Activity */
+    .chat-card { display: flex; flex-direction: column; gap: 8px; min-height: 54dvh; }
     body.typing-mode .chat-card { min-height: 68dvh; }
 
     .chat-log {
@@ -396,20 +318,51 @@
       border-radius: var(--radius-sm);
       border: 1px solid rgba(152, 171, 201, 0.18);
       background: rgba(255, 255, 255, 0.04);
-      font-size: 0.86rem;
+      font-size: 13px;
       line-height: 1.42;
       word-break: break-word;
     }
-    .bubble.user { border-color: rgba(46, 230, 181, 0.42); background: rgba(46, 230, 181, 0.1); }
-    .bubble.qa   { border-color: rgba(139, 124, 246, 0.45); background: rgba(139, 124, 246, 0.12); }
+    .bubble.user { border-color: rgba(69, 240, 200, 0.42); background: rgba(69, 240, 200, 0.1); }
+    .bubble.qa   { border-color: rgba(155, 123, 255, 0.45); background: rgba(155, 123, 255, 0.12); }
 
-    /* Clarifying card */
-    .clarify-box {
+    .inline-act {
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(69, 240, 200, 0.32);
+      background: rgba(69, 240, 200, 0.06);
+    }
+    .inline-act-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .summary-btn {
+      min-height: 44px;
+      padding: 0 8px;
+      background: transparent;
+      border: none;
+      color: var(--mint);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .timeline { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+    .timeline.collapsed { display: none; }
+    .row-item {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(152, 171, 201, 0.16);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 12px;
+    }
+
+    /* Clarifying card inside chat: HIDDEN by default, only pops when triggered */
+    .clarify-inline {
+      display: none;
       padding: 10px;
       border-radius: var(--radius-sm);
-      border: 1px solid rgba(139, 124, 246, 0.4);
-      background: rgba(139, 124, 246, 0.08);
+      border: 1px solid rgba(155, 123, 255, 0.48);
+      background: rgba(155, 123, 255, 0.1);
     }
+    .clarify-inline.visible { display: block; }
     .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0; }
     .opt-chip {
       min-height: 44px;
@@ -418,12 +371,12 @@
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.05);
       color: var(--text);
-      font-size: 0.78rem;
+      font-size: 12px;
       cursor: pointer;
     }
-    .opt-chip.selected { border-color: var(--mint); color: var(--mint); background: rgba(46, 230, 181, 0.18); }
+    .opt-chip.selected { border-color: var(--mint); color: var(--mint); background: rgba(69, 240, 200, 0.18); }
 
-    /* Auto-growing input (up to 5 lines) with mic & send inside */
+    /* Auto-growing input (up to 5 lines) */
     .input-shell {
       display: flex;
       align-items: flex-end;
@@ -431,7 +384,7 @@
       padding: 6px 8px;
       border-radius: 16px;
       border: 1px solid var(--border-mint);
-      background: rgba(6, 10, 22, 0.9);
+      background: rgba(7, 11, 22, 0.92);
     }
     .chat-textarea {
       flex: 1;
@@ -442,7 +395,7 @@
       background: transparent;
       color: var(--text);
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 14px;
       line-height: 1.38;
       padding: 10px 4px;
     }
@@ -458,38 +411,46 @@
       place-items: center;
       cursor: pointer;
     }
-    .icon-btn.send { border-color: var(--border-mint); background: rgba(46, 230, 181, 0.2); color: var(--mint); }
+    .icon-btn.send { border-color: var(--border-mint); background: rgba(69, 240, 200, 0.2); color: var(--mint); }
 
-    /* Activity strip & timeline */
-    .live-strip {
-      flex: 1;
+    /* Town 2.5D Isometric Canvas + Minimap */
+    .town-stage {
+      position: relative;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(69, 240, 200, 0.38);
+      background: #070b16;
+      overflow: hidden;
+    }
+    .town-canvas { display: block; width: 100%; height: 340px; touch-action: none; }
+    .minimap-wrap {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      width: 118px;
+      height: 76px;
+      border-radius: 10px;
+      border: 1px solid rgba(69, 240, 200, 0.45);
+      background: rgba(7, 11, 22, 0.9);
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .minimap-canvas { display: block; width: 118px; height: 76px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .input {
+      width: 100%;
       min-height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
+      padding: 0 11px;
       border-radius: var(--radius-sm);
-      border: 1px solid rgba(46, 230, 181, 0.35);
-      background: rgba(46, 230, 181, 0.08);
+      border: 1px solid var(--border);
+      background: rgba(7, 11, 22, 0.82);
       color: var(--text);
-      text-align: left;
-      cursor: pointer;
-    }
-    .timeline { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-    .timeline.collapsed { display: none; }
-    .row-item {
-      padding: 9px 10px;
-      border-radius: var(--radius-sm);
-      border: 1px solid rgba(152, 171, 201, 0.16);
-      background: rgba(255, 255, 255, 0.03);
-      font-size: 0.82rem;
+      font-size: 13px;
     }
 
-    /* Subject bar graphs */
     .bar-track {
       position: relative;
-      height: 26px;
+      height: 24px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid rgba(152, 171, 201, 0.2);
@@ -510,62 +471,10 @@
       justify-content: space-between;
       padding: 0 10px;
       font-family: var(--font-mono);
-      font-size: 0.72rem;
+      font-size: 11px;
     }
 
-    /* Jarvis / Town Hologram Stage */
-    .jarvis-box {
-      display: none;
-      position: relative;
-      overflow: hidden;
-      border-radius: var(--radius-md);
-      border: 1px solid rgba(46, 230, 181, 0.4);
-      background: rgba(6, 10, 22, 0.9);
-      padding: 10px;
-      gap: 10px;
-    }
-    .jarvis-box.open { display: grid; }
-    .jarvis-box.dock-left  { grid-template-columns: 108px minmax(0, 1fr); align-items: center; }
-    .jarvis-box.dock-right { grid-template-columns: minmax(0, 1fr) 108px; align-items: center; }
-    .jarvis-box.dock-right .jarvis-orb-side { order: 2; }
-    .jarvis-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-    .jarvis-orb-side, .jarvis-holo-center { position: relative; z-index: 1; }
-    .jarvis-holo-center {
-      padding: 10px;
-      border-radius: var(--radius-sm);
-      border: 1px solid rgba(46, 230, 181, 0.35);
-      background: rgba(10, 18, 38, 0.88);
-      animation: holoIn 480ms var(--ease) both;
-    }
-    @keyframes holoIn {
-      from { opacity: 0; transform: scale(0.92) rotate(-2deg); }
-      to   { opacity: 1; transform: scale(1) rotate(0deg); }
-    }
-
-    /* Little Isometric Town Canvas */
-    .town-canvas {
-      display: block;
-      width: 100%;
-      height: 300px;
-      border-radius: var(--radius-md);
-      border: 1px solid rgba(46, 230, 181, 0.35);
-      background: #060b18;
-      touch-action: manipulation;
-    }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .input {
-      width: 100%;
-      min-height: 44px;
-      padding: 0 11px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: rgba(6, 10, 22, 0.78);
-      color: var(--text);
-      font-size: 0.86rem;
-    }
-
-    /* Bottom Navigation (hides while typing in chat) */
+    /* 4 Bottom Tabs (NO Activity tab) */
     .tab-bar {
       position: fixed;
       left: 50%;
@@ -574,24 +483,23 @@
       width: min(444px, calc(100% - 16px));
       z-index: 50;
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 3px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
       padding: 5px;
       border-radius: 18px;
-      background: rgba(6, 11, 24, 0.95);
+      background: rgba(7, 11, 22, 0.96);
       border: 1px solid var(--border);
       backdrop-filter: blur(18px);
     }
     body.typing-mode .tab-bar { display: none; }
 
     .tab-btn {
-      position: relative;
       min-height: 50px;
       border: none;
       border-radius: 13px;
       background: transparent;
       color: var(--muted);
-      font-size: 0.68rem;
+      font-size: 11px;
       font-weight: 700;
       display: flex;
       flex-direction: column;
@@ -600,21 +508,8 @@
       gap: 2px;
       cursor: pointer;
     }
-    .tab-btn.active { color: var(--mint); background: rgba(46, 230, 181, 0.14); }
-    .badge-dot {
-      position: absolute;
-      top: 4px;
-      right: 6px;
-      padding: 0 5px;
-      border-radius: 999px;
-      font-family: var(--font-mono);
-      font-size: 0.62rem;
-      background: rgba(139, 124, 246, 0.25);
-      color: #ede5ff;
-      border: 1px solid rgba(139, 124, 246, 0.5);
-    }
+    .tab-btn.active { color: var(--mint); background: rgba(69, 240, 200, 0.14); }
 
-    /* Modals & Sheets */
     .overlay {
       position: fixed;
       inset: 0;
@@ -630,150 +525,96 @@
     .sheet { width: min(430px, 100%); max-height: 82dvh; overflow-y: auto; }
   </style>
 </head>
-<body id="root" class="mode-idle"><script>
+<body id="root" class="expr-idle"><script>
 (function(){function healthy(){try{if(document.body&&document.body.innerText&&document.body.innerText.length>100&&window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify({type:"ota-healthy"}))}catch(e){}}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",healthy);else healthy();
 [500,2000,5000].forEach(function(ms){setTimeout(healthy,ms)});})();
 </script>
 
-  <div class="phone-shell">
-    <!-- PC-control banner: HIDDEN by default, only shown while actively controlling -->
-    <div class="pc-control-banner" id="pc-control-banner" role="status">
-      <span>PC Control Active (Little Town wired HUD)</span>
-      <button class="btn" id="release-pc-btn" type="button">Release</button>
-    </div>
+  <div class="shell">
+    <!-- Compact Header: ONLY Backend, Unpaired/Paired, Model, Emergency Stop -->
+    <header class="topbar">
+      <div class="truth-col" aria-label="Connection Status">
+        <span class="pill coral">Backend: OFFLINE</span>
+        <span class="pill">Unpaired</span>
+        <span class="pill violet">Model: UNRECORDED</span>
+      </div>
+      <button class="estop-btn" id="estop-btn" type="button" aria-pressed="false">Emergency Stop</button>
+    </header>
 
     <!-- Training Crash / Chat Unlock Banner -->
     <div class="crash-banner" id="crash-banner" role="alert" aria-live="assertive">
-      <span>Training crashed — chat unlocked (Little Town wired HUD)</span>
+      <span>Training crashed — chat unlocked</span>
       <button class="btn mint" id="dismiss-crash-btn" type="button">OK</button>
     </div>
 
-    <!-- Compact Header -->
-    <header class="header">
-      <div class="brand-col">
-        <div class="brand-title">NOVA iPHONE</div>
-        <div class="brand-sub">Gemini UI Only · Little Town wired HUD</div>
-      </div>
-      <div class="header-right">
-        <button class="web-badge" id="web-btn" type="button" aria-label="Web (Little Town wired HUD)">Web<br /><span class="mono" style="font-size:0.58rem;">Local</span></button>
-        <button class="estop-btn" id="estop-btn" type="button" aria-pressed="false" aria-label="Emergency Stop (Little Town wired HUD)">STOP<br /><span class="mono" style="font-size:0.56rem;">Little Town wired HUD</span></button>
-      </div>
-    </header>
-
-    <!-- Truth Strip -->
-    <section class="truth-strip" aria-label="Honest Status Strip">
-      <span class="pill">PAIRING: UNRECORDED</span>
-      <span class="pill coral">BACKEND: UNRECORDED</span>
-      <span class="pill mint">HUD: Local Preview</span>
-      <span class="pill">LAST SYNC: UNRECORDED</span>
-      <span class="pill violet">MODEL: NOT CONFIGURED</span>
-      <span class="pill" id="notif-truth-pill">NOTIFICATIONS: 0 LIVE / NOT CONFIGURED</span>
-    </section>
-
-    <!-- ==================== TAB 1: HUD ==================== -->
+    <!-- TAB 1: HUD -->
     <main class="tab-pane active" id="tab-hud">
-      <section class="card">
-        <div class="orb-header-row">
-          <div class="orb-wrap" id="hud-orb-wrap">
-            <div class="orb-ring" aria-hidden="true"></div>
-            <div class="orb-core">
-              <svg class="orb-face" viewBox="0 0 120 80" aria-label="Nova Orb Face">
-                <g class="eyes-group">
-                  <circle cx="38" cy="34" r="7" fill="#061224" />
-                  <circle cx="82" cy="34" r="7" fill="#061224" />
-                </g>
-                <path class="mouth-path" d="M44 54 Q60 65 76 54" fill="none" stroke="#061224" stroke-width="4.5" stroke-linecap="round" />
-              </svg>
-            </div>
+      <section class="orb-stage">
+        <div class="mode-toast" id="mode-toast" role="status" aria-live="polite"></div>
+        <div class="orb-wrap">
+          <div class="orb-ring" aria-hidden="true"></div>
+          <div class="orb-core">
+            <svg class="orb-face" viewBox="0 0 120 80" aria-label="Nova Orb Face">
+              <g class="eyes-group">
+                <circle cx="38" cy="34" r="7" fill="#061224" />
+                <circle cx="82" cy="34" r="7" fill="#061224" />
+              </g>
+              <path class="mouth-path" d="M44 54 Q60 65 76 54" fill="none" stroke="#061224" stroke-width="4.5" stroke-linecap="round" />
+            </svg>
           </div>
-          <div style="min-width:0;flex:1;">
-            <div class="card-head" style="margin-bottom:4px;">
-              <span class="mono mint-text" id="hud-mode-label" style="font-size:0.82rem;font-weight:700;" aria-live="polite">IDLE</span>
-              <button class="btn" id="face-holo-toggle" type="button" aria-pressed="false">Holo Face: OFF</button>
-            </div>
-            <div class="orb-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
-              <button class="btn" id="toggle-browser-pop" type="button">Browser</button>
-              <button class="btn" id="toggle-holo-pop" type="button">Inspector</button>
-              <button class="btn violet" id="jarvis-toggle-btn" type="button">Jarvis Holo</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="mode-row">
-          <button class="mode-chip active" data-orb="idle" type="button">Idle</button>
-          <button class="mode-chip" data-orb="listening" type="button">Listen</button>
-          <button class="mode-chip" data-orb="thinking" type="button">Think</button>
-          <button class="mode-chip" data-orb="talking" type="button">Speak</button>
-          <button class="mode-chip" data-orb="training" type="button">Train Red</button>
-          <button class="mode-chip" data-orb="paused" type="button">Paused</button>
-          <button class="mode-chip" data-orb="error" type="button">Error</button>
         </div>
       </section>
 
-      <!-- Jarvis / Town Hologram Mode Box (HUD) -->
-      <section class="jarvis-box dock-left" id="hud-jarvis-box" aria-label="Jarvis Hologram Mode">
-        <canvas class="jarvis-canvas" id="hud-jarvis-canvas"></canvas>
-        <div class="jarvis-orb-side" style="text-align:center;">
-          <div class="orb-wrap" style="width:88px;height:88px;margin:0 auto;">
-            <div class="orb-core" style="width:68px;height:68px;background:transparent;box-shadow:none;">
-              <svg class="orb-face" viewBox="0 0 120 80" style="width:64px;height:42px;filter:drop-shadow(0 0 8px var(--mint));">
-                <g class="eyes-group"><circle cx="38" cy="34" r="7" fill="#2ee6b5" /><circle cx="82" cy="34" r="7" fill="#2ee6b5" /></g>
-                <path class="mouth-path" d="M44 54 Q60 65 76 54" fill="none" stroke="#8b7cf6" stroke-width="4.5" stroke-linecap="round" />
-              </svg>
-            </div>
-          </div>
-          <div style="display:flex;gap:4px;justify-content:center;margin-top:4px;">
-            <button class="btn" id="hud-dock-left" type="button" style="min-height:36px;padding:0 8px;">L</button>
-            <button class="btn" id="hud-dock-right" type="button" style="min-height:36px;padding:0 8px;">R</button>
-          </div>
+      <!-- Auto-Triggered Hologram Pop-Over: Browser / Research -->
+      <section class="auto-holo" id="browser-holo" role="region" aria-label="Browser Hologram Pop-Over">
+        <div class="card-head" style="margin-bottom:4px;">
+          <span class="mono small mint-text">BROWSER · NOT CONFIGURED</span>
+          <button class="btn" id="close-browser-holo" type="button" style="min-height:44px;">Dismiss</button>
         </div>
-        <div class="jarvis-holo-center">
-          <div class="mono small mint-text">Hologram Projection</div>
-          <div class="small muted">Model: NOT CONFIGURED · Evidence: 0% · UNRECORDED</div>
-        </div>
-      </section>
-
-      <!-- Browser Pop-over (Little Town wired HUD only) -->
-      <section class="popover" id="browser-popover" aria-label="Browser Approval">
-        <div class="card-head">
-          <span class="card-title">Browser Pop-over</span>
-          <span class="pill coral">SOURCE: NOT CONFIGURED</span>
-        </div>
-        <div class="mono small muted" id="browser-approval-state">Approval: WAITING FOR OWNER APPROVAL</div>
+        <div class="small muted" id="browser-decision">Owner decision: UNRECORDED</div>
         <div style="display:flex;gap:8px;margin-top:8px;">
-          <button class="btn mint" id="approve-browser-btn" type="button">Approve (Little Town wired HUD Only)</button>
-          <button class="btn coral" id="reject-browser-btn" type="button">Reject (Little Town wired HUD Only)</button>
+          <button class="btn mint" id="approve-browser" type="button" style="flex:1;">Approve</button>
+          <button class="btn coral" id="reject-browser" type="button" style="flex:1;">Reject</button>
         </div>
       </section>
 
-      <!-- Hologram Inspector Pop-over -->
-      <section class="popover" id="holo-popover" aria-label="Hologram Inspector">
-        <div class="card-head">
-          <span class="card-title">Hologram Inspector</span>
-          <button class="btn" id="close-holo-pop" type="button">Close</button>
+      <!-- Auto-Triggered Hologram Pop-Over: Code / Files / System Inspector -->
+      <section class="auto-holo" id="inspector-holo" role="region" aria-label="Inspector Hologram Pop-Over">
+        <div class="card-head" style="margin-bottom:4px;">
+          <span class="mono small violet-text">INSPECTOR · CODE / FILES / SYSTEM</span>
+          <button class="btn" id="close-inspector-holo" type="button" style="min-height:44px;">Dismiss</button>
         </div>
-        <div class="mono small muted">
-          <div>Topic: UNRECORDED</div>
-          <div>Step: UNRECORDED</div>
-          <div>Files: UNRECORDED</div>
-          <div>Sources: NOT CONFIGURED</div>
-          <div>Exact Error: NONE RECORDED</div>
-        </div>
+        <div class="mono small muted">Checkpoint: UNRECORDED · Sources: NOT CONFIGURED</div>
       </section>
 
-      <!-- Chat Card (occupies 65%+ when typing) -->
+      <!-- Chat + Claude-style Inline Activity -->
       <section class="card chat-card">
         <div class="chat-log" id="chat-log" aria-live="polite">
-          <div class="bubble">
-            <strong>Nova (real Nova backend):</strong> Model is NOT CONFIGURED. Drafts stay local on this device.
+          <div class="bubble"><strong>Nova:</strong> Backend OFFLINE · Model UNRECORDED.</div>
+
+          <div class="inline-act" id="inline-act">
+            <div class="inline-act-top">
+              <span class="mono small mint-text" id="inline-act-line">Standby</span>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <button class="summary-btn" id="open-summary-btn" type="button">Thought for Xs</button>
+                <button class="btn" id="collapse-steps-btn" type="button" style="min-height:44px;">Collapse</button>
+              </div>
+            </div>
+            <div class="timeline" id="inline-timeline">
+              <div class="row-item">◆ Muse/Cosmo: Standby</div>
+              <div class="row-item">● ChatGPT: UNRECORDED</div>
+              <div class="row-item">▲ Grok Bot: OFF</div>
+            </div>
           </div>
+
+          <!-- Clarifying Question Card: HIDDEN by default, only pops inside chat when triggered -->
+          <form id="clarify-form" style="display:none" aria-hidden="true"><input id="clarify-input" type="text"><input id="clarify-custom" type="text"></form>
         </div>
 
         <form class="input-shell" id="chat-form">
-          <textarea class="chat-textarea" id="chat-textarea" rows="1" placeholder="Message Nova (real Nova backend)..." aria-label="Message Nova"></textarea>
-          <button class="icon-btn" id="mic-btn" type="button" aria-label="Voice input (NOT CONFIGURED)">
+          <textarea class="chat-textarea" id="chat-textarea" rows="1" placeholder="Message Nova..." aria-label="Message Nova"></textarea>
+          <button class="icon-btn" id="mic-btn" type="button" aria-label="Voice input">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <rect x="9" y="3" width="6" height="11" rx="3" />
               <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
@@ -788,191 +629,100 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       </section>
     </main>
 
-    <!-- ==================== TAB 2: ACTIVITY ==================== -->
-    <section class="tab-pane" id="tab-activity">
-      <section class="card">
-        <div class="card-head">
-          <button class="live-strip" id="open-summary-btn" type="button">
-            <span><strong id="live-phase">Thinking</strong> · <span class="mono small muted">Summary</span></span>
-            <span class="mono small" id="strip-dupes">Dupes: 0</span>
-          </button>
-          <button class="btn" id="collapse-steps-btn" type="button">Collapse</button>
-          <button class="btn coral" id="stop-strip-btn" type="button">Stop</button>
-        </div>
-
-        <div class="timeline" id="hud-timeline">
-          <div class="row-item">◆ Muse/Cosmo: Local preview ready</div>
-          <div class="row-item">● ChatGPT: No run · UNRECORDED</div>
-          <div class="row-item">▲ Grok Bot: PAUSED / OFF</div>
-        </div>
-
-        <div style="display:flex;gap:8px;margin-top:8px;">
-          <button class="btn" id="hud-up-btn" type="button" aria-pressed="false">Thumbs Up</button>
-          <button class="btn" id="hud-down-btn" type="button" aria-pressed="false">Thumbs Down</button>
-        </div>
-      </section>
-
-      <section class="card clar-card">
-        <form id="clarify-form" style="display:none" aria-hidden="true"><input id="clarify-input" type="text"><input id="clarify-custom" type="text"></form>
-      </section>
-
-      <section class="card">
-        <div class="card-head">
-          <span class="card-title">Activity Log</span>
-          <span class="pill" id="dup-count-pill">Folded Dupes: 0</span>
-        </div>
-        <input class="input" type="search" id="activity-search" placeholder="Search activity..." aria-label="Search activity" />
-        <div class="chip-row">
-          <button class="opt-chip selected" data-filter="all" type="button">All</button>
-          <button class="opt-chip" data-filter="failed" type="button">Failed</button>
-          <button class="opt-chip" data-filter="decisions" type="button">Decisions</button>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;">
-          <button class="btn mint" id="add-act-btn" type="button">Record Local Step</button>
-          <button class="btn coral" id="del-dupes-btn" type="button">Delete Duplicates</button>
-        </div>
-        <div class="timeline" id="activity-list"></div>
-      </section>
-    </section>
-
-    <!-- ==================== TAB 3: HELPERS ==================== -->
+    <!-- TAB 2: HELPERS (Exact 3 seats, Gemini UI only, Claude excluded) -->
     <section class="tab-pane" id="tab-helpers">
       <section class="card">
         <div class="card-head">
           <span class="card-title">Helper Desk (3 Seats)</span>
-          <span class="pill">Gemini UI Only · Claude Excluded</span>
+          <span class="pill">Unread: 0</span>
         </div>
-        <div id="helpers-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-      </section>
-      <section class="card">
-        <div class="card-title" style="margin-bottom:6px;">Decision History</div>
-        <div class="timeline" id="decision-history">
-          <div class="row-item muted small">No decisions recorded yet (Little Town wired HUD).</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="row-item">
+            <div class="card-head" style="margin-bottom:2px;"><strong>◆ Muse/Cosmo</strong><span class="pill mint">READY</span></div>
+            <div class="mono small muted">Builds · NOT CONFIGURED · Unread: 0</div>
+          </div>
+          <div class="row-item">
+            <div class="card-head" style="margin-bottom:2px;"><strong>● ChatGPT</strong><span class="pill violet">IN FOCUS</span></div>
+            <div class="mono small muted">Trains · NOT CONFIGURED · Unread: 0</div>
+          </div>
+          <div class="row-item">
+            <div class="card-head" style="margin-bottom:2px;"><strong>▲ Grok Bot</strong><span class="pill coral">OFF / PAUSED</span></div>
+            <div class="mono small muted">Reviews · NOT CONFIGURED · Unread: 0</div>
+          </div>
         </div>
       </section>
     </section>
 
-    <!-- ==================== TAB 4: TOWN (Little Isometric Town) ==================== -->
+    <!-- TAB 3: TOWN (Full-screen 2.5D Isometric Little Town + Minimap + Pan/Pinch Zoom + Changelog) -->
     <section class="tab-pane" id="tab-town">
       <section class="card">
         <div class="card-head">
-          <span class="card-title">Nova Little Town</span>
-          <div style="display:flex;gap:6px;">
-            <button class="btn" id="town-holo-btn" type="button" aria-pressed="false">Holo: OFF</button>
-            <button class="btn" id="town-dock-btn" type="button">Dock: L</button>
-          </div>
+          <span class="card-title">Nova Little Town · 2.5D</span>
+          <button class="btn" id="town-reset-cam" type="button">Reset</button>
         </div>
         <div style="display:flex;gap:6px;margin-bottom:8px;">
-          <select class="input" id="town-time-select" aria-label="Day or Night">
-            <option value="night">Night (Lit Windows)</option>
-            <option value="day">Daylight</option>
+          <select class="input" id="town-time" aria-label="Day or Night">
+            <option value="night">Night</option>
+            <option value="day">Day</option>
           </select>
-          <select class="input" id="town-weather-select" aria-label="Weather">
+          <select class="input" id="town-weather" aria-label="Weather">
             <option value="Clear">Clear</option>
             <option value="Rain">Rain</option>
             <option value="Mist">Mist</option>
             <option value="Snow">Snow</option>
           </select>
         </div>
-
-        <div class="jarvis-box dock-left" id="town-holo-box" style="margin-bottom:8px;">
-          <canvas class="jarvis-canvas" id="town-holo-canvas"></canvas>
-          <div class="jarvis-orb-side" style="text-align:center;">
-            <svg class="orb-face" viewBox="0 0 120 80" style="width:76px;height:50px;filter:drop-shadow(0 0 8px var(--mint));">
-              <g class="eyes-group"><circle cx="38" cy="34" r="7" fill="#2ee6b5" /><circle cx="82" cy="34" r="7" fill="#2ee6b5" /></g>
-              <path class="mouth-path" d="M44 54 Q60 65 76 54" fill="none" stroke="#8b7cf6" stroke-width="4.5" stroke-linecap="round" />
-            </svg>
-            <div class="mono small muted">Eyes+Mouth</div>
+        <div class="town-stage">
+          <canvas class="town-canvas" id="town-canvas" aria-label="Nova Little Town 2.5D isometric canvas"></canvas>
+          <div class="minimap-wrap" aria-label="Town Minimap">
+            <canvas class="minimap-canvas" id="minimap-canvas" width="118" height="76"></canvas>
           </div>
-          <div class="jarvis-holo-center" id="town-holo-mount"></div>
-        </div>
-
-        <div id="town-canvas-host">
-          <canvas class="town-canvas" id="town-canvas" aria-label="Interactive Nova Little Town canvas"></canvas>
-        </div>
-
-        <div style="display:flex;gap:6px;margin-top:8px;">
-          <button class="btn mint" id="town-snapshot-btn" type="button" style="flex:1;">Save Snapshot</button>
-          <button class="btn" id="town-reset-btn" type="button">Reset Plots</button>
         </div>
       </section>
 
-      <!-- Building Inspector Sheet -->
-      <section class="card" id="town-inspector" aria-label="Building Inspector">
+      <section class="card" id="town-inspector" aria-label="Building Evidence Sheet">
         <div class="card-head">
           <span class="card-title" id="insp-title">Library</span>
-          <span class="pill coral" id="insp-badge">Empty Plot / Planned</span>
+          <span class="pill coral">Empty Plot</span>
         </div>
-        <div class="small muted" id="insp-learned">What Nova learned: UNRECORDED</div>
-        <div class="mono small muted" id="insp-evidence" style="margin-top:4px;">Evidence: UNRECORDED</div>
-        <div class="mono small muted" id="insp-date" style="margin-top:4px;">Date unlocked: UNRECORDED</div>
-        <div style="display:flex;gap:6px;margin-top:8px;">
-          <button class="btn mint" id="insp-unlock-btn" type="button" style="flex:1;">Simulate Proof Unlock</button>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="card-title" style="margin-bottom:6px;">Population, Resources &amp; Zones</div>
-        <div class="mono small muted" id="town-zones-line">Zones: 0 / 13 Unlocked · Empty Plot / Planned</div>
-        <div class="mono small muted" style="margin-top:4px;">Population: 4 NPCs (Atlas, Pixel, Cipher, Echo) · Proofs: 0</div>
+        <div class="small muted">Learned: UNRECORDED</div>
+        <div class="mono small muted" style="margin-top:3px;">Evidence: UNRECORDED</div>
+        <div class="mono small muted" style="margin-top:3px;">Date unlocked: UNRECORDED</div>
       </section>
 
       <section class="card">
         <div class="card-title" style="margin-bottom:6px;">Town Changelog</div>
         <div class="timeline" id="town-changelog"></div>
       </section>
-
-      <section class="card">
-        <div class="card-title" style="margin-bottom:6px;">Snapshot History</div>
-        <div class="timeline" id="town-snapshots">
-          <div class="small muted">No snapshots saved yet.</div>
-        </div>
-      </section>
     </section>
 
-    <!-- ==================== TAB 5: MORE ==================== -->
+    <!-- TAB 4: MORE -->
     <section class="tab-pane" id="tab-more">
       <section class="card">
         <div class="card-head">
-          <span class="card-title">Face ID / PIN Gate</span>
-          <button class="btn mint" id="unlock-gate-btn" type="button">Unlock</button>
+          <span class="card-title">Pre-Training Gate · Developer Preview</span>
+          <span class="pill coral">BLOCKED</span>
         </div>
-        <div class="mono small muted" id="gate-status">State: LOCKED (Little Town wired HUD)</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:0%;"></div>
+          <div class="bar-inside"><span>0%</span><span>UNRECORDED</span></div>
+        </div>
       </section>
 
       <section class="card">
-        <div class="card-head">
-          <span class="card-title">Pre-Training Gate</span>
-          <span class="pill coral">START BLOCKED</span>
-        </div>
-        <div class="row-item">Checkpoint Preserved: UNRECORDED (hash + restore proof required)</div>
-      </section>
-
-      <section class="card">
-        <div class="card-head">
-          <span class="card-title">Training Lockdown Bars</span>
-          <button class="btn mint" id="cycle-subject-btn" type="button">Switch Subject</button>
-        </div>
-        <div class="mono small muted" id="lockdown-meta" style="margin-bottom:8px;">
-          Subject: Book · Steps: UNRECORDED · Time: UNRECORDED · ETA: UNRECORDED
-        </div>
-        <div id="subject-bars" style="display:flex;flex-direction:column;gap:7px;"></div>
-      </section>
-
-      <section class="card">
-        <div class="card-title" style="margin-bottom:8px;">Studios (All Draft · Built 0)</div>
+        <div class="card-title" style="margin-bottom:8px;">Studios</div>
         <div class="grid-2" id="studios-grid"></div>
       </section>
 
       <section class="card">
-        <div class="card-title" style="margin-bottom:8px;">Files (real Nova backend)</div>
-        <div class="row-item">nova-iphone-hud.html · <span class="mono muted">Wired</span></div>
+        <div class="card-title" style="margin-bottom:8px;">Files</div>
+        <div class="row-item">nova-iphone-hud.html · <span class="mono muted">UNRECORDED</span></div>
         <div class="row-item" style="margin-top:6px;">checkpoint-hash.txt · <span class="mono muted">UNRECORDED</span></div>
       </section>
 
       <section class="card">
-        <div class="card-title" style="margin-bottom:8px;">Manual Updates (NOT CONFIGURED)</div>
-        <div class="mono small muted" id="upd-status" style="margin-bottom:8px;">State: NOT CONFIGURED · 0%</div>
+        <div class="card-title" style="margin-bottom:6px;">Manual Updates</div>
+        <div class="mono small muted" id="upd-status" style="margin-bottom:8px;">NOT CONFIGURED · 0%</div>
         <div class="grid-2">
           <button class="btn" data-upd="Check" type="button">Check</button>
           <button class="btn mint" data-upd="Download" type="button">Download</button>
@@ -982,35 +732,26 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       </section>
 
       <section class="card">
-        <div class="card-title" style="margin-bottom:8px;">Search &amp; Export</div>
-        <input class="input" type="search" id="more-search" placeholder="Search (Local Preview / NOT CONFIGURED)..." aria-label="Search settings" />
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
-          <button class="btn" id="toggle-pc-banner-btn" type="button">PC Control: OFF</button>
-          <button class="btn" id="toggle-motion-btn" type="button" aria-pressed="false">Reduced Motion: OFF</button>
-          <button class="btn" id="more-export-btn" type="button">Export (NOT CONFIGURED)</button>
-        </div>
+        <div class="card-title" style="margin-bottom:8px;">Settings &amp; Notifications</div>
+        <div class="row-item">Notifications: <span class="mono muted">NOT CONFIGURED</span></div>
+        <div class="row-item" style="margin-top:6px;">Settings: <span class="mono muted">NOT CONFIGURED</span></div>
       </section>
 
       <section class="card">
-        <div class="card-title" style="margin-bottom:8px;">Settings Groups</div>
-        <div class="grid-2" id="settings-groups"></div>
+        <div class="card-title" style="margin-bottom:8px;">Search &amp; Export</div>
+        <input class="input" type="search" id="more-search" placeholder="Search..." aria-label="Search" />
+        <button class="btn" id="more-export" type="button" style="width:100%;margin-top:8px;">Export</button>
       </section>
     </section>
   </div>
 
-  <!-- Bottom Navigation (5 SF-style tabs, hides while typing) -->
-  <nav class="tab-bar" aria-label="Primary iPhone Navigation">
+  <!-- 4 Bottom Tabs (NO Activity tab) -->
+  <nav class="tab-bar" aria-label="Primary Navigation">
     <button class="tab-btn active" data-tab="hud" type="button">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8" /></svg>
       <span>HUD</span>
     </button>
-    <button class="tab-btn" data-tab="activity" type="button">
-      <span class="badge-dot">0</span>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
-      <span>Activity</span>
-    </button>
     <button class="tab-btn" data-tab="helpers" type="button">
-      <span class="badge-dot" id="helper-badge">0</span>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /></svg>
       <span>Helpers</span>
     </button>
@@ -1028,39 +769,38 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   <div class="overlay" id="summary-overlay" role="dialog" aria-modal="true" aria-label="Summary Sheet">
     <div class="card sheet">
       <div class="card-head">
-        <span class="card-title">Summary Sheet</span>
+        <span class="card-title">Thought for Xs</span>
         <button class="btn" id="close-summary-btn" type="button">Close</button>
       </div>
-      <div class="mono small">Thought for: UNRECORDED</div>
-      <p class="small muted" style="margin-top:6px;">Little Town wired HUD only — no live model telemetry recorded.</p>
+      <div class="mono small muted">Duration: UNRECORDED · Real steps only</div>
     </div>
   </div>
 
-  <!-- Emergency Stop 2-Step Confirmation Modal -->
-  <div class="overlay" id="estop-overlay" role="dialog" aria-modal="true" aria-labelledby="estop-dlg-title">
+  <!-- Auto-only Training Lockdown Modal (Developer Preview) -->
+  <div class="overlay" id="lockdown-overlay" role="dialog" aria-modal="true" aria-label="Training Lockdown">
     <div class="card sheet">
       <div class="card-head">
-        <span class="card-title" id="estop-dlg-title">Are you sure?</span>
-        <button class="btn" id="cancel-estop-btn" type="button">Cancel</button>
+        <span class="card-title">Training Lockdown · Developer Preview</span>
+        <span class="pill coral">AUTO</span>
       </div>
-      <p class="small muted">Confirm Emergency Stop (Little Town wired HUD only).</p>
-      <div style="display:flex;gap:8px;margin-top:10px;">
-        <button class="estop-btn" id="confirm-estop-btn" type="button">Confirm STOP</button>
-        <button class="btn" id="keep-running-btn" type="button">Keep Running</button>
-      </div>
+      <div class="mono small muted" id="lockdown-sub" style="margin-bottom:4px;">Subject: Book · Steps: UNRECORDED · Time: 0s · ETA: UNRECORDED</div>
+      <div class="mono small muted" id="lockdown-evidence" style="margin-bottom:8px;">Evidence: UNRECORDED</div>
+      <div id="lockdown-bars" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;"></div>
+      <button class="estop-btn" id="lockdown-estop" type="button" style="width:100%;">Emergency Stop</button>
     </div>
   </div>
 
-  <!-- Delete Duplicates Confirmation Modal -->
-  <div class="overlay" id="del-dupes-overlay" role="dialog" aria-modal="true" aria-label="Delete Duplicates Confirmation">
+  <!-- Emergency Stop Two-Step Confirmation Modal -->
+  <div class="overlay" id="estop-overlay" role="dialog" aria-modal="true" aria-labelledby="estop-title">
     <div class="card sheet">
       <div class="card-head">
-        <span class="card-title">Delete Duplicates?</span>
-        <button class="btn" id="cancel-del-dupes" type="button">Cancel</button>
+        <span class="card-title" id="estop-title">Confirm Emergency Stop</span>
+        <button class="btn" id="cancel-estop" type="button">Cancel</button>
       </div>
-      <p class="small muted">Clear folded duplicate count in local preview state.</p>
+      <p class="small muted">Stop active runs immediately?</p>
       <div style="display:flex;gap:8px;margin-top:10px;">
-        <button class="btn coral" id="confirm-del-dupes" type="button">Confirm Delete</button>
+        <button class="estop-btn" id="confirm-estop" type="button" style="flex:1;">Confirm Stop</button>
+        <button class="btn" id="keep-running" type="button" style="flex:1;">Keep Running</button>
       </div>
     </div>
   </div>
@@ -1071,283 +811,113 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
       const SUBJECTS = ["Book", "Coding", "Game Dev", "Reasoning", "Tool Use"];
       const STUDIOS = ["Game", "App", "3D", "AI Research", "Image", "Video", "Animation", "Gallery"];
-      const SETTINGS_GROUPS = [
-        "Voice", "Wake", "Camera", "Notifications", "Connectors",
-        "Privacy", "Storage", "Accessibility", "About"
+      const DISTRICTS = [
+        { id: "library", name: "Library", gx: -1.8, gy: -1.1, color: "#45f0c8", roof: "#24b898" },
+        { id: "observatory", name: "Observatory", gx: 0.2, gy: -1.3, color: "#9b7bff", roof: "#6e52d9" },
+        { id: "game-studio", name: "Game Studio", gx: 2.0, gy: -0.9, color: "#ff6b8b", roof: "#c94666" },
+        { id: "training-hall", name: "Training Hall", gx: -1.9, gy: 0.9, color: "#9b7bff", roof: "#6e52d9" },
+        { id: "market", name: "Market", gx: 0.1, gy: 0.8, color: "#45f0c8", roof: "#24b898" },
+        { id: "home-atlas", name: "Atlas Home", gx: 1.9, gy: 1.0, color: "#9b7bff", roof: "#6e52d9" },
+        { id: "home-pixel", name: "Pixel Home", gx: -1.0, gy: 2.4, color: "#ff6b8b", roof: "#c94666" },
+        { id: "home-cipher", name: "Cipher Home", gx: 1.1, gy: 2.4, color: "#45f0c8", roof: "#24b898" }
       ];
-      const TOWN_BUILDINGS = [
-        { id: "library", name: "Library", gx: 0, gy: 0, color: "#2ee6b5" },
-        { id: "observatory", name: "Observatory", gx: 1, gy: 0, color: "#8b7cf6" },
-        { id: "game-studio", name: "Game Studio", gx: 2, gy: 0, color: "#ff6b8b" },
-        { id: "app-studio", name: "App Studio", gx: 3, gy: 0, color: "#2ee6b5" },
-        { id: "training-hall", name: "Training Hall", gx: 0, gy: 1, color: "#8b7cf6" },
-        { id: "memory-archive", name: "Memory Archive", gx: 1, gy: 1, color: "#2ee6b5" },
-        { id: "helper-house", name: "Helper House", gx: 2, gy: 1, color: "#8b7cf6" },
-        { id: "market", name: "Market", gx: 3, gy: 1, color: "#ff6b8b" },
-        { id: "park", name: "Park", gx: 1.5, gy: 2.1, color: "#2ee6b5" },
-        { id: "home-atlas", name: "Atlas Home", gx: 0, gy: 2, color: "#8b7cf6" },
-        { id: "home-pixel", name: "Pixel Home", gx: 2, gy: 2, color: "#ff6b8b" },
-        { id: "home-cipher", name: "Cipher Home", gx: 3, gy: 2, color: "#2ee6b5" },
-        { id: "home-echo", name: "Echo Home", gx: 0.75, gy: 2.1, color: "#8b7cf6" }
-      ];
-      const TOWN_NPCS = [
-        { name: "Atlas", role: "Idle", gx: 0.2, gy: 2.1, tx: 1.5, ty: 2.0, color: "#8b7cf6" },
-        { name: "Pixel", role: "OFF", gx: 2.1, gy: 2.0, tx: 2.1, ty: 0.3, color: "#ff6b8b" },
-        { name: "Cipher", role: "Paused", gx: 3.0, gy: 2.0, tx: 0.3, ty: 0.4, color: "#2ee6b5" },
-        { name: "Echo", role: "Sleep", gx: 1.2, gy: 1.1, tx: 2.7, ty: 1.3, color: "#d8ccff" }
+      const NPCS = [
+        { name: "Atlas", role: "Idle", gx: 1.7, gy: 1.1, tx: 0.2, ty: 0.8, color: "#9b7bff" },
+        { name: "Pixel", role: "OFF", gx: -0.9, gy: 2.3, tx: -1.7, ty: 1.0, color: "#ff6b8b" },
+        { name: "Cipher", role: "Paused", gx: 1.0, gy: 2.3, tx: 0.2, ty: -1.0, color: "#45f0c8" },
+        { name: "Echo", role: "Sleep", gx: -1.6, gy: -0.9, tx: 0.1, ty: 0.7, color: "#d4c4ff" }
       ];
 
       const state = {
-        orbMode: "idle",
-        estopEngaged: false,
-        pcControl: false,
+        expr: "idle",
+        toastTimer: null,
+        lockdownActive: false,
         subjectIdx: 0,
-        foldedDupes: 0,
+        lockdownTimer: null,
+        lockdownStartMs: 0,
+        lockdownSteps: 0,
+        lockdownRates: [0, 0, 0, 0, 0],
+        lockdownDirs: [1, 1, 1, 1, 1],
+        lockdownEvidence: [null, null, null, null, null],
         selectedOption: "",
-        browserApproval: "WAITING FOR OWNER APPROVAL",
+        selectedDistrictId: "library",
         townTime: "night",
         townWeather: "Clear",
-        townHolo: false,
-        townDock: "left",
-        selectedBuildingId: "library",
-        buildingState: {},
-        townChangelog: [
-          "All 13 plots initialized as Empty Plot / Planned (Little Town wired HUD)."
-        ],
-        townSnapshots: [],
-        decisions: [],
-        activities: [
-          { type: "step", text: "◆ Muse/Cosmo: Local preview ready" },
-          { type: "failed", text: "FAILED — Exact error: NOT CONFIGURED (Little Town wired HUD)" },
-          { type: "decisions", text: "Decision: Local design preview initialized" }
-        ],
-        helpers: [
-          { sym: "◆", name: "Muse/Cosmo", role: "Builds", on: true, approval: "WAITING FOR OWNER APPROVAL" },
-          { sym: "●", name: "ChatGPT", role: "Trains", on: true, approval: "WAITING FOR OWNER APPROVAL" },
-          { sym: "▲", name: "Grok Bot", role: "Reviews", on: false, approval: "WAITING FOR OWNER APPROVAL" }
-        ]
+        camZoom: 1,
+        camPanX: 0,
+        camPanY: 0,
+        pinchDist: 0,
+        dragging: false,
+        dragX: 0,
+        dragY: 0,
+        dragMoved: false,
+        changelog: ["All districts initialized as Empty Plot / Planned."]
       };
 
-      function haptic() {
-        try {
-          if (navigator.vibrate) navigator.vibrate(10);
-        } catch (_err) { /* ignore unsupported */ }
+      function setExpr(expr) {
+        state.expr = expr;
+        document.body.classList.remove("expr-idle", "expr-listen", "expr-think", "expr-speak", "expr-train", "expr-paused", "expr-error");
+        document.body.classList.add("expr-" + expr);
+        const toastMap = { listen: "Listening", think: "Thinking", speak: "Speaking", train: "Training", paused: "Paused", error: "Error" };
+        const toast = document.getElementById("mode-toast");
+        if (expr === "idle" || !toastMap[expr]) { toast.classList.remove("show"); return; }
+        toast.textContent = toastMap[expr];
+        toast.classList.add("show");
+        if (state.toastTimer) clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
       }
 
-      function setOrbMode(mode) {
-        state.orbMode = mode;
-        document.body.classList.remove("mode-idle", "mode-listening", "mode-thinking", "mode-talking", "mode-training", "mode-paused", "mode-error");
-        document.body.classList.add("mode-" + mode);
-        const map = {
-          idle: "IDLE",
-          listening: "LISTEN",
-          thinking: "THINK",
-          talking: "SPEAK",
-          training: "TRAIN",
-          paused: "PAUSED",
-          error: "ERROR"
-        };
-        document.getElementById("hud-mode-label").textContent = map[mode] || "IDLE";
-        document.querySelectorAll(".mode-chip").forEach(c => c.classList.toggle("active", c.dataset.orb === mode));
-      }
-
-      function initTownState() {
-        TOWN_BUILDINGS.forEach(b => {
-          state.buildingState[b.id] = {
-            unlocked: false,
-            prog: 0,
-            learned: "UNRECORDED",
-            evidence: "UNRECORDED",
-            dateUnlocked: "UNRECORDED"
-          };
-        });
-      }
-
-      function renderDecisions() {
-        const el = document.getElementById("decision-history");
-        if (!state.decisions.length) {
-          el.innerHTML = `<div class="row-item muted small">No decisions recorded yet (Little Town wired HUD).</div>`;
-          return;
-        }
-        el.innerHTML = state.decisions.map(d => `<div class="row-item small">${d}</div>`).join("");
-      }
-
-      function renderHelpers() {
-        document.getElementById("helpers-list").innerHTML = state.helpers.map((h, i) => `
-          <div class="row-item">
-            <div class="card-head" style="margin-bottom:4px;">
-              <strong>${h.sym} ${h.name}</strong>
-              <button class="btn ${h.on ? "mint" : ""}" data-toggle-seat="${i}" type="button">${h.on ? "ON" : "OFF"}</button>
-            </div>
-            <div class="small muted">Role: ${h.role} · Connection: NOT CONFIGURED (Little Town wired HUD)</div>
-            <div class="mono small muted">Model: UNRECORDED · Report: UNRECORDED · Last: UNRECORDED · Unread: 0</div>
-            <div style="margin-top:6px;"><span class="pill coral">${h.approval}</span></div>
-            <div style="display:flex;gap:6px;margin-top:6px;">
-              <button class="btn mint" data-seat-dec="${i}" data-val="APPROVED (Little Town wired HUD Only)" type="button">Approve</button>
-              <button class="btn coral" data-seat-dec="${i}" data-val="REJECTED (Little Town wired HUD Only)" type="button">Reject</button>
-            </div>
-          </div>
-        `).join("");
-      }
-
-      function renderSubjects() {
-        const s = SUBJECTS[state.subjectIdx];
-        document.getElementById("lockdown-meta").textContent =
-          `Subject: ${s} · Steps: UNRECORDED · Time: UNRECORDED · ETA: UNRECORDED`;
-        document.getElementById("subject-bars").innerHTML = SUBJECTS.map((name, i) => `
-          <div>
-            <div class="mono small" style="margin-bottom:2px;color:${i === state.subjectIdx ? "var(--mint)" : "var(--muted)"};">${name}</div>
-            <div class="bar-track">
-              <div class="bar-fill" style="width:0%;"></div>
-              <div class="bar-inside"><span>0%</span><span>UNRECORDED</span></div>
-            </div>
-          </div>
-        `).join("");
-      }
-
-      function renderTownMeta() {
-        const unlocked = Object.values(state.buildingState).filter(s => s.unlocked).length;
-        document.getElementById("town-zones-line").textContent =
-          `Zones: ${unlocked} / ${TOWN_BUILDINGS.length} Unlocked · Empty Plot / Planned`;
-        document.getElementById("town-changelog").innerHTML =
-          state.townChangelog.map(x => `<div class="row-item small">${x}</div>`).join("");
-        document.getElementById("town-snapshots").innerHTML = state.townSnapshots.length
-          ? state.townSnapshots.map(s => `<div class="row-item mono small">${s}</div>`).join("")
-          : `<div class="small muted">No snapshots saved yet.</div>`;
-      }
-
-      function renderInspector() {
-        const b = TOWN_BUILDINGS.find(x => x.id === state.selectedBuildingId) || TOWN_BUILDINGS[0];
-        const st = state.buildingState[b.id] || {};
-        document.getElementById("insp-title").textContent = b.name;
-        const badge = document.getElementById("insp-badge");
-        badge.textContent = st.unlocked ? "Unlocked" : "Empty Plot / Planned";
-        badge.className = st.unlocked ? "pill mint" : "pill coral";
-        document.getElementById("insp-learned").textContent = `What Nova learned: ${st.learned}`;
-        document.getElementById("insp-evidence").textContent = `Evidence: ${st.evidence}`;
-        document.getElementById("insp-date").textContent = `Date unlocked: ${st.dateUnlocked}`;
-      }
-
-      function renderMoreStatic() {
-        document.getElementById("studios-grid").innerHTML = STUDIOS.map(s => `
-          <div class="row-item"><strong>${s}</strong><div class="mono small muted">Draft · Built 0</div></div>
-        `).join("");
-        document.getElementById("settings-groups").innerHTML = SETTINGS_GROUPS.map(g => `
-          <div class="row-item"><strong>${g}</strong><div class="mono small muted">NOT CONFIGURED</div></div>
-        `).join("");
-      }
-
-      function renderActivity(filter = "all", q = "") {
-        const needle = q.trim().toLowerCase();
-        const rows = state.activities.filter(a => {
-          const okType = filter === "all" || a.type === filter;
-          const okText = !needle || a.text.toLowerCase().includes(needle);
-          return okType && okText;
-        });
-        document.getElementById("activity-list").innerHTML = rows.map(r => `
-          <div class="row-item ${r.type === "failed" ? "coral-text" : ""}">${r.text}</div>
-        `).join("") || `<div class="small muted">No matching local entries.</div>`;
-        document.getElementById("dup-count-pill").textContent = `Folded Dupes: ${state.foldedDupes}`;
-        document.getElementById("strip-dupes").textContent = `Dupes: ${state.foldedDupes}`;
-      }
-
-      // Bottom tab switching
+      // Tabs
       document.querySelectorAll(".tab-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-          const target = btn.dataset.tab;
-          document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === "tab-" + target));
+          const t = btn.dataset.tab;
+          document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === "tab-" + t));
           document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
-          haptic();
         });
       });
 
-      // Orb modes & Face Hologram
-      document.querySelectorAll(".mode-chip").forEach(c => c.addEventListener("click", () => setOrbMode(c.dataset.orb)));
-      const faceHoloBtn = document.getElementById("face-holo-toggle");
-      faceHoloBtn.addEventListener("click", () => {
-        const on = document.body.classList.toggle("face-hologram");
-        faceHoloBtn.textContent = `Holo Face: ${on ? "ON" : "OFF"}`;
-        faceHoloBtn.setAttribute("aria-pressed", String(on));
-      });
-
-      // HUD Jarvis Hologram toggle & dock
-      const hudJarvisBox = document.getElementById("hud-jarvis-box");
-      document.getElementById("jarvis-toggle-btn").addEventListener("click", () => {
-        hudJarvisBox.classList.toggle("open");
-      });
-      document.getElementById("hud-dock-left").addEventListener("click", () => {
-        hudJarvisBox.classList.remove("dock-right");
-        hudJarvisBox.classList.add("dock-left");
-      });
-      document.getElementById("hud-dock-right").addEventListener("click", () => {
-        hudJarvisBox.classList.remove("dock-left");
-        hudJarvisBox.classList.add("dock-right");
-      });
-
-      // Pop-overs
-      document.getElementById("toggle-browser-pop").addEventListener("click", () => {
-        document.getElementById("browser-popover").classList.toggle("open");
-      });
-      document.getElementById("toggle-holo-pop").addEventListener("click", () => {
-        document.getElementById("holo-popover").classList.toggle("open");
-      });
-      document.getElementById("close-holo-pop").addEventListener("click", () => {
-        document.getElementById("holo-popover").classList.remove("open");
-      });
-      document.getElementById("approve-browser-btn").addEventListener("click", () => {
-        state.browserApproval = "APPROVED (Little Town wired HUD Only)";
-        document.getElementById("browser-approval-state").textContent = `Approval: ${state.browserApproval}`;
-        state.decisions.unshift("Browser APPROVED (Little Town wired HUD Only)");
-        state.activities.unshift({ type: "decisions", text: "Decision: Browser APPROVED (Little Town wired HUD Only)" });
-        renderDecisions();
-        renderActivity();
-      });
-      document.getElementById("reject-browser-btn").addEventListener("click", () => {
-        state.browserApproval = "REJECTED (Little Town wired HUD Only)";
-        document.getElementById("browser-approval-state").textContent = `Approval: ${state.browserApproval}`;
-        state.decisions.unshift("Browser REJECTED (Little Town wired HUD Only)");
-        state.activities.unshift({ type: "decisions", text: "Decision: Browser REJECTED (Little Town wired HUD Only)" });
-        renderDecisions();
-        renderActivity();
-      });
-
-      // Activity controls
-      document.getElementById("collapse-steps-btn").addEventListener("click", () => {
-        const tl = document.getElementById("hud-timeline");
-        const col = tl.classList.toggle("collapsed");
-        document.getElementById("collapse-steps-btn").textContent = col ? "Expand" : "Collapse";
-      });
-      document.getElementById("stop-strip-btn").addEventListener("click", () => {
-        document.getElementById("live-phase").textContent = "Stopped";
-        setOrbMode("paused");
+      // Inline activity collapse & summary
+      const inlineTimeline = document.getElementById("inline-timeline");
+      const collapseBtn = document.getElementById("collapse-steps-btn");
+      collapseBtn.addEventListener("click", () => {
+        const col = inlineTimeline.classList.toggle("collapsed");
+        collapseBtn.textContent = col ? "Expand" : "Collapse";
       });
       const summaryOverlay = document.getElementById("summary-overlay");
       document.getElementById("open-summary-btn").addEventListener("click", () => summaryOverlay.classList.add("open"));
       document.getElementById("close-summary-btn").addEventListener("click", () => summaryOverlay.classList.remove("open"));
 
-      // Clarifying Q/A into chat
-      document.querySelectorAll(".opt-chip").forEach(chip => {
-        if (!chip.dataset.opt) return;
-        chip.addEventListener("click", () => {
-          document.querySelectorAll(".opt-chip[data-opt]").forEach(x => x.classList.remove("selected"));
-          chip.classList.add("selected");
-          state.selectedOption = chip.dataset.opt;
+      // Auto hologram pop-overs
+      const browserHolo = document.getElementById("browser-holo");
+      const inspectorHolo = document.getElementById("inspector-holo");
+      document.getElementById("close-browser-holo").addEventListener("click", () => browserHolo.classList.remove("visible"));
+      document.getElementById("close-inspector-holo").addEventListener("click", () => inspectorHolo.classList.remove("visible"));
+      document.getElementById("approve-browser").addEventListener("click", () => {
+        document.getElementById("browser-decision").textContent = "Owner decision: APPROVED";
+      });
+      document.getElementById("reject-browser").addEventListener("click", () => {
+        document.getElementById("browser-decision").textContent = "Owner decision: REJECTED";
+      });
+
+      // Clarifying question inside chat (only pops on '?')
+      const clarifyBox = document.getElementById("clarify-inline");
+      document.querySelectorAll(".opt-chip").forEach(ch => {
+        ch.addEventListener("click", () => {
+          document.querySelectorAll(".opt-chip").forEach(x => x.classList.remove("selected"));
+          ch.classList.add("selected");
+          state.selectedOption = ch.dataset.opt;
         });
       });
       document.getElementById("clarify-form").addEventListener("submit", e => {
         e.preventDefault();
         const ans = document.getElementById("clarify-input").value.trim() || state.selectedOption;
         if (!ans) return;
-        const log = document.getElementById("chat-log");
-        const div = document.createElement("div");
-        div.className = "bubble qa";
-        div.innerHTML = `<strong>Q/A (real Nova backend):</strong> ${ans}`;
-        log.appendChild(div);
-        log.scrollTop = log.scrollHeight;
+        appendBubble("qa", "Q/A", ans);
+        clarifyBox.classList.remove("visible");
         document.getElementById("clarify-input").value = "";
       });
 
-      // Auto-growing textarea (up to 5 lines) + hide tab bar while typing, preserve draft
+      // Auto-growing textarea (up to 5 lines), hides tab bar while typing, preserves draft
       const ta = document.getElementById("chat-textarea");
       function resizeTa() {
         ta.style.height = "auto";
@@ -1357,392 +927,356 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       ta.addEventListener("blur", () => document.body.classList.remove("typing-mode"));
       ta.addEventListener("input", resizeTa);
 
+      function appendBubble(cls, who, text) {
+        const log = document.getElementById("chat-log");
+        const d = document.createElement("div");
+        d.className = "bubble " + cls;
+        d.innerHTML = `<strong>${who}:</strong> ${text}`;
+        log.insertBefore(d, document.getElementById("inline-act"));
+        log.scrollTop = log.scrollHeight;
+      }
+
+      // Auto-only Training Lockdown
+      const lockdownOverlay = document.getElementById("lockdown-overlay");
+      function formatElapsed(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return m > 0 ? `${m}m ${rem}s` : `${rem}s`;
+      }
+      function renderLockdown() {
+        const s = SUBJECTS[state.subjectIdx];
+        const elapsedSec = state.lockdownStartMs ? (performance.now() - state.lockdownStartMs) / 1000 : 0;
+        const rate = elapsedSec > 0.25 ? state.lockdownSteps / elapsedSec : 0;
+        const etaText = rate > 0.05 ? formatElapsed(Math.max(0, 1000 - state.lockdownSteps) / rate) : "UNRECORDED";
+        document.getElementById("lockdown-sub").textContent =
+          `Subject: ${s} · Steps: ${state.lockdownSteps > 0 ? state.lockdownSteps : "UNRECORDED"} · Time: ${formatElapsed(elapsedSec)} · ETA: ${etaText}`;
+        const ev = state.lockdownEvidence[state.subjectIdx];
+        document.getElementById("lockdown-evidence").textContent = `Evidence (${s}): ${ev ? ev : "UNRECORDED"}`;
+        document.getElementById("lockdown-bars").innerHTML = SUBJECTS.map((name, i) => {
+          const pct = Math.max(0, Math.min(100, Math.round(state.lockdownRates[i])));
+          const isActive = i === state.subjectIdx;
+          return `
+            <div>
+              <div class="mono small" style="color:${isActive ? "var(--mint)" : "var(--muted)"};">${isActive ? "▸ " : ""}${name} · ${state.lockdownEvidence[i] || "UNRECORDED"}</div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div><div class="bar-inside"><span>${pct}%</span><span>${isActive ? "ACTIVE" : "UNRECORDED"}</span></div></div>
+            </div>
+          `;
+        }).join("");
+      }
+      function stepLockdown() {
+        const idx = state.subjectIdx;
+        const delta = (Math.random() * 7 + 2) * state.lockdownDirs[idx];
+        let nextVal = state.lockdownRates[idx] + delta;
+        if (nextVal >= 92) { nextVal = 92; state.lockdownDirs[idx] = -1; }
+        else if (nextVal <= 8) { nextVal = 8; state.lockdownDirs[idx] = 1; }
+        state.lockdownRates[idx] = nextVal;
+        state.lockdownSteps += 12;
+        const elapsedSec = (performance.now() - state.lockdownStartMs) / 1000;
+        const expectedIdx = Math.floor(elapsedSec / 2.2) % SUBJECTS.length;
+        if (expectedIdx !== state.subjectIdx) {
+          state.subjectIdx = expectedIdx;
+          state.lockdownDirs[state.subjectIdx] = 1;
+        }
+        renderLockdown();
+      }
+      function startLockdown() {
+        state.lockdownActive = true;
+        state.subjectIdx = 0;
+        state.lockdownStartMs = performance.now();
+        state.lockdownSteps = 0;
+        state.lockdownRates = [14, 0, 0, 0, 0];
+        state.lockdownDirs = [1, 1, 1, 1, 1];
+        state.lockdownEvidence = [null, null, null, null, null];
+        setExpr("train");
+        renderLockdown();
+        lockdownOverlay.classList.add("open");
+        if (state.lockdownTimer) clearInterval(state.lockdownTimer);
+        state.lockdownTimer = setInterval(stepLockdown, 450);
+      }
+      function startLockdown() {
+        state.lockdownActive = true;
+        setExpr("train");
+        renderLockdown();
+        lockdownOverlay.classList.add("open");
+        if (state.lockdownTimer) clearInterval(state.lockdownTimer);
+        state.lockdownTimer = setInterval(() => {
+          state.subjectIdx = (state.subjectIdx + 1) % SUBJECTS.length;
+          renderLockdown();
+        }, 1600);
+      }
+      function stopLockdown(crashed) {
+        state.lockdownActive = false;
+        if (state.lockdownTimer) { clearInterval(state.lockdownTimer); state.lockdownTimer = null; }
+        lockdownOverlay.classList.remove("open");
+        if (crashed) {
+          document.getElementById("crash-banner").classList.add("visible");
+          appendBubble("qa", "Lockdown", "Training crashed — chat unlocked");
+        }
+      }
+
       document.getElementById("chat-form").addEventListener("submit", e => {
         e.preventDefault();
         const val = ta.value.trim();
         if (!val) return;
-        const log = document.getElementById("chat-log");
-        const u = document.createElement("div");
-        u.className = "bubble user";
-        u.innerHTML = `<strong>You:</strong> ${val}`;
-        const n = document.createElement("div");
-        n.className = "bubble";
-        n.innerHTML = `<strong>Nova:</strong> NOT CONFIGURED — Wired (no backend attached).`;
-        log.appendChild(u);
-        log.appendChild(n);
-        log.scrollTop = log.scrollHeight;
+        appendBubble("user", "You", val);
+        const low = val.toLowerCase();
+        document.getElementById("inline-act-line").textContent = "Thinking";
+        setExpr("think");
+        if (low.includes("train") || low.includes("lockdown")) {
+          startLockdown();
+          appendBubble("", "Nova", "Developer Preview lockdown started.");
+        } else if (low.includes("research") || low.includes("browser") || low.includes("lookup")) {
+          browserHolo.classList.add("visible");
+          appendBubble("", "Nova", "NOT CONFIGURED");
+        } else if (low.includes("code") || low.includes("file") || low.includes("system")) {
+          inspectorHolo.classList.add("visible");
+          appendBubble("", "Nova", "NOT CONFIGURED");
+        } else if (low.includes("?")) {
+          document.getElementById("clarify-prompt").textContent = val;
+          clarifyBox.classList.add("visible");
+        } else {
+          appendBubble("", "Nova", "NOT CONFIGURED");
+        }
         ta.value = "";
         resizeTa();
       });
 
       document.getElementById("mic-btn").addEventListener("click", () => {
-        const log = document.getElementById("chat-log");
-        const n = document.createElement("div");
-        n.className = "bubble";
-        n.innerHTML = `<strong>Voice:</strong> NOT CONFIGURED (Little Town wired HUD).`;
-        log.appendChild(n);
+        setExpr("listen");
+        appendBubble("", "Voice", "NOT CONFIGURED");
       });
 
-      // Activity filters & duplicate deletion confirmation
-      let actFilter = "all";
-      document.querySelectorAll(".opt-chip[data-filter]").forEach(btn => {
+      // Emergency Stop 2-step confirmation
+      const estopOverlay = document.getElementById("estop-overlay");
+      function openEstop() { estopOverlay.classList.add("open"); }
+      function closeEstop() { estopOverlay.classList.remove("open"); }
+      document.getElementById("estop-btn").addEventListener("click", openEstop);
+      document.getElementById("lockdown-estop").addEventListener("click", openEstop);
+      document.getElementById("cancel-estop").addEventListener("click", closeEstop);
+      document.getElementById("keep-running").addEventListener("click", closeEstop);
+      document.getElementById("confirm-estop").addEventListener("click", () => {
+        const wasLock = state.lockdownActive || state.expr === "train";
+        document.body.classList.add("estop-engaged");
+        setExpr("paused");
+        const b = document.getElementById("estop-btn");
+        b.textContent = "Stopped";
+        b.setAttribute("aria-pressed", "true");
+        stopLockdown(wasLock);
+        closeEstop();
+      });
+      document.getElementById("dismiss-crash-btn").addEventListener("click", () => {
+        document.getElementById("crash-banner").classList.remove("visible");
+      });
+
+      // More static sections
+      document.getElementById("studios-grid").innerHTML = STUDIOS.map(s => `
+        <div class="row-item"><strong>${s}</strong><div class="mono small muted">Draft · Built 0</div></div>
+      `).join("");
+      document.querySelectorAll("[data-upd]").forEach(btn => {
         btn.addEventListener("click", () => {
-          document.querySelectorAll(".opt-chip[data-filter]").forEach(x => x.classList.remove("selected"));
-          btn.classList.add("selected");
-          actFilter = btn.dataset.filter;
-          renderActivity(actFilter, document.getElementById("activity-search").value);
+          document.getElementById("upd-status").textContent = `${btn.dataset.upd}: NOT CONFIGURED · 0%`;
         });
       });
-      document.getElementById("activity-search").addEventListener("input", e => {
-        renderActivity(actFilter, e.target.value);
-      });
-      document.getElementById("add-act-btn").addEventListener("click", () => {
-        const entry = "◆ Muse/Cosmo: Local step recorded";
-        if (state.activities[0] && state.activities[0].text === entry) {
-          state.foldedDupes += 1;
-        } else {
-          state.activities.unshift({ type: "step", text: entry });
-        }
-        renderActivity(actFilter, document.getElementById("activity-search").value);
+      document.getElementById("more-export").addEventListener("click", () => {
+        document.getElementById("more-search").value = "Export: NOT CONFIGURED";
       });
 
-      const delDupesOverlay = document.getElementById("del-dupes-overlay");
-      document.getElementById("del-dupes-btn").addEventListener("click", () => delDupesOverlay.classList.add("open"));
-      document.getElementById("cancel-del-dupes").addEventListener("click", () => delDupesOverlay.classList.remove("open"));
-      document.getElementById("confirm-del-dupes").addEventListener("click", () => {
-        state.foldedDupes = 0;
-        delDupesOverlay.classList.remove("open");
-        renderActivity(actFilter, document.getElementById("activity-search").value);
-      });
-
-      // Helpers delegation
-      document.getElementById("helpers-list").addEventListener("click", e => {
-        const tIdx = e.target.dataset.toggleSeat;
-        if (tIdx !== undefined) {
-          const h = state.helpers[Number(tIdx)];
-          h.on = !h.on;
-          renderHelpers();
-          return;
-        }
-        const dIdx = e.target.dataset.seatDec;
-        if (dIdx !== undefined) {
-          const h = state.helpers[Number(dIdx)];
-          h.approval = e.target.dataset.val;
-          state.decisions.unshift(`${h.name}: ${h.approval}`);
-          state.activities.unshift({ type: "decisions", text: `Decision: ${h.name} ${h.approval}` });
-          renderHelpers();
-          renderDecisions();
-          renderActivity(actFilter, document.getElementById("activity-search").value);
-        }
-      });
-
-      // Town Isometric Canvas
+      // Town 2.5D Isometric Canvas + Minimap + Pan/Pinch Zoom
       const townCanvas = document.getElementById("town-canvas");
       const townCtx = townCanvas.getContext("2d");
-      const weatherPts = Array.from({ length: 28 }, (_, i) => ({ x: (i * 29) % 420, y: (i * 19) % 300, s: 1.4 + (i % 3) }));
-      let townBoxes = [];
+      const miniCanvas = document.getElementById("minimap-canvas");
+      const miniCtx = miniCanvas.getContext("2d");
+      const weatherPts = Array.from({ length: 32 }, (_, i) => ({ x: (i * 31) % 440, y: (i * 19) % 340, s: 1.4 + (i % 3) }));
+      let hitBoxes = [];
+
+      document.getElementById("town-changelog").innerHTML = state.changelog.map(x => `<div class="row-item">• ${x}</div>`).join("");
 
       function iso(gx, gy, ox, oy, tw, th) {
-        return { x: ox + (gx - gy) * tw * 0.5, y: oy + (gx + gy) * th * 0.5 };
+        return {
+          x: ox + (gx - gy) * tw * 0.5 * state.camZoom + state.camPanX,
+          y: oy + (gx + gy) * th * 0.5 * state.camZoom + state.camPanY
+        };
       }
 
       function drawTown(now) {
-        const rect = townCanvas.getBoundingClientRect();
-        const w = Math.max(280, Math.floor(rect.width));
-        const h = 300;
-        if (townCanvas.width !== w || townCanvas.height !== h) {
-          townCanvas.width = w;
-          townCanvas.height = h;
-        }
+        const rect = townCanvas.parentElement.getBoundingClientRect();
+        const w = Math.max(300, Math.floor(rect.width));
+        const h = 340;
+        if (townCanvas.width !== w || townCanvas.height !== h) { townCanvas.width = w; townCanvas.height = h; }
+
         const isNight = state.townTime === "night";
-        const g = townCtx.createLinearGradient(0, 0, 0, h);
-        g.addColorStop(0, isNight ? "#060b18" : "#162d59");
-        g.addColorStop(1, isNight ? "#0c1733" : "#1d3d6e");
-        townCtx.fillStyle = g;
+        const sky = townCtx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, isNight ? "#070b16" : "#152b57");
+        sky.addColorStop(1, isNight ? "#0c1428" : "#1f4275");
+        townCtx.fillStyle = sky;
         townCtx.fillRect(0, 0, w, h);
 
-        const ox = w * 0.5;
-        const oy = 56;
-        const tw = Math.min(72, Math.max(48, w * 0.14));
-        const th = tw * 0.5;
+        const ox = w * 0.5, oy = 112, tw = 74, th = 37;
 
         // Paths
-        townCtx.strokeStyle = isNight ? "rgba(139, 124, 246, 0.35)" : "rgba(238, 244, 255, 0.35)";
-        townCtx.lineWidth = 6;
-        for (let i = 0; i < 4; i++) {
-          const a = iso(i, 0, ox, oy, tw, th);
-          const b = iso(i, 2.3, ox, oy, tw, th);
-          townCtx.beginPath(); townCtx.moveTo(a.x, a.y + th * 0.4); townCtx.lineTo(b.x, b.y + th * 0.4); townCtx.stroke();
-        }
+        townCtx.strokeStyle = isNight ? "rgba(155, 123, 255, 0.34)" : "rgba(238, 244, 255, 0.38)";
+        townCtx.lineWidth = Math.max(3, 7 * state.camZoom);
+        const pA = iso(-2.4, 0.8, ox, oy, tw, th), pB = iso(2.5, 0.8, ox, oy, tw, th);
+        const pC = iso(0.0, -1.7, ox, oy, tw, th), pD = iso(0.0, 2.9, ox, oy, tw, th);
+        townCtx.beginPath(); townCtx.moveTo(pA.x, pA.y); townCtx.lineTo(pB.x, pB.y); townCtx.moveTo(pC.x, pC.y); townCtx.lineTo(pD.x, pD.y); townCtx.stroke();
 
-        // Trees
-        [[-0.6, 0.5], [3.8, 0.7], [-0.5, 2.1], [3.6, 2.2]].forEach(([tx, ty]) => {
+        // Trees & lamps
+        [[-2.5, -0.2], [2.6, -0.2], [-2.4, 2.0], [2.5, 2.0]].forEach(([tx, ty]) => {
           const p = iso(tx, ty, ox, oy, tw, th);
-          townCtx.fillStyle = "#2ee6b5";
-          townCtx.beginPath(); townCtx.arc(p.x, p.y - 4, 6, 0, Math.PI * 2); townCtx.fill();
+          townCtx.fillStyle = "#22a884";
+          townCtx.beginPath(); townCtx.arc(p.x, p.y - 6 * state.camZoom, 7 * state.camZoom, 0, Math.PI * 2); townCtx.fill();
+          if (isNight) {
+            townCtx.fillStyle = "#45f0c8";
+            townCtx.beginPath(); townCtx.arc(p.x + 10 * state.camZoom, p.y - 12 * state.camZoom, 3, 0, Math.PI * 2); townCtx.fill();
+          }
         });
 
         // Buildings
         const boxes = [];
-        TOWN_BUILDINGS.forEach(b => {
-          const st = state.buildingState[b.id] || { unlocked: false, prog: 0 };
-          const p = iso(b.gx, b.gy, ox, oy, tw, th);
-          const sel = b.id === state.selectedBuildingId;
+        DISTRICTS.forEach(d => {
+          const p = iso(d.gx, d.gy, ox, oy, tw, th);
+          const sel = d.id === state.selectedDistrictId;
+          const bw = 36 * state.camZoom, bh = 22 * state.camZoom;
 
-          townCtx.beginPath();
-          townCtx.moveTo(p.x, p.y);
-          townCtx.lineTo(p.x + tw * 0.4, p.y + th * 0.4);
-          townCtx.lineTo(p.x, p.y + th * 0.8);
-          townCtx.lineTo(p.x - tw * 0.4, p.y + th * 0.4);
-          townCtx.closePath();
-          townCtx.fillStyle = st.unlocked ? "rgba(46, 230, 181, 0.2)" : "rgba(152, 171, 201, 0.08)";
-          townCtx.fill();
-          townCtx.strokeStyle = sel ? "#2ee6b5" : "rgba(139, 124, 246, 0.42)";
+          townCtx.fillStyle = "rgba(12, 20, 40, 0.74)";
+          townCtx.strokeStyle = sel ? "#45f0c8" : "rgba(155, 123, 255, 0.45)";
           townCtx.lineWidth = sel ? 2 : 1;
-          townCtx.stroke();
+          townCtx.fillRect(p.x - bw * 0.5, p.y - bh * 0.5, bw, bh);
+          townCtx.strokeRect(p.x - bw * 0.5, p.y - bh * 0.5, bw, bh);
 
-          if (st.unlocked || st.prog > 0) {
-            const frac = st.unlocked ? 1 : Math.min(1, st.prog);
-            const bh = 24 * frac;
-            townCtx.fillStyle = b.color;
-            townCtx.globalAlpha = st.unlocked ? 0.88 : 0.5;
-            townCtx.fillRect(p.x - 10, p.y - bh + 9, 20, bh);
-            townCtx.globalAlpha = 1;
-            if (st.unlocked && isNight) {
-              townCtx.fillStyle = "#fef08a";
-              townCtx.fillRect(p.x - 6, p.y - bh + 13, 4, 4);
-              townCtx.fillRect(p.x + 2, p.y - bh + 13, 4, 4);
-            }
-          } else {
-            townCtx.strokeStyle = "rgba(255, 107, 139, 0.5)";
-            townCtx.setLineDash([2, 2]);
-            townCtx.strokeRect(p.x - 8, p.y - 2, 16, 9);
-            townCtx.setLineDash([]);
-          }
+          townCtx.fillStyle = d.roof;
+          townCtx.beginPath();
+          townCtx.moveTo(p.x - bw * 0.58, p.y - bh * 0.5);
+          townCtx.lineTo(p.x, p.y - bh * 1.15);
+          townCtx.lineTo(p.x + bw * 0.58, p.y - bh * 0.5);
+          townCtx.closePath();
+          townCtx.fill();
 
-          boxes.push({ id: b.id, x: p.x - 22, y: p.y - 20, w: 44, h: 40 });
+          townCtx.fillStyle = isNight ? "#fef08a" : "#0b1730";
+          townCtx.fillRect(p.x - bw * 0.3, p.y - bh * 0.2, 5 * state.camZoom, 5 * state.camZoom);
+          townCtx.fillRect(p.x + bw * 0.14, p.y - bh * 0.2, 5 * state.camZoom, 5 * state.camZoom);
+          townCtx.fillStyle = "#070b16";
+          townCtx.fillRect(p.x - 2.5 * state.camZoom, p.y + bh * 0.04, 5 * state.camZoom, 8 * state.camZoom);
+
+          townCtx.fillStyle = "rgba(7, 11, 22, 0.88)";
+          townCtx.fillRect(p.x - 38, p.y + bh * 0.62, 76, 15);
+          townCtx.fillStyle = "#eef4ff";
+          townCtx.font = "9px ui-monospace, monospace";
+          townCtx.textAlign = "center";
+          townCtx.fillText(`${d.name} · Empty`, p.x, p.y + bh * 0.62 + 10);
+
+          boxes.push({ id: d.id, x: p.x - bw * 0.65, y: p.y - bh * 1.2, w: bw * 1.3, h: bh * 2.1 });
         });
-        townBoxes = boxes;
+        hitBoxes = boxes;
 
-        // NPCs walking with honest speech bubbles
-        const reduced = document.body.classList.contains("reduced-motion");
-        TOWN_NPCS.forEach((npc, idx) => {
-          const t = reduced ? 0 : (Math.sin(now * 0.0005 + idx * 1.4) + 1) * 0.5;
-          const cx = npc.gx + (npc.tx - npc.gx) * t;
-          const cy = npc.gy + (npc.ty - npc.gy) * t;
-          const p = iso(cx, cy, ox, oy, tw, th);
+        // NPCs
+        const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        NPCS.forEach((npc, idx) => {
+          const t = reduced ? 0 : (Math.sin(now * 0.00045 + idx * 1.6) + 1) * 0.5;
+          const p = iso(npc.gx + (npc.tx - npc.gx) * t, npc.gy + (npc.ty - npc.gy) * t, ox, oy, tw, th);
           townCtx.fillStyle = npc.color;
-          townCtx.beginPath(); townCtx.arc(p.x, p.y + 5, 4, 0, Math.PI * 2); townCtx.fill();
-          townCtx.fillStyle = "rgba(6, 11, 24, 0.85)";
-          townCtx.fillRect(p.x - 24, p.y - 12, 48, 11);
+          townCtx.beginPath(); townCtx.arc(p.x, p.y, 4.5, 0, Math.PI * 2); townCtx.fill();
+          townCtx.fillStyle = "rgba(7, 11, 22, 0.9)";
+          townCtx.fillRect(p.x - 28, p.y - 18, 56, 12);
           townCtx.fillStyle = "#eef4ff";
           townCtx.font = "8px ui-monospace, monospace";
           townCtx.textAlign = "center";
-          townCtx.fillText(`${npc.name}:${npc.role}`, p.x, p.y - 4);
+          townCtx.fillText(`${npc.name}:${npc.role}`, p.x, p.y - 9);
         });
 
         // Weather
         if (state.townWeather === "Mist") {
-          townCtx.fillStyle = "rgba(139, 124, 246, 0.14)";
+          townCtx.fillStyle = "rgba(155, 123, 255, 0.14)";
           townCtx.fillRect(0, 0, w, h);
         } else if (state.townWeather === "Rain" || state.townWeather === "Snow") {
-          townCtx.fillStyle = state.townWeather === "Snow" ? "rgba(238, 244, 255, 0.72)" : "rgba(46, 230, 181, 0.55)";
+          townCtx.fillStyle = state.townWeather === "Snow" ? "rgba(238, 244, 255, 0.72)" : "rgba(69, 240, 200, 0.55)";
           weatherPts.forEach(pt => {
             if (!reduced) {
-              pt.y = (pt.y + pt.s * (state.townWeather === "Rain" ? 3 : 1.1)) % h;
+              pt.y = (pt.y + pt.s * (state.townWeather === "Rain" ? 3 : 1)) % h;
               pt.x = (pt.x + (state.townWeather === "Rain" ? -0.6 : 0.2) + w) % w;
             }
             if (state.townWeather === "Rain") townCtx.fillRect(pt.x, pt.y, 1.2, 7);
             else { townCtx.beginPath(); townCtx.arc(pt.x, pt.y, 1.8, 0, Math.PI * 2); townCtx.fill(); }
           });
         }
+
+        // Minimap
+        miniCtx.clearRect(0, 0, 118, 76);
+        miniCtx.fillStyle = "#070b16";
+        miniCtx.fillRect(0, 0, 118, 76);
+        DISTRICTS.forEach(d => {
+          const mx = 59 + d.gx * 16 + state.camPanX * 0.06;
+          const my = 34 + d.gy * 11 + state.camPanY * 0.06;
+          miniCtx.fillStyle = d.id === state.selectedDistrictId ? "#45f0c8" : d.color;
+          miniCtx.fillRect(mx - 4, my - 3, 8, 6);
+        });
       }
+
+      townCanvas.addEventListener("touchstart", e => {
+        if (e.touches.length === 2) {
+          state.pinchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+        } else if (e.touches.length === 1) {
+          state.dragging = true;
+          state.dragX = e.touches[0].clientX - state.camPanX;
+          state.dragY = e.touches[0].clientY - state.camPanY;
+          state.dragMoved = false;
+        }
+      }, { passive: true });
+
+      townCanvas.addEventListener("touchmove", e => {
+        if (e.touches.length === 2) {
+          const d = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          if (state.pinchDist > 0) {
+            state.camZoom = Math.min(1.8, Math.max(0.65, state.camZoom * (d / state.pinchDist)));
+          }
+          state.pinchDist = d;
+        } else if (e.touches.length === 1 && state.dragging) {
+          const nx = e.touches[0].clientX - state.dragX;
+          const ny = e.touches[0].clientY - state.dragY;
+          if (Math.hypot(nx - state.camPanX, ny - state.camPanY) > 4) state.dragMoved = true;
+          state.camPanX = nx;
+          state.camPanY = ny;
+        }
+      }, { passive: true });
+
+      townCanvas.addEventListener("touchend", () => { state.dragging = false; state.pinchDist = 0; });
 
       townCanvas.addEventListener("click", e => {
+        if (state.dragMoved) return;
         const r = townCanvas.getBoundingClientRect();
-        const x = e.clientX - r.left;
-        const y = e.clientY - r.top;
-        const hit = townBoxes.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
+        const x = e.clientX - r.left, y = e.clientY - r.top;
+        const hit = hitBoxes.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
         if (hit) {
-          state.selectedBuildingId = hit.id;
-          renderInspector();
+          state.selectedDistrictId = hit.id;
+          const d = DISTRICTS.find(item => item.id === hit.id);
+          if (d) document.getElementById("insp-title").textContent = d.name;
         }
       });
 
-      document.getElementById("town-time-select").addEventListener("change", e => { state.townTime = e.target.value; });
-      document.getElementById("town-weather-select").addEventListener("change", e => { state.townWeather = e.target.value; });
-
-      const townHoloBox = document.getElementById("town-holo-box");
-      const townHoloMount = document.getElementById("town-holo-mount");
-      const townCanvasHost = document.getElementById("town-canvas-host");
-      const townHoloBtn = document.getElementById("town-holo-btn");
-      townHoloBtn.addEventListener("click", () => {
-        state.townHolo = !state.townHolo;
-        townHoloBtn.textContent = `Holo: ${state.townHolo ? "ON" : "OFF"}`;
-        townHoloBtn.setAttribute("aria-pressed", String(state.townHolo));
-        townHoloBox.classList.toggle("open", state.townHolo);
-        if (state.townHolo) townHoloMount.appendChild(townCanvas);
-        else townCanvasHost.appendChild(townCanvas);
+      document.getElementById("town-reset-cam").addEventListener("click", () => {
+        state.camZoom = 1; state.camPanX = 0; state.camPanY = 0;
       });
+      document.getElementById("town-time").addEventListener("change", e => { state.townTime = e.target.value; });
+      document.getElementById("town-weather").addEventListener("change", e => { state.townWeather = e.target.value; });
 
-      const townDockBtn = document.getElementById("town-dock-btn");
-      townDockBtn.addEventListener("click", () => {
-        state.townDock = state.townDock === "left" ? "right" : "left";
-        townHoloBox.classList.toggle("dock-left", state.townDock === "left");
-        townHoloBox.classList.toggle("dock-right", state.townDock === "right");
-        townDockBtn.textContent = `Dock: ${state.townDock === "left" ? "L" : "R"}`;
-      });
-
-      document.getElementById("insp-unlock-btn").addEventListener("click", () => {
-        const id = state.selectedBuildingId;
-        const b = TOWN_BUILDINGS.find(x => x.id === id);
-        const st = state.buildingState[id];
-        if (!st || st.unlocked) return;
-        st.prog = 0.25;
-        const iv = setInterval(() => {
-          st.prog += 0.25;
-          if (st.prog >= 1) {
-            clearInterval(iv);
-            st.unlocked = true;
-            st.prog = 1;
-            st.learned = `Local proof simulated for ${b.name}`;
-            st.evidence = "Little Town wired HUD check (unverified)";
-            st.dateUnlocked = new Date().toISOString().slice(0, 10);
-            state.townChangelog.unshift(`Built ${b.name} (Little Town wired HUD simulation).`);
-            renderTownMeta();
-            renderInspector();
-          }
-        }, 180);
-      });
-
-      document.getElementById("town-snapshot-btn").addEventListener("click", () => {
-        const unlocked = Object.values(state.buildingState).filter(s => s.unlocked).length;
-        state.townSnapshots.unshift(`Snap · ${unlocked}/13 · ${state.townTime} · ${state.townWeather} `);
-        renderTownMeta();
-      });
-
-      document.getElementById("town-reset-btn").addEventListener("click", () => {
-        initTownState();
-        state.townChangelog.unshift("Reset all plots to Empty Plot / Planned.");
-        renderTownMeta();
-        renderInspector();
-      });
-
-      function townLoop(now) {
-        drawTown(now || 0);
-        requestAnimationFrame(townLoop);
-      }
+      function townLoop(now) { drawTown(now || 0); requestAnimationFrame(townLoop); }
       requestAnimationFrame(townLoop);
-
-      // More tab controls
-      document.getElementById("cycle-subject-btn").addEventListener("click", () => {
-        state.subjectIdx = (state.subjectIdx + 1) % SUBJECTS.length;
-        renderSubjects();
-      });
-      document.getElementById("unlock-gate-btn").addEventListener("click", () => {
-        document.getElementById("gate-status").textContent = "State: UNLOCKED (Little Town wired HUD)";
-      });
-      document.querySelectorAll("[data-upd]").forEach(b => {
-        b.addEventListener("click", () => {
-          document.getElementById("upd-status").textContent = `${b.dataset.upd}: NOT CONFIGURED · 0%`;
-        });
-      });
-      document.getElementById("more-export-btn").addEventListener("click", () => {
-        document.getElementById("more-search").value = "Export: NOT CONFIGURED";
-      });
-
-      const pcBanner = document.getElementById("pc-control-banner");
-      const pcToggle = document.getElementById("toggle-pc-banner-btn");
-      function setPcControl(on) {
-        state.pcControl = on;
-        pcBanner.classList.toggle("active", on);
-        pcToggle.textContent = `PC Control: ${on ? "ON" : "OFF"}`;
-      }
-      pcToggle.addEventListener("click", () => setPcControl(!state.pcControl));
-      document.getElementById("release-pc-btn").addEventListener("click", () => setPcControl(false));
-
-      const motionBtn = document.getElementById("toggle-motion-btn");
-      motionBtn.addEventListener("click", () => {
-        const on = document.body.classList.toggle("reduced-motion");
-        motionBtn.textContent = `Reduced Motion: ${on ? "ON" : "OFF"}`;
-        motionBtn.setAttribute("aria-pressed", String(on));
-      });
-
-      // Emergency Stop 2-step confirmation + training crash unlock
-      const estopOverlay = document.getElementById("estop-overlay");
-      const estopBtn = document.getElementById("estop-btn");
-      estopBtn.addEventListener("click", () => estopOverlay.classList.add("open"));
-      document.getElementById("cancel-estop-btn").addEventListener("click", () => estopOverlay.classList.remove("open"));
-      document.getElementById("keep-running-btn").addEventListener("click", () => estopOverlay.classList.remove("open"));
-      document.getElementById("confirm-estop-btn").addEventListener("click", () => {
-        const wasTraining = state.orbMode === "training";
-        state.estopEngaged = true;
-        document.body.classList.add("estop-engaged");
-        setOrbMode("paused");
-        estopBtn.innerHTML = `STOPPED<br /><span class="mono" style="font-size:0.56rem;">Little Town wired HUD</span>`;
-        estopBtn.setAttribute("aria-pressed", "true");
-        if (wasTraining) {
-          document.getElementById("crash-banner").classList.add("visible");
-          const log = document.getElementById("chat-log");
-          const d = document.createElement("div");
-          d.className = "bubble qa";
-          d.innerHTML = `<strong>Lockdown:</strong> Training crashed — chat unlocked (Little Town wired HUD)`;
-          log.appendChild(d);
-        }
-        estopOverlay.classList.remove("open");
-        haptic();
-      });
-      document.getElementById("dismiss-crash-btn").addEventListener("click", () => {
-        document.getElementById("crash-banner").classList.remove("visible");
-      });
-
-      document.getElementById("web-btn").addEventListener("click", () => {
-        document.querySelector('[data-tab="hud"]').click();
-        document.getElementById("holo-popover").classList.add("open");
-      });
-
-      // Canvas particles for hologram boxes
-      ["hud-jarvis-canvas", "town-holo-canvas"].forEach(id => {
-        const c = document.getElementById(id);
-        if (!c) return;
-        const ctx = c.getContext("2d");
-        const pts = Array.from({ length: 14 }, (_, i) => ({ x: (i * 27) % 260, y: (i * 17) % 100, vx: 0.2, vy: -0.1 }));
-        function step() {
-          const r = c.parentElement.getBoundingClientRect();
-          c.width = Math.max(1, r.width);
-          c.height = Math.max(1, r.height);
-          ctx.clearRect(0, 0, c.width, c.height);
-          ctx.fillStyle = "rgba(46, 230, 181, 0.45)";
-          for (const p of pts) {
-            if (!document.body.classList.contains("reduced-motion")) {
-              p.x = (p.x + p.vx + c.width) % c.width;
-              p.y = (p.y + p.vy + c.height) % c.height;
-            }
-            ctx.beginPath(); ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2); ctx.fill();
-          }
-          requestAnimationFrame(step);
-        }
-        step();
-      });
 
       document.addEventListener("keydown", e => {
         if (e.key === "Escape") {
-          estopOverlay.classList.remove("open");
+          closeEstop();
           summaryOverlay.classList.remove("open");
-          delDupesOverlay.classList.remove("open");
-          document.getElementById("browser-popover").classList.remove("open");
-          document.getElementById("holo-popover").classList.remove("open");
+          browserHolo.classList.remove("visible");
+          inspectorHolo.classList.remove("visible");
         }
       });
-
-      initTownState();
-      renderHelpers();
-      renderDecisions();
-      renderSubjects();
-      renderTownMeta();
-      renderInspector();
-      renderMoreStatic();
-      renderActivity();
     })();
   </script>
 
@@ -1805,9 +1339,9 @@ body.mode-listening .eyes-group{transform:scale(1.12)}
 @media (max-width:520px){#nova-bridge{top:calc(env(safe-area-inset-top,0px) + 118px)}}
 </style>
 <div id="nova-bridge" aria-label="Nova backend and manual updates">
- <button type="button" id="nova-bridge-toggle" aria-expanded="false">Nova v5.3.59-ios · <span id="nova-bridge-status">checking…</span> ▾</button>
+ <button type="button" id="nova-bridge-toggle" aria-expanded="false">Nova v5.3.60-ios · <span id="nova-bridge-status">checking…</span> ▾</button>
  <div id="nova-bridge-panel">
-  <div class="row"><strong>NOVA v5.3.59-ios · Little Town</strong></div>
+  <div class="row"><strong>NOVA v5.3.60-ios · Little Town</strong></div>
   <div class="row">
    <button type="button" id="nova-ota-check">Check for updates</button>
    <button type="button" id="nova-ota-download" disabled>Download</button>
@@ -1831,7 +1365,7 @@ body.mode-listening .eyes-group{transform:scale(1.12)}
 "use strict";
 var IS_PC = false;
 var $=function(id){return document.getElementById(id)};
-var note=function(t){var n=$("nova-bridge-note");if(n)n.textContent=t};
+var note=function(t){var n=$("nova-bridge-note");if(n)n.textContent=t;["upd-msg","upd-status"].forEach(function(id){var e=$(id);if(e)e.textContent=t})};
 var status=function(t){var n=$("nova-bridge-status");if(n)n.textContent=t};
 function normAddr(a){a=String(a||"").trim().replace(/\s+/g,"").replace(/^https?:\/\//i,"").replace(/\/.*$/,"");a=a.replace(/:8443$/i,":8765");if(a&&!/:\d+$/.test(a))a+=":8765";return a?"http://"+a:""}
 function link(){if(IS_PC)return{base:"http://127.0.0.1:8765",token:null};
@@ -1866,8 +1400,13 @@ function setText(id,t){var e=$(id);if(e)e.textContent=t}
  "del-dupes-btn","del-dupes-overlay","town-snapshot-btn","town-reset-btn","insp-reset-btn",
  "jump-lockdown-btn","cycle-subj-btn","cycle-subject-btn","export-btn","more-export-btn",
  "toggle-pc-banner-btn","town-dock-btn","hud-up-btn","hud-down-btn","thumb-up-btn","thumb-down-btn",
- "release-pc-btn"].forEach(function(id){var e=$(id);if(e&&e.parentNode)e.parentNode.removeChild(e)});
-document.querySelectorAll(".clarify-box,.clarify-card").forEach(function(e){e.remove()});
+ "release-pc-btn","inline-activity","inline-act","summary-modal","summary-overlay",
+ "clarify-card","clarify-inline","approve-browser-btn","reject-browser-btn","approve-browser","reject-browser",
+ "browser-holo-status","browser-decision","more-export"].forEach(function(id){var e=$(id);if(e&&e.parentNode)e.parentNode.removeChild(e)});
+document.querySelectorAll(".clarify-box,.clarify-card,.clarify-inline").forEach(function(e){e.remove()});
+document.querySelectorAll("span,div,button").forEach(function(e){
+ if(e.children.length===0&&/^(Helper unread:|Unread:)/.test((e.textContent||"").trim()))e.remove();
+ else if(e.children.length===0)e.textContent=(e.textContent||"").replace(/\s*·\s*Unread:\s*0/g,"").replace(/Owner decision:.*$/,"").trim()});
 /* v5.3.58 Activity Log inline in chat: remove separate Activity panel/tab/view + summary overlay duplicates. */
 ["tab-activity","view-activity","summary-overlay","summary-drawer"].forEach(function(id){
  var e=$(id);if(e&&e.parentNode)e.parentNode.removeChild(e)});
@@ -1961,10 +1500,14 @@ function refresh(){if(busy)return;busy=true;
   var ok=!m["/state"].__err;
   if(ok&&m["/state"]&&(m["/state"].pending_question||m["/state"].clarifying_question))showClarify(m["/state"].pending_question||m["/state"].clarifying_question);
   status(ok?"CONNECTED":"OFFLINE / UNPAIRED");
+  setText("backend-pill","Backend: "+(ok?"CONNECTED":"OFFLINE"));
+  setText("pair-pill",link()?"Paired":"Unpaired");
+  var model=(m["/state"]&&(m["/state"].model||m["/state"].model_name))||null;
+  setText("model-pill","Model: "+(model||"UNRECORDED"));
   var tr=m["/training/status"],running=!!(tr&&(tr.running||(tr.training&&tr.training.running)));
   if(running){showLockdown(false,(tr&&tr.training)||tr)}
-  else if(lock.classList.contains("open")&&!lockPreview){lock.classList.remove("open");setExpression("paused")}
-  else if(!ok&&!lock.classList.contains("open")){setExpression("error")}
+  else if(lock&&lock.classList.contains("open")&&!lockPreview){hideLockdown();setExpression("paused")}
+  else if(!ok&&!(lock&&lock.classList.contains("open"))){setExpression("error")}
   else if(ok&&tr&&tr.stopping){setExpression("paused")}
   setText("live-phase",ok?(running?"TRAINING (backend)":"IDLE (backend)"):"OFFLINE");
   setText("lockdown-meta",tr&&!tr.__err?("Training: "+(running?"RUNNING":"not running")+" · status from backend · bars UNRECORDED unless backend records subject evidence"):"Training status UNRECORDED (backend offline)");
@@ -1984,57 +1527,92 @@ refresh();setInterval(refresh,5000);
 /* ===== v5.3.56 expressions + auto hologram/browser/inspector/lockdown ===== */
 var EXPR=[["idle","Idle"],["listening","Listen"],["thinking","Think"],["talking","Speak"],["training","Train Red"],["paused","Paused"],["error","Error"]];
 /* Expressions auto only: small label, no buttons. Preview lives in Developer (bridge panel). */
-var exprLabel=document.createElement("div");exprLabel.id="nova-expr-label";
-exprLabel.setAttribute("aria-live","polite");exprLabel.textContent="Idle";
-var anchor=document.querySelector(".orb-header-row")||document.querySelector(".orb-stage")||document.querySelector("header");
-if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(exprLabel,anchor.nextSibling);
+var exprLabel=null; /* no sitting label: shell mode-toast pops/fades on actual state */
 document.querySelectorAll("[data-expr-preview]").forEach(function(b){
  b.onclick=function(){setExpression(b.dataset.exprPreview,"preview")}});
 document.querySelectorAll("[data-orb],[data-orb-mode]").forEach(function(b){b.remove()});
+var exprToastTimer=null;
 function setExpression(mode,src){EXPR.forEach(function(x){document.body.classList.toggle("mode-"+x[0],x[0]===mode)});
+ var shellExpr={idle:"idle",listening:"listen",thinking:"think",talking:"speak",training:"train",paused:"paused",error:"error"}[mode]||"idle";
+ ["idle","listen","think","speak","train","paused","error"].forEach(function(x){document.body.classList.toggle("expr-"+x,x===shellExpr)});
+ var toast=$("mode-toast");
+ if(toast){if(mode==="idle"){toast.classList.remove("show")}
+  else{toast.textContent=({listening:"Listening",thinking:"Thinking",talking:"Speaking",training:"Training",paused:"Paused",error:"Error"}[mode]||mode)+(src==="preview"?" (preview)":"");
+   toast.classList.add("show");clearTimeout(exprToastTimer);
+   exprToastTimer=setTimeout(function(){toast.classList.remove("show")},1800)}}
  var label=mode==="talking"?"SPEAK":mode==="training"?"TRAIN RED":mode.toUpperCase();
  ["hud-mode-label","orb-mode-label"].forEach(function(id){setText(id,label+(src==="preview"?" (preview)":""))});
  var nice=(EXPR.filter(function(x){return x[0]===mode})[0]||[])[1]||label;
- exprLabel.textContent=nice+(src==="preview"?" (preview)":"");
+ /* toast handled above */
  document.querySelectorAll("[data-expr-preview]").forEach(function(b){
   b.classList.toggle("active",b.dataset.exprPreview===mode)});}
 setExpression("idle");
 function showHolo(title,bodyHtml){document.body.classList.add("face-hologram");
- var box=$("hud-jarvis-box")||$("jarvis-stage")||$("town-holo-box")||$("town-holo-grid");
- if(box){box.classList.add("open");box.classList.add("active");box.scrollIntoView({behavior:"smooth",block:"nearest"})}
- var c=box?box.querySelector(".jarvis-holo-center,.jarvis-center,.town-holo-center"):null;
+ var box=$("browser-holo-card")||$("inspector-holo-card")||$("browser-holo")||$("inspector-holo")||$("hud-jarvis-box")||$("jarvis-stage");
+ if(box){box.classList.add("open");box.classList.add("active");box.classList.add("visible");box.scrollIntoView({behavior:"smooth",block:"nearest"})}
+ var c=box?(box.querySelector(".jarvis-holo-center,.jarvis-center,.town-holo-center")||box):null;
  if(c)c.innerHTML="<div class='mono small mint-text'>"+esc(title)+"</div><div class='small' style='margin-top:6px;white-space:pre-wrap;word-break:break-word'>"+bodyHtml+"</div>";
  return box}
-function openPopover(id,title,html){var e=$(id);if(e){e.classList.add("open");e.style.display="block";
-  var m=e.querySelector(".mono");if(m&&html)m.innerHTML=html;e.scrollIntoView({behavior:"smooth",block:"nearest"});return e}
+function openPopover(id,title,html){
+ var map={"browser-popover":["browser-holo-card","browser-holo"],"holo-popover":["inspector-holo-card","inspector-holo"]};
+ var ids=map[id]||[id],e=null;for(var i=0;i<ids.length;i++){e=$(ids[i]);if(e)break}
+ if(e){e.classList.add("visible");e.classList.add("open");e.style.display="block";
+  var body=document.createElement("div");body.className="nova-holo-body";body.innerHTML=html;
+  var old=e.querySelector(".nova-holo-body");if(old)old.remove();e.appendChild(body);
+  e.scrollIntoView({behavior:"smooth",block:"nearest"});return e}
  return showHolo(title,html)}
-/* Lockdown overlay: real only when backend training running; preview labelled. */
-var lock=document.createElement("div");lock.id="nova-lockdown";lock.setAttribute("role","dialog");lock.setAttribute("aria-label","Training Lockdown");
-lock.innerHTML="<h2 id='nova-lock-title'>Training Lockdown</h2><div id='nova-lock-meta' class='mono small'>UNRECORDED</div>"+
- ["Book","Coding","Game Dev","Reasoning","Tool Use"].map(function(n){
-  return "<div>"+n+" <span class='mono small'>UNRECORDED unless backend records evidence</span></div><div class='bar'><div class='fill' data-subj='"+n+"'></div><div class='pct'>UNRECORDED</div></div>"}).join("")+
- "<div class='row' style='display:flex;flex-wrap:wrap;gap:8px'><button type='button' id='nova-lock-estop' style='background:#be123c;color:#fff;border:0;border-radius:10px;padding:12px 16px;font-weight:900;min-height:48px'>Emergency Stop</button>"+
- "<button type='button' id='nova-lock-close' style='display:none;border-radius:10px;padding:12px 16px;min-height:48px'>Close Preview</button></div>"+
- "<p class='small'>Chat paused during real training. This Muse chat is not put into Nova; Nova learns only through approved Nova training/feedback.</p>";
-document.body.appendChild(lock);
-var lockPreview=false;
-function showLockdown(preview,tr){lockPreview=!!preview;lock.classList.add("open");
- $("nova-lock-title").textContent=preview?"Training Lockdown — PREVIEW / TEST (not training)":"Training Lockdown — REAL (backend training running)";
- $("nova-lock-close").style.display=preview?"":"none";
- var pct=tr&&typeof tr.percent==="number"?Math.max(0,Math.min(100,tr.percent)):null;
- $("nova-lock-meta").textContent=preview?"Preview only: no training started, bars UNRECORDED.":
-  ("Backend training running"+(tr&&tr.step!=null?" · step "+tr.step+"/"+(tr.total_steps||"UNRECORDED"):"")+(pct!=null?" · "+pct.toFixed(1)+"%":" · percent UNRECORDED"));
- lock.querySelectorAll(".fill").forEach(function(f){f.style.width=(pct!=null&&!preview?pct:0)+"%"});
- lock.querySelectorAll(".pct").forEach(function(f){f.textContent=(pct!=null&&!preview?pct.toFixed(1)+"% inside bar":"UNRECORDED")});
+/* Lockdown: native Gemini modal/overlay, live bars, subject auto-switch.
+   Real: backend subject evidence only. Preview: labelled animation. */
+var lock=$("lockdown-modal")||$("lockdown-overlay");
+var lockPreview=false,lockTimer=null,lockSubjectIdx=0,lockRates=[0,0,0,0,0],lockDirs=[1,1,1,1,1],lockStart=0,lockSteps=0;
+var SUBJECTS=["Book","Coding","Game Dev","Reasoning","Tool Use"];
+function lockOpen(open){if(!lock)return;lock.classList.toggle("open",!!open);lock.style.display=open?"":"none"}
+function renderLockBars(preview,tr){
+ var bars=$("lockdown-bars");if(!bars)return;
+ var ev=(tr&&(tr.subject_evidence||tr.subjects||tr.evidence_by_subject))||null;
+ var activeName=(tr&&(tr.subject||tr.current_subject))||SUBJECTS[lockSubjectIdx];
+ var ai=SUBJECTS.indexOf(activeName);if(ai<0)ai=lockSubjectIdx;lockSubjectIdx=ai;
+ bars.innerHTML=SUBJECTS.map(function(name,i){
+  var val=null,label="UNRECORDED";
+  if(preview){val=Math.round(lockRates[i]);label=(i===ai?"ACTIVE · PREVIEW":"PREVIEW")}
+  else if(ev){var e=Array.isArray(ev)?ev[i]:ev[name];
+   if(typeof e==="number"){val=e;label="Evidence recorded"}
+   else if(e&&typeof e.percent==="number"){val=e.percent;label=String(e.evidence||e.label||"Evidence recorded")}
+   else if(e){label=String(e.evidence||e.label||e)}}
+  else if(tr&&typeof tr.percent==="number"&&i===ai){val=tr.percent;label="Backend training percent"}
+  var pct=val==null?0:Math.max(0,Math.min(100,val));
+  return "<div><div style='display:flex;justify-content:space-between;gap:8px'><span class='mono small' style='color:"+(i===ai?"var(--mint,#65f5c1)":"var(--muted,#98abc9)")+"'>"+(i===ai?"▸ ":"")+esc(name)+"</span><span class='mono small'>"+esc(label)+"</span></div>"+
+   "<div class='bar-track' style='height:26px;background:#102B40;border-radius:999px;overflow:hidden;position:relative;margin:4px 0 8px'>"+
+   "<div class='bar-fill' style='height:100%;width:"+pct+"%;background:linear-gradient(90deg,#ff3b5c,#ff806f);transition:width .45s ease'></div>"+
+   "<div style='position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff'>"+(val==null?"UNRECORDED":pct.toFixed(1)+"%")+"</div></div></div>"}).join("");
+ var meta=$("lockdown-meta")||$("lockdown-sub");
+ if(meta)meta.textContent=(preview?"PREVIEW / TEST — not training · ":"REAL — backend training running · ")+
+  "Subject: "+SUBJECTS[ai]+" · Steps: "+(tr&&tr.step!=null?tr.step+"/"+(tr.total_steps||"UNRECORDED"):(preview?lockSteps:"UNRECORDED"))+
+  " · Time: "+Math.round((Date.now()-lockStart)/1000)+"s";
+ var evEl=$("lockdown-evidence");
+ if(evEl)evEl.textContent=preview?"Evidence: PREVIEW animation only — no training, no fake evidence.":"Evidence: backend subject evidence only; UNRECORDED where none recorded.";
+ var title=$("lockdown-title");if(title)title.textContent=preview?"Training Lockdown — Developer Preview":"Training Lockdown — REAL";}
+function stepPreview(){var i=lockSubjectIdx;
+ lockRates[i]+= (Math.random()*7+2)*lockDirs[i];
+ if(lockRates[i]>=92){lockRates[i]=92;lockDirs[i]=-1}else if(lockRates[i]<=8){lockRates[i]=8;lockDirs[i]=1}
+ lockSteps+=12;
+ var expected=Math.floor((Date.now()-lockStart)/2200)%SUBJECTS.length;
+ if(expected!==lockSubjectIdx){lockSubjectIdx=expected;lockDirs[expected]=1}
+ renderLockBars(true,null)}
+function showLockdown(preview,tr){lockPreview=!!preview;lockStart=lockStart||Date.now();
+ if(preview){lockStart=Date.now();lockSteps=0;lockSubjectIdx=0;lockRates=[14,0,0,0,0];lockDirs=[1,1,1,1,1];
+  clearInterval(lockTimer);lockTimer=setInterval(stepPreview,450)}
+ lockOpen(true);renderLockBars(preview,tr);
  setExpression(preview?"paused":"training",preview?"preview":null)}
-function hideLockdown(){if(!lockPreview)return;lock.classList.remove("open");setExpression("idle")}
-$("nova-lock-close").onclick=hideLockdown;
-$("nova-lock-estop").onclick=function(){if(lockPreview){hideLockdown();note("Preview closed. No training was running.");return}
- if(!confirm("Emergency Stop training?"))return;
- api("/training/stop",{method:"POST"}).then(function(d){note("Emergency Stop sent: "+(d.note||"recorded"));lock.classList.remove("open");setExpression("paused");refresh()})
- .catch(function(e){setExpression("error");note("Emergency Stop failed: "+e.message)})};
+function hideLockdown(){clearInterval(lockTimer);lockTimer=null;lockOpen(false);lockStart=0;setExpression("idle")}
+["lockdown-estop-btn","lockdown-estop"].forEach(function(id){var e=$(id);if(e)e.onclick=function(){
+ if(lockPreview){hideLockdown();note("Preview closed. No training was running.");return}
+ var modal=$("estop-modal")||$("estop-overlay");if(modal){modal.classList.add("open");return}
+ if(!confirm("Emergency Stop training?"))return;stopTraining()}});
+function stopTraining(){api("/training/stop",{method:"POST"}).then(function(d){note("Emergency Stop sent: "+(d.note||"recorded"));hideLockdown();setExpression("paused");refresh()})
+ .catch(function(e){setExpression("error");note("Emergency Stop failed: "+e.message)})}
 var prevBtn=$("nova-preview-lockdown");if(prevBtn)prevBtn.onclick=function(){showLockdown(true,null)};
-var moreTab=$("tab-more")||$("view-training");
+var moreTab=$("view-training")||$("tab-more");
 if(moreTab){var pb=document.createElement("button");pb.type="button";pb.className="btn";pb.textContent="Developer: Preview/Test Lockdown (preview only)";
  pb.style.cssText="width:100%;min-height:48px;margin:8px 0";pb.onclick=function(){showLockdown(true,null)};moreTab.appendChild(pb)}
 window.__novaAuto={setExpression:setExpression,showHolo:showHolo,showLockdown:showLockdown};
@@ -2077,9 +1655,9 @@ if(form)form.addEventListener("submit",function(e){e.preventDefault();e.stopImme
  add("You",text);
  routeChat(text,add,makeActivity())},true);
 /* Emergency Stop -> training stop only. No training start in HUD update. */
-["confirm-estop-btn","confirm-estop-btn-2"].forEach(function(id){var e=$(id);
+["confirm-estop-btn","confirm-estop"].forEach(function(id){var e=$(id);
  if(e)e.addEventListener("click",function(){api("/training/stop",{method:"POST"}).then(function(d){
-  note("Emergency Stop sent. Backend: "+(d.note||d.warning||"training stop recorded"));refresh()})
+  note("Emergency Stop sent. Backend: "+(d.note||d.warning||"training stop recorded"));hideLockdown();setExpression("paused");refresh()})
  .catch(function(err){note("Emergency Stop failed: "+err.message)})},true)});
 /* Manual OTA only. */
 var dl=$("nova-ota-download"),ap=$("nova-ota-apply");
@@ -2104,6 +1682,11 @@ if(IS_PC){var b=window.novaOTA;
  ap.onclick=function(){note("Applying & restarting…");otaPost("ota-apply")};
  $("nova-ota-rollback").onclick=function(){note("Rolling back…");otaPost("ota-rollback")};
 }
+[["upd-check-btn","nova-ota-check"],["upd-download-btn","nova-ota-download"],["upd-apply-btn","nova-ota-apply"],["upd-rollback-btn","nova-ota-rollback"]].forEach(function(pair){
+ var a=$(pair[0]),b=$(pair[1]);if(a&&b)a.onclick=function(){b.click()}});
+document.querySelectorAll("[data-upd]").forEach(function(btn){btn.onclick=function(){
+ var map={Check:"nova-ota-check",Download:"nova-ota-download",Apply:"nova-ota-apply",Rollback:"nova-ota-rollback"};
+ var t=$(map[btn.dataset.upd]);if(t)t.click()}});
 var bridgeEl=$("nova-bridge"),toggleEl=$("nova-bridge-toggle");
 toggleEl.onclick=function(){var open=bridgeEl.classList.toggle("open");toggleEl.setAttribute("aria-expanded",open?"true":"false")};
 $("nova-bridge-hide").onclick=function(){bridgeEl.classList.remove("open");toggleEl.setAttribute("aria-expanded","false")};
