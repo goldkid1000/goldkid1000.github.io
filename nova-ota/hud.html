@@ -813,19 +813,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       </section>
 
       <section class="card clar-card">
-        <div class="clarify-box">
-          <div class="mono small mint-text">Clarifying Question</div>
-          <div class="small" style="margin-top:2px;">Pick or type a local note (Q/A posts to chat):</div>
-          <div class="chip-row">
-            <button class="opt-chip" data-opt="Book" type="button">Book</button>
-            <button class="opt-chip" data-opt="Coding" type="button">Coding</button>
-            <button class="opt-chip" data-opt="Game Dev" type="button">Game Dev</button>
-          </div>
-          <form id="clarify-form" style="display:flex;gap:6px;">
-            <input class="input" type="text" id="clarify-input" placeholder="Custom answer..." aria-label="Custom clarifying answer" />
-            <button class="btn mint" type="submit">Submit</button>
-          </form>
-        </div>
+        <form id="clarify-form" style="display:none" aria-hidden="true"><input id="clarify-input" type="text"><input id="clarify-custom" type="text"></form>
       </section>
 
       <section class="card">
@@ -1817,9 +1805,9 @@ body.mode-listening .eyes-group{transform:scale(1.12)}
 @media (max-width:520px){#nova-bridge{top:calc(env(safe-area-inset-top,0px) + 118px)}}
 </style>
 <div id="nova-bridge" aria-label="Nova backend and manual updates">
- <button type="button" id="nova-bridge-toggle" aria-expanded="false">Nova v5.3.58-ios · <span id="nova-bridge-status">checking…</span> ▾</button>
+ <button type="button" id="nova-bridge-toggle" aria-expanded="false">Nova v5.3.59-ios · <span id="nova-bridge-status">checking…</span> ▾</button>
  <div id="nova-bridge-panel">
-  <div class="row"><strong>NOVA v5.3.58-ios · Little Town</strong></div>
+  <div class="row"><strong>NOVA v5.3.59-ios · Little Town</strong></div>
   <div class="row">
    <button type="button" id="nova-ota-check">Check for updates</button>
    <button type="button" id="nova-ota-download" disabled>Download</button>

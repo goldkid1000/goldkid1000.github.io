@@ -821,19 +821,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
           </div>
 
           <!-- Clarifying Question Card -->
-          <div class="clarify-card" id="clarify-card">
-            <div class="mono small" style="color:#d5caff;">Clarifying Question (real Nova backend)</div>
-            <div class="small" style="margin-top:4px;">Which subject should we inspect first once evidence is recorded?</div>
-            <div class="option-chips" id="clarify-options">
-              <button class="opt-btn" data-opt="Book" type="button">Book</button>
-              <button class="opt-btn" data-opt="Coding" type="button">Coding</button>
-              <button class="opt-btn" data-opt="Game Dev" type="button">Game Dev</button>
-            </div>
-            <form class="composer" id="clarify-form" style="margin-top:6px;">
-              <input class="input" type="text" id="clarify-custom" placeholder="Type your own answer..." aria-label="Custom clarifying answer" />
-              <button class="btn mint" type="submit">Submit</button>
-            </form>
-          </div>
+          <form id="clarify-form" style="display:none" aria-hidden="true"><input id="clarify-input" type="text"><input id="clarify-custom" type="text"></form>
 
           <!-- Main Chat Composer -->
           <form class="composer" id="chat-form">
@@ -1828,9 +1816,9 @@ body.mode-listening .eyes-group{transform:scale(1.12)}
 @media (max-width:520px){#nova-bridge{top:calc(env(safe-area-inset-top,0px) + 118px)}}
 </style>
 <div id="nova-bridge" aria-label="Nova backend and manual updates">
- <button type="button" id="nova-bridge-toggle" aria-expanded="false">Nova v5.3.58-pc · <span id="nova-bridge-status">checking…</span> ▾</button>
+ <button type="button" id="nova-bridge-toggle" aria-expanded="false">Nova v5.3.59-pc · <span id="nova-bridge-status">checking…</span> ▾</button>
  <div id="nova-bridge-panel">
-  <div class="row"><strong>NOVA v5.3.58-pc · Little Town</strong></div>
+  <div class="row"><strong>NOVA v5.3.59-pc · Little Town</strong></div>
   <div class="row">
    <button type="button" id="nova-ota-check">Check for updates</button>
    <button type="button" id="nova-ota-download" disabled>Download</button>

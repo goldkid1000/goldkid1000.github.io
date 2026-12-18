@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.58-ios",
-  "whatsNew": "Activity Log now inline in chat like Claude: live Thinking line in the chat bubble, tap to open Summary (Thought for Xs) with step timeline, collapses when done. Clarifying question cards appear in chat. Separate Activity panel/tab removed. Expression buttons removed (auto only, small label, Developer preview). Removals, auto hologram/browser/inspector, lockdown auto-only + Developer Preview, pairing, manual updates kept. Brain/training unchanged, hold till Grok.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.58.html",
-  "sha256": "a424c6ada977ac4088a36c959bfff70b1a0a2d18063f614032079573cd1ea67a",
-  "sizeBytes": 109161,
-  "publishedAt": "2026-12-18T05:52:02.717058Z",
+  "version": "v5.3.59-ios",
+  "whatsNew": "Default clarifying card removed entirely (no Book/Coding/Game Dev preset); clarifying card only pops up in chat when Nova actually asks a real question via backend. Activity Log inline in chat like Claude: live Thinking line in the chat bubble, tap to open Summary (Thought for Xs) with step timeline, collapses when done. Clarifying question cards appear in chat. Separate Activity panel/tab removed. Expression buttons removed (auto only, small label, Developer preview). Removals, auto hologram/browser/inspector, lockdown auto-only + Developer Preview, pairing, manual updates kept. Brain/training unchanged, hold till Grok.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.59.html",
+  "sha256": "8c8d3b166868290d785c5d3f73f70adba2a6bed1a4a40425d02f44159a7229e9",
+  "sizeBytes": 108502,
+  "publishedAt": "2026-12-18T05:54:28.342226Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }
