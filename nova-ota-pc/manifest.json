@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.52-pc",
-  "whatsNew": "Fix v5.3.51 download validator: bundle root marker added. Little Town HUD wired to real backend (state/system/helpers/activity/training status, chat, Emergency Stop). Town buildings stay Planned/Empty Plot until real milestones are recorded. Manual updates only. Brain/training unchanged, hold till Grok.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud.html",
-  "sha256": "56a3a28a6663ad997490eeff20b6b7025a958dbc5198d2757fca08aab8014e1b",
+  "version": "v5.3.53-pc",
+  "whatsNew": "Fix stale-cache bundle download: versioned bundle filename so phone never gets old hud.html. Little Town HUD wired to real backend (state/system/helpers/activity/training status, chat, Emergency Stop). Town buildings stay Planned/Empty Plot until real milestones are recorded. Manual updates only. Brain/training unchanged, hold till Grok.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.53.html",
+  "sha256": "d7847d2d194ed825922aad8dcbd3fc039ed3efa52ae161caa62792f7b1230fd2",
   "sizeBytes": 84764,
-  "publishedAt": "2026-12-18T05:27:13.560797Z",
+  "publishedAt": "2026-12-18T05:29:39.209931Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
