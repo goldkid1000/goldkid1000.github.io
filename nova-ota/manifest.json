@@ -1,11 +1,11 @@
 {
-  "version": "v5.3.64-ios",
-  "whatsNew": "Taro HUD wired to Nova backend: slim face+chat, 2 chips, auto Jarvis hologram, Thought for proof receipt, Memory Inspector truth delete/undo, clarifying real only, Helper Desk GitHub honest, lockdown preview labelled. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.64.html",
-  "sha256": "c63ea3bbfc3a9fe5d081a3b64991d435e29b00c7bc47754eae370ad6c272cc6a",
-  "size": 133691,
-  "sizeBytes": 133691,
+  "version": "v5.3.65-ios",
+  "whatsNew": "Jarvis HUD for actual device test: overlay/hologram/Pepper's Ghost, wireframe core, fade task cards, real-only WebAudio waveform, hardened WebSocket client (backend WS not live yet), chat/proof receipt, Memory Inspector, Helper Desk, Emergency Stop training-stop. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.65.html",
+  "sha256": "5bf991f13a7c48bcf5e92475d9e9aa3e3ad0f1b8b38f81dfeb96feee9a82d6a0",
+  "size": 185106,
+  "sizeBytes": 185106,
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA.",
   "minNativeVersion": "v5.3.13-ios",
-  "publishedAt": "2026-12-18T13:37:18.861496Z"
+  "publishedAt": "2026-12-18T16:22:46.553615Z"
 }
