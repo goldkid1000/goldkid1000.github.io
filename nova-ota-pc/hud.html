@@ -1319,27 +1319,24 @@ body.mode-listening .eyes-group{transform:scale(1.12)}
 </style>
 
 <style>
-#nova-bridge{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);right:8px;max-width:min(62vw,320px);text-align:right;z-index:9999;font:11px ui-monospace,monospace;color:#d7fff3}
-#nova-bridge-toggle{background:rgba(6,11,24,.94);color:#d7fff3;border:1px solid rgba(46,230,181,.65);border-radius:999px;padding:4px 9px;min-height:30px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.45)}
-#nova-bridge-panel{display:none;width:min(360px,calc(100vw - 16px));max-height:62dvh;overflow:auto;margin-top:6px;background:rgba(6,11,24,.97);border:1px solid rgba(46,230,181,.55);border-radius:14px;padding:10px}
-#nova-bridge.open #nova-bridge-panel{display:block}
+#nova-bridge{position:static;margin:14px 0;background:rgba(6,11,24,.72);border:1px solid rgba(46,230,181,.45);border-radius:16px;padding:14px;font:12px ui-monospace,monospace;color:#d7fff3}
+#nova-status-dot{display:inline-block;flex:0 0 auto;width:10px;height:10px;border-radius:50%;background:#ff806f;box-shadow:0 0 8px rgba(255,128,111,.8);margin:auto 4px;vertical-align:middle}
+#nova-bridge-panel{display:block}
 #nova-bridge button{background:#102B40;color:#d7fff3;border:1px solid rgba(46,230,181,.6);border-radius:8px;padding:6px 9px;margin:2px;min-height:40px;cursor:pointer}
 #nova-bridge button:disabled{opacity:.45;cursor:default}
 #nova-bridge .row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 #nova-bridge input{flex:1 1 130px;min-width:0;min-height:40px;background:#07121F;color:#fff;border:1px solid rgba(46,230,181,.5);border-radius:8px;padding:6px 8px;font:12px ui-monospace,monospace}
 #nova-bridge-note{white-space:pre-wrap;word-break:break-word;margin-top:6px;color:#a7f3d0}
-@media (max-width:520px){#nova-bridge{top:calc(env(safe-area-inset-top,0px) + 6px);right:6px}}
 </style>
 <div id="nova-bridge" aria-label="Nova backend and manual updates">
- <button type="button" id="nova-bridge-toggle" aria-expanded="false">Nova v5.3.61-pc · <span id="nova-bridge-status">checking…</span> ▾</button>
  <div id="nova-bridge-panel">
-  <div class="row"><strong>NOVA v5.3.61-pc · Little Town</strong></div>
+  <div class="row"><strong>Settings · Updates, pairing &amp; developer</strong></div>
+  <div class="row">Nova v5.3.62-pc · <span id="nova-bridge-status">checking…</span></div>
   <div class="row">
    <button type="button" id="nova-ota-check">Check for updates</button>
    <button type="button" id="nova-ota-download" disabled>Download</button>
    <button type="button" id="nova-ota-apply" disabled>Apply &amp; restart</button>
    <button type="button" id="nova-ota-rollback">Rollback</button>
-   <button type="button" id="nova-bridge-hide">Close</button>
   </div>
   <div class="row"><button type="button" id="nova-preview-lockdown">Developer: Preview/Test Lockdown (preview only)</button></div>
   <div class="row" aria-label="Developer expression preview"><span>Developer expression preview:</span>
@@ -1358,7 +1355,12 @@ body.mode-listening .eyes-group{transform:scale(1.12)}
 var IS_PC = true;
 var $=function(id){return document.getElementById(id)};
 var note=function(t){var n=$("nova-bridge-note");if(n)n.textContent=t;["upd-msg","upd-status"].forEach(function(id){var e=$(id);if(e)e.textContent=t})};
-var status=function(t){var n=$("nova-bridge-status");if(n)n.textContent=t};
+var status=function(t){var n=$("nova-bridge-status");if(n)n.textContent=t;var d=$("nova-status-dot");if(d){var ok=/^CONNECTED/.test(t);d.style.background=ok?"#65f5c1":"#ff806f";d.style.boxShadow=ok?"0 0 8px rgba(101,245,193,.9)":"0 0 8px rgba(255,128,111,.8)";d.title="Nova "+t;d.setAttribute("aria-label","Nova status: "+t)}};
+/* v5.3.62: no bridge pill/overlay. Settings card lives in More/Settings only; header gets a small status dot. */
+(function(){var b=$("nova-bridge");var host=$("tab-more")||$("view-studios")||$("view-files");
+ if(b&&host)host.appendChild(b);
+ var hdr=document.querySelector("header.topbar")||document.querySelector(".topbar");
+ if(hdr&&!$("nova-status-dot")){var dot=document.createElement("span");dot.id="nova-status-dot";dot.title="Nova checking…";dot.setAttribute("role","img");dot.setAttribute("aria-label","Nova status: checking");hdr.appendChild(dot)}})();
 function normAddr(a){a=String(a||"").trim().replace(/\s+/g,"").replace(/^https?:\/\//i,"").replace(/\/.*$/,"");a=a.replace(/:8443$/i,":8765");if(a&&!/:\d+$/.test(a))a+=":8765";return a?"http://"+a:""}
 function link(){if(IS_PC)return{base:"http://127.0.0.1:8765",token:null};
  try{var p=JSON.parse(localStorage.getItem("nova_mobile_one_time_pairing_v1")||"null");
@@ -1447,7 +1449,7 @@ if(homeHost&&!$("nova-home")){
    "<button type='button' data-home-go='training'>Training status</button></div>"+
  "</div>";
  homeHost.appendChild(home);
- $("nova-home-pair-btn").onclick=function(){var b=$("nova-bridge");if(b){b.classList.add("open");b.scrollIntoView({behavior:"smooth",block:"start"})}};
+ $("nova-home-pair-btn").onclick=function(){var t=document.querySelector('[data-tab="more"]')||document.querySelector('[data-view="studios"]');if(t)t.click();var b=$("nova-bridge");if(b)setTimeout(function(){b.scrollIntoView({behavior:"smooth",block:"start"})},60)};
  home.querySelectorAll("[data-home-go]").forEach(function(btn){btn.onclick=function(){
   var v=btn.dataset.homeGo;
   var t=document.querySelector('[data-tab="'+v+'"]')||document.querySelector('[data-view="'+v+'"]')
@@ -1726,9 +1728,6 @@ if(IS_PC){var b=window.novaOTA;
 document.querySelectorAll("[data-upd]").forEach(function(btn){btn.onclick=function(){
  var map={Check:"nova-ota-check",Download:"nova-ota-download",Apply:"nova-ota-apply",Rollback:"nova-ota-rollback"};
  var t=$(map[btn.dataset.upd]);if(t)t.click()}});
-var bridgeEl=$("nova-bridge"),toggleEl=$("nova-bridge-toggle");
-toggleEl.onclick=function(){var open=bridgeEl.classList.toggle("open");toggleEl.setAttribute("aria-expanded",open?"true":"false")};
-$("nova-bridge-hide").onclick=function(){bridgeEl.classList.remove("open");toggleEl.setAttribute("aria-expanded","false")};
 if(IS_PC){var pr=$("nova-pair-row");if(pr)pr.style.display="none"}
 else{try{var saved=JSON.parse(localStorage.getItem("nova_mobile_one_time_pairing_v1")||"null");
  if(saved&&saved.pcAddress)$("nova-pair-addr").value=saved.pcAddress}catch(e){}

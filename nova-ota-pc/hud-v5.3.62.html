@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOVA — PC Command Center HUD</title>
+  <style>
+    /* =====================================================================
+       NOVA PC COMMAND CENTER HUD — ZERO-CDN, ZERO-EXTERNAL-ASSET DESIGN SHELL
+       Palette: Deep Space Navy (#070b16 / #0c1428), Mint (#45f0c8),
+                Coral (#ff6b8b), Violet (#9b7bff).
+       Design shell only for Muse backend wiring. No fake data.
+       ===================================================================== */
+    :root {
+      --bg-void: #070b16;
+      --bg-navy: #0c1428;
+      --glass: rgba(12, 20, 40, 0.86);
+      --border: rgba(155, 123, 255, 0.24);
+      --border-mint: rgba(69, 240, 200, 0.45);
+      --text: #eef4ff;
+      --muted: #98abc9;
+      --mint: #45f0c8;
+      --coral: #ff6b8b;
+      --violet: #9b7bff;
+      --danger: #e11d48;
+      --danger-glow: rgba(225, 29, 72, 0.45);
+      --ring: var(--mint);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ease: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.expr-idle     { --ring: var(--mint); }
+    body.expr-listen   { --ring: var(--mint); }
+    body.expr-think    { --ring: var(--violet); }
+    body.expr-speak    { --ring: var(--mint); }
+    body.expr-train    { --ring: #ff3b5c; }
+    body.expr-paused   { --ring: #98abc9; }
+    body.expr-error    { --ring: var(--coral); }
+    body.estop-engaged { --ring: #ef4444; }
+
+    * { box-sizing: border-box; }
+
+    :focus-visible {
+      outline: 2px solid var(--mint);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 10%, rgba(69, 240, 200, 0.12), transparent 42%),
+        radial-gradient(circle at 86% 6%, rgba(155, 123, 255, 0.16), transparent 46%),
+        radial-gradient(circle at 12% 90%, rgba(255, 107, 139, 0.08), transparent 45%),
+        var(--bg-void);
+      color: var(--text);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+    }
+
+    .mono { font-family: var(--font-mono); }
+    .small { font-size: 12px; }
+    .muted { color: var(--muted); }
+    .mint-text { color: var(--mint); }
+    .coral-text { color: var(--coral); }
+    .violet-text { color: #cbb8ff; }
+
+    /* Compact Top Bar: ONLY Backend, Unpaired/Paired, Model, Nav, Emergency Stop */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 16px;
+      background: rgba(7, 11, 22, 0.94);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .brand-orb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 28%, #ffffff, var(--mint) 48%, var(--violet) 92%);
+      box-shadow: 0 0 14px rgba(69, 240, 200, 0.35);
+      flex: 0 0 auto;
+    }
+    .brand-title { font-weight: 800; letter-spacing: 0.08em; font-size: 14px; }
+
+    .truth-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(152, 171, 201, 0.25);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .pill.mint   { border-color: rgba(69, 240, 200, 0.45); color: var(--mint); background: rgba(69, 240, 200, 0.09); }
+    .pill.coral  { border-color: rgba(255, 107, 139, 0.5); color: var(--coral); background: rgba(255, 107, 139, 0.12); }
+    .pill.violet { border-color: rgba(155, 123, 255, 0.45); color: #d4c4ff; background: rgba(155, 123, 255, 0.12); }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--bg-navy);
+      border: 1px solid var(--border);
+    }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--ease);
+    }
+    .nav-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+    .nav-btn.active { color: #05131a; background: linear-gradient(135deg, var(--mint), #88ffe1); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+
+    .btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--ease);
+    }
+    .btn:hover { border-color: var(--mint); background: rgba(69, 240, 200, 0.11); }
+    .btn.mint   { background: rgba(69, 240, 200, 0.16); border-color: var(--border-mint); color: var(--mint); }
+    .btn.coral  { background: rgba(255, 107, 139, 0.16); border-color: rgba(255, 107, 139, 0.45); color: var(--coral); }
+    .btn.violet { background: rgba(155, 123, 255, 0.18); border-color: rgba(155, 123, 255, 0.5); color: #ddd0ff; }
+
+    .estop-btn {
+      background: linear-gradient(180deg, #f43f5e, #be123c);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 214, 224, 0.72);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 0 20px var(--danger-glow);
+      transition: var(--ease);
+    }
+    .estop-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+
+    .crash-banner {
+      display: none;
+      margin: 12px 16px 0;
+      padding: 11px 15px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 107, 139, 0.7);
+      background: rgba(225, 29, 72, 0.18);
+      color: #ffe0e7;
+      font-weight: 700;
+      font-size: 13px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .crash-banner.visible { display: flex; }
+
+    .view { display: none; padding: 14px 16px 36px; max-width: 1560px; margin: 0 auto; }
+    .view.active { display: block; animation: viewFade 240ms var(--ease); }
+    @keyframes viewFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .glass {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+    }
+    .panel { padding: 15px; }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .panel-title { font-size: 13.5px; font-weight: 700; }
+
+    .cmd-grid {
+      display: grid;
+      grid-template-columns: 270px minmax(520px, 1.6fr) 290px;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 1240px) {
+      .cmd-grid { grid-template-columns: 1fr 1fr; }
+      .cmd-center { grid-column: 1 / -1; order: -1; }
+    }
+    @media (max-width: 780px) { .cmd-grid { grid-template-columns: 1fr; } }
+    .col-stack { display: flex; flex-direction: column; gap: 14px; }
+
+    /* Center Orb Stage: NO expression buttons, NO sitting mode label line */
+    .orb-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 12px 14px;
+      border-radius: var(--radius-md);
+      background: radial-gradient(circle at 50% 45%, rgba(69, 240, 200, 0.13), rgba(155, 123, 255, 0.08) 58%, transparent 80%);
+      border: 1px solid rgba(155, 123, 255, 0.2);
+    }
+    .orb-wrap { position: relative; width: 176px; height: 176px; display: grid; place-items: center; }
+    .orb-halo-ring {
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      border: 2px solid var(--ring);
+      opacity: 0.6;
+      transition: border-color var(--ease);
+    }
+    body.expr-think .orb-halo-ring {
+      border-style: solid;
+      border-color: var(--violet) transparent var(--mint) transparent;
+      animation: spinRing 2.2s linear infinite;
+    }
+    body.expr-train .orb-halo-ring {
+      border-color: #ff3b5c transparent #ff6b8b transparent;
+      animation: spinRing 2.8s linear infinite;
+    }
+    @keyframes spinRing { to { transform: rotate(360deg); } }
+
+    .orb-core {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.72), rgba(69, 240, 200, 0.55) 45%, rgba(155, 123, 255, 0.85) 92%);
+      box-shadow: 0 0 34px rgba(69, 240, 200, 0.32);
+      display: grid;
+      place-items: center;
+      transition: var(--ease);
+    }
+    body.expr-listen .orb-core,
+    body.expr-speak .orb-core { animation: orbPulse 0.92s ease-in-out infinite alternate; }
+    body.expr-train .orb-core {
+      background: radial-gradient(circle at 32% 26%, rgba(255, 214, 224, 0.65), rgba(255, 59, 92, 0.86) 55%, #6b1228 100%);
+      box-shadow: 0 0 38px rgba(255, 59, 92, 0.45);
+    }
+    body.expr-paused .orb-core { filter: saturate(0.35) brightness(0.85); }
+    body.expr-error .orb-core { box-shadow: 0 0 34px rgba(255, 107, 139, 0.55); }
+    @keyframes orbPulse { from { transform: scale(0.97); } to { transform: scale(1.06); } }
+
+    .orb-face { width: 96px; height: 64px; }
+    .eyes-group { transform-origin: 60px 34px; animation: blinkLook 5.2s infinite; }
+    @keyframes blinkLook {
+      0%, 88%, 100% { transform: translateX(0) scaleY(1); }
+      90% { transform: translateX(-4px) scaleY(1); }
+      93% { transform: translateX(4px) scaleY(0.1); }
+      95% { transform: translateX(0) scaleY(0.1); }
+      97% { transform: translateX(0) scaleY(1); }
+    }
+    .mouth-path { transform-origin: 60px 54px; transition: var(--ease); }
+    body.expr-speak .mouth-path { animation: talkMouth 0.24s infinite alternate; }
+    body.expr-error .mouth-path { d: path("M44 58 Q60 47 76 58"); }
+    @keyframes talkMouth { from { transform: scaleY(0.65); } to { transform: scaleY(1.45); } }
+
+    /* Auto-popping short mode toast (Idle is silent; pops & fades on state change) */
+    .mode-toast {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(69, 240, 200, 0.5);
+      background: rgba(7, 11, 22, 0.92);
+      color: var(--mint);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: opacity 220ms var(--ease), transform 220ms var(--ease);
+    }
+    .mode-toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Auto Hologram Pop-Overs (research/browser & code/files/system) */
+    .auto-holo-card {
+      display: none;
+      margin-top: 10px;
+      padding: 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(69, 240, 200, 0.5);
+      background: linear-gradient(160deg, rgba(15, 28, 56, 0.94), rgba(8, 15, 32, 0.96));
+      box-shadow: 0 0 28px rgba(69, 240, 200, 0.14);
+      animation: holoFadeIn 320ms var(--ease) both;
+    }
+    .auto-holo-card.visible { display: block; }
+    @keyframes holoFadeIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Chat Stream + Inline Claude-style Activity */
+    .chat-stream {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 410px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .msg {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(152, 171, 201, 0.16);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .msg.user { border-color: rgba(69, 240, 200, 0.35); background: rgba(69, 240, 200, 0.08); }
+    .msg.qa   { border-color: rgba(155, 123, 255, 0.35); background: rgba(155, 123, 255, 0.09); }
+
+    .inline-activity {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(69, 240, 200, 0.32);
+      background: rgba(69, 240, 200, 0.06);
+    }
+    .inline-act-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .summary-link {
+      background: transparent;
+      border: none;
+      color: var(--mint);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .step-timeline { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+    .step-timeline.collapsed { display: none; }
+    .step-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Clarifying Question Card: HIDDEN by default, only pops when Nova asks a real question */
+    .clarify-card {
+      display: none;
+      margin-top: 10px;
+      padding: 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(155, 123, 255, 0.45);
+      background: rgba(155, 123, 255, 0.09);
+    }
+    .clarify-card.visible { display: block; }
+    .option-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0; }
+    .opt-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .opt-btn.selected { border-color: var(--mint); background: rgba(69, 240, 200, 0.18); color: var(--mint); }
+
+    .composer { display: flex; gap: 8px; margin-top: 10px; }
+    .input {
+      flex: 1;
+      background: rgba(7, 11, 22, 0.82);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .bar-track {
+      position: relative;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+      border: 1px solid rgba(152, 171, 201, 0.18);
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--violet), var(--mint));
+      transition: width 420ms var(--ease);
+    }
+    .bar-label-inside {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text);
+    }
+
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+
+    /* Full-Screen 2.5D Isometric Nova Little Town */
+    .town-stage {
+      position: relative;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(69, 240, 200, 0.36);
+      background: #070b16;
+      overflow: hidden;
+      min-height: 520px;
+    }
+    .town-canvas {
+      display: block;
+      width: 100%;
+      height: 520px;
+      cursor: grab;
+      touch-action: none;
+    }
+    .town-canvas:active { cursor: grabbing; }
+
+    .minimap-wrap {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      width: 168px;
+      height: 108px;
+      border-radius: 12px;
+      border: 1px solid rgba(69, 240, 200, 0.45);
+      background: rgba(7, 11, 22, 0.88);
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .minimap-canvas { display: block; width: 168px; height: 108px; }
+
+    .town-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(300px, 0.95fr);
+      gap: 14px;
+      align-items: start;
+      margin-top: 14px;
+    }
+    @media (max-width: 1120px) { .town-split { grid-template-columns: 1fr; } }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(3, 6, 14, 0.8);
+      backdrop-filter: blur(8px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { width: min(490px, 100%); padding: 18px; }
+  </style>
+</head>
+<body id="root" class="expr-idle"><script>
+(function(){function healthy(){try{if(document.body&&document.body.innerText&&document.body.innerText.length>100&&window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify({type:"ota-healthy"}))}catch(e){}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",healthy);else healthy();
+[500,2000,5000].forEach(function(ms){setTimeout(healthy,ms)});})();
+</script>
+
+  <!-- Compact Top Truth Strip: ONLY Backend, Unpaired/Paired, Model, Nav, Emergency Stop -->
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-orb" aria-hidden="true"></div>
+      <div class="brand-title">NOVA</div>
+      <div class="truth-pills" aria-label="Connection Truth Strip">
+        <span class="pill coral" id="backend-pill">Backend: OFFLINE</span>
+        <span class="pill" id="pair-pill">Unpaired</span>
+        <span class="pill violet" id="model-pill">Model: UNRECORDED</span>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Primary Navigation">
+      <button class="nav-btn active" data-view="command" type="button">Command HUD</button>
+      <button class="nav-btn" data-view="helpers" type="button">Helper Desk</button>
+      <button class="nav-btn" data-view="training" type="button">Training &amp; System</button>
+      <button class="nav-btn" data-view="town" type="button">Town &amp; Agents</button>
+      <button class="nav-btn" data-view="files" type="button">Files &amp; Updates</button>
+      <button class="nav-btn" data-view="studios" type="button">Studios &amp; Settings</button>
+    </nav>
+
+    <div class="header-actions">
+      <button class="estop-btn" id="estop-trigger-btn" type="button" aria-pressed="false">Emergency Stop</button>
+    </div>
+  </header>
+
+  <!-- Training Crash / Chat Unlock Banner -->
+  <div class="crash-banner" id="crash-banner" role="alert" aria-live="assertive">
+    <span>Training crashed — chat unlocked</span>
+    <button class="btn mint" id="clear-crash-btn" type="button">Acknowledge</button>
+  </div>
+
+  <!-- VIEW 1: COMMAND HUD (No Activity Log tab/panel; activity lives inline in chat) -->
+  <main class="view active" id="view-command">
+    <div class="cmd-grid">
+      <!-- Left: Training Gate & Helper Desk summary -->
+      <div class="col-stack">
+        <section class="glass panel">
+          <div class="panel-head">
+            <div class="panel-title">Pre-Training Gate</div>
+            <span class="pill coral">BLOCKED</span>
+          </div>
+          <div class="mono small muted" style="margin-bottom:6px;">Checkpoint: UNRECORDED</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:0%;"></div>
+            <div class="bar-label-inside"><span>0%</span><span>UNRECORDED</span></div>
+          </div>
+        </section>
+
+        <section class="glass panel">
+          <div class="panel-head">
+            <div class="panel-title">Helper Desk</div>
+            <span class="pill">3 Seats</span>
+          </div>
+          <div class="small" style="display:flex;flex-direction:column;gap:6px;">
+            <div>◆ Muse/Cosmo — Builds · <span class="mono mint-text">READY</span></div>
+            <div>● ChatGPT — Trains · <span class="mono violet-text">IN FOCUS</span></div>
+            <div>▲ Grok Bot — Reviews · <span class="mono coral-text">OFF</span></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Center: Orb Face + Auto Mode Toast + Auto Hologram Pop-Overs + Chat with Inline Claude Activity -->
+      <div class="col-stack cmd-center">
+        <section class="glass panel">
+          <div class="orb-stage">
+            <div class="mode-toast" id="mode-toast" role="status" aria-live="polite"></div>
+            <div class="orb-wrap">
+              <div class="orb-halo-ring" aria-hidden="true"></div>
+              <div class="orb-core">
+                <svg class="orb-face" viewBox="0 0 120 80" aria-label="Nova Orb Face">
+                  <g class="eyes-group">
+                    <circle cx="38" cy="34" r="7" fill="#061224" />
+                    <circle cx="82" cy="34" r="7" fill="#061224" />
+                  </g>
+                  <path class="mouth-path" d="M44 54 Q60 65 76 54" fill="none" stroke="#061224" stroke-width="4.5" stroke-linecap="round" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Auto Hologram Pop-Over: Research / Browser -->
+          <section class="auto-holo-card" id="browser-holo-card" role="region" aria-label="Browser Hologram Pop-Over">
+            <div class="panel-head" style="margin-bottom:6px;">
+              <span class="mono small mint-text">BROWSER · NOT CONFIGURED</span>
+              <button class="btn" id="close-browser-holo" type="button">Dismiss</button>
+            </div>
+            <div class="small muted" id="browser-holo-status">Owner decision: WAITING FOR OWNER APPROVAL</div>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button class="btn mint" id="approve-browser-btn" type="button">Approve</button>
+              <button class="btn coral" id="reject-browser-btn" type="button">Reject</button>
+            </div>
+          </section>
+
+          <!-- Auto Hologram Pop-Over: Code / Files / System Inspector -->
+          <section class="auto-holo-card" id="inspector-holo-card" role="region" aria-label="Inspector Hologram Pop-Over">
+            <div class="panel-head" style="margin-bottom:6px;">
+              <span class="mono small violet-text">INSPECTOR · CODE / FILES / SYSTEM</span>
+              <button class="btn" id="close-inspector-holo" type="button">Dismiss</button>
+            </div>
+            <div class="mono small muted">Checkpoint: UNRECORDED · Sources: NOT CONFIGURED · Folded duplicates: 0</div>
+          </section>
+
+          <!-- Chat Stream + Inline Claude-style Activity -->
+          <div class="chat-stream" id="chat-stream" style="margin-top:10px;" aria-live="polite">
+            <div class="msg">
+              <strong>Nova:</strong> Backend OFFLINE · Model UNRECORDED.
+            </div>
+
+            <div class="inline-activity" id="inline-activity">
+              <div class="inline-act-head">
+                <span class="mono small mint-text" id="inline-act-line">Standby</span>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <button class="summary-link" id="open-summary-btn" type="button">Thought for Xs</button>
+                  <button class="btn" id="toggle-inline-steps" type="button" style="padding:3px 8px;font-size:11px;">Collapse</button>
+                </div>
+              </div>
+              <div class="step-timeline" id="inline-step-timeline">
+                <div class="step-row"><span>◆</span><span>Muse/Cosmo: Standby</span></div>
+                <div class="step-row"><span>●</span><span>ChatGPT: UNRECORDED</span></div>
+                <div class="step-row"><span>▲</span><span>Grok Bot: OFF</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Clarifying Question Card: HIDDEN by default, only pops when Nova asks a real question -->
+          <form id="clarify-form" style="display:none" aria-hidden="true"><input id="clarify-input" type="text"><input id="clarify-custom" type="text"></form>
+
+          <form class="composer" id="chat-form">
+            <input class="input" type="text" id="chat-input" placeholder="Message Nova..." aria-label="Message Nova" />
+            <button class="btn mint" type="submit">Send</button>
+          </form>
+        </section>
+      </div>
+
+      <!-- Right: Compact Agents Chip + Evidence Summary -->
+      <div class="col-stack">
+        <section class="glass panel">
+          <div class="panel-head">
+            <div class="panel-title">Agents</div>
+            <span class="pill mint">3 idle</span>
+          </div>
+          <div class="small" style="display:flex;flex-direction:column;gap:6px;">
+            <div>Atlas — IDLE · <span class="mono muted">UNRECORDED</span></div>
+            <div>Pixel — IDLE · <span class="mono muted">UNRECORDED</span></div>
+            <div>Cipher — IDLE · <span class="mono muted">UNRECORDED</span></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- VIEW 2: HELPER DESK (3 seats only; Gemini UI only, no seat; Claude excluded) -->
+  <section class="view" id="view-helpers">
+    <div class="glass panel">
+      <div class="panel-head">
+        <div class="panel-title">Helper Desk — 3 Seats</div>
+        <span class="pill">Helper unread: 0</span>
+      </div>
+      <div class="grid-cards">
+        <div class="glass panel"><strong>◆ Muse/Cosmo</strong><div class="mono small muted">Builds · READY · Unread: 0</div></div>
+        <div class="glass panel"><strong>● ChatGPT</strong><div class="mono small muted">Trains · IN FOCUS · Unread: 0</div></div>
+        <div class="glass panel"><strong>▲ Grok Bot</strong><div class="mono small coral-text">Reviews · OFF · Unread: 0</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: TRAINING & SYSTEM -->
+  <section class="view" id="view-training">
+    <div class="glass panel">
+      <div class="panel-head">
+        <div class="panel-title">Training &amp; System Gate</div>
+        <span class="pill coral">START BLOCKED</span>
+      </div>
+      <div class="mono small muted" style="margin-bottom:8px;">Subjects: Book · Coding · Game Dev · Reasoning · Tool Use (UNRECORDED)</div>
+      <div class="bar-track"><div class="bar-fill" style="width:0%;"></div><div class="bar-label-inside"><span>0%</span><span>UNRECORDED</span></div></div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: TOWN & AGENTS (Full-Screen 2.5D Isometric Little Town + Minimap + Pan/Zoom) -->
+  <section class="view" id="view-town">
+    <div class="glass panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Nova Little Town — 2.5D Isometric</div>
+          <div class="mono small muted">Folded duplicates: 0 · Empty Plot / Planned</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select class="input" id="town-time-select" aria-label="Day or Night" style="flex:0 0 auto;padding:6px 10px;">
+            <option value="night">Night</option>
+            <option value="day">Day</option>
+          </select>
+          <select class="input" id="town-weather-select" aria-label="Weather" style="flex:0 0 auto;padding:6px 10px;">
+            <option value="Clear">Clear</option>
+            <option value="Rain">Rain</option>
+            <option value="Mist">Mist</option>
+            <option value="Snow">Snow</option>
+          </select>
+          <button class="btn" id="town-reset-cam" type="button">Reset View</button>
+        </div>
+      </div>
+
+      <div class="town-stage" id="town-stage">
+        <canvas class="town-canvas" id="town-canvas" aria-label="Nova Little Town 2.5D isometric canvas"></canvas>
+        <div class="minimap-wrap" aria-label="Town Minimap">
+          <canvas class="minimap-canvas" id="minimap-canvas" width="168" height="108"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="town-split">
+      <div class="glass panel">
+        <div class="panel-title" style="margin-bottom:8px;">Town Changelog</div>
+        <div class="step-timeline" id="town-changelog"></div>
+      </div>
+      <aside class="glass panel" id="town-inspector" aria-label="Building Evidence Sheet">
+        <div class="panel-head">
+          <div class="panel-title" id="insp-title">Library</div>
+          <span class="pill coral">Empty Plot</span>
+        </div>
+        <div class="small" style="margin-bottom:6px;">Learned: UNRECORDED</div>
+        <div class="mono small muted" style="margin-bottom:6px;">Evidence: UNRECORDED</div>
+        <div class="mono small muted">Date unlocked: UNRECORDED</div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- VIEW 5: FILES & UPDATES -->
+  <section class="view" id="view-files">
+    <div class="grid-cards" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));">
+      <div class="glass panel">
+        <div class="panel-title" style="margin-bottom:10px;">Files</div>
+        <div class="step-row"><strong>nova-pc-hud.html</strong><span class="mono small muted" style="margin-left:auto;">UNRECORDED</span></div>
+        <div class="step-row" style="margin-top:6px;"><strong>checkpoint-hash.txt</strong><span class="mono small muted" style="margin-left:auto;">UNRECORDED</span></div>
+      </div>
+      <div class="glass panel">
+        <div class="panel-title" style="margin-bottom:10px;">Manual Updates</div>
+        <div class="mono small muted" id="upd-msg" style="margin-bottom:10px;">NOT CONFIGURED · 0%</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button class="btn" id="upd-check-btn" type="button">Check</button>
+          <button class="btn mint" id="upd-download-btn" type="button">Download</button>
+          <button class="btn violet" id="upd-apply-btn" type="button">Apply</button>
+          <button class="btn coral" id="upd-rollback-btn" type="button">Rollback</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 6: STUDIOS & SETTINGS -->
+  <section class="view" id="view-studios">
+    <div class="glass panel">
+      <div class="panel-title" style="margin-bottom:10px;">Studios</div>
+      <div class="grid-cards" id="studios-grid"></div>
+    </div>
+  </section>
+
+  <!-- AUTO-ONLY TRAINING LOCKDOWN (Developer Preview) -->
+  <div class="modal-backdrop" id="lockdown-modal" role="dialog" aria-modal="true" aria-labelledby="lockdown-title">
+    <div class="glass modal-card" style="width:min(580px,100%);">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title" id="lockdown-title">Training Lockdown — Developer Preview</div>
+          <div class="mono small muted" id="lockdown-meta">Subject: Book · Steps: UNRECORDED · Time: 0s · Rate: UNRECORDED · ETA: UNRECORDED</div>
+        </div>
+        <span class="pill coral">AUTO</span>
+      </div>
+      <div class="mono small muted" id="lockdown-evidence" style="margin-bottom:8px;">Evidence: UNRECORDED</div>
+      <div id="lockdown-bars" style="display:flex;flex-direction:column;gap:9px;margin:10px 0;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="estop-btn" id="lockdown-estop-btn" type="button">Emergency Stop</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Sheet Modal -->
+  <div class="modal-backdrop" id="summary-modal" role="dialog" aria-modal="true" aria-labelledby="summary-title">
+    <div class="glass modal-card">
+      <div class="panel-head">
+        <div class="panel-title" id="summary-title">Thought for Xs</div>
+        <button class="btn" id="close-summary-btn" type="button">Close</button>
+      </div>
+      <div class="mono small muted">Duration: UNRECORDED · Real steps only</div>
+    </div>
+  </div>
+
+  <!-- Emergency Stop Two-Step Confirmation Modal -->
+  <div class="modal-backdrop" id="estop-modal" role="dialog" aria-modal="true" aria-labelledby="estop-title">
+    <div class="glass modal-card">
+      <div class="panel-head">
+        <div class="panel-title" id="estop-title">Confirm Emergency Stop</div>
+        <button class="btn" id="cancel-estop-btn" type="button">Cancel</button>
+      </div>
+      <p class="small muted">Stop active runs immediately?</p>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="estop-btn" id="confirm-estop-btn" type="button">Confirm Stop</button>
+        <button class="btn" id="cancel-estop-btn-2" type="button">Keep Running</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const SUBJECTS = ["Book", "Coding", "Game Dev", "Reasoning", "Tool Use"];
+      const STUDIOS = ["Game Studio", "App Studio", "3D Studio", "AI Research", "Image Studio", "Video Studio", "Animation Studio", "Gallery Studio"];
+      const DISTRICTS = [
+        { id: "library", name: "Library", gx: -2.4, gy: -1.3, color: "#45f0c8", roof: "#24b898" },
+        { id: "observatory", name: "Observatory", gx: 0.0, gy: -1.6, color: "#9b7bff", roof: "#6e52d9" },
+        { id: "game-studio", name: "Game Studio", gx: 2.4, gy: -1.2, color: "#ff6b8b", roof: "#c94666" },
+        { id: "training-hall", name: "Training Hall", gx: -2.5, gy: 1.0, color: "#9b7bff", roof: "#6e52d9" },
+        { id: "market", name: "Market", gx: 0.0, gy: 0.8, color: "#45f0c8", roof: "#24b898" },
+        { id: "home-atlas", name: "Atlas Home", gx: 2.5, gy: 1.1, color: "#9b7bff", roof: "#6e52d9" },
+        { id: "home-pixel", name: "Pixel Home", gx: -1.3, gy: 2.9, color: "#ff6b8b", roof: "#c94666" },
+        { id: "home-cipher", name: "Cipher Home", gx: 1.4, gy: 2.9, color: "#45f0c8", roof: "#24b898" }
+      ];
+      const NPCS = [
+        { name: "Atlas", role: "Idle", gx: 2.2, gy: 1.3, tx: 0.2, ty: 0.9, color: "#9b7bff" },
+        { name: "Pixel", role: "OFF", gx: -1.1, gy: 2.8, tx: -2.2, ty: 1.1, color: "#ff6b8b" },
+        { name: "Cipher", role: "Paused", gx: 1.2, gy: 2.8, tx: 0.0, ty: -1.3, color: "#45f0c8" },
+        { name: "Echo", role: "Sleep", gx: -2.1, gy: -1.1, tx: 0.0, ty: 0.7, color: "#d4c4ff" }
+      ];
+
+      const state = {
+        expr: "idle",
+        toastTimer: null,
+        lockdownActive: false,
+        subjectIdx: 0,
+        lockdownTimer: null,
+        lockdownStartMs: 0,
+        lockdownSteps: 0,
+        lockdownRates: [0, 0, 0, 0, 0],
+        lockdownDirs: [1, 1, 1, 1, 1],
+        lockdownEvidence: [null, null, null, null, null],
+        selectedOption: "",
+        selectedDistrictId: "library",
+        townTime: "night",
+        townWeather: "Clear",
+        camZoom: 1,
+        camPanX: 0,
+        camPanY: 0,
+        dragging: false,
+        dragStartX: 0,
+        dragStartY: 0,
+        dragMoved: false,
+        changelog: ["All districts initialized as Empty Plot / Planned."]
+      };
+
+      function setExpression(expr) {
+        state.expr = expr;
+        document.body.classList.remove("expr-idle", "expr-listen", "expr-think", "expr-speak", "expr-train", "expr-paused", "expr-error");
+        document.body.classList.add("expr-" + expr);
+        const toastMap = { listen: "Listening", think: "Thinking", speak: "Speaking", train: "Training", paused: "Paused", error: "Error" };
+        const toast = document.getElementById("mode-toast");
+        if (expr === "idle" || !toastMap[expr]) { toast.classList.remove("show"); return; }
+        toast.textContent = toastMap[expr];
+        toast.classList.add("show");
+        if (state.toastTimer) clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+      }
+
+      function setView(viewId) {
+        document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + viewId));
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === viewId));
+      }
+
+      function formatElapsed(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return m > 0 ? `${m}m ${rem}s` : `${rem}s`;
+      }
+
+      function renderLockdownBars() {
+        const activeSubject = SUBJECTS[state.subjectIdx];
+        const elapsedSec = state.lockdownStartMs ? (performance.now() - state.lockdownStartMs) / 1000 : 0;
+        const measuredStepsPerSec = elapsedSec > 0.25 ? state.lockdownSteps / elapsedSec : 0;
+        const targetSteps = 1000;
+        const remainingSteps = Math.max(0, targetSteps - state.lockdownSteps);
+        const etaText = measuredStepsPerSec > 0.05 ? formatElapsed(remainingSteps / measuredStepsPerSec) : "UNRECORDED";
+
+        document.getElementById("lockdown-meta").textContent =
+          `Subject: ${activeSubject} · Steps: ${state.lockdownSteps > 0 ? state.lockdownSteps : "UNRECORDED"} · Time: ${formatElapsed(elapsedSec)} · Rate: ${measuredStepsPerSec > 0 ? measuredStepsPerSec.toFixed(1) + " steps/s" : "UNRECORDED"} · ETA: ${etaText}`;
+
+        const activeEv = state.lockdownEvidence[state.subjectIdx];
+        document.getElementById("lockdown-evidence").textContent =
+          `Evidence (${activeSubject}): ${activeEv ? activeEv : "UNRECORDED"}`;
+
+        document.getElementById("lockdown-bars").innerHTML = SUBJECTS.map((name, i) => {
+          const pct = Math.max(0, Math.min(100, Math.round(state.lockdownRates[i])));
+          const isActive = i === state.subjectIdx;
+          const evLabel = state.lockdownEvidence[i] ? state.lockdownEvidence[i] : "UNRECORDED";
+          return `
+            <div>
+              <div class="panel-head" style="margin-bottom:3px;">
+                <span class="mono small" style="color:${isActive ? "var(--mint)" : "var(--muted)"};">${isActive ? "▸ " : ""}${name}</span>
+                <span class="mono small muted">Evidence: ${evLabel}</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${pct}%;"></div>
+                <div class="bar-label-inside">
+                  <span>${pct}%</span>
+                  <span>${isActive ? "ACTIVE · PREVIEW" : "UNRECORDED"}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function stepLockdownPreview() {
+        const idx = state.subjectIdx;
+        const delta = (Math.random() * 7 + 2) * state.lockdownDirs[idx];
+        let nextVal = state.lockdownRates[idx] + delta;
+        if (nextVal >= 92) { nextVal = 92; state.lockdownDirs[idx] = -1; }
+        else if (nextVal <= 8) { nextVal = 8; state.lockdownDirs[idx] = 1; }
+        state.lockdownRates[idx] = nextVal;
+        state.lockdownSteps += 12;
+
+        const elapsedSec = (performance.now() - state.lockdownStartMs) / 1000;
+        const expectedIdx = Math.floor(elapsedSec / 2.2) % SUBJECTS.length;
+        if (expectedIdx !== state.subjectIdx) {
+          state.subjectIdx = expectedIdx;
+          state.lockdownDirs[state.subjectIdx] = 1;
+        }
+        renderLockdownBars();
+      }
+
+      function startAutoLockdown() {
+        state.lockdownActive = true;
+        state.subjectIdx = 0;
+        state.lockdownStartMs = performance.now();
+        state.lockdownSteps = 0;
+        state.lockdownRates = [14, 0, 0, 0, 0];
+        state.lockdownDirs = [1, 1, 1, 1, 1];
+        state.lockdownEvidence = [null, null, null, null, null];
+        setExpression("train");
+        renderLockdownBars();
+        document.getElementById("lockdown-modal").classList.add("open");
+        if (state.lockdownTimer) clearInterval(state.lockdownTimer);
+        state.lockdownTimer = setInterval(stepLockdownPreview, 450);
+      }
+
+      function stopLockdown(crashed) {
+        state.lockdownActive = false;
+        if (state.lockdownTimer) { clearInterval(state.lockdownTimer); state.lockdownTimer = null; }
+        document.getElementById("lockdown-modal").classList.remove("open");
+        if (crashed) {
+          document.getElementById("crash-banner").classList.add("visible");
+          appendChat("qa", "Lockdown", "Training crashed — chat unlocked");
+        }
+      }
+
+      function appendChat(cls, author, text) {
+        const stream = document.getElementById("chat-stream");
+        const div = document.createElement("div");
+        div.className = "msg " + cls;
+        div.innerHTML = `<strong>${author}:</strong> ${text}`;
+        stream.insertBefore(div, document.getElementById("inline-activity"));
+        stream.scrollTop = stream.scrollHeight;
+      }
+
+      function showClarifyingQuestion(questionText) {
+        document.getElementById("clarify-prompt").textContent = questionText;
+        document.getElementById("clarify-card").classList.add("visible");
+      }
+
+      document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+
+      const inlineSteps = document.getElementById("inline-step-timeline");
+      const toggleStepsBtn = document.getElementById("toggle-inline-steps");
+      toggleStepsBtn.addEventListener("click", () => {
+        const col = inlineSteps.classList.toggle("collapsed");
+        toggleStepsBtn.textContent = col ? "Expand" : "Collapse";
+      });
+      const summaryModal = document.getElementById("summary-modal");
+      document.getElementById("open-summary-btn").addEventListener("click", () => summaryModal.classList.add("open"));
+      document.getElementById("close-summary-btn").addEventListener("click", () => summaryModal.classList.remove("open"));
+
+      const browserHolo = document.getElementById("browser-holo-card");
+      const inspectorHolo = document.getElementById("inspector-holo-card");
+      document.getElementById("close-browser-holo").addEventListener("click", () => browserHolo.classList.remove("visible"));
+      document.getElementById("close-inspector-holo").addEventListener("click", () => inspectorHolo.classList.remove("visible"));
+      document.getElementById("approve-browser-btn").addEventListener("click", () => {
+        document.getElementById("browser-holo-status").textContent = "Owner decision: APPROVED";
+      });
+      document.getElementById("reject-browser-btn").addEventListener("click", () => {
+        document.getElementById("browser-holo-status").textContent = "Owner decision: REJECTED";
+      });
+
+      document.querySelectorAll(".opt-btn").forEach(b => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll(".opt-btn").forEach(x => x.classList.remove("selected"));
+          b.classList.add("selected");
+          state.selectedOption = b.dataset.opt;
+        });
+      });
+      document.getElementById("clarify-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const ans = document.getElementById("clarify-custom").value.trim() || state.selectedOption;
+        if (!ans) return;
+        appendChat("qa", "Q/A", ans);
+        document.getElementById("clarify-card").classList.remove("visible");
+        document.getElementById("clarify-custom").value = "";
+      });
+
+      document.getElementById("chat-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const inp = document.getElementById("chat-input");
+        const val = inp.value.trim();
+        if (!val) return;
+        appendChat("user", "You", val);
+        const low = val.toLowerCase();
+        document.getElementById("inline-act-line").textContent = "Thinking";
+        setExpression("think");
+
+        if (low.includes("train") || low.includes("lockdown")) {
+          startAutoLockdown();
+          appendChat("", "Nova", "Developer Preview lockdown started.");
+        } else if (low.includes("research") || low.includes("browser") || low.includes("lookup")) {
+          browserHolo.classList.add("visible");
+          appendChat("", "Nova", "NOT CONFIGURED");
+        } else if (low.includes("code") || low.includes("file") || low.includes("system")) {
+          inspectorHolo.classList.add("visible");
+          appendChat("", "Nova", "NOT CONFIGURED");
+        } else if (low.includes("?")) {
+          showClarifyingQuestion(val);
+        } else {
+          appendChat("", "Nova", "NOT CONFIGURED");
+        }
+        inp.value = "";
+      });
+
+      const estopModal = document.getElementById("estop-modal");
+      function openEstop() { estopModal.classList.add("open"); }
+      function closeEstop() { estopModal.classList.remove("open"); }
+      document.getElementById("estop-trigger-btn").addEventListener("click", openEstop);
+      document.getElementById("lockdown-estop-btn").addEventListener("click", openEstop);
+      document.getElementById("cancel-estop-btn").addEventListener("click", closeEstop);
+      document.getElementById("cancel-estop-btn-2").addEventListener("click", closeEstop);
+      document.getElementById("confirm-estop-btn").addEventListener("click", () => {
+        const wasLockdown = state.lockdownActive || state.expr === "train";
+        document.body.classList.add("estop-engaged");
+        setExpression("paused");
+        const trig = document.getElementById("estop-trigger-btn");
+        trig.textContent = "Stopped";
+        trig.setAttribute("aria-pressed", "true");
+        stopLockdown(wasLockdown);
+        closeEstop();
+      });
+      document.getElementById("clear-crash-btn").addEventListener("click", () => {
+        document.getElementById("crash-banner").classList.remove("visible");
+      });
+
+      function setUpdateStatus(label) {
+        document.getElementById("upd-msg").textContent = `${label}: NOT CONFIGURED · 0%`;
+      }
+      document.getElementById("upd-check-btn").addEventListener("click", () => setUpdateStatus("Check"));
+      document.getElementById("upd-download-btn").addEventListener("click", () => setUpdateStatus("Download"));
+      document.getElementById("upd-apply-btn").addEventListener("click", () => setUpdateStatus("Apply"));
+      document.getElementById("upd-rollback-btn").addEventListener("click", () => setUpdateStatus("Rollback"));
+
+      document.getElementById("studios-grid").innerHTML = STUDIOS.map(s => `
+        <div class="glass panel"><strong>${s}</strong><div class="mono small muted">Draft · Built 0</div></div>
+      `).join("");
+
+      document.getElementById("town-changelog").innerHTML = state.changelog.map(x => `<div class="step-row">• ${x}</div>`).join("");
+      function renderInspector() {
+        const d = DISTRICTS.find(x => x.id === state.selectedDistrictId) || DISTRICTS[0];
+        document.getElementById("insp-title").textContent = d.name;
+      }
+
+      const townCanvas = document.getElementById("town-canvas");
+      const townCtx = townCanvas.getContext("2d");
+      const miniCanvas = document.getElementById("minimap-canvas");
+      const miniCtx = miniCanvas.getContext("2d");
+      const weatherPts = Array.from({ length: 48 }, (_, i) => ({ x: (i * 37) % 1200, y: (i * 23) % 520, s: 1.5 + (i % 3) }));
+      let hitBoxes = [];
+
+      function iso(gx, gy, ox, oy, tw, th) {
+        return {
+          x: ox + (gx - gy) * tw * 0.5 * state.camZoom + state.camPanX,
+          y: oy + (gx + gy) * th * 0.5 * state.camZoom + state.camPanY
+        };
+      }
+
+      function drawTown(now) {
+        const rect = townCanvas.parentElement.getBoundingClientRect();
+        const w = Math.max(360, Math.floor(rect.width));
+        const h = 520;
+        if (townCanvas.width !== w || townCanvas.height !== h) { townCanvas.width = w; townCanvas.height = h; }
+
+        const isNight = state.townTime === "night";
+        const sky = townCtx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, isNight ? "#070b16" : "#152b57");
+        sky.addColorStop(1, isNight ? "#0c1428" : "#1f4275");
+        townCtx.fillStyle = sky;
+        townCtx.fillRect(0, 0, w, h);
+
+        const ox = w * 0.5, oy = 148, tw = 96, th = 48;
+
+        townCtx.strokeStyle = isNight ? "rgba(155, 123, 255, 0.34)" : "rgba(238, 244, 255, 0.38)";
+        townCtx.lineWidth = Math.max(4, 10 * state.camZoom);
+        const pA = iso(-3.2, 0.8, ox, oy, tw, th), pB = iso(3.2, 0.8, ox, oy, tw, th);
+        const pC = iso(0.0, -2.2, ox, oy, tw, th), pD = iso(0.0, 3.6, ox, oy, tw, th);
+        townCtx.beginPath(); townCtx.moveTo(pA.x, pA.y); townCtx.lineTo(pB.x, pB.y); townCtx.moveTo(pC.x, pC.y); townCtx.lineTo(pD.x, pD.y); townCtx.stroke();
+
+        [[-3.4, -0.4], [3.4, -0.4], [-3.3, 2.3], [3.3, 2.3]].forEach(([tx, ty]) => {
+          const p = iso(tx, ty, ox, oy, tw, th);
+          townCtx.fillStyle = "#22a884";
+          townCtx.beginPath(); townCtx.arc(p.x, p.y - 8 * state.camZoom, 9 * state.camZoom, 0, Math.PI * 2); townCtx.fill();
+          townCtx.strokeStyle = isNight ? "#45f0c8" : "#eef4ff";
+          townCtx.lineWidth = 2;
+          townCtx.beginPath(); townCtx.moveTo(p.x + 14 * state.camZoom, p.y); townCtx.lineTo(p.x + 14 * state.camZoom, p.y - 18 * state.camZoom); townCtx.stroke();
+          if (isNight) {
+            townCtx.fillStyle = "#45f0c8";
+            townCtx.beginPath(); townCtx.arc(p.x + 14 * state.camZoom, p.y - 19 * state.camZoom, 3.5, 0, Math.PI * 2); townCtx.fill();
+          }
+        });
+
+        const boxes = [];
+        DISTRICTS.forEach(d => {
+          const p = iso(d.gx, d.gy, ox, oy, tw, th);
+          const sel = d.id === state.selectedDistrictId;
+          const bw = 44 * state.camZoom, bh = 28 * state.camZoom;
+
+          townCtx.fillStyle = "rgba(12, 20, 40, 0.72)";
+          townCtx.strokeStyle = sel ? "#45f0c8" : "rgba(155, 123, 255, 0.45)";
+          townCtx.lineWidth = sel ? 2.5 : 1.2;
+          townCtx.fillRect(p.x - bw * 0.5, p.y - bh * 0.5, bw, bh);
+          townCtx.strokeRect(p.x - bw * 0.5, p.y - bh * 0.5, bw, bh);
+
+          townCtx.fillStyle = d.roof;
+          townCtx.beginPath();
+          townCtx.moveTo(p.x - bw * 0.58, p.y - bh * 0.5);
+          townCtx.lineTo(p.x, p.y - bh * 1.15);
+          townCtx.lineTo(p.x + bw * 0.58, p.y - bh * 0.5);
+          townCtx.closePath();
+          townCtx.fill();
+
+          townCtx.fillStyle = isNight ? "#fef08a" : "#0b1730";
+          townCtx.fillRect(p.x - bw * 0.32, p.y - bh * 0.2, 6 * state.camZoom, 6 * state.camZoom);
+          townCtx.fillRect(p.x + bw * 0.14, p.y - bh * 0.2, 6 * state.camZoom, 6 * state.camZoom);
+          townCtx.fillStyle = "#070b16";
+          townCtx.fillRect(p.x - 3 * state.camZoom, p.y + bh * 0.02, 6 * state.camZoom, 10 * state.camZoom);
+
+          townCtx.fillStyle = "rgba(7, 11, 22, 0.88)";
+          townCtx.fillRect(p.x - 46, p.y + bh * 0.62, 92, 18);
+          townCtx.fillStyle = "#eef4ff";
+          townCtx.font = "10px ui-monospace, monospace";
+          townCtx.textAlign = "center";
+          townCtx.fillText(`${d.name} · Empty`, p.x, p.y + bh * 0.62 + 12);
+
+          boxes.push({ id: d.id, x: p.x - bw * 0.65, y: p.y - bh * 1.2, w: bw * 1.3, h: bh * 2.1 });
+        });
+        hitBoxes = boxes;
+
+        const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        NPCS.forEach((npc, idx) => {
+          const t = reduced ? 0 : (Math.sin(now * 0.00045 + idx * 1.6) + 1) * 0.5;
+          const p = iso(npc.gx + (npc.tx - npc.gx) * t, npc.gy + (npc.ty - npc.gy) * t, ox, oy, tw, th);
+          townCtx.fillStyle = npc.color;
+          townCtx.beginPath(); townCtx.arc(p.x, p.y, 5.5, 0, Math.PI * 2); townCtx.fill();
+          townCtx.fillStyle = "rgba(7, 11, 22, 0.9)";
+          townCtx.fillRect(p.x - 34, p.y - 22, 68, 13);
+          townCtx.fillStyle = "#eef4ff";
+          townCtx.font = "9px ui-monospace, monospace";
+          townCtx.textAlign = "center";
+          townCtx.fillText(`${npc.name}: ${npc.role}`, p.x, p.y - 12);
+        });
+
+        if (state.townWeather === "Mist") {
+          townCtx.fillStyle = "rgba(155, 123, 255, 0.14)";
+          townCtx.fillRect(0, 0, w, h);
+        } else if (state.townWeather === "Rain" || state.townWeather === "Snow") {
+          townCtx.fillStyle = state.townWeather === "Snow" ? "rgba(238, 244, 255, 0.72)" : "rgba(69, 240, 200, 0.55)";
+          weatherPts.forEach(pt => {
+            if (!reduced) {
+              pt.y = (pt.y + pt.s * (state.townWeather === "Rain" ? 3.2 : 1.1)) % h;
+              pt.x = (pt.x + (state.townWeather === "Rain" ? -0.7 : 0.2) + w) % w;
+            }
+            if (state.townWeather === "Rain") townCtx.fillRect(pt.x, pt.y, 1.4, 8);
+            else { townCtx.beginPath(); townCtx.arc(pt.x, pt.y, 2, 0, Math.PI * 2); townCtx.fill(); }
+          });
+        }
+
+        miniCtx.clearRect(0, 0, 168, 108);
+        miniCtx.fillStyle = "#070b16";
+        miniCtx.fillRect(0, 0, 168, 108);
+        DISTRICTS.forEach(d => {
+          const mx = 84 + d.gx * 18 + state.camPanX * 0.08;
+          const my = 46 + d.gy * 14 + state.camPanY * 0.08;
+          miniCtx.fillStyle = d.id === state.selectedDistrictId ? "#45f0c8" : d.color;
+          miniCtx.fillRect(mx - 5, my - 4, 10, 8);
+        });
+      }
+
+      townCanvas.addEventListener("wheel", e => {
+        e.preventDefault();
+        state.camZoom = Math.min(1.8, Math.max(0.65, state.camZoom + (e.deltaY < 0 ? 0.1 : -0.1)));
+      }, { passive: false });
+
+      townCanvas.addEventListener("mousedown", e => {
+        state.dragging = true;
+        state.dragStartX = e.clientX - state.camPanX;
+        state.dragStartY = e.clientY - state.camPanY;
+        state.dragMoved = false;
+      });
+      window.addEventListener("mousemove", e => {
+        if (!state.dragging) return;
+        const nx = e.clientX - state.dragStartX;
+        const ny = e.clientY - state.dragStartY;
+        if (Math.hypot(nx - state.camPanX, ny - state.camPanY) > 4) state.dragMoved = true;
+        state.camPanX = nx;
+        state.camPanY = ny;
+      });
+      window.addEventListener("mouseup", () => { state.dragging = false; });
+
+      townCanvas.addEventListener("click", e => {
+        if (state.dragMoved) return;
+        const r = townCanvas.getBoundingClientRect();
+        const x = e.clientX - r.left, y = e.clientY - r.top;
+        const hit = hitBoxes.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
+        if (hit) { state.selectedDistrictId = hit.id; renderInspector(); }
+      });
+
+      document.getElementById("town-reset-cam").addEventListener("click", () => {
+        state.camZoom = 1; state.camPanX = 0; state.camPanY = 0;
+      });
+      document.getElementById("town-time-select").addEventListener("change", e => { state.townTime = e.target.value; });
+      document.getElementById("town-weather-select").addEventListener("change", e => { state.townWeather = e.target.value; });
+
+      function townLoop(now) { drawTown(now || 0); requestAnimationFrame(townLoop); }
+      requestAnimationFrame(townLoop);
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          closeEstop();
+          summaryModal.classList.remove("open");
+          browserHolo.classList.remove("visible");
+          inspectorHolo.classList.remove("visible");
+        }
+      });
+
+      renderInspector();
+    })();
+  </script>
+
+<style>
+/* v5.3.55 overlap/scroll fixes */
+html,body{height:auto!important;overflow-y:auto!important;overflow-x:hidden!important}
+.phone-shell{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box}
+body.typing-mode .phone-shell{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important}
+.header{position:relative;z-index:5;flex-wrap:nowrap}
+.brand-col{flex:1 1 auto;min-width:0}
+.header-right{flex:0 0 auto}
+.estop-btn{min-width:64px;white-space:normal}
+.card,.tab-pane{position:relative;z-index:0}
+.chat-card{min-height:0!important}
+.input-shell{position:sticky;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:40;min-width:0}
+body.typing-mode .input-shell{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.chat-textarea{min-width:0!important;width:100%;box-sizing:border-box}
+.chat-textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab-bar{z-index:50!important}
+.btn,.mode-chip,button{min-height:44px;white-space:normal;overflow:visible;text-overflow:clip}
+.mode-row,.mode-chip-row{display:flex;flex-wrap:wrap;gap:6px}
+#nova-expr-label{display:inline-block;margin:6px 0;padding:3px 10px;border-radius:999px;border:1px solid rgba(46,230,181,.45);background:rgba(16,43,64,.8);color:#d7fff3;font-size:11px;font-weight:700;letter-spacing:.04em}
+body.mode-paused .eyes-group{transform:scaleY(.35)}
+body.mode-error .mouth-path{transform:scaleY(.25)}
+body.mode-listening .eyes-group{transform:scale(1.12)}
+#nova-lockdown{position:fixed;inset:0;z-index:10000;display:none;background:rgba(4,8,18,.97);color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px));overflow:auto}
+#nova-lockdown.open{display:block;animation:novaFade .45s ease both}
+@keyframes novaFade{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+#nova-lockdown .bar{height:26px;background:#102B40;border-radius:999px;overflow:hidden;margin:6px 0 12px;position:relative}
+#nova-lockdown .fill{height:100%;background:linear-gradient(90deg,#ff3b5c,#ff806f);width:0%}
+#nova-lockdown .pct{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:12px}
+.jarvis-box.open,.jarvis-stage.active{animation:novaFade .5s ease both}
+/* v5.3.58 inline Activity Log in chat */
+.nova-act{margin:8px 0;max-width:92%}
+.nova-act-head{display:flex;align-items:center;gap:8px;width:100%;text-align:left;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid rgba(167,139,250,.45);background:rgba(16,43,64,.75);color:#d5caff;cursor:pointer;font:inherit}
+.nova-act-spin{display:inline-block;animation:novaSpin 1.2s linear infinite;color:#65f5c1}
+.nova-act-spin.nova-act-done{animation:none}
+@keyframes novaSpin{to{transform:rotate(360deg)}}
+.nova-act-label{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nova-act-chev{opacity:.8}
+.nova-act-sheet{margin-top:6px;padding:10px 12px;border-radius:12px;border:1px solid rgba(101,245,193,.35);background:rgba(7,18,31,.85);animation:novaFade .3s ease both}
+.nova-act-sheet-title{font-weight:800;color:#d7fff3;margin-bottom:6px}
+.nova-act-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.nova-act-steps li{display:flex;gap:8px;align-items:flex-start;color:#cfe8ff}
+.nova-act-ico{color:#65f5c1;flex:0 0 auto}
+.nova-clarify-card{margin:8px 0;padding:12px;border-radius:14px;border:1px solid rgba(167,139,250,.55);background:rgba(16,43,64,.85);animation:novaFade .3s ease both}
+
+
+#nova-home{margin:14px 0 calc(96px + env(safe-area-inset-bottom,0px))}
+.nova-home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.nova-home-card{background:rgba(16,43,64,.72);border:1px solid rgba(101,245,193,.35);border-radius:16px;padding:14px;color:#e8f6ff}
+.nova-home-card strong{font-size:15px}
+.nova-home-card p{color:#b9cbe4;font-size:13px;line-height:1.45}
+.nova-home-card button{min-height:44px;border-radius:999px;padding:8px 16px;background:rgba(101,245,193,.16);color:#d7fff3;border:1px solid rgba(101,245,193,.6);cursor:pointer;font-weight:700}
+.nova-home-pair{border-color:rgba(255,128,111,.65)}
+.nova-home-pair ol{color:#b9cbe4;font-size:13px;line-height:1.6;padding-left:20px}
+.nova-town-mini{position:relative;height:74px;margin:10px 0;border-radius:12px;background:linear-gradient(180deg,#102B40,#07121F);overflow:hidden}
+.nova-town-mini .h{position:absolute;width:34px;height:26px;background:#193849;border:1px solid rgba(101,245,193,.55);border-radius:4px}
+.nova-town-mini .h:before{content:"";position:absolute;left:-3px;right:-3px;top:-11px;height:12px;background:#65f5c1;clip-path:polygon(50% 0,100% 100%,0 100%);opacity:.85}
+.nova-town-mini .h1{left:12%;bottom:22px}.nova-town-mini .h2{left:42%;bottom:34px;transform:scale(1.15)}
+.nova-town-mini .h3{right:12%;bottom:20px}.nova-town-mini .h4{left:62%;bottom:12px;transform:scale(.8)}
+.nova-town-mini .path{position:absolute;left:0;right:0;bottom:8px;height:5px;background:rgba(255,128,111,.55);transform:rotate(-3deg)}
+#chat-log,#chat-stream{min-height:110px}
+</style>
+
+<style>
+#nova-bridge{position:static;margin:14px 0;background:rgba(6,11,24,.72);border:1px solid rgba(46,230,181,.45);border-radius:16px;padding:14px;font:12px ui-monospace,monospace;color:#d7fff3}
+#nova-status-dot{display:inline-block;flex:0 0 auto;width:10px;height:10px;border-radius:50%;background:#ff806f;box-shadow:0 0 8px rgba(255,128,111,.8);margin:auto 4px;vertical-align:middle}
+#nova-bridge-panel{display:block}
+#nova-bridge button{background:#102B40;color:#d7fff3;border:1px solid rgba(46,230,181,.6);border-radius:8px;padding:6px 9px;margin:2px;min-height:40px;cursor:pointer}
+#nova-bridge button:disabled{opacity:.45;cursor:default}
+#nova-bridge .row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+#nova-bridge input{flex:1 1 130px;min-width:0;min-height:40px;background:#07121F;color:#fff;border:1px solid rgba(46,230,181,.5);border-radius:8px;padding:6px 8px;font:12px ui-monospace,monospace}
+#nova-bridge-note{white-space:pre-wrap;word-break:break-word;margin-top:6px;color:#a7f3d0}
+</style>
+<div id="nova-bridge" aria-label="Nova backend and manual updates">
+ <div id="nova-bridge-panel">
+  <div class="row"><strong>Settings · Updates, pairing &amp; developer</strong></div>
+  <div class="row">Nova v5.3.62-pc · <span id="nova-bridge-status">checking…</span></div>
+  <div class="row">
+   <button type="button" id="nova-ota-check">Check for updates</button>
+   <button type="button" id="nova-ota-download" disabled>Download</button>
+   <button type="button" id="nova-ota-apply" disabled>Apply &amp; restart</button>
+   <button type="button" id="nova-ota-rollback">Rollback</button>
+  </div>
+  <div class="row"><button type="button" id="nova-preview-lockdown">Developer: Preview/Test Lockdown (preview only)</button></div>
+  <div class="row" aria-label="Developer expression preview"><span>Developer expression preview:</span>
+   <button type="button" data-expr-preview="idle">Idle</button><button type="button" data-expr-preview="listening">Listen</button><button type="button" data-expr-preview="thinking">Think</button><button type="button" data-expr-preview="talking">Speak</button><button type="button" data-expr-preview="training">Train Red</button><button type="button" data-expr-preview="paused">Paused</button><button type="button" data-expr-preview="error">Error</button></div>
+  <div id="nova-pair-row" class="row" style="margin-top:6px">
+   <input id="nova-pair-addr" inputmode="url" autocomplete="off" placeholder="PC address 192.168.x.x:8765" aria-label="PC address">
+   <input id="nova-pair-code" inputmode="numeric" autocomplete="one-time-code" placeholder="Pair code" aria-label="Pair code">
+   <button type="button" id="nova-pair-btn">Pair phone</button>
+  </div>
+  <div id="nova-bridge-note">Manual updates only. If Backend OFFLINE/UNPAIRED: on PC tap Pair Phone for code + address, enter both here. Town Planned/Empty Plot is honest.</div>
+ </div>
+</div>
+<script>
+(function(){
+"use strict";
+var IS_PC = true;
+var $=function(id){return document.getElementById(id)};
+var note=function(t){var n=$("nova-bridge-note");if(n)n.textContent=t;["upd-msg","upd-status"].forEach(function(id){var e=$(id);if(e)e.textContent=t})};
+var status=function(t){var n=$("nova-bridge-status");if(n)n.textContent=t;var d=$("nova-status-dot");if(d){var ok=/^CONNECTED/.test(t);d.style.background=ok?"#65f5c1":"#ff806f";d.style.boxShadow=ok?"0 0 8px rgba(101,245,193,.9)":"0 0 8px rgba(255,128,111,.8)";d.title="Nova "+t;d.setAttribute("aria-label","Nova status: "+t)}};
+/* v5.3.62: no bridge pill/overlay. Settings card lives in More/Settings only; header gets a small status dot. */
+(function(){var b=$("nova-bridge");var host=$("tab-more")||$("view-studios")||$("view-files");
+ if(b&&host)host.appendChild(b);
+ var hdr=document.querySelector("header.topbar")||document.querySelector(".topbar");
+ if(hdr&&!$("nova-status-dot")){var dot=document.createElement("span");dot.id="nova-status-dot";dot.title="Nova checking…";dot.setAttribute("role","img");dot.setAttribute("aria-label","Nova status: checking");hdr.appendChild(dot)}})();
+function normAddr(a){a=String(a||"").trim().replace(/\s+/g,"").replace(/^https?:\/\//i,"").replace(/\/.*$/,"");a=a.replace(/:8443$/i,":8765");if(a&&!/:\d+$/.test(a))a+=":8765";return a?"http://"+a:""}
+function link(){if(IS_PC)return{base:"http://127.0.0.1:8765",token:null};
+ try{var p=JSON.parse(localStorage.getItem("nova_mobile_one_time_pairing_v1")||"null");
+ if(p&&p.pairedOnce&&p.pcAddress)return{base:normAddr(p.pcAddress),token:p.token||null}}catch(e){}
+ return null}
+var pending={},seq=0;
+window.addEventListener("nova-native-fetch",function(e){var d=e.detail||{},p=pending[d.id];if(!p)return;delete pending[d.id];
+ if(d.error)p.reject(new Error(d.error));else p.resolve({ok:d.status>=200&&d.status<300,status:d.status,
+ json:function(){return Promise.resolve(JSON.parse(d.body||"{}"))},text:function(){return Promise.resolve(d.body||"")}} )});
+function fetchT(url,opts){opts=opts||{};var ms=opts.timeoutMs||10000;
+ if(!IS_PC&&window.__NOVA_NATIVE_FETCH__&&window.ReactNativeWebView&&/^http:\/\//i.test(url)){
+  return new Promise(function(resolve,reject){var id="nf"+(++seq)+"_"+Date.now();
+   var t=setTimeout(function(){delete pending[id];reject(new Error("timeout"))},ms);
+   pending[id]={resolve:function(v){clearTimeout(t);resolve(v)},reject:function(e){clearTimeout(t);reject(e)}};
+   try{window.ReactNativeWebView.postMessage(JSON.stringify({type:"nova-fetch",id:id,url:url,method:opts.method||"GET",headers:opts.headers||{},body:opts.body||null,timeoutMs:ms}))}
+   catch(e){delete pending[id];clearTimeout(t);reject(e)}})}
+ var c=new AbortController(),t2=setTimeout(function(){c.abort()},ms);
+ var o={method:opts.method||"GET",headers:opts.headers||{},body:opts.body,signal:c.signal};
+ return fetch(url,o).finally(function(){clearTimeout(t2)})}
+function api(path,opts){var l=link();if(!l)return Promise.reject(new Error("Not paired — pair phone with Nova PC first."));
+ opts=opts||{};opts.headers=Object.assign({},opts.headers||{});
+ if(l.token)opts.headers.Authorization="Bearer "+l.token;
+ return fetchT(l.base+path,opts).then(function(r){return r.json().catch(function(){return{}}).then(function(d){
+  if(!r.ok)throw new Error(d.error||("HTTP "+r.status));return d})})}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function setText(id,t){var e=$(id);if(e)e.textContent=t}
+/* v5.3.58 remove what's not needed: previews, fakes, manual, duplicates, unwired. */
+["add-sample-step-btn","add-act-btn","insp-unlock-btn","auto-cycle-btn","unlock-gate-btn",
+ "jarvis-toggle-btn","toggle-jarvis-btn","town-holo-btn","face-holo-toggle","face-holo-btn",
+ "toggle-browser-pop","toggle-holo-pop","approve-browser-btn","reject-browser-btn","web-btn",
+ "del-dupes-btn","del-dupes-overlay","town-snapshot-btn","town-reset-btn","insp-reset-btn",
+ "jump-lockdown-btn","cycle-subj-btn","cycle-subject-btn","export-btn","more-export-btn",
+ "toggle-pc-banner-btn","town-dock-btn","hud-up-btn","hud-down-btn","thumb-up-btn","thumb-down-btn",
+ "release-pc-btn","inline-activity","inline-act","summary-modal","summary-overlay",
+ "clarify-card","clarify-inline","approve-browser-btn","reject-browser-btn","approve-browser","reject-browser",
+ "browser-holo-status","browser-decision","more-export"].forEach(function(id){var e=$(id);if(e&&e.parentNode)e.parentNode.removeChild(e)});
+document.querySelectorAll(".clarify-box,.clarify-card,.clarify-inline").forEach(function(e){e.remove()});
+document.querySelectorAll("span,div,button").forEach(function(e){
+ if(e.children.length===0&&/^(Helper unread:|Unread:)/.test((e.textContent||"").trim()))e.remove();
+ else if(e.children.length===0)e.textContent=(e.textContent||"").replace(/\s*·\s*Unread:\s*0/g,"").replace(/Owner decision:.*$/,"").trim()});
+/* v5.3.58 Activity Log inline in chat: remove separate Activity panel/tab/view + summary overlay duplicates. */
+["tab-activity","view-activity","summary-overlay","summary-drawer"].forEach(function(id){
+ var e=$(id);if(e&&e.parentNode)e.parentNode.removeChild(e)});
+document.querySelectorAll('[data-tab="activity"],[data-view="activity"]').forEach(function(e){e.remove()});
+var actTl=$("activity-timeline");
+if(actTl){var col=actTl.closest(".col-stack")||actTl.closest(".glass,.panel,.card");
+ if(col&&col.parentNode)col.parentNode.removeChild(col)}
+/* Hidden stubs so shell timers/handlers writing old ids cannot error. */
+var stub=document.createElement("div");stub.style.display="none";stub.setAttribute("aria-hidden","true");
+["activity-list","activity-timeline","full-timeline","hud-timeline","live-phase","activity-search"].forEach(function(id){
+ if(!$(id)){var s=document.createElement("div");s.id=id;stub.appendChild(s)}});
+document.body.appendChild(stub);
+/* Unwired panels by heading text (Files Local Only, Permissions, Gate unlock). */
+document.querySelectorAll(".card,.panel,.glass").forEach(function(e){
+ var t=(e.textContent||"").slice(0,120);
+ if(/Files( & Search)? \((Local Only|real Nova backend|Wired)\)|Owner Control|Face ID \/ PIN Gate/.test(t))e.remove()});
+/* Strip leftover local-only labels from kept UI. */
+document.querySelectorAll("button,span,strong,div").forEach(function(e){
+ if(e.children.length===0&&/Local Design State|Local Only/.test(e.textContent||""))
+  e.textContent=e.textContent.replace(/\s*\(Local Design State Only\)|\s*\(Local Design State\)|\s*\(Local Only\)|Local Design State|Local Only/g,"").trim()});
+/* ===== v5.3.61 home fill: town/helper/studios/training cards + pairing guidance ===== */
+var homeHost=$("tab-hud")||$("view-command");
+if(homeHost&&!$("nova-home")){
+ var home=document.createElement("section");home.id="nova-home";home.setAttribute("aria-label","Nova home");
+ home.innerHTML=
+ "<div id='nova-home-pair' class='nova-home-card nova-home-pair'>"+
+  "<strong>Connect Nova</strong><p id='nova-home-pair-text'>Checking backend…</p>"+
+  "<ol><li>Open Nova on your PC and keep it running.</li><li>On PC tap <b>Pair Phone</b> for the address + code.</li><li>Tap below and enter both here.</li></ol>"+
+  "<button type='button' id='nova-home-pair-btn'>Pair phone / updates</button></div>"+
+ "<div class='nova-home-grid'>"+
+  "<div class='nova-home-card'><strong>🏘 Little Town</strong>"+
+   "<div class='nova-town-mini' aria-hidden='true'><span class='h h1'></span><span class='h h2'></span><span class='h h3'></span><span class='h h4'></span><span class='path'></span></div>"+
+   "<p id='nova-home-town'>Plots Planned / Empty Plot until milestones are proven.</p>"+
+   "<button type='button' data-home-go='town'>Open Town</button></div>"+
+  "<div class='nova-home-card'><strong>Helper Desk</strong>"+
+   "<p>◆ Muse/Cosmo<br>● ChatGPT<br>▲ Grok Bot</p>"+
+   "<p id='nova-home-helpers'>Status UNRECORDED until backend connects.</p>"+
+   "<button type='button' data-home-go='helpers'>Open Helpers</button></div>"+
+  "<div class='nova-home-card'><strong>Studios</strong>"+
+   "<p>Game · App · AI Research<br>Drafts only until real builds are proven.</p>"+
+   "<p id='nova-home-studios'>Studio status UNRECORDED.</p>"+
+   "<button type='button' data-home-go='studios'>Open Studios</button></div>"+
+  "<div class='nova-home-card'><strong>Training</strong>"+
+   "<p id='nova-home-training'>Training status UNRECORDED (backend offline).</p>"+
+   "<p>Lockdown opens only when real training starts.</p>"+
+   "<button type='button' data-home-go='training'>Training status</button></div>"+
+ "</div>";
+ homeHost.appendChild(home);
+ $("nova-home-pair-btn").onclick=function(){var t=document.querySelector('[data-tab="more"]')||document.querySelector('[data-view="studios"]');if(t)t.click();var b=$("nova-bridge");if(b)setTimeout(function(){b.scrollIntoView({behavior:"smooth",block:"start"})},60)};
+ home.querySelectorAll("[data-home-go]").forEach(function(btn){btn.onclick=function(){
+  var v=btn.dataset.homeGo;
+  var t=document.querySelector('[data-tab="'+v+'"]')||document.querySelector('[data-view="'+v+'"]')
+   ||document.querySelector('[data-tab="more"]')||document.querySelector('[data-view="command"]');
+  if(t)t.click();window.scrollTo({top:0,behavior:"smooth"})}});
+}
+function updateHome(ok,paired,running,helperCount){
+ var pair=$("nova-home-pair");
+ if(pair)pair.style.display=(ok&&paired)?"none":"block";
+ setText("nova-home-pair-text",paired
+  ?"Paired, but backend OFFLINE. Open Nova on your PC (same Wi-Fi/Tailscale), then this reconnects on its own."
+  :"Not paired yet. Nova on this phone talks to Nova on your PC — pair once below.");
+ setText("nova-home-training",ok?(running?"Training RUNNING on backend — lockdown shows live subject bars.":"Training not running. Brain/training hold till Grok; lockdown only on real training start."):"Training status UNRECORDED (backend offline).");
+ setText("nova-home-helpers",ok?("Backend connected · "+helperCount+" helper record(s) recorded. Grok seat stays OFF until you turn it on."):"Status UNRECORDED until backend connects.");
+ setText("nova-home-studios",ok?"Backend connected. Studio builds still need real proof before anything is marked built.":"Studio status UNRECORDED (backend offline).");
+}
+
+/* Real clarifying card: hidden until Nova asks via backend. */
+var clarify=document.createElement("div");clarify.id="nova-clarify";clarify.style.display="none";
+clarify.innerHTML="<div class='mono small' style='color:#d5caff'>Nova asks</div><div id='nova-clarify-q' style='font-weight:700;margin:6px 0'></div>"+
+ "<div id='nova-clarify-opts' style='display:flex;flex-wrap:wrap;gap:6px'></div>"+
+ "<form id='nova-clarify-form' style='display:flex;gap:6px;margin-top:8px'><input id='nova-clarify-input' placeholder='Type your own answer...' aria-label='Custom clarifying answer' style='flex:1;min-height:44px'>"+
+ "<button type='submit' style='min-height:44px'>Submit</button></form>";
+clarify.className="nova-clarify-card";
+var chatAnchor=$("chat-stream")||$("chat-log");
+if(chatAnchor)chatAnchor.appendChild(clarify);
+var clarifyQuestion=null;
+function showClarify(q){if(!q)return;var text=typeof q==="string"?q:(q.question||q.text||"");
+ if(!text)return;clarifyQuestion=text;$("nova-clarify-q").textContent=text;
+ var opts=(q&&q.options)||[],box=$("nova-clarify-opts");box.innerHTML="";
+ opts.forEach(function(o){var b=document.createElement("button");b.type="button";b.textContent=String(o);
+  b.style.cssText="min-height:44px;border-radius:999px;padding:8px 14px";b.onclick=function(){answerClarify(String(o))};box.appendChild(b)});
+ var log2=$("chat-stream")||$("chat-log");if(log2)log2.appendChild(clarify);
+ clarify.style.display="block";clarify.scrollIntoView({behavior:"smooth",block:"nearest"});
+ if(log2)log2.scrollTop=log2.scrollHeight}
+function answerClarify(ans){if(!ans||!clarifyQuestion)return;var q=clarifyQuestion;clarifyQuestion=null;clarify.style.display="none";
+ var log=$("chat-stream")||$("chat-log");
+ function add(who,t){if(log){var d=document.createElement("div");d.textContent=who+": "+t;log.appendChild(d);log.scrollTop=log.scrollHeight}}
+ add("Nova asked",q);add("You",ans);
+ routeChat('Answer to your clarifying question "'+q+'": '+ans,add,makeActivity())}
+$("nova-clarify-form").addEventListener("submit",function(e){e.preventDefault();
+ var v=$("nova-clarify-input").value.trim();$("nova-clarify-input").value="";answerClarify(v)});
+window.__novaClarify=showClarify;
+/* ===== v5.3.58 inline Activity Log in chat (Claude-style) ===== */
+var currentAct=null,seenActKeys=null;
+function chatLogEl(){return $("chat-stream")||$("chat-log")}
+function makeActivity(){
+ var log=chatLogEl();var start=Date.now();var steps=[];var done=false;
+ var wrap=document.createElement("div");wrap.className="nova-act";
+ var head=document.createElement("button");head.type="button";head.className="nova-act-head";
+ head.setAttribute("aria-expanded","true");
+ var spin=document.createElement("span");spin.className="nova-act-spin";spin.textContent="◌";
+ var label=document.createElement("span");label.className="nova-act-label";label.textContent="Thinking…";
+ var chev=document.createElement("span");chev.className="nova-act-chev";chev.textContent="▾";
+ head.appendChild(spin);head.appendChild(label);head.appendChild(chev);
+ var sheet=document.createElement("div");sheet.className="nova-act-sheet";
+ var sheetTitle=document.createElement("div");sheetTitle.className="nova-act-sheet-title";
+ sheetTitle.textContent="Summary";sheet.appendChild(sheetTitle);
+ var ul=document.createElement("ul");ul.className="nova-act-steps";sheet.appendChild(ul);
+ wrap.appendChild(head);wrap.appendChild(sheet);
+ if(log){log.appendChild(wrap);log.scrollTop=log.scrollHeight}
+ var timer=setInterval(function(){if(!done)label.textContent="Thinking… "+Math.round((Date.now()-start)/1000)+"s"},500);
+ head.onclick=function(){var open=sheet.style.display!=="none";
+  sheet.style.display=open?"none":"block";
+  head.setAttribute("aria-expanded",open?"false":"true");chev.textContent=open?"▸":"▾"};
+ var act={step:function(text,icon){if(done)return;
+   var key=String(text);if(steps.indexOf(key)>=0)return;steps.push(key);
+   var li=document.createElement("li");
+   li.innerHTML="<span class='nova-act-ico'>"+esc(icon||"◆")+"</span><span>"+esc(text)+"</span>";
+   ul.appendChild(li);label.textContent=String(text).slice(0,60)+"…";
+   if(log)log.scrollTop=log.scrollHeight},
+  finish:function(ok,finalText){if(done)return;clearInterval(timer);
+   var secs=Math.max(1,Math.round((Date.now()-start)/1000));
+   act.step(finalText||(ok?"Done":"Failed"),ok?"✓":"✕");done=true;
+   spin.textContent=ok?"✓":"✕";spin.classList.add("nova-act-done");
+   label.textContent="Thought for "+secs+"s";
+   sheetTitle.textContent="Summary · Thought for "+secs+"s";
+   sheet.style.display="none";chev.textContent="▸";
+   head.setAttribute("aria-expanded","false");
+   if(currentAct===act)currentAct=null;
+   if(log)log.scrollTop=log.scrollHeight}};
+ currentAct=act;act.step("Thinking","◌");return act}
+var busy=false;
+function refresh(){if(busy)return;busy=true;
+ Promise.all(["/state","/system","/training/status","/helpers","/activity"].map(function(p){
+  return api(p).then(function(d){return[p,d]}).catch(function(e){return[p,{__err:String(e.message||e)}]})}))
+ .then(function(rs){busy=false;var m={};rs.forEach(function(x){m[x[0]]=x[1]});
+  var ok=!m["/state"].__err;
+  if(ok&&m["/state"]&&(m["/state"].pending_question||m["/state"].clarifying_question))showClarify(m["/state"].pending_question||m["/state"].clarifying_question);
+  status(ok?"CONNECTED":"OFFLINE / UNPAIRED");
+  setText("backend-pill","Backend: "+(ok?"CONNECTED":"OFFLINE"));
+  setText("pair-pill",link()?"Paired":"Unpaired");
+  var model=(m["/state"]&&(m["/state"].model||m["/state"].model_name))||null;
+  setText("model-pill","Model: "+(model||"UNRECORDED"));
+  var tr=m["/training/status"],running=!!(tr&&(tr.running||(tr.training&&tr.training.running)));
+  if(running){showLockdown(false,(tr&&tr.training)||tr)}
+  else if(lock&&lock.classList.contains("open")&&!lockPreview){hideLockdown();setExpression("paused")}
+  else if(!ok&&!(lock&&lock.classList.contains("open"))){setExpression("idle")}
+  else if(ok&&tr&&tr.stopping){setExpression("paused")}
+  setText("live-phase",ok?(running?"TRAINING (backend)":"IDLE (backend)"):"OFFLINE");
+  setText("lockdown-meta",tr&&!tr.__err?("Training: "+(running?"RUNNING":"not running")+" · status from backend · bars UNRECORDED unless backend records subject evidence"):"Training status UNRECORDED (backend offline)");
+  var hl=$("helpers-list"),items=(m["/helpers"]&&(m["/helpers"].items||m["/helpers"].helpers))||[];
+  if(hl&&Array.isArray(items))hl.innerHTML=items.length?items.slice(0,12).map(function(i){
+   return "<div>"+esc(i.symbol||"")+" "+esc(i.helper||i.name||"helper")+" · "+esc(i.status||(i.unread?"unread":"recorded"))+" · "+esc(i.whatsNew||i.title||"")+"</div>"}).join(""):"<div>Helpers: UNRECORDED</div>";
+  updateHome(ok,!!link(),running,Array.isArray(items)?items.length:0);
+  var acts=(m["/activity"]&&(m["/activity"].items||m["/activity"].activity||m["/activity"].entries))||[];
+  if(Array.isArray(acts)){var keys=acts.map(function(a){
+    return String(a.id||((a.stepTitle||a.title||a.text||"")+"|"+(a.status||"")+"|"+(a.ts||a.time||"")))});
+   if(seenActKeys===null){seenActKeys={};keys.forEach(function(k){seenActKeys[k]=1})}
+   else{acts.forEach(function(a,i){if(!seenActKeys[keys[i]]){seenActKeys[keys[i]]=1;
+     if(currentAct)currentAct.step((a.stepTitle||a.title||a.text||a.status||"activity")+(a.status?" · "+a.status:""),
+      a.symbol||"◆")}})}};
+ }).catch(function(){busy=false;status("OFFLINE / UNPAIRED")})}
+refresh();setInterval(refresh,5000);
+
+/* ===== v5.3.56 expressions + auto hologram/browser/inspector/lockdown ===== */
+var EXPR=[["idle","Idle"],["listening","Listen"],["thinking","Think"],["talking","Speak"],["training","Train Red"],["paused","Paused"],["error","Error"]];
+/* Expressions auto only: small label, no buttons. Preview lives in Developer (bridge panel). */
+var exprLabel=null; /* no sitting label: shell mode-toast pops/fades on actual state */
+document.querySelectorAll("[data-expr-preview]").forEach(function(b){
+ b.onclick=function(){setExpression(b.dataset.exprPreview,"preview")}});
+document.querySelectorAll("[data-orb],[data-orb-mode]").forEach(function(b){b.remove()});
+var exprToastTimer=null;
+function setExpression(mode,src){EXPR.forEach(function(x){document.body.classList.toggle("mode-"+x[0],x[0]===mode)});
+ var shellExpr={idle:"idle",listening:"listen",thinking:"think",talking:"speak",training:"train",paused:"paused",error:"error"}[mode]||"idle";
+ ["idle","listen","think","speak","train","paused","error"].forEach(function(x){document.body.classList.toggle("expr-"+x,x===shellExpr)});
+ var toast=$("mode-toast");
+ if(toast){if(mode==="idle"){toast.classList.remove("show")}
+  else{toast.textContent=({listening:"Listening",thinking:"Thinking",talking:"Speaking",training:"Training",paused:"Paused",error:"Error"}[mode]||mode)+(src==="preview"?" (preview)":"");
+   toast.classList.add("show");clearTimeout(exprToastTimer);
+   exprToastTimer=setTimeout(function(){toast.classList.remove("show")},1800)}}
+ var label=mode==="talking"?"SPEAK":mode==="training"?"TRAIN RED":mode.toUpperCase();
+ ["hud-mode-label","orb-mode-label"].forEach(function(id){setText(id,label+(src==="preview"?" (preview)":""))});
+ var nice=(EXPR.filter(function(x){return x[0]===mode})[0]||[])[1]||label;
+ /* toast handled above */
+ document.querySelectorAll("[data-expr-preview]").forEach(function(b){
+  b.classList.toggle("active",b.dataset.exprPreview===mode)});}
+setExpression("idle");
+function showHolo(title,bodyHtml){document.body.classList.add("face-hologram");
+ var box=$("browser-holo-card")||$("inspector-holo-card")||$("browser-holo")||$("inspector-holo")||$("hud-jarvis-box")||$("jarvis-stage");
+ if(box){box.classList.add("open");box.classList.add("active");box.classList.add("visible");box.scrollIntoView({behavior:"smooth",block:"nearest"})}
+ var c=box?(box.querySelector(".jarvis-holo-center,.jarvis-center,.town-holo-center")||box):null;
+ if(c)c.innerHTML="<div class='mono small mint-text'>"+esc(title)+"</div><div class='small' style='margin-top:6px;white-space:pre-wrap;word-break:break-word'>"+bodyHtml+"</div>";
+ return box}
+function openPopover(id,title,html){
+ var map={"browser-popover":["browser-holo-card","browser-holo"],"holo-popover":["inspector-holo-card","inspector-holo"]};
+ var ids=map[id]||[id],e=null;for(var i=0;i<ids.length;i++){e=$(ids[i]);if(e)break}
+ if(e){e.classList.add("visible");e.classList.add("open");e.style.display="block";
+  var body=document.createElement("div");body.className="nova-holo-body";body.innerHTML=html;
+  var old=e.querySelector(".nova-holo-body");if(old)old.remove();e.appendChild(body);
+  e.scrollIntoView({behavior:"smooth",block:"nearest"});return e}
+ return showHolo(title,html)}
+/* Lockdown: native Gemini modal/overlay, live bars, subject auto-switch.
+   Real: backend subject evidence only. Preview: labelled animation. */
+var lock=$("lockdown-modal")||$("lockdown-overlay");
+var lockPreview=false,lockTimer=null,lockSubjectIdx=0,lockRates=[0,0,0,0,0],lockDirs=[1,1,1,1,1],lockStart=0,lockSteps=0;
+var SUBJECTS=["Book","Coding","Game Dev","Reasoning","Tool Use"];
+function lockOpen(open){if(!lock)return;lock.classList.toggle("open",!!open);lock.style.display=open?"":"none"}
+function renderLockBars(preview,tr){
+ var bars=$("lockdown-bars");if(!bars)return;
+ var ev=(tr&&(tr.subject_evidence||tr.subjects||tr.evidence_by_subject))||null;
+ var activeName=(tr&&(tr.subject||tr.current_subject))||SUBJECTS[lockSubjectIdx];
+ var ai=SUBJECTS.indexOf(activeName);if(ai<0)ai=lockSubjectIdx;lockSubjectIdx=ai;
+ bars.innerHTML=SUBJECTS.map(function(name,i){
+  var val=null,label="UNRECORDED";
+  if(preview){val=Math.round(lockRates[i]);label=(i===ai?"ACTIVE · PREVIEW":"PREVIEW")}
+  else if(ev){var e=Array.isArray(ev)?ev[i]:ev[name];
+   if(typeof e==="number"){val=e;label="Evidence recorded"}
+   else if(e&&typeof e.percent==="number"){val=e.percent;label=String(e.evidence||e.label||"Evidence recorded")}
+   else if(e){label=String(e.evidence||e.label||e)}}
+  else if(tr&&typeof tr.percent==="number"&&i===ai){val=tr.percent;label="Backend training percent"}
+  var pct=val==null?0:Math.max(0,Math.min(100,val));
+  return "<div><div style='display:flex;justify-content:space-between;gap:8px'><span class='mono small' style='color:"+(i===ai?"var(--mint,#65f5c1)":"var(--muted,#98abc9)")+"'>"+(i===ai?"▸ ":"")+esc(name)+"</span><span class='mono small'>"+esc(label)+"</span></div>"+
+   "<div class='bar-track' style='height:26px;background:#102B40;border-radius:999px;overflow:hidden;position:relative;margin:4px 0 8px'>"+
+   "<div class='bar-fill' style='height:100%;width:"+pct+"%;background:linear-gradient(90deg,#ff3b5c,#ff806f);transition:width .45s ease'></div>"+
+   "<div style='position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff'>"+(val==null?"UNRECORDED":pct.toFixed(1)+"%")+"</div></div></div>"}).join("");
+ var meta=$("lockdown-meta")||$("lockdown-sub");
+ if(meta)meta.textContent=(preview?"PREVIEW / TEST — not training · ":"REAL — backend training running · ")+
+  "Subject: "+SUBJECTS[ai]+" · Steps: "+(tr&&tr.step!=null?tr.step+"/"+(tr.total_steps||"UNRECORDED"):(preview?lockSteps:"UNRECORDED"))+
+  " · Time: "+Math.round((Date.now()-lockStart)/1000)+"s";
+ var evEl=$("lockdown-evidence");
+ if(evEl)evEl.textContent=preview?"Evidence: PREVIEW animation only — no training, no fake evidence.":"Evidence: backend subject evidence only; UNRECORDED where none recorded.";
+ var title=$("lockdown-title");if(title)title.textContent=preview?"Training Lockdown — Developer Preview":"Training Lockdown — REAL";}
+function stepPreview(){var i=lockSubjectIdx;
+ lockRates[i]+= (Math.random()*7+2)*lockDirs[i];
+ if(lockRates[i]>=92){lockRates[i]=92;lockDirs[i]=-1}else if(lockRates[i]<=8){lockRates[i]=8;lockDirs[i]=1}
+ lockSteps+=12;
+ var expected=Math.floor((Date.now()-lockStart)/2200)%SUBJECTS.length;
+ if(expected!==lockSubjectIdx){lockSubjectIdx=expected;lockDirs[expected]=1}
+ renderLockBars(true,null)}
+function showLockdown(preview,tr){lockPreview=!!preview;lockStart=lockStart||Date.now();
+ if(preview){lockStart=Date.now();lockSteps=0;lockSubjectIdx=0;lockRates=[14,0,0,0,0];lockDirs=[1,1,1,1,1];
+  clearInterval(lockTimer);lockTimer=setInterval(stepPreview,450)}
+ lockOpen(true);renderLockBars(preview,tr);
+ setExpression(preview?"paused":"training",preview?"preview":null)}
+function hideLockdown(){clearInterval(lockTimer);lockTimer=null;lockOpen(false);lockStart=0;setExpression("idle")}
+["lockdown-estop-btn","lockdown-estop"].forEach(function(id){var e=$(id);if(e)e.onclick=function(){
+ if(lockPreview){hideLockdown();note("Preview closed. No training was running.");return}
+ var modal=$("estop-modal")||$("estop-overlay");if(modal){modal.classList.add("open");return}
+ if(!confirm("Emergency Stop training?"))return;stopTraining()}});
+function stopTraining(){api("/training/stop",{method:"POST"}).then(function(d){note("Emergency Stop sent: "+(d.note||"recorded"));hideLockdown();setExpression("paused");refresh()})
+ .catch(function(e){setExpression("error");note("Emergency Stop failed: "+e.message)})}
+var prevBtn=$("nova-preview-lockdown");if(prevBtn)prevBtn.onclick=function(){showLockdown(true,null)};
+var moreTab=$("view-training")||$("tab-more");
+if(moreTab){var pb=document.createElement("button");pb.type="button";pb.className="btn";pb.textContent="Developer: Preview/Test Lockdown (preview only)";
+ pb.style.cssText="width:100%;min-height:48px;margin:8px 0";pb.onclick=function(){showLockdown(true,null)};moreTab.appendChild(pb)}
+window.__novaAuto={setExpression:setExpression,showHolo:showHolo,showLockdown:showLockdown};
+function routeChat(text,add,act){act=act||makeActivity();
+ var low=text.toLowerCase();
+ if(/\b(research|look up|lookup|search|browse|find out|what is|who is|when is|where is)\b/.test(low)){
+  setExpression("thinking");act.step("Searching the web","◎");showHolo("Browser — auto opened","Searching backend /browser/search…");
+  var q=text.replace(/^(please\s+)?(research|look up|lookup|search( for)?|browse|find out)\s+/i,"");
+  return api("/browser/search?q="+encodeURIComponent(q),{timeoutMs:30000}).then(function(d){
+   var rs=d.results||d.items||[];
+   var html=rs.length?rs.slice(0,6).map(function(r){return "<div style='margin:8px 0'><strong>"+esc(r.title||r.url||"source")+"</strong><br>"+esc(r.snippet||r.description||"")+"<br><span class='mono small'>"+esc(r.url||"")+"</span></div>"}).join("")
+    :esc(d.error||"No results recorded. Browser NOT CONFIGURED / no sources returned.");
+   openPopover("browser-popover","Browser",html);showHolo("Browser results",html);
+   act.finish(true,rs.length?("Found "+rs.length+" source(s)"):"No results recorded");
+   add("Nova",rs.length?("Found "+rs.length+" source(s) — shown in hologram/browser."):"Browser: no results recorded.");
+   setExpression("talking");setTimeout(function(){setExpression("idle")},1800)})
+  .catch(function(e){setExpression("error");act.finish(false,"Browser failed");showHolo("Browser — NOT CONFIGURED / offline",esc(e.message));add("Nova","Browser failed: "+e.message)});}
+ if(/\b(inspect|inspection|check yourself|diagnose|status report|system check)\b/.test(low)){
+  setExpression("thinking");act.step("Inspecting Nova system","◎");showHolo("Inspector — auto opened","Reading /state + /system…");
+  return Promise.all(["/state","/system","/training/status"].map(function(p){return api(p).catch(function(e){return{__err:e.message}})}))
+  .then(function(rs){var html="<pre style='white-space:pre-wrap'>"+esc(JSON.stringify(rs,null,2).slice(0,3500))+"</pre>";
+   openPopover("holo-popover","Inspector",html);showHolo("Inspector",html);
+   act.finish(true,"Inspector ready");add("Nova","Inspector shown in hologram.");setExpression("talking");setTimeout(function(){setExpression("idle")},1800)})
+  .catch(function(e){setExpression("error");act.finish(false,"Inspector failed");add("Nova","Inspector failed: "+e.message)});}
+ setExpression("thinking");act.step("Asking Nova","◆");
+ return api("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text}),timeoutMs:60000})
+ .then(function(d){act.finish(true,"Reply received");add("Nova",d.reply||d.text||"UNRECORDED reply");
+  if(d.clarifying_question||d.pending_question)showClarify(d.clarifying_question||d.pending_question);
+  if(d.training_paused){showLockdown(false,null)}
+  setExpression("talking");setTimeout(function(){setExpression("idle")},2200)})
+ .catch(function(err){setExpression("error");act.finish(false,"Backend offline/unpaired");add("Nova","Backend offline/unpaired: "+err.message)});}
+
+/* Chat -> real backend /chat. Capture phase beats design-shell handler. */
+var form=$("chat-form");
+if(form)form.addEventListener("submit",function(e){e.preventDefault();e.stopImmediatePropagation();
+ var inp=$("chat-input")||$("chat-textarea");var text=inp?inp.value.trim():"";if(!text)return;
+ if(inp)inp.value="";
+ var log=$("chat-stream")||$("chat-log");
+ function add(who,t){if(log){var d=document.createElement("div");d.textContent=who+": "+t;log.appendChild(d);log.scrollTop=log.scrollHeight}}
+ add("You",text);
+ routeChat(text,add,makeActivity())},true);
+/* Emergency Stop -> training stop only. No training start in HUD update. */
+["confirm-estop-btn","confirm-estop"].forEach(function(id){var e=$(id);
+ if(e)e.addEventListener("click",function(){api("/training/stop",{method:"POST"}).then(function(d){
+  note("Emergency Stop sent. Backend: "+(d.note||d.warning||"training stop recorded"));hideLockdown();setExpression("paused");refresh()})
+ .catch(function(err){note("Emergency Stop failed: "+err.message)})},true)});
+/* Manual OTA only. */
+var dl=$("nova-ota-download"),ap=$("nova-ota-apply");
+function otaPost(t){try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify({type:t}))}catch(e){}}
+if(IS_PC){var b=window.novaOTA;
+ if(b&&b.onProgress)b.onProgress(function(p){note("Downloading "+Number(p.percent||0).toFixed(1)+"% · "+(p.downloadedBytes||0)+"/"+(p.totalBytes||0)+" bytes")});
+ $("nova-ota-check").onclick=function(){if(!b)return note("Update bridge unavailable in this window.");
+  note("Checking for updates…");b.check().then(function(x){note(x.error||(x.availableVersion?("Update available: "+x.availableVersion+" — tap Download"):"Up to date "+(x.currentVersion||"")));
+  dl.disabled=!x.availableVersion;ap.disabled=!x.hasPending}).catch(function(e){note("Check failed: "+e.message)})};
+ dl.onclick=function(){if(!b)return;note("Downloading…");b.download().then(function(x){
+  note(x.error||"Downloaded 100%. Tap Apply & restart.");ap.disabled=!!x.error}).catch(function(e){note("Download failed: "+e.message)})};
+ ap.onclick=function(){if(!b)return;note("Applying & restarting…");b.apply().then(function(x){
+  if(x&&x.error)note("Apply failed: "+x.error)}).catch(function(e){note("Apply failed: "+e.message)})};
+ $("nova-ota-rollback").onclick=function(){if(b&&b.rollback)b.rollback().then(function(x){note((x&&x.error)||"Rollback requested")}).catch(function(e){note("Rollback failed: "+e.message)});else note("Rollback unavailable in this window.")};
+}else{
+ window.addEventListener("nova-ota",function(e){var x=e.detail||{};
+  note(x.message||x.error||("Update status: "+(x.status||"UNRECORDED")+" "+(x.availableVersion||x.pendingVersion||x.currentVersion||"")));
+  dl.disabled=!(x.availableVersion||x.updateAvailable);ap.disabled=!(x.hasPending||x.status==="ready")});
+ if(window.__NOVA_OTA_STATE__)window.dispatchEvent(new CustomEvent("nova-ota",{detail:window.__NOVA_OTA_STATE__}));
+ $("nova-ota-check").onclick=function(){note("Checking for updates…");otaPost("ota-check")};
+ dl.onclick=function(){note("Downloading…");otaPost("ota-download")};
+ ap.onclick=function(){note("Applying & restarting…");otaPost("ota-apply")};
+ $("nova-ota-rollback").onclick=function(){note("Rolling back…");otaPost("ota-rollback")};
+}
+[["upd-check-btn","nova-ota-check"],["upd-download-btn","nova-ota-download"],["upd-apply-btn","nova-ota-apply"],["upd-rollback-btn","nova-ota-rollback"]].forEach(function(pair){
+ var a=$(pair[0]),b=$(pair[1]);if(a&&b)a.onclick=function(){b.click()}});
+document.querySelectorAll("[data-upd]").forEach(function(btn){btn.onclick=function(){
+ var map={Check:"nova-ota-check",Download:"nova-ota-download",Apply:"nova-ota-apply",Rollback:"nova-ota-rollback"};
+ var t=$(map[btn.dataset.upd]);if(t)t.click()}});
+if(IS_PC){var pr=$("nova-pair-row");if(pr)pr.style.display="none"}
+else{try{var saved=JSON.parse(localStorage.getItem("nova_mobile_one_time_pairing_v1")||"null");
+ if(saved&&saved.pcAddress)$("nova-pair-addr").value=saved.pcAddress}catch(e){}
+ $("nova-pair-btn").onclick=function(){var addr=normAddr($("nova-pair-addr").value),code=$("nova-pair-code").value.trim();
+  if(!addr||!code)return note("Enter PC address and pair code from Nova on PC (Pair Phone).");
+  note("Pairing…");
+  fetchT(addr+"/pair/claim",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code,device:"iPhone"}),timeoutMs:10000})
+  .then(function(r){return r.json().catch(function(){return{}}).then(function(d){if(!r.ok)throw new Error(d.error||("HTTP "+r.status));return d})})
+  .then(function(d){var rec={pairedOnce:true,pcAddress:addr.replace(/^http:\/\//,""),pairedDeviceName:"NOVA PC",pairedAt:new Date().toISOString(),token:d.token};
+   try{localStorage.setItem("nova_mobile_one_time_pairing_v1",JSON.stringify(rec))}catch(e){}
+   try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify({type:"pair-record",value:JSON.stringify(rec)}))}catch(e){}
+   note("Paired. Checking backend…");refresh()})
+  .catch(function(err){note("Pairing failed: "+err.message+" — check Nova open on PC, same Wi-Fi/Tailscale, fresh code.")})}}
+})();
+</script>
+
+</body>
+</html>
