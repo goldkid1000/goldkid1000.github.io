@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.54-ios",
-  "whatsNew": "Fix Apply rolling back to old HUD: Little Town bundle now reports ota-healthy to the native shell (missing signal made the 10s watchdog roll back v5.3.53 and mark it failed). Apply button also enables on ready status. Little Town HUD wired to real backend. Manual updates only. Brain/training unchanged, hold till Grok.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.54.html",
-  "sha256": "8f5f07e8dbc0d64e96aaff73c83c798b3770f29918a4bea694b7cf09bc2eb1ef",
-  "sizeBytes": 86184,
-  "publishedAt": "2026-12-18T05:33:26.842253Z",
+  "version": "v5.3.55-ios",
+  "whatsNew": "Fix mobile HUD glitch: bridge panel is now a small collapsed pill at top (tap to open updates/pairing), so it no longer covers bottom tabs or chat input while scrolling. Header STOP, chat placeholder, safe-area bottom padding and scroll container fixed. Pairing form restored (PC address + code). Manual updates only. Brain/training unchanged, hold till Grok.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.55.html",
+  "sha256": "18fb1725cb7d5e468ab1c6811bda21f02507cdce5223818b95ba57e840832908",
+  "sizeBytes": 89906,
+  "publishedAt": "2026-12-18T05:37:47.923126Z",
   "minNativeVersion": "v5.3.13-ios",
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA."
 }

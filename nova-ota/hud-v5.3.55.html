@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NOVA — iPhone HUD (Little Town wired HUD)</title>
+  <style>
+    /* =====================================================================
+       NOVA iPHONE HUD — ZERO-CDN, ZERO-EXTERNAL-ASSET INLINE CSS
+       Palette: Deep Space Navy (#060b18, #0a1226), Mint (#2ee6b5),
+                Coral (#ff6b8b), Violet (#8b7cf6) — NO orange theme.
+       Honest States: UNRECORDED / NOT CONFIGURED · Little Town wired HUD only.
+       ===================================================================== */
+    :root {
+      --bg-void: #060b18;
+      --bg-navy: #0a1226;
+      --glass: rgba(10, 18, 38, 0.85);
+      --glass-strong: rgba(15, 25, 52, 0.95);
+      --border: rgba(139, 124, 246, 0.25);
+      --border-mint: rgba(46, 230, 181, 0.42);
+      --text: #eef4ff;
+      --muted: #98abc9;
+      --dim: #64779a;
+      --mint: #2ee6b5;
+      --coral: #ff6b8b;
+      --violet: #8b7cf6;
+      --danger: #e11d48;
+      --danger-glow: rgba(225, 29, 72, 0.48);
+      --ring: var(--mint);
+      --radius-lg: 20px;
+      --radius-md: 15px;
+      --radius-sm: 11px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ease: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body.mode-thinking { --ring: var(--violet); }
+    body.mode-talking  { --ring: var(--mint); }
+    body.mode-training { --ring: #ff3b5c; }
+    body.mode-paused   { --ring: #98abc9; }
+    body.mode-error    { --ring: #ff6b8b; }
+    body.estop-engaged { --ring: #ef4444; }
+
+    body.face-hologram .orb-core {
+      background: transparent !important;
+      box-shadow: none !important;
+      border-color: transparent !important;
+    }
+    body.face-hologram .orb-ring,
+    body.face-hologram .orb-wave {
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+    body.face-hologram .orb-face {
+      width: 116px;
+      height: 76px;
+      filter: drop-shadow(0 0 10px var(--ring)) drop-shadow(0 0 22px rgba(46, 230, 181, 0.55));
+    }
+
+    body.reduced-motion *,
+    body.reduced-motion *::before,
+    body.reduced-motion *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    :focus-visible {
+      outline: 2px solid var(--mint);
+      outline-offset: 2px;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 50% 10%, rgba(46, 230, 181, 0.13), transparent 42%),
+        radial-gradient(circle at 85% 6%, rgba(139, 124, 246, 0.16), transparent 46%),
+        radial-gradient(circle at 12% 88%, rgba(255, 107, 139, 0.08), transparent 44%),
+        var(--bg-void);
+      color: var(--text);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .phone-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: calc(10px + var(--safe-top)) 12px calc(98px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    body.typing-mode .phone-shell {
+      padding-bottom: calc(20px + var(--safe-bottom));
+    }
+
+    .mono { font-family: var(--font-mono); }
+    .small { font-size: 0.8rem; }
+    .muted { color: var(--muted); }
+    .coral-text { color: var(--coral); }
+    .mint-text { color: var(--mint); }
+
+    /* PC-control banner: HIDDEN by default, only shown while actively toggled on */
+    .pc-control-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(139, 124, 246, 0.55);
+      background: rgba(139, 124, 246, 0.16);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .pc-control-banner.active { display: flex; }
+
+    /* Crash / Lockdown banner */
+    .crash-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 107, 139, 0.72);
+      background: rgba(225, 29, 72, 0.18);
+      color: #ffe1e7;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .crash-banner.visible { display: flex; }
+
+    /* Compact Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+    }
+
+    .brand-col { min-width: 0; }
+    .brand-title { font-size: 0.98rem; font-weight: 800; letter-spacing: 0.06em; line-height: 1.15; }
+    .brand-sub { font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .web-badge {
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-mint);
+      background: rgba(46, 230, 181, 0.12);
+      color: var(--mint);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .estop-btn {
+      min-height: 44px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid rgba(255, 214, 224, 0.7);
+      background: linear-gradient(180deg, #f43f5e, #be123c);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 0 18px var(--danger-glow);
+      line-height: 1.15;
+      text-align: center;
+    }
+    .estop-btn.cleared {
+      background: linear-gradient(180deg, #10b981, #047857);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
+    }
+
+    /* Glass Cards & Buttons */
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      backdrop-filter: blur(16px);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title { font-size: 0.88rem; font-weight: 700; }
+
+    .btn {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: var(--ease);
+    }
+    .btn:hover { border-color: var(--mint); background: rgba(46, 230, 181, 0.12); }
+    .btn.mint { border-color: var(--border-mint); background: rgba(46, 230, 181, 0.16); color: var(--mint); }
+    .btn.coral { border-color: rgba(255, 107, 139, 0.5); background: rgba(255, 107, 139, 0.15); color: var(--coral); }
+    .btn.violet { border-color: rgba(139, 124, 246, 0.5); background: rgba(139, 124, 246, 0.16); color: #ddd2ff; }
+    .btn.active { border-color: var(--mint); color: var(--mint); background: rgba(46, 230, 181, 0.2); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(152, 171, 201, 0.28);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      white-space: nowrap;
+    }
+    .pill.mint { border-color: rgba(46, 230, 181, 0.45); color: var(--mint); }
+    .pill.coral { border-color: rgba(255, 107, 139, 0.5); color: var(--coral); }
+    .pill.violet { border-color: rgba(139, 124, 246, 0.5); color: #d8ccff; }
+
+    /* Truth Strip */
+    .truth-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(6, 10, 22, 0.85);
+      border: 1px solid rgba(139, 124, 246, 0.18);
+    }
+
+    /* Tabs */
+    .tab-pane { display: none; flex-direction: column; gap: 10px; }
+    .tab-pane.active { display: flex; }
+
+    /* Orb Stage: steps aside while chatting so chat occupies 65%+ of screen */
+    .orb-header-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: var(--ease);
+    }
+    body.typing-mode .orb-header-row { gap: 8px; }
+
+    .orb-wrap {
+      position: relative;
+      width: 118px;
+      height: 118px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      transition: var(--ease);
+    }
+    body.typing-mode .orb-wrap { width: 66px; height: 66px; }
+
+    .orb-ring {
+      position: absolute;
+      inset: 2px;
+      border-radius: 50%;
+      border: 2px dashed var(--ring);
+      animation: orbSpin 14s linear infinite;
+      transition: opacity var(--ease), border-color var(--ease);
+    }
+    body.mode-thinking .orb-ring { animation-duration: 1.7s; border-style: solid; border-color: var(--ring) transparent var(--violet) transparent; }
+    body.mode-training .orb-ring { animation-duration: 2.1s; border-style: solid; border-color: #ff3b5c transparent #ff6b8b transparent; }
+    @keyframes orbSpin { to { transform: rotate(360deg); } }
+
+    .orb-core {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.72), rgba(46, 230, 181, 0.58) 45%, rgba(139, 124, 246, 0.86) 92%);
+      box-shadow: 0 0 26px rgba(46, 230, 181, 0.34);
+      display: grid;
+      place-items: center;
+      transition: var(--ease);
+    }
+    body.typing-mode .orb-core { width: 52px; height: 52px; }
+    body.mode-talking .orb-core,
+    body.mode-listening .orb-core { animation: orbPulse 0.9s ease-in-out infinite alternate; }
+    body.mode-training .orb-core {
+      background: radial-gradient(circle at 32% 26%, rgba(255, 215, 225, 0.65), rgba(255, 59, 92, 0.85) 55%, #6b1228 100%);
+    }
+    @keyframes orbPulse { from { transform: scale(0.96); } to { transform: scale(1.07); } }
+
+    .orb-face { width: 64px; height: 42px; transition: var(--ease); }
+    body.typing-mode .orb-face { width: 38px; height: 26px; }
+    .eyes-group { transform-origin: 60px 34px; animation: blinkLook 5.2s infinite; }
+    @keyframes blinkLook {
+      0%, 88%, 100% { transform: translateX(0) scaleY(1); }
+      90% { transform: translateX(-4px) scaleY(1); }
+      93% { transform: translateX(4px) scaleY(0.1); }
+      95% { transform: translateX(0) scaleY(0.1); }
+      97% { transform: translateX(0) scaleY(1); }
+    }
+    .mouth-path { transform-origin: 60px 52px; }
+    body.mode-talking .mouth-path { animation: talkMouth 0.24s infinite alternate; }
+    @keyframes talkMouth { from { transform: scaleY(0.6); } to { transform: scaleY(1.4); } }
+
+    .orb-wave { display: flex; gap: 3px; height: 14px; align-items: center; margin-top: 6px; }
+    .orb-wave i { display: block; width: 3px; height: 5px; border-radius: 999px; background: var(--mint); opacity: 0.45; }
+    body.mode-talking .orb-wave i,
+    body.mode-listening .orb-wave i { opacity: 1; animation: waveEq 0.55s ease-in-out infinite alternate; }
+    .orb-wave i:nth-child(2) { animation-delay: 0.1s; }
+    .orb-wave i:nth-child(3) { animation-delay: 0.2s; }
+    .orb-wave i:nth-child(4) { animation-delay: 0.3s; }
+    @keyframes waveEq { from { height: 4px; } to { height: 14px; } }
+
+    .mode-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .mode-chip {
+      min-height: 44px;
+      padding: 0 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-chip.active { border-color: var(--mint); color: var(--mint); background: rgba(46, 230, 181, 0.16); }
+
+    /* Pop-overs (hidden by default) */
+    .popover {
+      display: none;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(139, 124, 246, 0.48);
+      background: rgba(15, 25, 52, 0.96);
+      padding: 12px;
+    }
+    .popover.open { display: block; }
+
+    /* Chat Area */
+    .chat-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 54dvh;
+    }
+    body.typing-mode .chat-card { min-height: 68dvh; }
+
+    .chat-log {
+      flex: 1;
+      max-height: 44dvh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-right: 2px;
+    }
+    body.typing-mode .chat-log { max-height: 56dvh; }
+
+    .bubble {
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(152, 171, 201, 0.18);
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 0.86rem;
+      line-height: 1.42;
+      word-break: break-word;
+    }
+    .bubble.user { border-color: rgba(46, 230, 181, 0.42); background: rgba(46, 230, 181, 0.1); }
+    .bubble.qa   { border-color: rgba(139, 124, 246, 0.45); background: rgba(139, 124, 246, 0.12); }
+
+    /* Clarifying card */
+    .clarify-box {
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(139, 124, 246, 0.4);
+      background: rgba(139, 124, 246, 0.08);
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0; }
+    .opt-chip {
+      min-height: 44px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .opt-chip.selected { border-color: var(--mint); color: var(--mint); background: rgba(46, 230, 181, 0.18); }
+
+    /* Auto-growing input (up to 5 lines) with mic & send inside */
+    .input-shell {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 16px;
+      border: 1px solid var(--border-mint);
+      background: rgba(6, 10, 22, 0.9);
+    }
+    .chat-textarea {
+      flex: 1;
+      min-height: 44px;
+      max-height: 120px;
+      resize: none;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      line-height: 1.38;
+      padding: 10px 4px;
+    }
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .icon-btn.send { border-color: var(--border-mint); background: rgba(46, 230, 181, 0.2); color: var(--mint); }
+
+    /* Activity strip & timeline */
+    .live-strip {
+      flex: 1;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(46, 230, 181, 0.35);
+      background: rgba(46, 230, 181, 0.08);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+    }
+    .timeline { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .timeline.collapsed { display: none; }
+    .row-item {
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(152, 171, 201, 0.16);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 0.82rem;
+    }
+
+    /* Subject bar graphs */
+    .bar-track {
+      position: relative;
+      height: 26px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(152, 171, 201, 0.2);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--violet), var(--mint));
+      transition: width 500ms var(--ease);
+    }
+    .bar-inside {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+    }
+
+    /* Jarvis / Town Hologram Stage */
+    .jarvis-box {
+      display: none;
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(46, 230, 181, 0.4);
+      background: rgba(6, 10, 22, 0.9);
+      padding: 10px;
+      gap: 10px;
+    }
+    .jarvis-box.open { display: grid; }
+    .jarvis-box.dock-left  { grid-template-columns: 108px minmax(0, 1fr); align-items: center; }
+    .jarvis-box.dock-right { grid-template-columns: minmax(0, 1fr) 108px; align-items: center; }
+    .jarvis-box.dock-right .jarvis-orb-side { order: 2; }
+    .jarvis-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .jarvis-orb-side, .jarvis-holo-center { position: relative; z-index: 1; }
+    .jarvis-holo-center {
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(46, 230, 181, 0.35);
+      background: rgba(10, 18, 38, 0.88);
+      animation: holoIn 480ms var(--ease) both;
+    }
+    @keyframes holoIn {
+      from { opacity: 0; transform: scale(0.92) rotate(-2deg); }
+      to   { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    /* Little Isometric Town Canvas */
+    .town-canvas {
+      display: block;
+      width: 100%;
+      height: 300px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(46, 230, 181, 0.35);
+      background: #060b18;
+      touch-action: manipulation;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(6, 10, 22, 0.78);
+      color: var(--text);
+      font-size: 0.86rem;
+    }
+
+    /* Bottom Navigation (hides while typing in chat) */
+    .tab-bar {
+      position: fixed;
+      left: 50%;
+      bottom: calc(8px + var(--safe-bottom));
+      transform: translateX(-50%);
+      width: min(444px, calc(100% - 16px));
+      z-index: 50;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 3px;
+      padding: 5px;
+      border-radius: 18px;
+      background: rgba(6, 11, 24, 0.95);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+    }
+    body.typing-mode .tab-bar { display: none; }
+
+    .tab-btn {
+      position: relative;
+      min-height: 50px;
+      border: none;
+      border-radius: 13px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .tab-btn.active { color: var(--mint); background: rgba(46, 230, 181, 0.14); }
+    .badge-dot {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      background: rgba(139, 124, 246, 0.25);
+      color: #ede5ff;
+      border: 1px solid rgba(139, 124, 246, 0.5);
+    }
+
+    /* Modals & Sheets */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(3, 6, 14, 0.82);
+      backdrop-filter: blur(8px);
+    }
+    .overlay.open { display: flex; }
+    .sheet { width: min(430px, 100%); max-height: 82dvh; overflow-y: auto; }
+  </style>
+</head>
+<body id="root" class="mode-idle"><script>
+(function(){function healthy(){try{if(document.body&&document.body.innerText&&document.body.innerText.length>100&&window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify({type:"ota-healthy"}))}catch(e){}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",healthy);else healthy();
+[500,2000,5000].forEach(function(ms){setTimeout(healthy,ms)});})();
+</script>
+
+  <div class="phone-shell">
+    <!-- PC-control banner: HIDDEN by default, only shown while actively controlling -->
+    <div class="pc-control-banner" id="pc-control-banner" role="status">
+      <span>PC Control Active (Little Town wired HUD)</span>
+      <button class="btn" id="release-pc-btn" type="button">Release</button>
+    </div>
+
+    <!-- Training Crash / Chat Unlock Banner -->
+    <div class="crash-banner" id="crash-banner" role="alert" aria-live="assertive">
+      <span>Training crashed — chat unlocked (Little Town wired HUD)</span>
+      <button class="btn mint" id="dismiss-crash-btn" type="button">OK</button>
+    </div>
+
+    <!-- Compact Header -->
+    <header class="header">
+      <div class="brand-col">
+        <div class="brand-title">NOVA iPHONE</div>
+        <div class="brand-sub">Gemini UI Only · Little Town wired HUD</div>
+      </div>
+      <div class="header-right">
+        <button class="web-badge" id="web-btn" type="button" aria-label="Web (Little Town wired HUD)">Web<br /><span class="mono" style="font-size:0.58rem;">Local</span></button>
+        <button class="estop-btn" id="estop-btn" type="button" aria-pressed="false" aria-label="Emergency Stop (Little Town wired HUD)">STOP<br /><span class="mono" style="font-size:0.56rem;">Little Town wired HUD</span></button>
+      </div>
+    </header>
+
+    <!-- Truth Strip -->
+    <section class="truth-strip" aria-label="Honest Status Strip">
+      <span class="pill">PAIRING: UNRECORDED</span>
+      <span class="pill coral">BACKEND: UNRECORDED</span>
+      <span class="pill mint">HUD: Local Preview</span>
+      <span class="pill">LAST SYNC: UNRECORDED</span>
+      <span class="pill violet">MODEL: NOT CONFIGURED</span>
+      <span class="pill" id="notif-truth-pill">NOTIFICATIONS: 0 LIVE / NOT CONFIGURED</span>
+    </section>
+
+    <!-- ==================== TAB 1: HUD ==================== -->
+    <main class="tab-pane active" id="tab-hud">
+      <section class="card">
+        <div class="orb-header-row">
+          <div class="orb-wrap" id="hud-orb-wrap">
+            <div class="orb-ring" aria-hidden="true"></div>
+            <div class="orb-core">
+              <svg class="orb-face" viewBox="0 0 120 80" aria-label="Nova Orb Face">
+                <g class="eyes-group">
+                  <circle cx="38" cy="34" r="7" fill="#061224" />
+                  <circle cx="82" cy="34" r="7" fill="#061224" />
+                </g>
+                <path class="mouth-path" d="M44 54 Q60 65 76 54" fill="none" stroke="#061224" stroke-width="4.5" stroke-linecap="round" />
+              </svg>
+            </div>
+          </div>
+          <div style="min-width:0;flex:1;">
+            <div class="card-head" style="margin-bottom:4px;">
+              <span class="mono mint-text" id="hud-mode-label" style="font-size:0.82rem;font-weight:700;" aria-live="polite">IDLE</span>
+              <button class="btn" id="face-holo-toggle" type="button" aria-pressed="false">Holo Face: OFF</button>
+            </div>
+            <div class="orb-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+              <button class="btn" id="toggle-browser-pop" type="button">Browser</button>
+              <button class="btn" id="toggle-holo-pop" type="button">Inspector</button>
+              <button class="btn violet" id="jarvis-toggle-btn" type="button">Jarvis Holo</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mode-row">
+          <button class="mode-chip active" data-orb="idle" type="button">Idle</button>
+          <button class="mode-chip" data-orb="listening" type="button">Listen</button>
+          <button class="mode-chip" data-orb="thinking" type="button">Think</button>
+          <button class="mode-chip" data-orb="talking" type="button">Speak</button>
+          <button class="mode-chip" data-orb="training" type="button">Train Red</button>
+          <button class="mode-chip" data-orb="paused" type="button">Paused</button>
+          <button class="mode-chip" data-orb="error" type="button">Error</button>
+        </div>
+      </section>
+
+      <!-- Jarvis / Town Hologram Mode Box (HUD) -->
+      <section class="jarvis-box dock-left" id="hud-jarvis-box" aria-label="Jarvis Hologram Mode">
+        <canvas class="jarvis-canvas" id="hud-jarvis-canvas"></canvas>
+        <div class="jarvis-orb-side" style="text-align:center;">
+          <div class="orb-wrap" style="width:88px;height:88px;margin:0 auto;">
+            <div class="orb-core" style="width:68px;height:68px;background:transparent;box-shadow:none;">
+              <svg class="orb-face" viewBox="0 0 120 80" style="width:64px;height:42px;filter:drop-shadow(0 0 8px var(--mint));">
+                <g class="eyes-group"><circle cx="38" cy="34" r="7" fill="#2ee6b5" /><circle cx="82" cy="34" r="7" fill="#2ee6b5" /></g>
+                <path class="mouth-path" d="M44 54 Q60 65 76 54" fill="none" stroke="#8b7cf6" stroke-width="4.5" stroke-linecap="round" />
+              </svg>
+            </div>
+          </div>
+          <div style="display:flex;gap:4px;justify-content:center;margin-top:4px;">
+            <button class="btn" id="hud-dock-left" type="button" style="min-height:36px;padding:0 8px;">L</button>
+            <button class="btn" id="hud-dock-right" type="button" style="min-height:36px;padding:0 8px;">R</button>
+          </div>
+        </div>
+        <div class="jarvis-holo-center">
+          <div class="mono small mint-text">Hologram Projection</div>
+          <div class="small muted">Model: NOT CONFIGURED · Evidence: 0% · UNRECORDED</div>
+        </div>
+      </section>
+
+      <!-- Browser Pop-over (Little Town wired HUD only) -->
+      <section class="popover" id="browser-popover" aria-label="Browser Approval">
+        <div class="card-head">
+          <span class="card-title">Browser Pop-over</span>
+          <span class="pill coral">SOURCE: NOT CONFIGURED</span>
+        </div>
+        <div class="mono small muted" id="browser-approval-state">Approval: WAITING FOR OWNER APPROVAL</div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button class="btn mint" id="approve-browser-btn" type="button">Approve (Little Town wired HUD Only)</button>
+          <button class="btn coral" id="reject-browser-btn" type="button">Reject (Little Town wired HUD Only)</button>
+        </div>
+      </section>
+
+      <!-- Hologram Inspector Pop-over -->
+      <section class="popover" id="holo-popover" aria-label="Hologram Inspector">
+        <div class="card-head">
+          <span class="card-title">Hologram Inspector</span>
+          <button class="btn" id="close-holo-pop" type="button">Close</button>
+        </div>
+        <div class="mono small muted">
+          <div>Topic: UNRECORDED</div>
+          <div>Step: UNRECORDED</div>
+          <div>Files: UNRECORDED</div>
+          <div>Sources: NOT CONFIGURED</div>
+          <div>Exact Error: NONE RECORDED</div>
+        </div>
+      </section>
+
+      <!-- Chat Card (occupies 65%+ when typing) -->
+      <section class="card chat-card">
+        <div class="chat-log" id="chat-log" aria-live="polite">
+          <div class="bubble">
+            <strong>Nova (real Nova backend):</strong> Model is NOT CONFIGURED. Drafts stay local on this device.
+          </div>
+        </div>
+
+        <form class="input-shell" id="chat-form">
+          <textarea class="chat-textarea" id="chat-textarea" rows="1" placeholder="Message Nova (real Nova backend)..." aria-label="Message Nova"></textarea>
+          <button class="icon-btn" id="mic-btn" type="button" aria-label="Voice input (NOT CONFIGURED)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3" />
+              <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+            </svg>
+          </button>
+          <button class="icon-btn send" type="submit" aria-label="Send message">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+            </svg>
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <!-- ==================== TAB 2: ACTIVITY ==================== -->
+    <section class="tab-pane" id="tab-activity">
+      <section class="card">
+        <div class="card-head">
+          <button class="live-strip" id="open-summary-btn" type="button">
+            <span><strong id="live-phase">Thinking</strong> · <span class="mono small muted">Summary</span></span>
+            <span class="mono small" id="strip-dupes">Dupes: 0</span>
+          </button>
+          <button class="btn" id="collapse-steps-btn" type="button">Collapse</button>
+          <button class="btn coral" id="stop-strip-btn" type="button">Stop</button>
+        </div>
+
+        <div class="timeline" id="hud-timeline">
+          <div class="row-item">◆ Muse/Cosmo: Local preview ready</div>
+          <div class="row-item">● ChatGPT: No run · UNRECORDED</div>
+          <div class="row-item">▲ Grok Bot: PAUSED / OFF</div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button class="btn" id="hud-up-btn" type="button" aria-pressed="false">Thumbs Up</button>
+          <button class="btn" id="hud-down-btn" type="button" aria-pressed="false">Thumbs Down</button>
+        </div>
+      </section>
+
+      <section class="card clar-card">
+        <div class="clarify-box">
+          <div class="mono small mint-text">Clarifying Question</div>
+          <div class="small" style="margin-top:2px;">Pick or type a local note (Q/A posts to chat):</div>
+          <div class="chip-row">
+            <button class="opt-chip" data-opt="Book" type="button">Book</button>
+            <button class="opt-chip" data-opt="Coding" type="button">Coding</button>
+            <button class="opt-chip" data-opt="Game Dev" type="button">Game Dev</button>
+          </div>
+          <form id="clarify-form" style="display:flex;gap:6px;">
+            <input class="input" type="text" id="clarify-input" placeholder="Custom answer..." aria-label="Custom clarifying answer" />
+            <button class="btn mint" type="submit">Submit</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">Activity Log</span>
+          <span class="pill" id="dup-count-pill">Folded Dupes: 0</span>
+        </div>
+        <input class="input" type="search" id="activity-search" placeholder="Search activity..." aria-label="Search activity" />
+        <div class="chip-row">
+          <button class="opt-chip selected" data-filter="all" type="button">All</button>
+          <button class="opt-chip" data-filter="failed" type="button">Failed</button>
+          <button class="opt-chip" data-filter="decisions" type="button">Decisions</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button class="btn mint" id="add-act-btn" type="button">Record Local Step</button>
+          <button class="btn coral" id="del-dupes-btn" type="button">Delete Duplicates</button>
+        </div>
+        <div class="timeline" id="activity-list"></div>
+      </section>
+    </section>
+
+    <!-- ==================== TAB 3: HELPERS ==================== -->
+    <section class="tab-pane" id="tab-helpers">
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">Helper Desk (3 Seats)</span>
+          <span class="pill">Gemini UI Only · Claude Excluded</span>
+        </div>
+        <div id="helpers-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </section>
+      <section class="card">
+        <div class="card-title" style="margin-bottom:6px;">Decision History</div>
+        <div class="timeline" id="decision-history">
+          <div class="row-item muted small">No decisions recorded yet (Little Town wired HUD).</div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ==================== TAB 4: TOWN (Little Isometric Town) ==================== -->
+    <section class="tab-pane" id="tab-town">
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">Nova Little Town</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn" id="town-holo-btn" type="button" aria-pressed="false">Holo: OFF</button>
+            <button class="btn" id="town-dock-btn" type="button">Dock: L</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <select class="input" id="town-time-select" aria-label="Day or Night">
+            <option value="night">Night (Lit Windows)</option>
+            <option value="day">Daylight</option>
+          </select>
+          <select class="input" id="town-weather-select" aria-label="Weather">
+            <option value="Clear">Clear</option>
+            <option value="Rain">Rain</option>
+            <option value="Mist">Mist</option>
+            <option value="Snow">Snow</option>
+          </select>
+        </div>
+
+        <div class="jarvis-box dock-left" id="town-holo-box" style="margin-bottom:8px;">
+          <canvas class="jarvis-canvas" id="town-holo-canvas"></canvas>
+          <div class="jarvis-orb-side" style="text-align:center;">
+            <svg class="orb-face" viewBox="0 0 120 80" style="width:76px;height:50px;filter:drop-shadow(0 0 8px var(--mint));">
+              <g class="eyes-group"><circle cx="38" cy="34" r="7" fill="#2ee6b5" /><circle cx="82" cy="34" r="7" fill="#2ee6b5" /></g>
+              <path class="mouth-path" d="M44 54 Q60 65 76 54" fill="none" stroke="#8b7cf6" stroke-width="4.5" stroke-linecap="round" />
+            </svg>
+            <div class="mono small muted">Eyes+Mouth</div>
+          </div>
+          <div class="jarvis-holo-center" id="town-holo-mount"></div>
+        </div>
+
+        <div id="town-canvas-host">
+          <canvas class="town-canvas" id="town-canvas" aria-label="Interactive Nova Little Town canvas"></canvas>
+        </div>
+
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <button class="btn mint" id="town-snapshot-btn" type="button" style="flex:1;">Save Snapshot</button>
+          <button class="btn" id="town-reset-btn" type="button">Reset Plots</button>
+        </div>
+      </section>
+
+      <!-- Building Inspector Sheet -->
+      <section class="card" id="town-inspector" aria-label="Building Inspector">
+        <div class="card-head">
+          <span class="card-title" id="insp-title">Library</span>
+          <span class="pill coral" id="insp-badge">Empty Plot / Planned</span>
+        </div>
+        <div class="small muted" id="insp-learned">What Nova learned: UNRECORDED</div>
+        <div class="mono small muted" id="insp-evidence" style="margin-top:4px;">Evidence: UNRECORDED</div>
+        <div class="mono small muted" id="insp-date" style="margin-top:4px;">Date unlocked: UNRECORDED</div>
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <button class="btn mint" id="insp-unlock-btn" type="button" style="flex:1;">Simulate Proof Unlock (Local)</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title" style="margin-bottom:6px;">Population, Resources &amp; Zones</div>
+        <div class="mono small muted" id="town-zones-line">Zones: 0 / 13 Unlocked · Empty Plot / Planned</div>
+        <div class="mono small muted" style="margin-top:4px;">Population: 4 NPCs (Atlas, Pixel, Cipher, Echo) · Proofs: 0</div>
+      </section>
+
+      <section class="card">
+        <div class="card-title" style="margin-bottom:6px;">Town Changelog</div>
+        <div class="timeline" id="town-changelog"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-title" style="margin-bottom:6px;">Snapshot History</div>
+        <div class="timeline" id="town-snapshots">
+          <div class="small muted">No snapshots saved yet.</div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ==================== TAB 5: MORE ==================== -->
+    <section class="tab-pane" id="tab-more">
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">Face ID / PIN Gate</span>
+          <button class="btn mint" id="unlock-gate-btn" type="button">Unlock (Local)</button>
+        </div>
+        <div class="mono small muted" id="gate-status">State: LOCKED (Little Town wired HUD)</div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">Pre-Training Gate</span>
+          <span class="pill coral">START BLOCKED</span>
+        </div>
+        <div class="row-item">Checkpoint Preserved: UNRECORDED (hash + restore proof required)</div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">Training Lockdown Bars</span>
+          <button class="btn mint" id="cycle-subject-btn" type="button">Switch Subject</button>
+        </div>
+        <div class="mono small muted" id="lockdown-meta" style="margin-bottom:8px;">
+          Subject: Book · Steps: UNRECORDED · Time: UNRECORDED · ETA: UNRECORDED
+        </div>
+        <div id="subject-bars" style="display:flex;flex-direction:column;gap:7px;"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-title" style="margin-bottom:8px;">Studios (All Draft · Built 0)</div>
+        <div class="grid-2" id="studios-grid"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-title" style="margin-bottom:8px;">Files (real Nova backend)</div>
+        <div class="row-item">nova-iphone-hud.html · <span class="mono muted">Wired</span></div>
+        <div class="row-item" style="margin-top:6px;">checkpoint-hash.txt · <span class="mono muted">UNRECORDED</span></div>
+      </section>
+
+      <section class="card">
+        <div class="card-title" style="margin-bottom:8px;">Manual Updates (NOT CONFIGURED)</div>
+        <div class="mono small muted" id="upd-status" style="margin-bottom:8px;">State: NOT CONFIGURED · 0%</div>
+        <div class="grid-2">
+          <button class="btn" data-upd="Check" type="button">Check</button>
+          <button class="btn mint" data-upd="Download" type="button">Download</button>
+          <button class="btn violet" data-upd="Apply" type="button">Apply</button>
+          <button class="btn coral" data-upd="Rollback" type="button">Rollback</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title" style="margin-bottom:8px;">Search &amp; Export</div>
+        <input class="input" type="search" id="more-search" placeholder="Search (Local Preview / NOT CONFIGURED)..." aria-label="Search settings" />
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+          <button class="btn" id="toggle-pc-banner-btn" type="button">PC Control: OFF</button>
+          <button class="btn" id="toggle-motion-btn" type="button" aria-pressed="false">Reduced Motion: OFF</button>
+          <button class="btn" id="more-export-btn" type="button">Export (NOT CONFIGURED)</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title" style="margin-bottom:8px;">Settings Groups</div>
+        <div class="grid-2" id="settings-groups"></div>
+      </section>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation (5 SF-style tabs, hides while typing) -->
+  <nav class="tab-bar" aria-label="Primary iPhone Navigation">
+    <button class="tab-btn active" data-tab="hud" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8" /></svg>
+      <span>HUD</span>
+    </button>
+    <button class="tab-btn" data-tab="activity" type="button">
+      <span class="badge-dot">0</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+      <span>Activity</span>
+    </button>
+    <button class="tab-btn" data-tab="helpers" type="button">
+      <span class="badge-dot" id="helper-badge">0</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /></svg>
+      <span>Helpers</span>
+    </button>
+    <button class="tab-btn" data-tab="town" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14" /></svg>
+      <span>Town</span>
+    </button>
+    <button class="tab-btn" data-tab="more" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
+      <span>More</span>
+    </button>
+  </nav>
+
+  <!-- Summary Sheet Modal -->
+  <div class="overlay" id="summary-overlay" role="dialog" aria-modal="true" aria-label="Summary Sheet">
+    <div class="card sheet">
+      <div class="card-head">
+        <span class="card-title">Summary Sheet</span>
+        <button class="btn" id="close-summary-btn" type="button">Close</button>
+      </div>
+      <div class="mono small">Thought for: UNRECORDED</div>
+      <p class="small muted" style="margin-top:6px;">Little Town wired HUD only — no live model telemetry recorded.</p>
+    </div>
+  </div>
+
+  <!-- Emergency Stop 2-Step Confirmation Modal -->
+  <div class="overlay" id="estop-overlay" role="dialog" aria-modal="true" aria-labelledby="estop-dlg-title">
+    <div class="card sheet">
+      <div class="card-head">
+        <span class="card-title" id="estop-dlg-title">Are you sure?</span>
+        <button class="btn" id="cancel-estop-btn" type="button">Cancel</button>
+      </div>
+      <p class="small muted">Confirm Emergency Stop (Little Town wired HUD only).</p>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button class="estop-btn" id="confirm-estop-btn" type="button">Confirm STOP</button>
+        <button class="btn" id="keep-running-btn" type="button">Keep Running</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Duplicates Confirmation Modal -->
+  <div class="overlay" id="del-dupes-overlay" role="dialog" aria-modal="true" aria-label="Delete Duplicates Confirmation">
+    <div class="card sheet">
+      <div class="card-head">
+        <span class="card-title">Delete Duplicates?</span>
+        <button class="btn" id="cancel-del-dupes" type="button">Cancel</button>
+      </div>
+      <p class="small muted">Clear folded duplicate count in local preview state.</p>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button class="btn coral" id="confirm-del-dupes" type="button">Confirm Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const SUBJECTS = ["Book", "Coding", "Game Dev", "Reasoning", "Tool Use"];
+      const STUDIOS = ["Game", "App", "3D", "AI Research", "Image", "Video", "Animation", "Gallery"];
+      const SETTINGS_GROUPS = [
+        "Voice", "Wake", "Camera", "Notifications", "Connectors",
+        "Privacy", "Storage", "Accessibility", "About"
+      ];
+      const TOWN_BUILDINGS = [
+        { id: "library", name: "Library", gx: 0, gy: 0, color: "#2ee6b5" },
+        { id: "observatory", name: "Observatory", gx: 1, gy: 0, color: "#8b7cf6" },
+        { id: "game-studio", name: "Game Studio", gx: 2, gy: 0, color: "#ff6b8b" },
+        { id: "app-studio", name: "App Studio", gx: 3, gy: 0, color: "#2ee6b5" },
+        { id: "training-hall", name: "Training Hall", gx: 0, gy: 1, color: "#8b7cf6" },
+        { id: "memory-archive", name: "Memory Archive", gx: 1, gy: 1, color: "#2ee6b5" },
+        { id: "helper-house", name: "Helper House", gx: 2, gy: 1, color: "#8b7cf6" },
+        { id: "market", name: "Market", gx: 3, gy: 1, color: "#ff6b8b" },
+        { id: "park", name: "Park", gx: 1.5, gy: 2.1, color: "#2ee6b5" },
+        { id: "home-atlas", name: "Atlas Home", gx: 0, gy: 2, color: "#8b7cf6" },
+        { id: "home-pixel", name: "Pixel Home", gx: 2, gy: 2, color: "#ff6b8b" },
+        { id: "home-cipher", name: "Cipher Home", gx: 3, gy: 2, color: "#2ee6b5" },
+        { id: "home-echo", name: "Echo Home", gx: 0.75, gy: 2.1, color: "#8b7cf6" }
+      ];
+      const TOWN_NPCS = [
+        { name: "Atlas", role: "Idle", gx: 0.2, gy: 2.1, tx: 1.5, ty: 2.0, color: "#8b7cf6" },
+        { name: "Pixel", role: "OFF", gx: 2.1, gy: 2.0, tx: 2.1, ty: 0.3, color: "#ff6b8b" },
+        { name: "Cipher", role: "Paused", gx: 3.0, gy: 2.0, tx: 0.3, ty: 0.4, color: "#2ee6b5" },
+        { name: "Echo", role: "Sleep", gx: 1.2, gy: 1.1, tx: 2.7, ty: 1.3, color: "#d8ccff" }
+      ];
+
+      const state = {
+        orbMode: "idle",
+        estopEngaged: false,
+        pcControl: false,
+        subjectIdx: 0,
+        foldedDupes: 0,
+        selectedOption: "",
+        browserApproval: "WAITING FOR OWNER APPROVAL",
+        townTime: "night",
+        townWeather: "Clear",
+        townHolo: false,
+        townDock: "left",
+        selectedBuildingId: "library",
+        buildingState: {},
+        townChangelog: [
+          "All 13 plots initialized as Empty Plot / Planned (Little Town wired HUD)."
+        ],
+        townSnapshots: [],
+        decisions: [],
+        activities: [
+          { type: "step", text: "◆ Muse/Cosmo: Local preview ready" },
+          { type: "failed", text: "FAILED — Exact error: NOT CONFIGURED (Little Town wired HUD)" },
+          { type: "decisions", text: "Decision: Local design preview initialized" }
+        ],
+        helpers: [
+          { sym: "◆", name: "Muse/Cosmo", role: "Builds", on: true, approval: "WAITING FOR OWNER APPROVAL" },
+          { sym: "●", name: "ChatGPT", role: "Trains", on: true, approval: "WAITING FOR OWNER APPROVAL" },
+          { sym: "▲", name: "Grok Bot", role: "Reviews", on: false, approval: "WAITING FOR OWNER APPROVAL" }
+        ]
+      };
+
+      function haptic() {
+        try {
+          if (navigator.vibrate) navigator.vibrate(10);
+        } catch (_err) { /* ignore unsupported */ }
+      }
+
+      function setOrbMode(mode) {
+        state.orbMode = mode;
+        document.body.classList.remove("mode-idle", "mode-listening", "mode-thinking", "mode-talking", "mode-training", "mode-paused", "mode-error");
+        document.body.classList.add("mode-" + mode);
+        const map = {
+          idle: "IDLE",
+          listening: "LISTEN",
+          thinking: "THINK",
+          talking: "SPEAK",
+          training: "TRAIN",
+          paused: "PAUSED",
+          error: "ERROR"
+        };
+        document.getElementById("hud-mode-label").textContent = map[mode] || "IDLE";
+        document.querySelectorAll(".mode-chip").forEach(c => c.classList.toggle("active", c.dataset.orb === mode));
+      }
+
+      function initTownState() {
+        TOWN_BUILDINGS.forEach(b => {
+          state.buildingState[b.id] = {
+            unlocked: false,
+            prog: 0,
+            learned: "UNRECORDED",
+            evidence: "UNRECORDED",
+            dateUnlocked: "UNRECORDED"
+          };
+        });
+      }
+
+      function renderDecisions() {
+        const el = document.getElementById("decision-history");
+        if (!state.decisions.length) {
+          el.innerHTML = `<div class="row-item muted small">No decisions recorded yet (Little Town wired HUD).</div>`;
+          return;
+        }
+        el.innerHTML = state.decisions.map(d => `<div class="row-item small">${d}</div>`).join("");
+      }
+
+      function renderHelpers() {
+        document.getElementById("helpers-list").innerHTML = state.helpers.map((h, i) => `
+          <div class="row-item">
+            <div class="card-head" style="margin-bottom:4px;">
+              <strong>${h.sym} ${h.name}</strong>
+              <button class="btn ${h.on ? "mint" : ""}" data-toggle-seat="${i}" type="button">${h.on ? "ON" : "OFF"}</button>
+            </div>
+            <div class="small muted">Role: ${h.role} · Connection: NOT CONFIGURED (Little Town wired HUD)</div>
+            <div class="mono small muted">Model: UNRECORDED · Report: UNRECORDED · Last: UNRECORDED · Unread: 0</div>
+            <div style="margin-top:6px;"><span class="pill coral">${h.approval}</span></div>
+            <div style="display:flex;gap:6px;margin-top:6px;">
+              <button class="btn mint" data-seat-dec="${i}" data-val="APPROVED (Little Town wired HUD Only)" type="button">Approve</button>
+              <button class="btn coral" data-seat-dec="${i}" data-val="REJECTED (Little Town wired HUD Only)" type="button">Reject</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      function renderSubjects() {
+        const s = SUBJECTS[state.subjectIdx];
+        document.getElementById("lockdown-meta").textContent =
+          `Subject: ${s} · Steps: UNRECORDED · Time: UNRECORDED · ETA: UNRECORDED`;
+        document.getElementById("subject-bars").innerHTML = SUBJECTS.map((name, i) => `
+          <div>
+            <div class="mono small" style="margin-bottom:2px;color:${i === state.subjectIdx ? "var(--mint)" : "var(--muted)"};">${name}</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:0%;"></div>
+              <div class="bar-inside"><span>0%</span><span>UNRECORDED</span></div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      function renderTownMeta() {
+        const unlocked = Object.values(state.buildingState).filter(s => s.unlocked).length;
+        document.getElementById("town-zones-line").textContent =
+          `Zones: ${unlocked} / ${TOWN_BUILDINGS.length} Unlocked · Empty Plot / Planned`;
+        document.getElementById("town-changelog").innerHTML =
+          state.townChangelog.map(x => `<div class="row-item small">${x}</div>`).join("");
+        document.getElementById("town-snapshots").innerHTML = state.townSnapshots.length
+          ? state.townSnapshots.map(s => `<div class="row-item mono small">${s}</div>`).join("")
+          : `<div class="small muted">No snapshots saved yet.</div>`;
+      }
+
+      function renderInspector() {
+        const b = TOWN_BUILDINGS.find(x => x.id === state.selectedBuildingId) || TOWN_BUILDINGS[0];
+        const st = state.buildingState[b.id] || {};
+        document.getElementById("insp-title").textContent = b.name;
+        const badge = document.getElementById("insp-badge");
+        badge.textContent = st.unlocked ? "Unlocked (Local)" : "Empty Plot / Planned";
+        badge.className = st.unlocked ? "pill mint" : "pill coral";
+        document.getElementById("insp-learned").textContent = `What Nova learned: ${st.learned}`;
+        document.getElementById("insp-evidence").textContent = `Evidence: ${st.evidence}`;
+        document.getElementById("insp-date").textContent = `Date unlocked: ${st.dateUnlocked}`;
+      }
+
+      function renderMoreStatic() {
+        document.getElementById("studios-grid").innerHTML = STUDIOS.map(s => `
+          <div class="row-item"><strong>${s}</strong><div class="mono small muted">Draft · Built 0</div></div>
+        `).join("");
+        document.getElementById("settings-groups").innerHTML = SETTINGS_GROUPS.map(g => `
+          <div class="row-item"><strong>${g}</strong><div class="mono small muted">NOT CONFIGURED</div></div>
+        `).join("");
+      }
+
+      function renderActivity(filter = "all", q = "") {
+        const needle = q.trim().toLowerCase();
+        const rows = state.activities.filter(a => {
+          const okType = filter === "all" || a.type === filter;
+          const okText = !needle || a.text.toLowerCase().includes(needle);
+          return okType && okText;
+        });
+        document.getElementById("activity-list").innerHTML = rows.map(r => `
+          <div class="row-item ${r.type === "failed" ? "coral-text" : ""}">${r.text}</div>
+        `).join("") || `<div class="small muted">No matching local entries.</div>`;
+        document.getElementById("dup-count-pill").textContent = `Folded Dupes: ${state.foldedDupes}`;
+        document.getElementById("strip-dupes").textContent = `Dupes: ${state.foldedDupes}`;
+      }
+
+      // Bottom tab switching
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.tab;
+          document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === "tab-" + target));
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+          haptic();
+        });
+      });
+
+      // Orb modes & Face Hologram
+      document.querySelectorAll(".mode-chip").forEach(c => c.addEventListener("click", () => setOrbMode(c.dataset.orb)));
+      const faceHoloBtn = document.getElementById("face-holo-toggle");
+      faceHoloBtn.addEventListener("click", () => {
+        const on = document.body.classList.toggle("face-hologram");
+        faceHoloBtn.textContent = `Holo Face: ${on ? "ON" : "OFF"}`;
+        faceHoloBtn.setAttribute("aria-pressed", String(on));
+      });
+
+      // HUD Jarvis Hologram toggle & dock
+      const hudJarvisBox = document.getElementById("hud-jarvis-box");
+      document.getElementById("jarvis-toggle-btn").addEventListener("click", () => {
+        hudJarvisBox.classList.toggle("open");
+      });
+      document.getElementById("hud-dock-left").addEventListener("click", () => {
+        hudJarvisBox.classList.remove("dock-right");
+        hudJarvisBox.classList.add("dock-left");
+      });
+      document.getElementById("hud-dock-right").addEventListener("click", () => {
+        hudJarvisBox.classList.remove("dock-left");
+        hudJarvisBox.classList.add("dock-right");
+      });
+
+      // Pop-overs
+      document.getElementById("toggle-browser-pop").addEventListener("click", () => {
+        document.getElementById("browser-popover").classList.toggle("open");
+      });
+      document.getElementById("toggle-holo-pop").addEventListener("click", () => {
+        document.getElementById("holo-popover").classList.toggle("open");
+      });
+      document.getElementById("close-holo-pop").addEventListener("click", () => {
+        document.getElementById("holo-popover").classList.remove("open");
+      });
+      document.getElementById("approve-browser-btn").addEventListener("click", () => {
+        state.browserApproval = "APPROVED (Little Town wired HUD Only)";
+        document.getElementById("browser-approval-state").textContent = `Approval: ${state.browserApproval}`;
+        state.decisions.unshift("Browser APPROVED (Little Town wired HUD Only)");
+        state.activities.unshift({ type: "decisions", text: "Decision: Browser APPROVED (Little Town wired HUD Only)" });
+        renderDecisions();
+        renderActivity();
+      });
+      document.getElementById("reject-browser-btn").addEventListener("click", () => {
+        state.browserApproval = "REJECTED (Little Town wired HUD Only)";
+        document.getElementById("browser-approval-state").textContent = `Approval: ${state.browserApproval}`;
+        state.decisions.unshift("Browser REJECTED (Little Town wired HUD Only)");
+        state.activities.unshift({ type: "decisions", text: "Decision: Browser REJECTED (Little Town wired HUD Only)" });
+        renderDecisions();
+        renderActivity();
+      });
+
+      // Activity controls
+      document.getElementById("collapse-steps-btn").addEventListener("click", () => {
+        const tl = document.getElementById("hud-timeline");
+        const col = tl.classList.toggle("collapsed");
+        document.getElementById("collapse-steps-btn").textContent = col ? "Expand" : "Collapse";
+      });
+      document.getElementById("stop-strip-btn").addEventListener("click", () => {
+        document.getElementById("live-phase").textContent = "Stopped";
+        setOrbMode("paused");
+      });
+      const summaryOverlay = document.getElementById("summary-overlay");
+      document.getElementById("open-summary-btn").addEventListener("click", () => summaryOverlay.classList.add("open"));
+      document.getElementById("close-summary-btn").addEventListener("click", () => summaryOverlay.classList.remove("open"));
+
+      // Clarifying Q/A into chat
+      document.querySelectorAll(".opt-chip").forEach(chip => {
+        if (!chip.dataset.opt) return;
+        chip.addEventListener("click", () => {
+          document.querySelectorAll(".opt-chip[data-opt]").forEach(x => x.classList.remove("selected"));
+          chip.classList.add("selected");
+          state.selectedOption = chip.dataset.opt;
+        });
+      });
+      document.getElementById("clarify-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const ans = document.getElementById("clarify-input").value.trim() || state.selectedOption;
+        if (!ans) return;
+        const log = document.getElementById("chat-log");
+        const div = document.createElement("div");
+        div.className = "bubble qa";
+        div.innerHTML = `<strong>Q/A (real Nova backend):</strong> ${ans}`;
+        log.appendChild(div);
+        log.scrollTop = log.scrollHeight;
+        document.getElementById("clarify-input").value = "";
+      });
+
+      // Auto-growing textarea (up to 5 lines) + hide tab bar while typing, preserve draft
+      const ta = document.getElementById("chat-textarea");
+      function resizeTa() {
+        ta.style.height = "auto";
+        ta.style.height = Math.min(120, Math.max(44, ta.scrollHeight)) + "px";
+      }
+      ta.addEventListener("focus", () => document.body.classList.add("typing-mode"));
+      ta.addEventListener("blur", () => document.body.classList.remove("typing-mode"));
+      ta.addEventListener("input", resizeTa);
+
+      document.getElementById("chat-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const val = ta.value.trim();
+        if (!val) return;
+        const log = document.getElementById("chat-log");
+        const u = document.createElement("div");
+        u.className = "bubble user";
+        u.innerHTML = `<strong>You:</strong> ${val}`;
+        const n = document.createElement("div");
+        n.className = "bubble";
+        n.innerHTML = `<strong>Nova:</strong> NOT CONFIGURED — Wired (no backend attached).`;
+        log.appendChild(u);
+        log.appendChild(n);
+        log.scrollTop = log.scrollHeight;
+        ta.value = "";
+        resizeTa();
+      });
+
+      document.getElementById("mic-btn").addEventListener("click", () => {
+        const log = document.getElementById("chat-log");
+        const n = document.createElement("div");
+        n.className = "bubble";
+        n.innerHTML = `<strong>Voice:</strong> NOT CONFIGURED (Little Town wired HUD).`;
+        log.appendChild(n);
+      });
+
+      // Activity filters & duplicate deletion confirmation
+      let actFilter = "all";
+      document.querySelectorAll(".opt-chip[data-filter]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".opt-chip[data-filter]").forEach(x => x.classList.remove("selected"));
+          btn.classList.add("selected");
+          actFilter = btn.dataset.filter;
+          renderActivity(actFilter, document.getElementById("activity-search").value);
+        });
+      });
+      document.getElementById("activity-search").addEventListener("input", e => {
+        renderActivity(actFilter, e.target.value);
+      });
+      document.getElementById("add-act-btn").addEventListener("click", () => {
+        const entry = "◆ Muse/Cosmo: Local step recorded";
+        if (state.activities[0] && state.activities[0].text === entry) {
+          state.foldedDupes += 1;
+        } else {
+          state.activities.unshift({ type: "step", text: entry });
+        }
+        renderActivity(actFilter, document.getElementById("activity-search").value);
+      });
+
+      const delDupesOverlay = document.getElementById("del-dupes-overlay");
+      document.getElementById("del-dupes-btn").addEventListener("click", () => delDupesOverlay.classList.add("open"));
+      document.getElementById("cancel-del-dupes").addEventListener("click", () => delDupesOverlay.classList.remove("open"));
+      document.getElementById("confirm-del-dupes").addEventListener("click", () => {
+        state.foldedDupes = 0;
+        delDupesOverlay.classList.remove("open");
+        renderActivity(actFilter, document.getElementById("activity-search").value);
+      });
+
+      // Helpers delegation
+      document.getElementById("helpers-list").addEventListener("click", e => {
+        const tIdx = e.target.dataset.toggleSeat;
+        if (tIdx !== undefined) {
+          const h = state.helpers[Number(tIdx)];
+          h.on = !h.on;
+          renderHelpers();
+          return;
+        }
+        const dIdx = e.target.dataset.seatDec;
+        if (dIdx !== undefined) {
+          const h = state.helpers[Number(dIdx)];
+          h.approval = e.target.dataset.val;
+          state.decisions.unshift(`${h.name}: ${h.approval}`);
+          state.activities.unshift({ type: "decisions", text: `Decision: ${h.name} ${h.approval}` });
+          renderHelpers();
+          renderDecisions();
+          renderActivity(actFilter, document.getElementById("activity-search").value);
+        }
+      });
+
+      // Town Isometric Canvas
+      const townCanvas = document.getElementById("town-canvas");
+      const townCtx = townCanvas.getContext("2d");
+      const weatherPts = Array.from({ length: 28 }, (_, i) => ({ x: (i * 29) % 420, y: (i * 19) % 300, s: 1.4 + (i % 3) }));
+      let townBoxes = [];
+
+      function iso(gx, gy, ox, oy, tw, th) {
+        return { x: ox + (gx - gy) * tw * 0.5, y: oy + (gx + gy) * th * 0.5 };
+      }
+
+      function drawTown(now) {
+        const rect = townCanvas.getBoundingClientRect();
+        const w = Math.max(280, Math.floor(rect.width));
+        const h = 300;
+        if (townCanvas.width !== w || townCanvas.height !== h) {
+          townCanvas.width = w;
+          townCanvas.height = h;
+        }
+        const isNight = state.townTime === "night";
+        const g = townCtx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, isNight ? "#060b18" : "#162d59");
+        g.addColorStop(1, isNight ? "#0c1733" : "#1d3d6e");
+        townCtx.fillStyle = g;
+        townCtx.fillRect(0, 0, w, h);
+
+        const ox = w * 0.5;
+        const oy = 56;
+        const tw = Math.min(72, Math.max(48, w * 0.14));
+        const th = tw * 0.5;
+
+        // Paths
+        townCtx.strokeStyle = isNight ? "rgba(139, 124, 246, 0.35)" : "rgba(238, 244, 255, 0.35)";
+        townCtx.lineWidth = 6;
+        for (let i = 0; i < 4; i++) {
+          const a = iso(i, 0, ox, oy, tw, th);
+          const b = iso(i, 2.3, ox, oy, tw, th);
+          townCtx.beginPath(); townCtx.moveTo(a.x, a.y + th * 0.4); townCtx.lineTo(b.x, b.y + th * 0.4); townCtx.stroke();
+        }
+
+        // Trees
+        [[-0.6, 0.5], [3.8, 0.7], [-0.5, 2.1], [3.6, 2.2]].forEach(([tx, ty]) => {
+          const p = iso(tx, ty, ox, oy, tw, th);
+          townCtx.fillStyle = "#2ee6b5";
+          townCtx.beginPath(); townCtx.arc(p.x, p.y - 4, 6, 0, Math.PI * 2); townCtx.fill();
+        });
+
+        // Buildings
+        const boxes = [];
+        TOWN_BUILDINGS.forEach(b => {
+          const st = state.buildingState[b.id] || { unlocked: false, prog: 0 };
+          const p = iso(b.gx, b.gy, ox, oy, tw, th);
+          const sel = b.id === state.selectedBuildingId;
+
+          townCtx.beginPath();
+          townCtx.moveTo(p.x, p.y);
+          townCtx.lineTo(p.x + tw * 0.4, p.y + th * 0.4);
+          townCtx.lineTo(p.x, p.y + th * 0.8);
+          townCtx.lineTo(p.x - tw * 0.4, p.y + th * 0.4);
+          townCtx.closePath();
+          townCtx.fillStyle = st.unlocked ? "rgba(46, 230, 181, 0.2)" : "rgba(152, 171, 201, 0.08)";
+          townCtx.fill();
+          townCtx.strokeStyle = sel ? "#2ee6b5" : "rgba(139, 124, 246, 0.42)";
+          townCtx.lineWidth = sel ? 2 : 1;
+          townCtx.stroke();
+
+          if (st.unlocked || st.prog > 0) {
+            const frac = st.unlocked ? 1 : Math.min(1, st.prog);
+            const bh = 24 * frac;
+            townCtx.fillStyle = b.color;
+            townCtx.globalAlpha = st.unlocked ? 0.88 : 0.5;
+            townCtx.fillRect(p.x - 10, p.y - bh + 9, 20, bh);
+            townCtx.globalAlpha = 1;
+            if (st.unlocked && isNight) {
+              townCtx.fillStyle = "#fef08a";
+              townCtx.fillRect(p.x - 6, p.y - bh + 13, 4, 4);
+              townCtx.fillRect(p.x + 2, p.y - bh + 13, 4, 4);
+            }
+          } else {
+            townCtx.strokeStyle = "rgba(255, 107, 139, 0.5)";
+            townCtx.setLineDash([2, 2]);
+            townCtx.strokeRect(p.x - 8, p.y - 2, 16, 9);
+            townCtx.setLineDash([]);
+          }
+
+          boxes.push({ id: b.id, x: p.x - 22, y: p.y - 20, w: 44, h: 40 });
+        });
+        townBoxes = boxes;
+
+        // NPCs walking with honest speech bubbles
+        const reduced = document.body.classList.contains("reduced-motion");
+        TOWN_NPCS.forEach((npc, idx) => {
+          const t = reduced ? 0 : (Math.sin(now * 0.0005 + idx * 1.4) + 1) * 0.5;
+          const cx = npc.gx + (npc.tx - npc.gx) * t;
+          const cy = npc.gy + (npc.ty - npc.gy) * t;
+          const p = iso(cx, cy, ox, oy, tw, th);
+          townCtx.fillStyle = npc.color;
+          townCtx.beginPath(); townCtx.arc(p.x, p.y + 5, 4, 0, Math.PI * 2); townCtx.fill();
+          townCtx.fillStyle = "rgba(6, 11, 24, 0.85)";
+          townCtx.fillRect(p.x - 24, p.y - 12, 48, 11);
+          townCtx.fillStyle = "#eef4ff";
+          townCtx.font = "8px ui-monospace, monospace";
+          townCtx.textAlign = "center";
+          townCtx.fillText(`${npc.name}:${npc.role}`, p.x, p.y - 4);
+        });
+
+        // Weather
+        if (state.townWeather === "Mist") {
+          townCtx.fillStyle = "rgba(139, 124, 246, 0.14)";
+          townCtx.fillRect(0, 0, w, h);
+        } else if (state.townWeather === "Rain" || state.townWeather === "Snow") {
+          townCtx.fillStyle = state.townWeather === "Snow" ? "rgba(238, 244, 255, 0.72)" : "rgba(46, 230, 181, 0.55)";
+          weatherPts.forEach(pt => {
+            if (!reduced) {
+              pt.y = (pt.y + pt.s * (state.townWeather === "Rain" ? 3 : 1.1)) % h;
+              pt.x = (pt.x + (state.townWeather === "Rain" ? -0.6 : 0.2) + w) % w;
+            }
+            if (state.townWeather === "Rain") townCtx.fillRect(pt.x, pt.y, 1.2, 7);
+            else { townCtx.beginPath(); townCtx.arc(pt.x, pt.y, 1.8, 0, Math.PI * 2); townCtx.fill(); }
+          });
+        }
+      }
+
+      townCanvas.addEventListener("click", e => {
+        const r = townCanvas.getBoundingClientRect();
+        const x = e.clientX - r.left;
+        const y = e.clientY - r.top;
+        const hit = townBoxes.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
+        if (hit) {
+          state.selectedBuildingId = hit.id;
+          renderInspector();
+        }
+      });
+
+      document.getElementById("town-time-select").addEventListener("change", e => { state.townTime = e.target.value; });
+      document.getElementById("town-weather-select").addEventListener("change", e => { state.townWeather = e.target.value; });
+
+      const townHoloBox = document.getElementById("town-holo-box");
+      const townHoloMount = document.getElementById("town-holo-mount");
+      const townCanvasHost = document.getElementById("town-canvas-host");
+      const townHoloBtn = document.getElementById("town-holo-btn");
+      townHoloBtn.addEventListener("click", () => {
+        state.townHolo = !state.townHolo;
+        townHoloBtn.textContent = `Holo: ${state.townHolo ? "ON" : "OFF"}`;
+        townHoloBtn.setAttribute("aria-pressed", String(state.townHolo));
+        townHoloBox.classList.toggle("open", state.townHolo);
+        if (state.townHolo) townHoloMount.appendChild(townCanvas);
+        else townCanvasHost.appendChild(townCanvas);
+      });
+
+      const townDockBtn = document.getElementById("town-dock-btn");
+      townDockBtn.addEventListener("click", () => {
+        state.townDock = state.townDock === "left" ? "right" : "left";
+        townHoloBox.classList.toggle("dock-left", state.townDock === "left");
+        townHoloBox.classList.toggle("dock-right", state.townDock === "right");
+        townDockBtn.textContent = `Dock: ${state.townDock === "left" ? "L" : "R"}`;
+      });
+
+      document.getElementById("insp-unlock-btn").addEventListener("click", () => {
+        const id = state.selectedBuildingId;
+        const b = TOWN_BUILDINGS.find(x => x.id === id);
+        const st = state.buildingState[id];
+        if (!st || st.unlocked) return;
+        st.prog = 0.25;
+        const iv = setInterval(() => {
+          st.prog += 0.25;
+          if (st.prog >= 1) {
+            clearInterval(iv);
+            st.unlocked = true;
+            st.prog = 1;
+            st.learned = `Local proof simulated for ${b.name}`;
+            st.evidence = "Little Town wired HUD check (unverified)";
+            st.dateUnlocked = new Date().toISOString().slice(0, 10);
+            state.townChangelog.unshift(`Built ${b.name} (Little Town wired HUD simulation).`);
+            renderTownMeta();
+            renderInspector();
+          }
+        }, 180);
+      });
+
+      document.getElementById("town-snapshot-btn").addEventListener("click", () => {
+        const unlocked = Object.values(state.buildingState).filter(s => s.unlocked).length;
+        state.townSnapshots.unshift(`Snap · ${unlocked}/13 · ${state.townTime} · ${state.townWeather} (Local)`);
+        renderTownMeta();
+      });
+
+      document.getElementById("town-reset-btn").addEventListener("click", () => {
+        initTownState();
+        state.townChangelog.unshift("Reset all plots to Empty Plot / Planned.");
+        renderTownMeta();
+        renderInspector();
+      });
+
+      function townLoop(now) {
+        drawTown(now || 0);
+        requestAnimationFrame(townLoop);
+      }
+      requestAnimationFrame(townLoop);
+
+      // More tab controls
+      document.getElementById("cycle-subject-btn").addEventListener("click", () => {
+        state.subjectIdx = (state.subjectIdx + 1) % SUBJECTS.length;
+        renderSubjects();
+      });
+      document.getElementById("unlock-gate-btn").addEventListener("click", () => {
+        document.getElementById("gate-status").textContent = "State: UNLOCKED (Little Town wired HUD)";
+      });
+      document.querySelectorAll("[data-upd]").forEach(b => {
+        b.addEventListener("click", () => {
+          document.getElementById("upd-status").textContent = `${b.dataset.upd}: NOT CONFIGURED · 0%`;
+        });
+      });
+      document.getElementById("more-export-btn").addEventListener("click", () => {
+        document.getElementById("more-search").value = "Export: NOT CONFIGURED";
+      });
+
+      const pcBanner = document.getElementById("pc-control-banner");
+      const pcToggle = document.getElementById("toggle-pc-banner-btn");
+      function setPcControl(on) {
+        state.pcControl = on;
+        pcBanner.classList.toggle("active", on);
+        pcToggle.textContent = `PC Control: ${on ? "ON" : "OFF"}`;
+      }
+      pcToggle.addEventListener("click", () => setPcControl(!state.pcControl));
+      document.getElementById("release-pc-btn").addEventListener("click", () => setPcControl(false));
+
+      const motionBtn = document.getElementById("toggle-motion-btn");
+      motionBtn.addEventListener("click", () => {
+        const on = document.body.classList.toggle("reduced-motion");
+        motionBtn.textContent = `Reduced Motion: ${on ? "ON" : "OFF"}`;
+        motionBtn.setAttribute("aria-pressed", String(on));
+      });
+
+      // Emergency Stop 2-step confirmation + training crash unlock
+      const estopOverlay = document.getElementById("estop-overlay");
+      const estopBtn = document.getElementById("estop-btn");
+      estopBtn.addEventListener("click", () => estopOverlay.classList.add("open"));
+      document.getElementById("cancel-estop-btn").addEventListener("click", () => estopOverlay.classList.remove("open"));
+      document.getElementById("keep-running-btn").addEventListener("click", () => estopOverlay.classList.remove("open"));
+      document.getElementById("confirm-estop-btn").addEventListener("click", () => {
+        const wasTraining = state.orbMode === "training";
+        state.estopEngaged = true;
+        document.body.classList.add("estop-engaged");
+        setOrbMode("paused");
+        estopBtn.innerHTML = `STOPPED<br /><span class="mono" style="font-size:0.56rem;">Little Town wired HUD</span>`;
+        estopBtn.setAttribute("aria-pressed", "true");
+        if (wasTraining) {
+          document.getElementById("crash-banner").classList.add("visible");
+          const log = document.getElementById("chat-log");
+          const d = document.createElement("div");
+          d.className = "bubble qa";
+          d.innerHTML = `<strong>Lockdown:</strong> Training crashed — chat unlocked (Little Town wired HUD)`;
+          log.appendChild(d);
+        }
+        estopOverlay.classList.remove("open");
+        haptic();
+      });
+      document.getElementById("dismiss-crash-btn").addEventListener("click", () => {
+        document.getElementById("crash-banner").classList.remove("visible");
+      });
+
+      document.getElementById("web-btn").addEventListener("click", () => {
+        document.querySelector('[data-tab="hud"]').click();
+        document.getElementById("holo-popover").classList.add("open");
+      });
+
+      // Canvas particles for hologram boxes
+      ["hud-jarvis-canvas", "town-holo-canvas"].forEach(id => {
+        const c = document.getElementById(id);
+        if (!c) return;
+        const ctx = c.getContext("2d");
+        const pts = Array.from({ length: 14 }, (_, i) => ({ x: (i * 27) % 260, y: (i * 17) % 100, vx: 0.2, vy: -0.1 }));
+        function step() {
+          const r = c.parentElement.getBoundingClientRect();
+          c.width = Math.max(1, r.width);
+          c.height = Math.max(1, r.height);
+          ctx.clearRect(0, 0, c.width, c.height);
+          ctx.fillStyle = "rgba(46, 230, 181, 0.45)";
+          for (const p of pts) {
+            if (!document.body.classList.contains("reduced-motion")) {
+              p.x = (p.x + p.vx + c.width) % c.width;
+              p.y = (p.y + p.vy + c.height) % c.height;
+            }
+            ctx.beginPath(); ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2); ctx.fill();
+          }
+          requestAnimationFrame(step);
+        }
+        step();
+      });
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          estopOverlay.classList.remove("open");
+          summaryOverlay.classList.remove("open");
+          delDupesOverlay.classList.remove("open");
+          document.getElementById("browser-popover").classList.remove("open");
+          document.getElementById("holo-popover").classList.remove("open");
+        }
+      });
+
+      initTownState();
+      renderHelpers();
+      renderDecisions();
+      renderSubjects();
+      renderTownMeta();
+      renderInspector();
+      renderMoreStatic();
+      renderActivity();
+    })();
+  </script>
+
+<style>
+/* v5.3.55 overlap/scroll fixes */
+html,body{height:auto!important;overflow-y:auto!important;overflow-x:hidden!important}
+.phone-shell{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box}
+body.typing-mode .phone-shell{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important}
+.header{position:relative;z-index:5;flex-wrap:nowrap}
+.brand-col{flex:1 1 auto;min-width:0}
+.header-right{flex:0 0 auto}
+.estop-btn{min-width:64px;white-space:normal}
+.card,.tab-pane{position:relative;z-index:0}
+.chat-card{min-height:0!important}
+.input-shell{position:sticky;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:40;min-width:0}
+body.typing-mode .input-shell{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.chat-textarea{min-width:0!important;width:100%;box-sizing:border-box}
+.chat-textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab-bar{z-index:50!important}
+</style>
+
+<style>
+#nova-bridge{position:fixed;top:calc(env(safe-area-inset-top,0px) + 64px);right:8px;z-index:9999;font:11px ui-monospace,monospace;color:#d7fff3}
+#nova-bridge-toggle{background:rgba(6,11,24,.94);color:#d7fff3;border:1px solid rgba(46,230,181,.65);border-radius:999px;padding:7px 11px;min-height:36px;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+#nova-bridge-panel{display:none;width:min(360px,calc(100vw - 16px));max-height:62dvh;overflow:auto;margin-top:6px;background:rgba(6,11,24,.97);border:1px solid rgba(46,230,181,.55);border-radius:14px;padding:10px}
+#nova-bridge.open #nova-bridge-panel{display:block}
+#nova-bridge button{background:#102B40;color:#d7fff3;border:1px solid rgba(46,230,181,.6);border-radius:8px;padding:6px 9px;margin:2px;min-height:40px;cursor:pointer}
+#nova-bridge button:disabled{opacity:.45;cursor:default}
+#nova-bridge .row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+#nova-bridge input{flex:1 1 130px;min-width:0;min-height:40px;background:#07121F;color:#fff;border:1px solid rgba(46,230,181,.5);border-radius:8px;padding:6px 8px;font:12px ui-monospace,monospace}
+#nova-bridge-note{white-space:pre-wrap;word-break:break-word;margin-top:6px;color:#a7f3d0}
+@media (max-width:520px){#nova-bridge{top:calc(env(safe-area-inset-top,0px) + 118px)}}
+</style>
+<div id="nova-bridge" aria-label="Nova backend and manual updates">
+ <button type="button" id="nova-bridge-toggle" aria-expanded="false">Nova v5.3.55-ios · <span id="nova-bridge-status">checking…</span> ▾</button>
+ <div id="nova-bridge-panel">
+  <div class="row"><strong>NOVA v5.3.55-ios · Little Town</strong></div>
+  <div class="row">
+   <button type="button" id="nova-ota-check">Check for updates</button>
+   <button type="button" id="nova-ota-download" disabled>Download</button>
+   <button type="button" id="nova-ota-apply" disabled>Apply &amp; restart</button>
+   <button type="button" id="nova-ota-rollback">Rollback</button>
+   <button type="button" id="nova-bridge-hide">Close</button>
+  </div>
+  <div id="nova-pair-row" class="row" style="margin-top:6px">
+   <input id="nova-pair-addr" inputmode="url" autocomplete="off" placeholder="PC address 192.168.x.x:8765" aria-label="PC address">
+   <input id="nova-pair-code" inputmode="numeric" autocomplete="one-time-code" placeholder="Pair code" aria-label="Pair code">
+   <button type="button" id="nova-pair-btn">Pair phone</button>
+  </div>
+  <div id="nova-bridge-note">Manual updates only. If Backend OFFLINE/UNPAIRED: on PC tap Pair Phone for code + address, enter both here. Town Planned/Empty Plot is honest.</div>
+ </div>
+</div>
+<script>
+(function(){
+"use strict";
+var IS_PC = false;
+var $=function(id){return document.getElementById(id)};
+var note=function(t){var n=$("nova-bridge-note");if(n)n.textContent=t};
+var status=function(t){var n=$("nova-bridge-status");if(n)n.textContent=t};
+function normAddr(a){a=String(a||"").trim().replace(/\s+/g,"").replace(/^https?:\/\//i,"").replace(/\/.*$/,"");a=a.replace(/:8443$/i,":8765");if(a&&!/:\d+$/.test(a))a+=":8765";return a?"http://"+a:""}
+function link(){if(IS_PC)return{base:"http://127.0.0.1:8765",token:null};
+ try{var p=JSON.parse(localStorage.getItem("nova_mobile_one_time_pairing_v1")||"null");
+ if(p&&p.pairedOnce&&p.pcAddress)return{base:normAddr(p.pcAddress),token:p.token||null}}catch(e){}
+ return null}
+var pending={},seq=0;
+window.addEventListener("nova-native-fetch",function(e){var d=e.detail||{},p=pending[d.id];if(!p)return;delete pending[d.id];
+ if(d.error)p.reject(new Error(d.error));else p.resolve({ok:d.status>=200&&d.status<300,status:d.status,
+ json:function(){return Promise.resolve(JSON.parse(d.body||"{}"))},text:function(){return Promise.resolve(d.body||"")}} )});
+function fetchT(url,opts){opts=opts||{};var ms=opts.timeoutMs||10000;
+ if(!IS_PC&&window.__NOVA_NATIVE_FETCH__&&window.ReactNativeWebView&&/^http:\/\//i.test(url)){
+  return new Promise(function(resolve,reject){var id="nf"+(++seq)+"_"+Date.now();
+   var t=setTimeout(function(){delete pending[id];reject(new Error("timeout"))},ms);
+   pending[id]={resolve:function(v){clearTimeout(t);resolve(v)},reject:function(e){clearTimeout(t);reject(e)}};
+   try{window.ReactNativeWebView.postMessage(JSON.stringify({type:"nova-fetch",id:id,url:url,method:opts.method||"GET",headers:opts.headers||{},body:opts.body||null,timeoutMs:ms}))}
+   catch(e){delete pending[id];clearTimeout(t);reject(e)}})}
+ var c=new AbortController(),t2=setTimeout(function(){c.abort()},ms);
+ var o={method:opts.method||"GET",headers:opts.headers||{},body:opts.body,signal:c.signal};
+ return fetch(url,o).finally(function(){clearTimeout(t2)})}
+function api(path,opts){var l=link();if(!l)return Promise.reject(new Error("Not paired — pair phone with Nova PC first."));
+ opts=opts||{};opts.headers=Object.assign({},opts.headers||{});
+ if(l.token)opts.headers.Authorization="Bearer "+l.token;
+ return fetchT(l.base+path,opts).then(function(r){return r.json().catch(function(){return{}}).then(function(d){
+  if(!r.ok)throw new Error(d.error||("HTTP "+r.status));return d})})}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function setText(id,t){var e=$(id);if(e)e.textContent=t}
+/* Disable design-shell simulations: no fake unlocks/steps/activity. */
+["add-sample-step-btn","add-act-btn","insp-unlock-btn","auto-cycle-btn"].forEach(function(id){
+ var e=$(id);if(e){e.disabled=true;e.title="Disabled in wired HUD: real backend data only";e.style.opacity=".45"}});
+var busy=false;
+function refresh(){if(busy)return;busy=true;
+ Promise.all(["/state","/system","/training/status","/helpers","/activity"].map(function(p){
+  return api(p).then(function(d){return[p,d]}).catch(function(e){return[p,{__err:String(e.message||e)}]})}))
+ .then(function(rs){busy=false;var m={};rs.forEach(function(x){m[x[0]]=x[1]});
+  var ok=!m["/state"].__err;
+  status(ok?"CONNECTED":"OFFLINE / UNPAIRED");
+  var tr=m["/training/status"],running=!!(tr&&(tr.running||(tr.training&&tr.training.running)));
+  setText("live-phase",ok?(running?"TRAINING (backend)":"IDLE (backend)"):"OFFLINE");
+  setText("lockdown-meta",tr&&!tr.__err?("Training: "+(running?"RUNNING":"not running")+" · status from backend · bars UNRECORDED unless backend records subject evidence"):"Training status UNRECORDED (backend offline)");
+  var hl=$("helpers-list"),items=(m["/helpers"]&&(m["/helpers"].items||m["/helpers"].helpers))||[];
+  if(hl&&Array.isArray(items))hl.innerHTML=items.length?items.slice(0,12).map(function(i){
+   return "<div>"+esc(i.symbol||"")+" "+esc(i.helper||i.name||"helper")+" · "+esc(i.status||(i.unread?"unread":"recorded"))+" · "+esc(i.whatsNew||i.title||"")+"</div>"}).join(""):"<div>Helpers: UNRECORDED</div>";
+  var acts=(m["/activity"]&&(m["/activity"].items||m["/activity"].activity||m["/activity"].entries))||[];
+  ["activity-list","activity-timeline","full-timeline","hud-timeline"].forEach(function(id){var e=$(id);
+   if(e&&Array.isArray(acts))e.innerHTML=acts.length?acts.slice(0,20).map(function(a){
+    return "<div>"+esc(a.stepTitle||a.title||a.text||a.status||"activity")+" · "+esc(a.status||"")+"</div>"}).join(""):"<div>Activity: UNRECORDED</div>"});
+ }).catch(function(){busy=false;status("OFFLINE / UNPAIRED")})}
+refresh();setInterval(refresh,5000);
+/* Chat -> real backend /chat. Capture phase beats design-shell handler. */
+var form=$("chat-form");
+if(form)form.addEventListener("submit",function(e){e.preventDefault();e.stopImmediatePropagation();
+ var inp=$("chat-input")||$("chat-textarea");var text=inp?inp.value.trim():"";if(!text)return;
+ if(inp)inp.value="";
+ var log=$("chat-stream")||$("chat-log");
+ function add(who,t){if(log){var d=document.createElement("div");d.textContent=who+": "+t;log.appendChild(d);log.scrollTop=log.scrollHeight}}
+ add("You",text);add("Nova","thinking…");
+ api("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text}),timeoutMs:60000})
+ .then(function(d){add("Nova",d.reply||d.text||"UNRECORDED reply")})
+ .catch(function(err){add("Nova","Backend offline/unpaired: "+err.message)})},true);
+/* Emergency Stop -> training stop only. No training start in HUD update. */
+["confirm-estop-btn","confirm-estop-btn-2"].forEach(function(id){var e=$(id);
+ if(e)e.addEventListener("click",function(){api("/training/stop",{method:"POST"}).then(function(d){
+  note("Emergency Stop sent. Backend: "+(d.note||d.warning||"training stop recorded"));refresh()})
+ .catch(function(err){note("Emergency Stop failed: "+err.message)})},true)});
+/* Manual OTA only. */
+var dl=$("nova-ota-download"),ap=$("nova-ota-apply");
+function otaPost(t){try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify({type:t}))}catch(e){}}
+if(IS_PC){var b=window.novaOTA;
+ if(b&&b.onProgress)b.onProgress(function(p){note("Downloading "+Number(p.percent||0).toFixed(1)+"% · "+(p.downloadedBytes||0)+"/"+(p.totalBytes||0)+" bytes")});
+ $("nova-ota-check").onclick=function(){if(!b)return note("Update bridge unavailable in this window.");
+  note("Checking for updates…");b.check().then(function(x){note(x.error||(x.availableVersion?("Update available: "+x.availableVersion+" — tap Download"):"Up to date "+(x.currentVersion||"")));
+  dl.disabled=!x.availableVersion;ap.disabled=!x.hasPending}).catch(function(e){note("Check failed: "+e.message)})};
+ dl.onclick=function(){if(!b)return;note("Downloading…");b.download().then(function(x){
+  note(x.error||"Downloaded 100%. Tap Apply & restart.");ap.disabled=!!x.error}).catch(function(e){note("Download failed: "+e.message)})};
+ ap.onclick=function(){if(!b)return;note("Applying & restarting…");b.apply().then(function(x){
+  if(x&&x.error)note("Apply failed: "+x.error)}).catch(function(e){note("Apply failed: "+e.message)})};
+ $("nova-ota-rollback").onclick=function(){if(b&&b.rollback)b.rollback().then(function(x){note((x&&x.error)||"Rollback requested")}).catch(function(e){note("Rollback failed: "+e.message)});else note("Rollback unavailable in this window.")};
+}else{
+ window.addEventListener("nova-ota",function(e){var x=e.detail||{};
+  note(x.message||x.error||("Update status: "+(x.status||"UNRECORDED")+" "+(x.availableVersion||x.pendingVersion||x.currentVersion||"")));
+  dl.disabled=!(x.availableVersion||x.updateAvailable);ap.disabled=!(x.hasPending||x.status==="ready")});
+ if(window.__NOVA_OTA_STATE__)window.dispatchEvent(new CustomEvent("nova-ota",{detail:window.__NOVA_OTA_STATE__}));
+ $("nova-ota-check").onclick=function(){note("Checking for updates…");otaPost("ota-check")};
+ dl.onclick=function(){note("Downloading…");otaPost("ota-download")};
+ ap.onclick=function(){note("Applying & restarting…");otaPost("ota-apply")};
+ $("nova-ota-rollback").onclick=function(){note("Rolling back…");otaPost("ota-rollback")};
+}
+var bridgeEl=$("nova-bridge"),toggleEl=$("nova-bridge-toggle");
+toggleEl.onclick=function(){var open=bridgeEl.classList.toggle("open");toggleEl.setAttribute("aria-expanded",open?"true":"false")};
+$("nova-bridge-hide").onclick=function(){bridgeEl.classList.remove("open");toggleEl.setAttribute("aria-expanded","false")};
+if(IS_PC){var pr=$("nova-pair-row");if(pr)pr.style.display="none"}
+else{try{var saved=JSON.parse(localStorage.getItem("nova_mobile_one_time_pairing_v1")||"null");
+ if(saved&&saved.pcAddress)$("nova-pair-addr").value=saved.pcAddress}catch(e){}
+ $("nova-pair-btn").onclick=function(){var addr=normAddr($("nova-pair-addr").value),code=$("nova-pair-code").value.trim();
+  if(!addr||!code)return note("Enter PC address and pair code from Nova on PC (Pair Phone).");
+  note("Pairing…");
+  fetchT(addr+"/pair/claim",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code,device:"iPhone"}),timeoutMs:10000})
+  .then(function(r){return r.json().catch(function(){return{}}).then(function(d){if(!r.ok)throw new Error(d.error||("HTTP "+r.status));return d})})
+  .then(function(d){var rec={pairedOnce:true,pcAddress:addr.replace(/^http:\/\//,""),pairedDeviceName:"NOVA PC",pairedAt:new Date().toISOString(),token:d.token};
+   try{localStorage.setItem("nova_mobile_one_time_pairing_v1",JSON.stringify(rec))}catch(e){}
+   try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify({type:"pair-record",value:JSON.stringify(rec)}))}catch(e){}
+   note("Paired. Checking backend…");refresh()})
+  .catch(function(err){note("Pairing failed: "+err.message+" — check Nova open on PC, same Wi-Fi/Tailscale, fresh code.")})}}
+})();
+</script>
+
+</body>
+</html>

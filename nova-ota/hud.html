@@ -1759,22 +1759,53 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   </script>
 
 <style>
-#nova-bridge{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:rgba(6,11,24,.96);border:1px solid rgba(46,230,181,.55);border-radius:14px;padding:8px 10px;font:11px ui-monospace,monospace;color:#d7fff3;max-height:38vh;overflow:auto}
-#nova-bridge button{background:#102B40;color:#d7fff3;border:1px solid rgba(46,230,181,.6);border-radius:8px;padding:6px 9px;margin:2px;min-height:36px;cursor:pointer}
+/* v5.3.55 overlap/scroll fixes */
+html,body{height:auto!important;overflow-y:auto!important;overflow-x:hidden!important}
+.phone-shell{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box}
+body.typing-mode .phone-shell{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important}
+.header{position:relative;z-index:5;flex-wrap:nowrap}
+.brand-col{flex:1 1 auto;min-width:0}
+.header-right{flex:0 0 auto}
+.estop-btn{min-width:64px;white-space:normal}
+.card,.tab-pane{position:relative;z-index:0}
+.chat-card{min-height:0!important}
+.input-shell{position:sticky;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:40;min-width:0}
+body.typing-mode .input-shell{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.chat-textarea{min-width:0!important;width:100%;box-sizing:border-box}
+.chat-textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab-bar{z-index:50!important}
+</style>
+
+<style>
+#nova-bridge{position:fixed;top:calc(env(safe-area-inset-top,0px) + 64px);right:8px;z-index:9999;font:11px ui-monospace,monospace;color:#d7fff3}
+#nova-bridge-toggle{background:rgba(6,11,24,.94);color:#d7fff3;border:1px solid rgba(46,230,181,.65);border-radius:999px;padding:7px 11px;min-height:36px;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+#nova-bridge-panel{display:none;width:min(360px,calc(100vw - 16px));max-height:62dvh;overflow:auto;margin-top:6px;background:rgba(6,11,24,.97);border:1px solid rgba(46,230,181,.55);border-radius:14px;padding:10px}
+#nova-bridge.open #nova-bridge-panel{display:block}
+#nova-bridge button{background:#102B40;color:#d7fff3;border:1px solid rgba(46,230,181,.6);border-radius:8px;padding:6px 9px;margin:2px;min-height:40px;cursor:pointer}
 #nova-bridge button:disabled{opacity:.45;cursor:default}
 #nova-bridge .row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
-#nova-bridge-note{white-space:pre-wrap;word-break:break-word;margin-top:4px;color:#a7f3d0}
+#nova-bridge input{flex:1 1 130px;min-width:0;min-height:40px;background:#07121F;color:#fff;border:1px solid rgba(46,230,181,.5);border-radius:8px;padding:6px 8px;font:12px ui-monospace,monospace}
+#nova-bridge-note{white-space:pre-wrap;word-break:break-word;margin-top:6px;color:#a7f3d0}
+@media (max-width:520px){#nova-bridge{top:calc(env(safe-area-inset-top,0px) + 118px)}}
 </style>
 <div id="nova-bridge" aria-label="Nova backend and manual updates">
- <div class="row"><strong>NOVA v5.3.54-ios · Little Town</strong><span id="nova-bridge-status">Backend: checking…</span></div>
- <div class="row">
-  <button type="button" id="nova-ota-check">Check for updates</button>
-  <button type="button" id="nova-ota-download" disabled>Download</button>
-  <button type="button" id="nova-ota-apply" disabled>Apply &amp; restart</button>
-  <button type="button" id="nova-ota-rollback">Rollback</button>
-  <button type="button" id="nova-bridge-hide">Hide panel</button>
+ <button type="button" id="nova-bridge-toggle" aria-expanded="false">Nova v5.3.55-ios · <span id="nova-bridge-status">checking…</span> ▾</button>
+ <div id="nova-bridge-panel">
+  <div class="row"><strong>NOVA v5.3.55-ios · Little Town</strong></div>
+  <div class="row">
+   <button type="button" id="nova-ota-check">Check for updates</button>
+   <button type="button" id="nova-ota-download" disabled>Download</button>
+   <button type="button" id="nova-ota-apply" disabled>Apply &amp; restart</button>
+   <button type="button" id="nova-ota-rollback">Rollback</button>
+   <button type="button" id="nova-bridge-hide">Close</button>
+  </div>
+  <div id="nova-pair-row" class="row" style="margin-top:6px">
+   <input id="nova-pair-addr" inputmode="url" autocomplete="off" placeholder="PC address 192.168.x.x:8765" aria-label="PC address">
+   <input id="nova-pair-code" inputmode="numeric" autocomplete="one-time-code" placeholder="Pair code" aria-label="Pair code">
+   <button type="button" id="nova-pair-btn">Pair phone</button>
+  </div>
+  <div id="nova-bridge-note">Manual updates only. If Backend OFFLINE/UNPAIRED: on PC tap Pair Phone for code + address, enter both here. Town Planned/Empty Plot is honest.</div>
  </div>
- <div id="nova-bridge-note">Manual updates only: nothing checks, downloads or applies by itself. Town unlocks need recorded milestones — Planned/Empty Plot is honest, not broken.</div>
 </div>
 <script>
 (function(){
@@ -1818,7 +1849,7 @@ function refresh(){if(busy)return;busy=true;
   return api(p).then(function(d){return[p,d]}).catch(function(e){return[p,{__err:String(e.message||e)}]})}))
  .then(function(rs){busy=false;var m={};rs.forEach(function(x){m[x[0]]=x[1]});
   var ok=!m["/state"].__err;
-  status(ok?"Backend: CONNECTED":"Backend: OFFLINE / UNPAIRED");
+  status(ok?"CONNECTED":"OFFLINE / UNPAIRED");
   var tr=m["/training/status"],running=!!(tr&&(tr.running||(tr.training&&tr.training.running)));
   setText("live-phase",ok?(running?"TRAINING (backend)":"IDLE (backend)"):"OFFLINE");
   setText("lockdown-meta",tr&&!tr.__err?("Training: "+(running?"RUNNING":"not running")+" · status from backend · bars UNRECORDED unless backend records subject evidence"):"Training status UNRECORDED (backend offline)");
@@ -1829,7 +1860,7 @@ function refresh(){if(busy)return;busy=true;
   ["activity-list","activity-timeline","full-timeline","hud-timeline"].forEach(function(id){var e=$(id);
    if(e&&Array.isArray(acts))e.innerHTML=acts.length?acts.slice(0,20).map(function(a){
     return "<div>"+esc(a.stepTitle||a.title||a.text||a.status||"activity")+" · "+esc(a.status||"")+"</div>"}).join(""):"<div>Activity: UNRECORDED</div>"});
- }).catch(function(){busy=false;status("Backend: OFFLINE / UNPAIRED")})}
+ }).catch(function(){busy=false;status("OFFLINE / UNPAIRED")})}
 refresh();setInterval(refresh,5000);
 /* Chat -> real backend /chat. Capture phase beats design-shell handler. */
 var form=$("chat-form");
@@ -1870,7 +1901,22 @@ if(IS_PC){var b=window.novaOTA;
  ap.onclick=function(){note("Applying & restarting…");otaPost("ota-apply")};
  $("nova-ota-rollback").onclick=function(){note("Rolling back…");otaPost("ota-rollback")};
 }
-$("nova-bridge-hide").onclick=function(){$("nova-bridge").style.display="none"};
+var bridgeEl=$("nova-bridge"),toggleEl=$("nova-bridge-toggle");
+toggleEl.onclick=function(){var open=bridgeEl.classList.toggle("open");toggleEl.setAttribute("aria-expanded",open?"true":"false")};
+$("nova-bridge-hide").onclick=function(){bridgeEl.classList.remove("open");toggleEl.setAttribute("aria-expanded","false")};
+if(IS_PC){var pr=$("nova-pair-row");if(pr)pr.style.display="none"}
+else{try{var saved=JSON.parse(localStorage.getItem("nova_mobile_one_time_pairing_v1")||"null");
+ if(saved&&saved.pcAddress)$("nova-pair-addr").value=saved.pcAddress}catch(e){}
+ $("nova-pair-btn").onclick=function(){var addr=normAddr($("nova-pair-addr").value),code=$("nova-pair-code").value.trim();
+  if(!addr||!code)return note("Enter PC address and pair code from Nova on PC (Pair Phone).");
+  note("Pairing…");
+  fetchT(addr+"/pair/claim",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code,device:"iPhone"}),timeoutMs:10000})
+  .then(function(r){return r.json().catch(function(){return{}}).then(function(d){if(!r.ok)throw new Error(d.error||("HTTP "+r.status));return d})})
+  .then(function(d){var rec={pairedOnce:true,pcAddress:addr.replace(/^http:\/\//,""),pairedDeviceName:"NOVA PC",pairedAt:new Date().toISOString(),token:d.token};
+   try{localStorage.setItem("nova_mobile_one_time_pairing_v1",JSON.stringify(rec))}catch(e){}
+   try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify({type:"pair-record",value:JSON.stringify(rec)}))}catch(e){}
+   note("Paired. Checking backend…");refresh()})
+  .catch(function(err){note("Pairing failed: "+err.message+" — check Nova open on PC, same Wi-Fi/Tailscale, fresh code.")})}}
 })();
 </script>
 

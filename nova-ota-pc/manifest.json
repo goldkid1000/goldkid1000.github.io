@@ -1,9 +1,9 @@
 {
-  "version": "v5.3.54-pc",
-  "whatsNew": "Fix Apply rolling back to old HUD: Little Town bundle now reports ota-healthy to the native shell (missing signal made the 10s watchdog roll back v5.3.53 and mark it failed). Apply button also enables on ready status. Little Town HUD wired to real backend. Manual updates only. Brain/training unchanged, hold till Grok.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.54.html",
-  "sha256": "3cb49f8074a5c9718fb28f322af640c5e3f948cfeea6f3eee052b6ec432383f8",
-  "sizeBytes": 85322,
-  "publishedAt": "2026-12-18T05:33:26.848810Z",
+  "version": "v5.3.55-pc",
+  "whatsNew": "Fix mobile HUD glitch: bridge panel is now a small collapsed pill at top (tap to open updates/pairing), so it no longer covers bottom tabs or chat input while scrolling. Header STOP, chat placeholder, safe-area bottom padding and scroll container fixed. Pairing form restored (PC address + code). Manual updates only. Brain/training unchanged, hold till Grok.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.55.html",
+  "sha256": "c73156a254b8fa0686fff2ffa64884cfb0b9d6ee4c3edf7b5b6dfc68ee0e0ce8",
+  "sizeBytes": 89043,
+  "publishedAt": "2026-12-18T05:37:47.938809Z",
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe."
 }
