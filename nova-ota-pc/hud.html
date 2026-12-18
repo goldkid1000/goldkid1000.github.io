@@ -1300,11 +1300,27 @@ body.mode-listening .eyes-group{transform:scale(1.12)}
 .nova-act-ico{color:#65f5c1;flex:0 0 auto}
 .nova-clarify-card{margin:8px 0;padding:12px;border-radius:14px;border:1px solid rgba(167,139,250,.55);background:rgba(16,43,64,.85);animation:novaFade .3s ease both}
 
+
+#nova-home{margin:14px 0 calc(96px + env(safe-area-inset-bottom,0px))}
+.nova-home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.nova-home-card{background:rgba(16,43,64,.72);border:1px solid rgba(101,245,193,.35);border-radius:16px;padding:14px;color:#e8f6ff}
+.nova-home-card strong{font-size:15px}
+.nova-home-card p{color:#b9cbe4;font-size:13px;line-height:1.45}
+.nova-home-card button{min-height:44px;border-radius:999px;padding:8px 16px;background:rgba(101,245,193,.16);color:#d7fff3;border:1px solid rgba(101,245,193,.6);cursor:pointer;font-weight:700}
+.nova-home-pair{border-color:rgba(255,128,111,.65)}
+.nova-home-pair ol{color:#b9cbe4;font-size:13px;line-height:1.6;padding-left:20px}
+.nova-town-mini{position:relative;height:74px;margin:10px 0;border-radius:12px;background:linear-gradient(180deg,#102B40,#07121F);overflow:hidden}
+.nova-town-mini .h{position:absolute;width:34px;height:26px;background:#193849;border:1px solid rgba(101,245,193,.55);border-radius:4px}
+.nova-town-mini .h:before{content:"";position:absolute;left:-3px;right:-3px;top:-11px;height:12px;background:#65f5c1;clip-path:polygon(50% 0,100% 100%,0 100%);opacity:.85}
+.nova-town-mini .h1{left:12%;bottom:22px}.nova-town-mini .h2{left:42%;bottom:34px;transform:scale(1.15)}
+.nova-town-mini .h3{right:12%;bottom:20px}.nova-town-mini .h4{left:62%;bottom:12px;transform:scale(.8)}
+.nova-town-mini .path{position:absolute;left:0;right:0;bottom:8px;height:5px;background:rgba(255,128,111,.55);transform:rotate(-3deg)}
+#chat-log,#chat-stream{min-height:110px}
 </style>
 
 <style>
-#nova-bridge{position:fixed;top:calc(env(safe-area-inset-top,0px) + 64px);right:8px;z-index:9999;font:11px ui-monospace,monospace;color:#d7fff3}
-#nova-bridge-toggle{background:rgba(6,11,24,.94);color:#d7fff3;border:1px solid rgba(46,230,181,.65);border-radius:999px;padding:7px 11px;min-height:36px;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+#nova-bridge{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);right:8px;max-width:min(62vw,320px);text-align:right;z-index:9999;font:11px ui-monospace,monospace;color:#d7fff3}
+#nova-bridge-toggle{background:rgba(6,11,24,.94);color:#d7fff3;border:1px solid rgba(46,230,181,.65);border-radius:999px;padding:4px 9px;min-height:30px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.45)}
 #nova-bridge-panel{display:none;width:min(360px,calc(100vw - 16px));max-height:62dvh;overflow:auto;margin-top:6px;background:rgba(6,11,24,.97);border:1px solid rgba(46,230,181,.55);border-radius:14px;padding:10px}
 #nova-bridge.open #nova-bridge-panel{display:block}
 #nova-bridge button{background:#102B40;color:#d7fff3;border:1px solid rgba(46,230,181,.6);border-radius:8px;padding:6px 9px;margin:2px;min-height:40px;cursor:pointer}
@@ -1312,12 +1328,12 @@ body.mode-listening .eyes-group{transform:scale(1.12)}
 #nova-bridge .row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 #nova-bridge input{flex:1 1 130px;min-width:0;min-height:40px;background:#07121F;color:#fff;border:1px solid rgba(46,230,181,.5);border-radius:8px;padding:6px 8px;font:12px ui-monospace,monospace}
 #nova-bridge-note{white-space:pre-wrap;word-break:break-word;margin-top:6px;color:#a7f3d0}
-@media (max-width:520px){#nova-bridge{top:calc(env(safe-area-inset-top,0px) + 118px)}}
+@media (max-width:520px){#nova-bridge{top:calc(env(safe-area-inset-top,0px) + 6px);right:6px}}
 </style>
 <div id="nova-bridge" aria-label="Nova backend and manual updates">
- <button type="button" id="nova-bridge-toggle" aria-expanded="false">Nova v5.3.60-pc · <span id="nova-bridge-status">checking…</span> ▾</button>
+ <button type="button" id="nova-bridge-toggle" aria-expanded="false">Nova v5.3.61-pc · <span id="nova-bridge-status">checking…</span> ▾</button>
  <div id="nova-bridge-panel">
-  <div class="row"><strong>NOVA v5.3.60-pc · Little Town</strong></div>
+  <div class="row"><strong>NOVA v5.3.61-pc · Little Town</strong></div>
   <div class="row">
    <button type="button" id="nova-ota-check">Check for updates</button>
    <button type="button" id="nova-ota-download" disabled>Download</button>
@@ -1403,6 +1419,52 @@ document.querySelectorAll(".card,.panel,.glass").forEach(function(e){
 document.querySelectorAll("button,span,strong,div").forEach(function(e){
  if(e.children.length===0&&/Local Design State|Local Only/.test(e.textContent||""))
   e.textContent=e.textContent.replace(/\s*\(Local Design State Only\)|\s*\(Local Design State\)|\s*\(Local Only\)|Local Design State|Local Only/g,"").trim()});
+/* ===== v5.3.61 home fill: town/helper/studios/training cards + pairing guidance ===== */
+var homeHost=$("tab-hud")||$("view-command");
+if(homeHost&&!$("nova-home")){
+ var home=document.createElement("section");home.id="nova-home";home.setAttribute("aria-label","Nova home");
+ home.innerHTML=
+ "<div id='nova-home-pair' class='nova-home-card nova-home-pair'>"+
+  "<strong>Connect Nova</strong><p id='nova-home-pair-text'>Checking backend…</p>"+
+  "<ol><li>Open Nova on your PC and keep it running.</li><li>On PC tap <b>Pair Phone</b> for the address + code.</li><li>Tap below and enter both here.</li></ol>"+
+  "<button type='button' id='nova-home-pair-btn'>Pair phone / updates</button></div>"+
+ "<div class='nova-home-grid'>"+
+  "<div class='nova-home-card'><strong>🏘 Little Town</strong>"+
+   "<div class='nova-town-mini' aria-hidden='true'><span class='h h1'></span><span class='h h2'></span><span class='h h3'></span><span class='h h4'></span><span class='path'></span></div>"+
+   "<p id='nova-home-town'>Plots Planned / Empty Plot until milestones are proven.</p>"+
+   "<button type='button' data-home-go='town'>Open Town</button></div>"+
+  "<div class='nova-home-card'><strong>Helper Desk</strong>"+
+   "<p>◆ Muse/Cosmo<br>● ChatGPT<br>▲ Grok Bot</p>"+
+   "<p id='nova-home-helpers'>Status UNRECORDED until backend connects.</p>"+
+   "<button type='button' data-home-go='helpers'>Open Helpers</button></div>"+
+  "<div class='nova-home-card'><strong>Studios</strong>"+
+   "<p>Game · App · AI Research<br>Drafts only until real builds are proven.</p>"+
+   "<p id='nova-home-studios'>Studio status UNRECORDED.</p>"+
+   "<button type='button' data-home-go='studios'>Open Studios</button></div>"+
+  "<div class='nova-home-card'><strong>Training</strong>"+
+   "<p id='nova-home-training'>Training status UNRECORDED (backend offline).</p>"+
+   "<p>Lockdown opens only when real training starts.</p>"+
+   "<button type='button' data-home-go='training'>Training status</button></div>"+
+ "</div>";
+ homeHost.appendChild(home);
+ $("nova-home-pair-btn").onclick=function(){var b=$("nova-bridge");if(b){b.classList.add("open");b.scrollIntoView({behavior:"smooth",block:"start"})}};
+ home.querySelectorAll("[data-home-go]").forEach(function(btn){btn.onclick=function(){
+  var v=btn.dataset.homeGo;
+  var t=document.querySelector('[data-tab="'+v+'"]')||document.querySelector('[data-view="'+v+'"]')
+   ||document.querySelector('[data-tab="more"]')||document.querySelector('[data-view="command"]');
+  if(t)t.click();window.scrollTo({top:0,behavior:"smooth"})}});
+}
+function updateHome(ok,paired,running,helperCount){
+ var pair=$("nova-home-pair");
+ if(pair)pair.style.display=(ok&&paired)?"none":"block";
+ setText("nova-home-pair-text",paired
+  ?"Paired, but backend OFFLINE. Open Nova on your PC (same Wi-Fi/Tailscale), then this reconnects on its own."
+  :"Not paired yet. Nova on this phone talks to Nova on your PC — pair once below.");
+ setText("nova-home-training",ok?(running?"Training RUNNING on backend — lockdown shows live subject bars.":"Training not running. Brain/training hold till Grok; lockdown only on real training start."):"Training status UNRECORDED (backend offline).");
+ setText("nova-home-helpers",ok?("Backend connected · "+helperCount+" helper record(s) recorded. Grok seat stays OFF until you turn it on."):"Status UNRECORDED until backend connects.");
+ setText("nova-home-studios",ok?"Backend connected. Studio builds still need real proof before anything is marked built.":"Studio status UNRECORDED (backend offline).");
+}
+
 /* Real clarifying card: hidden until Nova asks via backend. */
 var clarify=document.createElement("div");clarify.id="nova-clarify";clarify.style.display="none";
 clarify.innerHTML="<div class='mono small' style='color:#d5caff'>Nova asks</div><div id='nova-clarify-q' style='font-weight:700;margin:6px 0'></div>"+
@@ -1483,13 +1545,14 @@ function refresh(){if(busy)return;busy=true;
   var tr=m["/training/status"],running=!!(tr&&(tr.running||(tr.training&&tr.training.running)));
   if(running){showLockdown(false,(tr&&tr.training)||tr)}
   else if(lock&&lock.classList.contains("open")&&!lockPreview){hideLockdown();setExpression("paused")}
-  else if(!ok&&!(lock&&lock.classList.contains("open"))){setExpression("error")}
+  else if(!ok&&!(lock&&lock.classList.contains("open"))){setExpression("idle")}
   else if(ok&&tr&&tr.stopping){setExpression("paused")}
   setText("live-phase",ok?(running?"TRAINING (backend)":"IDLE (backend)"):"OFFLINE");
   setText("lockdown-meta",tr&&!tr.__err?("Training: "+(running?"RUNNING":"not running")+" · status from backend · bars UNRECORDED unless backend records subject evidence"):"Training status UNRECORDED (backend offline)");
   var hl=$("helpers-list"),items=(m["/helpers"]&&(m["/helpers"].items||m["/helpers"].helpers))||[];
   if(hl&&Array.isArray(items))hl.innerHTML=items.length?items.slice(0,12).map(function(i){
    return "<div>"+esc(i.symbol||"")+" "+esc(i.helper||i.name||"helper")+" · "+esc(i.status||(i.unread?"unread":"recorded"))+" · "+esc(i.whatsNew||i.title||"")+"</div>"}).join(""):"<div>Helpers: UNRECORDED</div>";
+  updateHome(ok,!!link(),running,Array.isArray(items)?items.length:0);
   var acts=(m["/activity"]&&(m["/activity"].items||m["/activity"].activity||m["/activity"].entries))||[];
   if(Array.isArray(acts)){var keys=acts.map(function(a){
     return String(a.id||((a.stepTitle||a.title||a.text||"")+"|"+(a.status||"")+"|"+(a.ts||a.time||"")))});
