@@ -682,7 +682,12 @@
     .collapsible-body.collapsed { display: none; }
   </style>
 </head>
-<body id="root" class="mode-idle">
+<body id="root" class="mode-idle"><script>
+(function(){function healthy(){try{if(document.body&&document.body.innerText&&document.body.innerText.length>100&&window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify({type:"ota-healthy"}))}catch(e){}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",healthy);else healthy();
+[500,2000,5000].forEach(function(ms){setTimeout(healthy,ms)});})();
+</script>
+
   <!-- Truth Strip -->
   <div class="truth-strip" role="region" aria-label="Honest System Truth Strip">
     <div class="truth-badges">
@@ -1772,7 +1777,7 @@
 #nova-bridge-note{white-space:pre-wrap;word-break:break-word;margin-top:4px;color:#a7f3d0}
 </style>
 <div id="nova-bridge" aria-label="Nova backend and manual updates">
- <div class="row"><strong>NOVA v5.3.53-pc · Little Town</strong><span id="nova-bridge-status">Backend: checking…</span></div>
+ <div class="row"><strong>NOVA v5.3.54-pc · Little Town</strong><span id="nova-bridge-status">Backend: checking…</span></div>
  <div class="row">
   <button type="button" id="nova-ota-check">Check for updates</button>
   <button type="button" id="nova-ota-download" disabled>Download</button>
@@ -1869,7 +1874,8 @@ if(IS_PC){var b=window.novaOTA;
 }else{
  window.addEventListener("nova-ota",function(e){var x=e.detail||{};
   note(x.message||x.error||("Update status: "+(x.status||"UNRECORDED")+" "+(x.availableVersion||x.pendingVersion||x.currentVersion||"")));
-  dl.disabled=!(x.availableVersion||x.updateAvailable);ap.disabled=!x.hasPending});
+  dl.disabled=!(x.availableVersion||x.updateAvailable);ap.disabled=!(x.hasPending||x.status==="ready")});
+ if(window.__NOVA_OTA_STATE__)window.dispatchEvent(new CustomEvent("nova-ota",{detail:window.__NOVA_OTA_STATE__}));
  $("nova-ota-check").onclick=function(){note("Checking for updates…");otaPost("ota-check")};
  dl.onclick=function(){note("Downloading…");otaPost("ota-download")};
  ap.onclick=function(){note("Applying & restarting…");otaPost("ota-apply")};
