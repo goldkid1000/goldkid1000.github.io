@@ -919,7 +919,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         <div class="mono small muted" id="insp-evidence" style="margin-top:4px;">Evidence: UNRECORDED</div>
         <div class="mono small muted" id="insp-date" style="margin-top:4px;">Date unlocked: UNRECORDED</div>
         <div style="display:flex;gap:6px;margin-top:8px;">
-          <button class="btn mint" id="insp-unlock-btn" type="button" style="flex:1;">Simulate Proof Unlock (Local)</button>
+          <button class="btn mint" id="insp-unlock-btn" type="button" style="flex:1;">Simulate Proof Unlock</button>
         </div>
       </section>
 
@@ -947,7 +947,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       <section class="card">
         <div class="card-head">
           <span class="card-title">Face ID / PIN Gate</span>
-          <button class="btn mint" id="unlock-gate-btn" type="button">Unlock (Local)</button>
+          <button class="btn mint" id="unlock-gate-btn" type="button">Unlock</button>
         </div>
         <div class="mono small muted" id="gate-status">State: LOCKED (Little Town wired HUD)</div>
       </section>
@@ -1233,7 +1233,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         const st = state.buildingState[b.id] || {};
         document.getElementById("insp-title").textContent = b.name;
         const badge = document.getElementById("insp-badge");
-        badge.textContent = st.unlocked ? "Unlocked (Local)" : "Empty Plot / Planned";
+        badge.textContent = st.unlocked ? "Unlocked" : "Empty Plot / Planned";
         badge.className = st.unlocked ? "pill mint" : "pill coral";
         document.getElementById("insp-learned").textContent = `What Nova learned: ${st.learned}`;
         document.getElementById("insp-evidence").textContent = `Evidence: ${st.evidence}`;
@@ -1629,7 +1629,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
       document.getElementById("town-snapshot-btn").addEventListener("click", () => {
         const unlocked = Object.values(state.buildingState).filter(s => s.unlocked).length;
-        state.townSnapshots.unshift(`Snap · ${unlocked}/13 · ${state.townTime} · ${state.townWeather} (Local)`);
+        state.townSnapshots.unshift(`Snap · ${unlocked}/13 · ${state.townTime} · ${state.townWeather} `);
         renderTownMeta();
       });
 
@@ -1806,9 +1806,9 @@ body.mode-listening .eyes-group{transform:scale(1.12)}
 @media (max-width:520px){#nova-bridge{top:calc(env(safe-area-inset-top,0px) + 118px)}}
 </style>
 <div id="nova-bridge" aria-label="Nova backend and manual updates">
- <button type="button" id="nova-bridge-toggle" aria-expanded="false">Nova v5.3.56-ios · <span id="nova-bridge-status">checking…</span> ▾</button>
+ <button type="button" id="nova-bridge-toggle" aria-expanded="false">Nova v5.3.57-ios · <span id="nova-bridge-status">checking…</span> ▾</button>
  <div id="nova-bridge-panel">
-  <div class="row"><strong>NOVA v5.3.56-ios · Little Town</strong></div>
+  <div class="row"><strong>NOVA v5.3.57-ios · Little Town</strong></div>
   <div class="row">
    <button type="button" id="nova-ota-check">Check for updates</button>
    <button type="button" id="nova-ota-download" disabled>Download</button>
@@ -1858,15 +1858,53 @@ function api(path,opts){var l=link();if(!l)return Promise.reject(new Error("Not 
   if(!r.ok)throw new Error(d.error||("HTTP "+r.status));return d})})}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function setText(id,t){var e=$(id);if(e)e.textContent=t}
-/* Disable design-shell simulations: no fake unlocks/steps/activity. */
-["add-sample-step-btn","add-act-btn","insp-unlock-btn","auto-cycle-btn"].forEach(function(id){
- var e=$(id);if(e){e.disabled=true;e.title="Disabled in wired HUD: real backend data only";e.style.opacity=".45"}});
+/* v5.3.57 remove what's not needed: previews, fakes, manual, duplicates, unwired. */
+["add-sample-step-btn","add-act-btn","insp-unlock-btn","auto-cycle-btn","unlock-gate-btn",
+ "jarvis-toggle-btn","toggle-jarvis-btn","town-holo-btn","face-holo-toggle","face-holo-btn",
+ "toggle-browser-pop","toggle-holo-pop","approve-browser-btn","reject-browser-btn","web-btn",
+ "del-dupes-btn","del-dupes-overlay","town-snapshot-btn","town-reset-btn","insp-reset-btn",
+ "jump-lockdown-btn","cycle-subj-btn","cycle-subject-btn","export-btn","more-export-btn",
+ "toggle-pc-banner-btn","town-dock-btn","hud-up-btn","hud-down-btn","thumb-up-btn","thumb-down-btn",
+ "release-pc-btn"].forEach(function(id){var e=$(id);if(e&&e.parentNode)e.parentNode.removeChild(e)});
+document.querySelectorAll(".clarify-box,.clarify-card").forEach(function(e){e.remove()});
+/* Unwired panels by heading text (Files Local Only, Permissions, Gate unlock). */
+document.querySelectorAll(".card,.panel,.glass").forEach(function(e){
+ var t=(e.textContent||"").slice(0,120);
+ if(/Files( & Search)? \\((Local Only|real Nova backend|Wired)\\)|Owner Control|Face ID \\/ PIN Gate/.test(t))e.remove()});
+/* Strip leftover local-only labels from kept UI. */
+document.querySelectorAll("button,span,strong,div").forEach(function(e){
+ if(e.children.length===0&&/Local Design State|Local Only/.test(e.textContent||""))
+  e.textContent=e.textContent.replace(/\\s*\\(Local Design State Only\\)|\\s*\\(Local Design State\\)|\\s*\\(Local Only\\)|Local Design State|Local Only/g,"").trim()});
+/* Real clarifying card: hidden until Nova asks via backend. */
+var clarify=document.createElement("div");clarify.id="nova-clarify";clarify.style.display="none";
+clarify.innerHTML="<div class='mono small' style='color:#d5caff'>Nova asks</div><div id='nova-clarify-q' style='font-weight:700;margin:6px 0'></div>"+
+ "<div id='nova-clarify-opts' style='display:flex;flex-wrap:wrap;gap:6px'></div>"+
+ "<form id='nova-clarify-form' style='display:flex;gap:6px;margin-top:8px'><input id='nova-clarify-input' placeholder='Type your own answer...' aria-label='Custom clarifying answer' style='flex:1;min-height:44px'>"+
+ "<button type='submit' style='min-height:44px'>Submit</button></form>";
+var chatAnchor=$("chat-stream")||$("chat-log")||$("chat-form");
+if(chatAnchor&&chatAnchor.parentNode)chatAnchor.parentNode.insertBefore(clarify,chatAnchor.nextSibling);
+var clarifyQuestion=null;
+function showClarify(q){if(!q)return;var text=typeof q==="string"?q:(q.question||q.text||"");
+ if(!text)return;clarifyQuestion=text;$("nova-clarify-q").textContent=text;
+ var opts=(q&&q.options)||[],box=$("nova-clarify-opts");box.innerHTML="";
+ opts.forEach(function(o){var b=document.createElement("button");b.type="button";b.textContent=String(o);
+  b.style.cssText="min-height:44px;border-radius:999px;padding:8px 14px";b.onclick=function(){answerClarify(String(o))};box.appendChild(b)});
+ clarify.style.display="block";clarify.scrollIntoView({behavior:"smooth",block:"nearest"})}
+function answerClarify(ans){if(!ans||!clarifyQuestion)return;var q=clarifyQuestion;clarifyQuestion=null;clarify.style.display="none";
+ var log=$("chat-stream")||$("chat-log");
+ function add(who,t){if(log){var d=document.createElement("div");d.textContent=who+": "+t;log.appendChild(d);log.scrollTop=log.scrollHeight}}
+ add("Nova asked",q);add("You",ans);add("Nova","thinking…");
+ routeChat('Answer to your clarifying question "'+q+'": '+ans,add)}
+$("nova-clarify-form").addEventListener("submit",function(e){e.preventDefault();
+ var v=$("nova-clarify-input").value.trim();$("nova-clarify-input").value="";answerClarify(v)});
+window.__novaClarify=showClarify;
 var busy=false;
 function refresh(){if(busy)return;busy=true;
  Promise.all(["/state","/system","/training/status","/helpers","/activity"].map(function(p){
   return api(p).then(function(d){return[p,d]}).catch(function(e){return[p,{__err:String(e.message||e)}]})}))
  .then(function(rs){busy=false;var m={};rs.forEach(function(x){m[x[0]]=x[1]});
   var ok=!m["/state"].__err;
+  if(ok&&m["/state"]&&(m["/state"].pending_question||m["/state"].clarifying_question))showClarify(m["/state"].pending_question||m["/state"].clarifying_question);
   status(ok?"CONNECTED":"OFFLINE / UNPAIRED");
   var tr=m["/training/status"],running=!!(tr&&(tr.running||(tr.training&&tr.training.running)));
   if(running){showLockdown(false,(tr&&tr.training)||tr)}
@@ -1886,7 +1924,6 @@ function refresh(){if(busy)return;busy=true;
 refresh();setInterval(refresh,5000);
 
 /* ===== v5.3.56 expressions + auto hologram/browser/inspector/lockdown ===== */
-["jarvis-toggle-btn","toggle-jarvis-btn","town-holo-btn","face-holo-toggle","face-holo-btn","toggle-browser-pop","toggle-holo-pop"].forEach(function(id){var e=$(id);if(e)e.style.display="none"});
 var EXPR=[["idle","Idle"],["listening","Listen"],["thinking","Think"],["talking","Speak"],["training","Train Red"],["paused","Paused"],["error","Error"]];
 var exprBar=document.createElement("div");exprBar.id="nova-expr-bar";exprBar.setAttribute("aria-label","Nova expressions");
 EXPR.forEach(function(x){var b=document.createElement("button");b.type="button";b.dataset.expr=x[0];b.textContent=x[1];
@@ -1962,6 +1999,7 @@ function routeChat(text,add){
  setExpression("thinking");
  return api("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text}),timeoutMs:60000})
  .then(function(d){add("Nova",d.reply||d.text||"UNRECORDED reply");
+  if(d.clarifying_question||d.pending_question)showClarify(d.clarifying_question||d.pending_question);
   if(d.training_paused){showLockdown(false,null)}
   setExpression("talking");setTimeout(function(){setExpression("idle")},2200)})
  .catch(function(err){setExpression("error");add("Nova","Backend offline/unpaired: "+err.message)});}
