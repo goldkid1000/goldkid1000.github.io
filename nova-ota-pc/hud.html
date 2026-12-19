@@ -455,6 +455,30 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
 [data-platform="ios"] .world-badge p{display:block;font-size:10.5px}
 [data-platform="ios"] .world-ctrls{flex-direction:column;gap:6px}
 [data-platform="ios"] .world-ctrls .btn{padding:0 10px;font-size:12px}
+
+/* v5.3.71 staged: Muse runs internal agents; ChatGPT/Grok manual relay. */
+.relay-card{display:flex;flex-direction:column;gap:8px}
+.relay-card textarea{width:100%;box-sizing:border-box;min-height:76px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-soft);background:rgba(7,18,31,.55);color:var(--text);font-size:14px;line-height:1.4;resize:vertical}
+.relay-card textarea:focus-visible{border-color:var(--mint);outline:none}
+.relay-actions{display:flex;gap:8px;flex-wrap:wrap}
+.relay-actions .btn{flex:1 1 auto}
+.relay-latest{font-size:13px;color:var(--muted);overflow-wrap:anywhere;white-space:pre-wrap}
+.agent-job{font-size:13px;color:var(--muted)}
+
+/* v5.3.72 staged: More hub cards, slim, no overlap. */
+.more-hub{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media (max-width:640px){.more-hub{grid-template-columns:1fr}}
+.more-hub .card{display:flex;flex-direction:column;gap:8px;min-width:0}
+.more-hub h3{margin:0}
+.more-val{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.more-sub{font-size:12.5px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+.more-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.more-actions .btn{flex:1 1 auto;min-height:44px}
+
+/* v5.3.73 staged: real-time training status card. */
+.train-status{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13.5px;line-height:1.5}
+.train-status .stale{color:var(--coral,#ff806f);font-weight:700}
+
 </style>
 </head>
 <body>
@@ -471,15 +495,15 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
       <nav class="nav" role="tablist" aria-label="Primary Navigation">
         <button class="nav-btn" role="tab" aria-selected="true" data-view="home">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="9.5" cy="10.5" r="1"/><circle cx="14.5" cy="10.5" r="1"/></svg>
-          <span>Home</span>
+          <span>Nova</span>
         </button>
         <button class="nav-btn" role="tab" aria-selected="false" data-view="world">
           <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 3 21 8 12 13 3 8 12 3"/><polyline points="3 13 12 18 21 13"/><polyline points="3 17 12 22 21 17"/></svg>
           <span>World</span>
         </button>
-        <button class="nav-btn" role="tab" aria-selected="false" data-view="helpers">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          <span>Helpers</span>
+        <button class="nav-btn" role="tab" aria-selected="false" data-view="learn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Learn</span>
         </button>
         <button class="nav-btn" role="tab" aria-selected="false" data-view="studios">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
@@ -487,7 +511,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
         </button>
         <button class="nav-btn" role="tab" aria-selected="false" data-view="settings">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span>Settings</span>
+          <span>More</span>
         </button>
       </nav>
       <div class="status-strip">
@@ -609,48 +633,35 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
         </div>
       </section>
 
-      <!-- HELPERS VIEW -->
-      <section class="view" id="view-helpers" hidden aria-label="Helper Desk">
+      <!-- LEARN VIEW (replaces Helpers entirely) -->
+      <section class="view" id="view-learn" hidden aria-label="Learn">
         <div class="page">
           <div class="page-inner">
             <div class="row">
               <div>
-                <h2 class="section-title">Helper Desk</h2>
-                <p class="section-sub">Reads redacted reports only. Gemini is UI/HUD design only (no Helper Desk seat).</p>
+                <h2 class="section-title">Learn</h2>
+                <p class="section-sub">◆ Muse/Cosmo runs Atlas, Pixel, Cipher and Echo teaching Nova. Real values or UNRECORDED. Your conversations with Muse never go into Nova.</p>
               </div>
-              <span class="pill violet">3 SEATS · ZERO CANNED MESSAGES</span>
+              <span class="pill violet">TEACHING QUEUE</span>
             </div>
 
-            <div class="glass card fui">
-              <div class="row">
-                <div>
-                  <div class="row" style="justify-content:flex-start">
-                    <strong class="mono" style="font-size:13px">nova-reports (Private GitHub)</strong>
-                    <span class="pill coral" id="github-status-pill">NOT CONFIGURED / Queued</span>
-                  </div>
-                  <p id="github-status-note" class="section-sub">
-                    GitHub token not confirmed · Redacted reports only · Zero secrets or private chat. Consumer ChatGPT/Grok apps cannot poll GitHub alone.
-                  </p>
-                </div>
+            <div class="glass card">
+              <div class="row" style="margin-bottom:8px"><h3 style="margin:0">Teaching Queue — Muse runs all four</h3><span class="pill" id="learn-queue-pill">UNRECORDED</span></div>
+              <div class="grid2" id="internal-agents">
+                <div class="glass card seat"><div class="row"><span class="seat-name">Atlas</span><span class="pill" data-agent-status="atlas">UNRECORDED</span></div><div class="agent-job">Research — real sources with citations for Nova lessons.</div><div class="mono" style="font-size:11px;color:var(--faint)" data-agent-latest="atlas">Latest recorded: UNRECORDED</div></div>
+                <div class="glass card seat"><div class="row"><span class="seat-name">Pixel</span><span class="pill" data-agent-status="pixel">UNRECORDED</span></div><div class="agent-job">Creation — game/app/art drafts Nova can study.</div><div class="mono" style="font-size:11px;color:var(--faint)" data-agent-latest="pixel">Latest recorded: UNRECORDED</div></div>
+                <div class="glass card seat"><div class="row"><span class="seat-name">Cipher</span><span class="pill" data-agent-status="cipher">UNRECORDED</span></div><div class="agent-job">Coding — code examples, tests and bug fixes.</div><div class="mono" style="font-size:11px;color:var(--faint)" data-agent-latest="cipher">Latest recorded: UNRECORDED</div></div>
+                <div class="glass card seat"><div class="row"><span class="seat-name">Echo</span><span class="pill" data-agent-status="echo">UNRECORDED</span></div><div class="agent-job">Memory — memory notes, mistakes and corrections.</div><div class="mono" style="font-size:11px;color:var(--faint)" data-agent-latest="echo">Latest recorded: UNRECORDED</div></div>
               </div>
             </div>
 
-            <div class="grid3">
-              <div class="glass card seat" style="border-color:rgba(52,211,153,.36)">
-                <div class="row"><span class="seat-name"><span class="seat-mark" style="color:var(--seat-muse)">◆</span>Muse</span><span class="pill" data-seat-status="muse">NOT CONFIGURED</span></div>
-                <div style="font-size:13px;color:var(--muted)">Build &amp; Test</div>
-                <div class="mono" style="font-size:11px;color:var(--faint)">OFFLINE · Last report: UNRECORDED</div>
-              </div>
-              <div class="glass card seat" style="border-color:rgba(251,113,133,.36)">
-                <div class="row"><span class="seat-name"><span class="seat-mark" style="color:var(--seat-chatgpt)">●</span>ChatGPT</span><span class="pill" data-seat-status="chatgpt">NOT CONFIGURED</span></div>
-                <div style="font-size:13px;color:var(--muted)">Training &amp; Architecture</div>
-                <div class="mono" style="font-size:11px;color:var(--faint)">OFFLINE · Exact model badge shown on API replies</div>
-              </div>
-              <div class="glass card seat" style="border-color:rgba(167,139,250,.36)">
-                <div class="row"><span class="seat-name"><span class="seat-mark" style="color:var(--seat-grok)">▲</span>Grok</span><span class="pill" data-seat-status="grok">NOT CONFIGURED</span></div>
-                <div style="font-size:13px;color:var(--muted)">Review &amp; Red-Team</div>
-                <div class="mono" style="font-size:11px;color:var(--faint)">OFFLINE · Exact model badge shown on API replies</div>
-              </div>
+            <div class="grid2">
+              <div class="glass card"><h3 style="margin:0 0 8px">Corpus / Data</h3><div class="relay-latest" id="learn-corpus">UNRECORDED — backend offline or no corpus record.</div></div>
+              <div class="glass card"><h3 style="margin:0 0 8px">Lessons Awaiting Your Approval</h3><div class="relay-latest" id="learn-lessons">UNRECORDED</div></div>
+              <div class="glass card"><h3 style="margin:0 0 8px">SFT Examples</h3><div class="relay-latest" id="learn-sft">UNRECORDED</div></div>
+              <div class="glass card"><h3 style="margin:0 0 8px">Locked Exam — Scores &amp; Gates</h3><div class="relay-latest" id="learn-exam">UNRECORDED</div></div>
+              <div class="glass card"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">Training — Real-Time Status</h3><span class="pill violet" id="learn-train-pill">UNRECORDED</span></div><div class="train-status" id="learn-kaggle">UNRECORDED — backend offline/unpaired. Muse updates this from real Kaggle reports.</div></div>
+              <div class="glass card"><h3 style="margin:0 0 8px">Island Next Milestone</h3><div class="relay-latest" id="learn-island">UNRECORDED</div></div>
             </div>
 
             <!-- Owner Approval Bar (hidden until real backend proposal arrives) -->
@@ -666,13 +677,34 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
               </div>
             </div>
 
+            <div class="grid2">
+              <div class="glass card relay-card" style="border-color:rgba(251,113,133,.36)">
+                <div class="row"><span class="seat-name"><span class="seat-mark" style="color:var(--seat-chatgpt)">●</span>ChatGPT</span><span class="pill">MANUAL RELAY ONLY — NOT LIVE</span></div>
+                <div style="font-size:13px;color:var(--muted)">Training &amp; architecture. Copy this, text ChatGPT yourself, paste the reply back.</div>
+                <label class="field">Copy-ready prompt / report<textarea id="relay-copy-chatgpt" readonly>UNRECORDED — backend copy text loads when PC is online.</textarea></label>
+                <div class="relay-actions"><button type="button" class="btn" data-relay-copy="chatgpt">Copy for ChatGPT</button></div>
+                <label class="field">Paste ChatGPT reply back<textarea id="relay-paste-chatgpt" placeholder="Paste reply here — saved as relayed by owner, not live"></textarea></label>
+                <div class="relay-actions"><button type="button" class="btn primary" data-relay-save="ChatGPT">Save relayed reply</button></div>
+                <div class="relay-latest" id="relay-latest-chatgpt">Latest relayed reply: UNRECORDED</div>
+              </div>
+              <div class="glass card relay-card" style="border-color:rgba(167,139,250,.36)">
+                <div class="row"><span class="seat-name"><span class="seat-mark" style="color:var(--seat-grok)">▲</span>Grok Bot</span><span class="pill">MANUAL RELAY ONLY — NOT LIVE</span></div>
+                <div style="font-size:13px;color:var(--muted)">Review &amp; red-team. Copy this, text Grok Bot yourself, paste the reply back.</div>
+                <label class="field">Copy-ready prompt / report<textarea id="relay-copy-grok" readonly>UNRECORDED — backend copy text loads when PC is online.</textarea></label>
+                <div class="relay-actions"><button type="button" class="btn" data-relay-copy="grok">Copy for Grok Bot</button></div>
+                <label class="field">Paste Grok Bot reply back<textarea id="relay-paste-grok" placeholder="Paste reply here — saved as relayed by owner, not live"></textarea></label>
+                <div class="relay-actions"><button type="button" class="btn primary" data-relay-save="Grok">Save relayed reply</button></div>
+                <div class="relay-latest" id="relay-latest-grok">Latest relayed reply: UNRECORDED</div>
+              </div>
+            </div>
+
             <div class="glass card">
               <div class="row" style="margin-bottom:10px">
-                <h3 style="margin:0">Helper Desk Thread</h3>
-                <span class="mono" style="font-size:11px;color:var(--faint)">Orchestrator / API middleman messages carry exact model badges</span>
+                <h3 style="margin:0">Recorded Teaching Messages</h3>
+                <span class="mono" style="font-size:11px;color:var(--faint)">Muse actual messages + owner-relayed ChatGPT/Grok replies, labelled with date/source</span>
               </div>
               <div id="helper-thread" style="display:flex;flex-direction:column;gap:10px">
-                <div class="empty">UNRECORDED — No Helper Desk messages yet.</div>
+                <div class="empty">UNRECORDED — No recorded teaching messages yet.</div>
               </div>
             </div>
           </div>
@@ -707,6 +739,41 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
             <div>
               <h2 class="section-title">Settings & Developer</h2>
               <p class="section-sub">Pairing, manual OTA updates, approvals, Memory Inspector, and Developer Preview triggers.</p>
+            </div>
+
+            
+            <div class="more-hub" id="more-hub" aria-label="More hub">
+              <div class="glass card fui">
+                <div class="row"><h3>Training / Kaggle</h3><span class="pill violet">KAGGLE FOR NOW</span></div>
+                <div class="more-val" id="more-training-val">UNRECORDED — backend offline/unpaired.</div>
+                <div class="more-sub" id="more-exam-val">Locked exam: UNRECORDED</div>
+                <div class="more-sub">Training stays on Kaggle until in-app training is proven and you say go. Candidate only until exam gates pass.</div>
+              </div>
+              <div class="glass card fui">
+                <div class="row"><h3>Island milestones</h3><span class="pill">REAL EVIDENCE ONLY</span></div>
+                <div class="more-val" id="more-island-val">UNRECORDED — backend offline/unpaired.</div>
+                <div class="more-sub" id="more-next-unlock">Next unlock: UNRECORDED</div>
+                <div class="more-actions"><button type="button" class="btn" data-more-nav="world">Open World island</button></div>
+              </div>
+              <div class="glass card fui">
+                <div class="row"><h3>Relay inbox</h3><span class="pill coral">MANUAL — NOT LIVE</span></div>
+                <div class="more-val" id="more-relay-val">UNRECORDED — no relayed ChatGPT/Grok reply recorded.</div>
+                <div class="more-sub">Only replies you explicitly paste for Nova appear here. You text ChatGPT / Grok Bot yourself. Muse runs Atlas, Pixel, Cipher, Echo.</div>
+                <div class="more-actions"><button type="button" class="btn" data-more-nav="learn">Open Learn / relay</button></div>
+              </div>
+              <div class="glass card fui">
+                <div class="row"><h3>Status details</h3><span class="pill">VOICE / FOCUS</span></div>
+                <div class="more-val" id="more-voice-val">Voice: NOT CONFIGURED · push-to-talk only</div>
+                <div class="more-actions">
+                  <button type="button" class="btn" id="more-focus-btn" aria-pressed="false">Focus dim</button>
+                  <button type="button" class="btn" id="more-ptt-btn">Push to talk</button>
+                </div>
+                <div class="more-actions">
+                  <button type="button" class="btn" data-more-jump="pair-form">Pair Bridge</button>
+                  <button type="button" class="btn" data-more-jump="ota-check-btn">Manual updates</button>
+                  <button type="button" class="btn" data-more-jump="open-memory-btn">Memory Inspector</button>
+                </div>
+              </div>
             </div>
 
             <div class="grid2">
@@ -780,8 +847,8 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
 
 
             <div class="glass card fui" id="bigupdate-card">
-              <h3>Island World — v5.3.70-pc staged</h3>
-              <p class="section-sub">Real events, bounded tasks, ask_user, quadrant, Town evidence, voice state. Proposed v5.3.70-pc; v5.3.68-pc live. Manual updates only.</p>
+              <h3>Learn tab — v5.3.73-pc staged</h3>
+              <p class="section-sub">Real events, bounded tasks, ask_user, quadrant, Town evidence, voice state. Learn tab replaces Helpers: teaching queue + manual relay cards. Proposed v5.3.73-pc; v5.3.70-pc live. Manual updates only.</p>
               <div class="cell" style="margin-bottom:10px"><div class="cell-label">Same-state / version</div><div class="cell-val" id="same-state-val">UNRECORDED</div></div>
               <div class="cell" style="margin-bottom:10px"><div class="cell-label">Bounded tasks (/tasks)</div><div class="cell-val" id="tasks-state-val">UNRECORDED</div></div>
               <div class="cell"><div class="cell-label">Events (/events)</div><div class="cell-val" id="events-state-val">UNRECORDED</div></div>
@@ -817,7 +884,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
             <div class="glass card">
               <h3>About</h3>
               <p class="section-sub">
-                Jarvis HUD (v5.3.68-pc live; island-expansion World staged proposed v5.3.70-pc not live) wired by Muse to existing backend endpoints via unified <code class="mono">window.NovaHUD</code>.
+                Jarvis HUD (v5.3.70-pc live; Learn + More hub + real-time training status staged v5.3.73-pc not live) wired by Muse to existing backend endpoints via unified <code class="mono">window.NovaHUD</code>.
                 Includes <code class="mono">ota-healthy</code> handshake retries (&lt;10s), incremental chat updates, and <code class="mono">visibilitychange</code> canvas pause.
               </p>
             </div>
@@ -1104,7 +1171,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
     lastFocused: null,
     pendingProposal: null,
     plots: [
-      { id: 'helper_desk', name: 'Helper Desk', gx: 0, gy: 0, ring: 0, district: 'Core', level: 0, max_level: 1, status: 'PLANNED', desc: 'Core three-seat desk; unlocks when a real paired device is recorded.', learned: 'UNRECORDED', score: 'UNRECORDED', date: 'UNRECORDED', proof: 'UNRECORDED', next_milestone: '1 paired device' },
+      { id: 'helper_desk', name: 'Helper Desk', gx: 0, gy: 0, ring: 0, district: 'Core', level: 0, max_level: 1, status: 'PLANNED', desc: 'Learn teaching queue: Muse/Cosmo runs Atlas/Pixel/Cipher/Echo; ChatGPT/Grok manual relay cards. Unlocks when a real paired device is recorded.', learned: 'UNRECORDED', score: 'UNRECORDED', date: 'UNRECORDED', proof: 'UNRECORDED', next_milestone: '1 paired device' },
       { id: 'library', name: 'Library', gx: -2.2, gy: -1.3, ring: 1, district: 'Learning Ring', level: 0, max_level: 4, status: 'PLANNED', desc: 'Corpus & reading room; grows with real clean corpus tokens.', learned: 'UNRECORDED', score: 'UNRECORDED', date: 'UNRECORDED', proof: 'UNRECORDED', next_milestone: '1,000,000 corpus train tokens' },
       { id: 'training_hall', name: 'Training Hall', gx: 0, gy: -2.6, ring: 1, district: 'Learning Ring', level: 0, max_level: 4, status: 'PLANNED', desc: 'Scratch training hall; grows with real training checkpoints.', learned: 'UNRECORDED', score: 'UNRECORDED', date: 'UNRECORDED', proof: 'UNRECORDED', next_milestone: '1 checkpoint steps' },
       { id: 'memory_archive', name: 'Memory Archive', gx: 0, gy: 2.6, ring: 1, district: 'Learning Ring', level: 0, max_level: 4, status: 'PLANNED', desc: 'Truth-memory archive; verified truth notes only, never town lore.', learned: 'UNRECORDED', score: 'UNRECORDED', date: 'UNRECORDED', proof: 'UNRECORDED', next_milestone: '1 truth-memory notes' },
@@ -1606,22 +1673,81 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
   $('memory-close-btn').addEventListener('click', () => closeDialog('memory-dialog'));
 
   /* ---------- HELPER DESK, APPROVALS, PAIRING & MANUAL OTA ---------- */
-  function setHelperDeskState(payload) {
+  function setLearnState(payload) {
     if (!payload) return;
-    if (payload.githubDelivery) {
-      $('github-status-pill').textContent = payload.githubDelivery.status || 'NOT CONFIGURED / Queued';
-      if (payload.githubDelivery.note) $('github-status-note').textContent = payload.githubDelivery.note;
+    const setTxt = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
+    const lines = (obj, keys) => keys.map(([k, label]) =>
+      label + ': ' + (obj && obj[k] != null && obj[k] !== '' ? (Array.isArray(obj[k]) ? obj[k].join(' · ') : obj[k]) : 'UNRECORDED')).join('\n');
+    if (payload.corpus) setTxt('learn-corpus', lines(payload.corpus, [
+      ['stage0_status','Stage 0 corpus'],['stage0_train_tokens','Stage 0 train tokens'],
+      ['stage0_documents','Stage 0 documents'],['stage1_status','Stage 1 status'],
+      ['stage1_train_tokens','Stage 1 train tokens'],['stage1_target_tokens','Stage 1 target tokens']]));
+    if (Array.isArray(payload.lessons)) {
+      setTxt('learn-lessons', payload.lessons.length
+        ? payload.lessons.map((l) => '• ' + l.title + ' — ' + (l.author || 'UNRECORDED') + ' · ' + (l.timestamp || 'UNRECORDED')).join('\n')
+        : 'None waiting. UNRECORDED lessons = 0 recorded awaiting approval.');
     }
+    if (payload.sft !== undefined) setTxt('learn-sft',
+      'SFT examples: ' + payload.sft + (payload.sftFiles && payload.sftFiles.length ? '\nFiles: ' + payload.sftFiles.join(', ') : '\nNo SFT file recorded yet.'));
+    if (payload.exam) setTxt('learn-exam', lines(payload.exam, [
+      ['questions','Locked questions'],['status','Exam status'],
+      ['stage0_weighted_percent','Stage 0 weighted %'],['stage0_decision','Stage 0 decision'],
+      ['candidate_persistence','Candidate persistence'],['gates','Promotion gates']])
+      + '\nHeld out, never trained on.');
+    if (payload.kaggle) setTxt('learn-kaggle', lines(payload.kaggle, [
+      ['stage','Stage'],['status','Status'],['model_params','Model params'],
+      ['context','Context'],['local_training_running','Local training running'],
+      ['checkpoint_exists','Local checkpoint exists']])
+      + (payload.kaggle.gates_before_train && payload.kaggle.gates_before_train !== 'UNRECORDED'
+         ? '\nGates before train:\n' + [].concat(payload.kaggle.gates_before_train).map((g) => '• ' + g).join('\n') : ''));
+    if (payload.island) setTxt('learn-island', lines(payload.island, [
+      ['radius_tiles','Island radius (tiles)'],['unlocked','Districts unlocked'],
+      ['total_districts','Total districts'],['next_district','Next district'],
+      ['next_milestone','Next milestone']]));
+    if (Array.isArray(payload.internalAgents)) {
+      const rec = payload.internalAgents.filter((a) => a.status === 'RECORDED').length;
+      setTxt('learn-queue-pill', rec + '/4 RECORDED');
+    }
+    if (!payload) return;
     if (payload.seats) {
       Object.keys(payload.seats).forEach((k) => {
         const p = document.querySelector('[data-seat-status="' + k + '"]');
-        if (p) p.textContent = payload.seats[k].status || 'NOT CONFIGURED';
+        if (p) p.textContent = payload.seats[k].status || 'UNRECORDED';
+      });
+    }
+    if (Array.isArray(payload.internalAgents)) {
+      let recorded = 0;
+      payload.internalAgents.forEach((a) => {
+        const pill = document.querySelector('[data-agent-status="' + a.id + '"]');
+        const latest = document.querySelector('[data-agent-latest="' + a.id + '"]');
+        if (pill) pill.textContent = a.status || 'UNRECORDED';
+        if (a.status === 'RECORDED') recorded++;
+        if (latest) latest.textContent = a.latest_title
+          ? ('Latest recorded: ' + a.latest_title + ' · ' + (a.latest_timestamp || 'UNRECORDED'))
+          : 'Latest recorded: UNRECORDED';
+      });
+      setTxt('learn-queue-pill', recorded + '/4 RECORDED');
+    }
+    if (Array.isArray(payload.manualRelays)) {
+      payload.manualRelays.forEach((r) => {
+        const key = String(r.helper || '').toLowerCase();
+        const copy = $('relay-copy-' + key);
+        if (copy && r.copy_text && document.activeElement !== copy) copy.value = r.copy_text;
+        const latest = $('relay-latest-' + key);
+        if (latest) {
+          const rep = r.latest_relayed_reply;
+          latest.textContent = rep
+            ? ('Latest relayed reply (relayed by owner, not live) · '
+               + (rep.timestamp || 'UNRECORDED') + ' · source: '
+               + (rep.source || 'manual-relay-owner-paste') + '\n' + (rep.body || ''))
+            : 'Latest relayed reply: UNRECORDED';
+        }
       });
     }
     if (Array.isArray(payload.messages)) {
       const thread = $('helper-thread');
       if (!payload.messages.length) {
-        thread.innerHTML = '<div class="empty">UNRECORDED — No Helper Desk messages yet.</div>';
+        thread.innerHTML = '<div class="empty">UNRECORDED — No recorded teaching messages yet.</div>';
       } else {
         thread.innerHTML = '';
         payload.messages.forEach((m) => {
@@ -1629,8 +1755,9 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
           el.className = 'helper-msg';
           el.innerHTML =
             '<div class="meta"><strong>' + esc(m.author || 'UNRECORDED') + '</strong>' +
-            (m.exactModel ? '<span class="pill violet">Model: ' + esc(m.exactModel) + '</span>' : '') +
-            '<span class="mono" style="color:var(--faint)">' + esc(m.timestamp || 'UNRECORDED') + '</span></div>' +
+            (m.relayedByOwner ? '<span class="pill violet">Relayed by owner — not live</span>' : '') +
+            '<span class="mono" style="color:var(--faint)">' + esc(m.timestamp || 'UNRECORDED') + '</span>' +
+            (m.source ? '<span class="mono" style="color:var(--faint)">' + esc(m.source) + '</span>' : '') + '</div>' +
             '<div>' + esc(m.text || '') + '</div>';
           thread.appendChild(el);
         });
@@ -1650,6 +1777,41 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
     }
   }
 
+  document.querySelectorAll('[data-relay-copy]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const box = $('relay-copy-' + btn.getAttribute('data-relay-copy'));
+      if (!box) return;
+      box.focus(); box.select();
+      const done = () => { btn.textContent = 'Copied — text them yourself'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(box.value).then(done).catch(() => {
+          try { document.execCommand('copy'); } catch (e) {}
+          done();
+        });
+      } else {
+        try { document.execCommand('copy'); } catch (e) {}
+        done();
+      }
+    });
+  });
+  document.querySelectorAll('[data-relay-save]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const helper = btn.getAttribute('data-relay-save');
+      const box = $('relay-paste-' + helper.toLowerCase());
+      const text = box ? box.value.trim() : '';
+      if (!text) { if (box) box.focus(); return; }
+      btn.disabled = true;
+      window.dispatchEvent(new CustomEvent('nova:relay-save', {
+        detail: { helper, text, done: (ok) => {
+          btn.disabled = false;
+          if (ok && box) box.value = '';
+          btn.textContent = ok ? 'Saved — relayed by owner' : 'Save failed — backend offline?';
+        } },
+      }));
+    });
+  });
+
+  const setHelperDeskState = setLearnState;
   $('approval-approve-btn').addEventListener('click', () => {
     const p = state.pendingProposal;
     $('helper-approval-bar').hidden = true;
@@ -3485,7 +3647,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
     },
     setSystemState:(d)=>{const el=$('system-state-val'); if(el)el.textContent=JSON.stringify(d).slice(0,500);},
     setActivityState:(d)=>{const el=$('activity-state-val'); const items=(d&&d.items)||[]; if(el)el.textContent=items.length?items.slice(0,3).map(i=>(i.author||'Nova')+': '+(i.message||i.detail||i.stepTitle||'UNRECORDED')).join(' · ').slice(0,500):'UNRECORDED — no activity recorded';},
-    setHelperDeskState,
+    setHelperDeskState, setLearnState,
     setApprovals,
     setUpdateState,
     setPairingState,
@@ -3559,7 +3721,7 @@ function showClarify(q){if(!q){clarifyKey="";H.hideClarifyingQuestion();return}
 function refreshMemory(){return api("/memory/inspector?limit=100").then(function(d){
  lastTruth=d.memories||[];H.setMemoryData({truth:lastTruth,lore:[]});return d}).catch(function(){})}
 function refresh(){
- return Promise.all(["/state","/helpers","/training/status","/system","/activity","/pair/status","/quadrant","/town","/voice","/tasks","/events?since="+(lastEventSeq==null?0:lastEventSeq)+"&limit=20"].map(function(p){
+ return Promise.all(["/state","/helpers","/learn","/training/status","/system","/activity","/pair/status","/quadrant","/town","/voice","/tasks","/events?since="+(lastEventSeq==null?0:lastEventSeq)+"&limit=20"].map(function(p){
   return api(p).then(function(d){return[p,d]}).catch(function(e){return[p,{__err:String(e.message||e)}]})}))
  .then(function(rs){var m={};rs.forEach(function(x){m[x[0]]=x[1]});
   var st=m["/state"],ok=!st.__err;
@@ -3577,21 +3739,21 @@ function refresh(){
   H.setApprovals(approvals);
   var hp=m["/helpers"];
   if(hp&&!hp.__err){
-   var seats={};(hp.desk||[]).forEach(function(d){seats[String(d.helper||"").toLowerCase()]={status:d.status||"UNRECORDED"}});
+   var seats={};(hp.desk||[]).forEach(function(d){if(d.helper==="Muse")seats.Muse={status:d.status||"UNRECORDED"}});
    var seen={},msgs=[];
    (hp.items||[]).forEach(function(i){var g=i.group_id||i.id;if(seen[g])return;seen[g]=1;
-    if(["Muse","ChatGPT","Grok"].indexOf(i.author)>=0)
-     msgs.push({author:i.author,text:i.body||i.detail||i.title||"",timestamp:i.timestamp,exactModel:i.exact_model||i.exactModel||i.model||null})});
-   var rd=hp.report_delivery||{};
-   var pend=(hp.items||[]).find(function(i){return i.status==="unread"}); H.setHelperDeskState({seats:seats,messages:msgs.slice(0,20),pendingProposal:pend?{id:pend.id,helperItem:true,title:pend.title||"Helper proposal",summary:pend.body||pend.detail||""}:null,
-    githubDelivery:{status:rd.configured?"CONFIGURED":"NOT CONFIGURED / Queued",
-     note:rd.note||"nova-reports delivery UNRECORDED."}});
+    if(i.author==="Muse")
+     msgs.push({author:"Muse/Cosmo",text:i.body||i.detail||i.title||"",timestamp:i.timestamp,source:i.source||null});
+    else if(i.relayed_by_owner)
+     msgs.push({author:i.helper+" (relayed by owner)",text:i.body||i.detail||i.title||"",timestamp:i.timestamp,source:i.relay_source||i.source||"manual-relay-owner-paste",relayedByOwner:true})});
+   var pend=(hp.items||[]).find(function(i){return i.status==="unread"&&i.author==="Muse"});
+   var ln=m["/learn"]||{}; H.setLearnState({seats:seats,internalAgents:ln.teaching_queue||hp.internal_agents||[],manualRelays:ln.manual_relays||hp.manual_relays||[],corpus:ln.corpus||null,lessons:ln.lessons_awaiting_approval||[],sft:ln.sft_examples,sftFiles:ln.sft_files||[],exam:ln.exam||null,kaggle:ln.kaggle||null,island:ln.island||null,messages:msgs.slice(0,20),pendingProposal:pend?{id:pend.id,helperItem:true,title:pend.title||"Lesson proposal",summary:pend.body||pend.detail||""}:null});
   }
   var sys=m["/system"]; if(sys&&!sys.__err&&H.setSystemState)H.setSystemState(sys); var act=m["/activity"]; if(act&&!act.__err&&H.setActivityState)H.setActivityState(act); var tr=m["/training/status"],running=!!(tr&&!tr.__err&&tr.running);
   if(running)H.openTrainingLockdown({preview:false,steps:(tr.step!=null?tr.step+" / "+(tr.total_steps||"?"):null),stepsPerSec:(tr.elapsed_s&&tr.step?Math.round(tr.step/tr.elapsed_s*100)/100:null),eta:(tr.eta_s!=null?Math.round(tr.eta_s)+"s · "+(tr.eta_at||""):null)});
   if(!running&&lockWasRunning)H.closeTrainingLockdown();
   lockWasRunning=running;
-  renderBigUpdate(m,ok,st);updatePairFromRefresh(ok,st,m["/pair/status"]);
+  renderBigUpdate(m,ok,st);renderMoreHub(m,ok,st);renderTrainingStatus(m);updatePairFromRefresh(ok,st,m["/pair/status"]);
  }).catch(function(){H.setConnectionState(link()?"offline":"unpaired","Backend offline/unpaired.")})}
 function receiptWithElapsed(r,start){r=Object.assign({},r||{});r.elapsedSec=Math.max(1,Math.round((Date.now()-start)/1000));return r}
 function sendChat(text){
@@ -3636,6 +3798,9 @@ window.addEventListener("nova:quick-chip",function(e){
  var kind=e.detail&&e.detail.chip;
  if(kind==="research"){var inp=$("chat-input");if(inp){inp.value="Research ";inp.focus()}}
  else if(kind==="inspect")sendChat("Inspect yourself")});
+window.addEventListener("nova:relay-save",function(e){
+ var d=e.detail||{};
+ post("/helpers/relay",{helper:d.helper,text:d.text}).then(function(){if(d.done)d.done(true);refresh()}).catch(function(){if(d.done)d.done(false)})});
 window.addEventListener("nova:emergency-stop",function(){
  post("/training/stop",{}).then(function(){refresh()}).catch(function(e){
   H.appendMessage({role:"nova",text:"Emergency Stop failed to reach backend: "+e.message})})});
@@ -3860,7 +4025,7 @@ function renderBigUpdate(m,ok,st){
   }
   lastEventSeq=ev.latest_seq;
  }
- setText("same-state-val",(IS_PC?"PC":"iPhone")+" HUD · v5.3.68-pc live / island World staged v5.3.70-pc · backend "+
+ setText("same-state-val",(IS_PC?"PC":"iPhone")+" HUD · v5.3.70-pc live / Learn + More hub + real-time training status staged v5.3.73-pc · backend "+
   (ok?"CONNECTED":"OFFLINE")+" · events seq "+(lastEventSeq==null?"UNRECORDED":lastEventSeq)+
   " · animation "+(function(){try{return localStorage.getItem("nova_animation_pref_v1")||"auto"}catch(e){return "auto"}}()));
 }
@@ -3892,6 +4057,130 @@ function renderBigUpdate(m,ok,st){
   else H.setPairingState({status:"Copy unavailable — read pairing status above"});
  });
 })();
+
+/* v5.3.72 More hub: real backend values or UNRECORDED, no fake stats. */
+function renderMoreHub(m,ok,st){
+ var tr=m["/training/status"],town=m["/town"],hp=m["/helpers"],voice=m["/voice"];
+ if(tr&&!tr.__err){
+  var exam=tr.exam||{},ev=exam.evaluation||{};
+  var score=(ev.exam_weighted_score!=null?ev.exam_weighted_score:
+   (exam.exam_weighted_score!=null?exam.exam_weighted_score:null));
+  setText("more-training-val",tr.running?
+   ("Training running · step "+(tr.step==null?"UNRECORDED":tr.step)+
+    (tr.total_steps?" / "+tr.total_steps:"")+
+    (tr.loss!=null?" · loss "+tr.loss:"")):
+   ("Not training in app · checkpoint "+
+    (tr.checkpoint_exists?"recorded":"UNRECORDED")+
+    (tr.step!=null?" · last step "+tr.step:"")+
+    (tr.loss!=null?" · last loss "+tr.loss:"")));
+  setText("more-exam-val","Locked exam: "+
+   (score==null?"UNRECORDED":(Math.round(score*1000)/10)+"% weighted")+
+   " · Kaggle training, candidate only until gates pass");
+ }else{
+  setText("more-training-val","UNRECORDED — backend offline/unpaired.");
+  setText("more-exam-val","Locked exam: UNRECORDED");
+ }
+ if(town&&!town.__err&&town.island){
+  var isl=town.island,ms=town.milestones||{};
+  setText("more-island-val","Island "+isl.radius_tiles+" tiles · "+
+   isl.unlocked_districts+"/"+isl.total_districts+" districts unlocked"+
+   " · corpus "+(ms.corpus_train_tokens==null?"UNRECORDED":ms.corpus_train_tokens)+" tokens"+
+   " · truth notes "+(ms.truth_memory_notes==null?"UNRECORDED":ms.truth_memory_notes));
+  var nxt=(town.plots||[]).filter(function(p){return p.status!=="UNLOCKED"})[0];
+  setText("more-next-unlock",nxt?
+   ("Next unlock: "+nxt.name+" — "+(nxt.next_milestone||"UNRECORDED")):
+   "Next unlock: UNRECORDED — all wired districts unlocked");
+ }else{
+  setText("more-island-val","UNRECORDED — backend offline/unpaired.");
+  setText("more-next-unlock","Next unlock: UNRECORDED");
+ }
+ if(hp&&!hp.__err){
+  var relay=(hp.items||[]).filter(function(i){
+   return i.author==="ChatGPT"||i.author==="Grok"}).slice(-1)[0];
+  setText("more-relay-val",relay?
+   ("Latest relayed: "+relay.author+" · "+
+    (relay.timestamp||"UNRECORDED date")+" · "+
+    String(relay.body||relay.detail||relay.title||"").slice(0,140)):
+   "UNRECORDED — no relayed ChatGPT/Grok reply recorded.");
+ }
+ if(voice&&!voice.__err&&voice.voice)
+  setText("more-voice-val","Voice: "+voice.voice.state+
+   " · NOT CONFIGURED · push-to-talk only");
+}
+(function initMoreHub(){
+ document.querySelectorAll("[data-more-nav]").forEach(function(b){
+  b.addEventListener("click",function(){
+   var nav=document.querySelector('[data-view="'+b.getAttribute("data-more-nav")+'"]');
+   if(nav)nav.click()})});
+ document.querySelectorAll("[data-more-jump]").forEach(function(b){
+  b.addEventListener("click",function(){
+   var el=$(b.getAttribute("data-more-jump"));
+   if(el)el.scrollIntoView({behavior:"smooth",block:"center"})})});
+ var mf=$("more-focus-btn");
+ if(mf)mf.addEventListener("click",function(){
+  var on=document.getElementById("root").classList.toggle("focus-dim");
+  mf.setAttribute("aria-pressed",on?"true":"false");
+  var fd=$("focus-dim-btn");if(fd)fd.setAttribute("aria-pressed",on?"true":"false")});
+ var mp=$("more-ptt-btn");
+ if(mp)mp.addEventListener("click",function(){
+  var ptt=$("voice-ptt-btn");if(ptt)ptt.click()});
+})();
+
+/* v5.3.73 real-time training status: real reports or UNRECORDED.
+   Polls with the existing 5s refresh; stale is labelled stale. */
+function fmtTrainVal(v){return (v==null||v==="")?"UNRECORDED":String(v)}
+function renderTrainingStatus(m){
+ var tr=m["/training/status"],ln=m["/learn"]||{};
+ var ks=(tr&&!tr.__err&&tr.kaggle)||
+        (ln.kaggle&&ln.kaggle.training_status)||null;
+ var pill=$("learn-train-pill");
+ if(!ks){
+  setText("learn-kaggle","UNRECORDED — backend offline/unpaired. "+
+   "Muse updates this from real Kaggle reports.");
+  if(pill)pill.textContent="UNRECORDED";
+  setText("more-training-val","UNRECORDED — backend offline/unpaired.");
+  setText("more-exam-val","Locked exam: UNRECORDED");
+  return;
+ }
+ var lines=[];
+ lines.push(fmtTrainVal(ks.stage));
+ lines.push("Status: "+fmtTrainVal(ks.status));
+ if(ks.phase&&ks.phase!=="UNRECORDED")lines.push(ks.phase);
+ lines.push("Where: "+fmtTrainVal(ks.location));
+ lines.push("Last recorded run: step "+fmtTrainVal(ks.step)+" / "+
+  fmtTrainVal(ks.total_steps)+" · tokens "+
+  fmtTrainVal(ks.tokens_seen)+
+  (ks.total_tokens&&ks.total_tokens!=="UNRECORDED"
+   ?" / "+ks.total_tokens:""));
+ lines.push("Loss "+fmtTrainVal(ks.loss)+" · best bpc "+
+  fmtTrainVal(ks.best_bpc)+" · exam "+
+  fmtTrainVal(ks.exam_weighted_percent)+"% weighted");
+ if(ks.decision&&ks.decision!=="UNRECORDED")lines.push(ks.decision);
+ lines.push("Started: "+fmtTrainVal(ks.started_at));
+ lines.push((ks.is_stale?"STALE — ":"")+"Updated: "+
+  fmtTrainVal(ks.updated_at)+" ("+fmtTrainVal(ks.freshness)+")");
+ lines.push("ETA (estimate only): "+fmtTrainVal(ks.eta_label));
+ lines.push("Next: "+fmtTrainVal(ks.next_training));
+ if(ks.plan&&ks.plan.length)
+  lines.push("Plan:\n"+ks.plan.map(function(x){return "• "+x}).join("\n"));
+ if(ks.gates&&ks.gates.length)
+  lines.push("Gates:\n"+ks.gates.map(function(x){return "• "+x}).join("\n"));
+ lines.push("In Nova app: "+fmtTrainVal(ks.in_app_target));
+ lines.push(fmtTrainVal(ks.note));
+ setText("learn-kaggle",lines.join("\n"));
+ if(pill)pill.textContent=ks.live?"RUNNING — REPORTED":
+  (ks.running?"RUNNING — STALE REPORT":"NOT TRAINING");
+ setText("more-training-val",fmtTrainVal(ks.stage)+" · "+
+  fmtTrainVal(ks.status)+" · step "+fmtTrainVal(ks.step)+"/"+
+  fmtTrainVal(ks.total_steps)+" · loss "+fmtTrainVal(ks.loss)+
+  " · best bpc "+fmtTrainVal(ks.best_bpc));
+ setText("more-exam-val","Locked exam: "+
+  fmtTrainVal(ks.exam_weighted_percent)+"% weighted · "+
+  fmtTrainVal(ks.decision)+" · Updated "+
+  fmtTrainVal(ks.updated_at)+" ("+fmtTrainVal(ks.freshness)+
+  ") · ETA "+fmtTrainVal(ks.eta_label));
+}
+
 /* Manual OTA only, native bridges reused exactly. */
 function otaPost(t){try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify({type:t}))}catch(e){}}
 if(IS_PC){var b=window.novaOTA;
@@ -3941,7 +4230,7 @@ document.addEventListener("click",function(e){
 },true);
 var saved=savedPair();
 if(!IS_PC&&saved&&saved.pcAddress&&!isLoopbackAddr(saved.pcAddress))H.setPairingState({status:"Paired — checking backend…",host:saved.pcAddress});
-H.setUpdateState({status:"Jarvis v5.3.68-pc live · island World staged proposed v5.3.70-pc · Manual Check → Download → Apply only"});
+H.setUpdateState({status:"Jarvis v5.3.70-pc live · Learn + More hub + real-time training status staged v5.3.73-pc · Manual Check → Download → Apply only"});
 refresh();refreshMemory();setInterval(refresh,5000);
 })();
 </script>

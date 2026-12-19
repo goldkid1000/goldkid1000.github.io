@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.70-pc",
-  "whatsNew": "Nova World island expansion: the 2.5D isometric island literally grows land rings, bridges and districts (Library, Training Hall, Memory Archive, Observatory, Research Pier, Tool Workshop, Game/App Studios, Market, Park) only from real backend milestones \u2014 corpus tokens, exam score, truth-memory notes, paired devices, research/tool events, training checkpoints. PLANNED/UNRECORDED otherwise, truth separate from lore, no fake population/stats. Construction animation on new unlocks, tap evidence sheet with next milestone, day/night, zoom/pan, mobile slim/no overlap, same island state on PC and phone. Animation, Pair Bridge v2 and ota-healthy preserved. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.70.html",
-  "sha256": "02f79e678195c8229e19887c2783502f3889109bbe408df8b5ef6c80a11c5c79",
-  "size": 226111,
-  "sizeBytes": 226111,
-  "note": "PC HUD OTA. Backend copy (bigupdate.py + server.py) + restart needed for island evidence. Native Electron changes still need a new build.",
-  "publishedAt": "2026-12-19T05:49:23.694337Z"
+  "version": "v5.3.73-pc",
+  "whatsNew": "Real-time Kaggle training status in Learn + More: stage, phase, steps/tokens/loss/bpc and exam score from real recorded reports, started/updated timestamps with stale warning, ETA labelled estimate only, next training plan and corpus/exam gates, and the in-app training gate (Kaggle until Muse says go, no promised date). Muse updates the backend record from real Kaggle reports; unknown values show UNRECORDED, never fake live progress. Includes Learn tab (Muse runs Atlas/Pixel/Cipher/Echo, ChatGPT/Grok manual relay) and More hub. Slim home, island World, animation, Pair Bridge v2 and ota-healthy preserved. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.73.html",
+  "sha256": "8affea6d35303c97d1b8757e9a5442124b8b80ac48ecea2c0215e42251d3e728",
+  "size": 245414,
+  "sizeBytes": 245414,
+  "note": "PC HUD OTA. Backend copy (server.py + bigupdate.py + nova/training_status.py + training/training_status.json) + restart needed for Learn/More live values; offline shows UNRECORDED. Native Electron changes still need a new build.",
+  "publishedAt": "2026-12-19T14:25:00.673859Z"
 }
