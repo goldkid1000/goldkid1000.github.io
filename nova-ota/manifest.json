@@ -1,11 +1,11 @@
 {
-  "version": "v5.3.65-ios",
-  "whatsNew": "Jarvis HUD for actual device test: overlay/hologram/Pepper's Ghost, wireframe core, fade task cards, real-only WebAudio waveform, hardened WebSocket client (backend WS not live yet), chat/proof receipt, Memory Inspector, Helper Desk, Emergency Stop training-stop. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.65.html",
-  "sha256": "5bf991f13a7c48bcf5e92475d9e9aa3e3ad0f1b8b38f81dfeb96feee9a82d6a0",
-  "size": 185106,
-  "sizeBytes": 185106,
+  "version": "v5.3.66-ios",
+  "whatsNew": "Visible animation fix: rotating orbit rings, orb float/pulse, hologram slide/fade, floating Jarvis cards/core, reduced-motion respected, stale staged text fixed. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.66.html",
+  "sha256": "7b57070c2aaa6de858b163864a872696ffff01564bf4a0c6ea52b2fcf5f5b866",
+  "size": 188079,
+  "sizeBytes": 188079,
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA.",
   "minNativeVersion": "v5.3.13-ios",
-  "publishedAt": "2026-12-18T16:22:46.553615Z"
+  "publishedAt": "2026-12-19T00:30:35.273941Z"
 }

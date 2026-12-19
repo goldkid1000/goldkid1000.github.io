@@ -383,6 +383,29 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
   
 /* Muse staged Jarvis fixes */
 .jarvis-top{flex-wrap:wrap;max-width:100%;box-sizing:border-box}.jarvis-mode-pills{display:flex;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%}.jarvis-mode-pills .btn{min-width:0;padding:0 10px;white-space:nowrap}.jarvis-top .estop{flex:0 1 auto;white-space:nowrap}.jarvis-task-card{min-height:92px;box-sizing:border-box}.jt-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jt-badge{flex-shrink:0}.jt-detail{min-width:0;overflow-wrap:anywhere}.jt-pct{flex-shrink:0;margin-left:8px}.jarvis-layer{transition:opacity .24s var(--ease)}.jarvis-layer:not(.active){pointer-events:none!important}.approval{pointer-events:auto}[data-platform="ios"] .chat-stream{min-height:0}.plot-list button:focus-visible,#town-canvas:focus-visible{outline:3px solid var(--mint);outline-offset:2px}@media(max-width:430px){.jarvis-top{align-items:flex-start}.jarvis-mode-pills{order:1}.jarvis-top .estop{order:2;margin-left:auto}.jarvis-mode-pills .btn{font-size:12px;padding:0 8px}.jarvis-core-dock{max-height:52vh;overflow:hidden}.jarvis-cards{max-height:34vh;overflow-y:auto}}@media(orientation:landscape) and (max-height:500px){.jarvis-stage{flex-direction:row!important}.jarvis-core-dock{max-height:calc(100vh - 92px)}.jarvis-cards{max-height:calc(100vh - 92px);overflow-y:auto}}
+
+/* STAGED animation-visibility fix (not live; v5.3.65 remains live, approval needed for v5.3.66) */
+.orb-shell{animation:orbFloat 3.6s ease-in-out infinite;will-change:transform}
+.orb-shell::before,.orb-shell::after{content:"";position:absolute;inset:6%;border-radius:50%;pointer-events:none;z-index:2}
+.orb-shell::before{border:3px dashed rgba(101,245,193,.75);box-shadow:0 0 22px rgba(101,245,193,.35),inset 0 0 22px rgba(167,139,250,.22);animation:ringSpin 7s linear infinite}
+.orb-shell::after{inset:13%;border:3px solid transparent;border-top-color:rgba(167,139,250,.95);border-bottom-color:rgba(101,245,193,.95);filter:drop-shadow(0 0 8px rgba(101,245,193,.8));animation:ringSpinRev 4.5s linear infinite}
+@keyframes ringSpin{to{transform:rotate(360deg)}}
+@keyframes ringSpinRev{to{transform:rotate(-360deg)}}
+@keyframes orbFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-12px) scale(1.035)}}
+.brand-orb{animation:brandPulse 2.4s ease-in-out infinite}
+@keyframes brandPulse{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.16) rotate(24deg);filter:brightness(1.35)}}
+.expr-toast.show{animation:exprPop .55s var(--spring)}
+@keyframes exprPop{0%{opacity:0;transform:translate(-50%,14px) scale(.7)}55%{opacity:1;transform:translate(-50%,-4px) scale(1.18)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+.holo{animation:holoInStrong .65s var(--spring),holoGlow 2.6s ease-in-out .65s infinite}
+@keyframes holoInStrong{0%{opacity:0;transform:translateX(70px) scale(.9);filter:blur(8px) brightness(1.7)}60%{opacity:1;transform:translateX(-8px) scale(1.015);filter:blur(0) brightness(1.25)}100%{opacity:1;transform:none;filter:none}}
+@keyframes holoGlow{0%,100%{box-shadow:0 0 0 1px rgba(101,245,193,.10),0 0 34px rgba(101,245,193,.16),0 24px 60px rgba(0,0,0,.55)}50%{box-shadow:0 0 0 2px rgba(101,245,193,.28),0 0 64px rgba(101,245,193,.34),0 24px 60px rgba(0,0,0,.55)}}
+.jarvis-layer.active .jarvis-core-dock{animation:coreFloat 3.2s ease-in-out infinite}
+@keyframes coreFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-14px) scale(1.025)}}
+.jarvis-task-card.show{animation:cardFloat 3.8s ease-in-out infinite}
+.jarvis-task-card.show:nth-child(2){animation-delay:.7s}.jarvis-task-card.show:nth-child(3){animation-delay:1.4s}
+@keyframes cardFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+#root.is-hidden .orb-shell,#root.is-hidden .orb-shell::before,#root.is-hidden .orb-shell::after,#root.is-hidden .holo,#root.is-hidden .jarvis-core-dock,#root.is-hidden .jarvis-task-card{animation-play-state:paused !important}
+@media (prefers-reduced-motion: reduce){.orb-shell,.orb-shell::before,.orb-shell::after,.brand-orb,.expr-toast.show,.holo,.jarvis-layer.active .jarvis-core-dock,.jarvis-task-card.show{animation:none !important}}
 </style>
 </head>
 <body>
@@ -707,7 +730,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
             <div class="glass card">
               <h3>About</h3>
               <p class="section-sub">
-                STAGED Jarvis HUD wired by Muse to existing backend endpoints via unified <code class="mono">window.NovaHUD</code>.
+                Jarvis HUD (v5.3.65 live; animation fix staged, not live) wired by Muse to existing backend endpoints via unified <code class="mono">window.NovaHUD</code>.
                 Includes <code class="mono">ota-healthy</code> handshake retries (&lt;10s), incremental chat updates, and <code class="mono">visibilitychange</code> canvas pause.
               </p>
             </div>
@@ -889,7 +912,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
   if (reducedMotionQuery && reducedMotionQuery.addEventListener) {
     reducedMotionQuery.addEventListener('change', (e) => { reducedMotion = e.matches; });
   }
-  let isHidden = document.hidden;
+  let isHidden = document.hidden; document.getElementById('root').classList.toggle('is-hidden', isHidden);
 
   const $ = (id) => document.getElementById(id);
   const esc = (v) => String(v == null ? '' : v)
@@ -1762,8 +1785,8 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
   const orbParticles = Array.from({ length: 22 }, (_, i) => ({
     ang: (i / 22) * Math.PI * 2,
     rad: 1.18 + (i % 5) * 0.11,
-    spd: (i % 2 === 0 ? 1 : -1) * (0.22 + (i % 4) * 0.09),
-    sz: 1.6 + (i % 3) * 1.1,
+    spd: (i % 2 === 0 ? 1 : -1) * (0.55 + (i % 4) * 0.18),
+    sz: 2.6 + (i % 3) * 1.5,
     ph: i * 0.9
   }));
 
@@ -1791,7 +1814,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
     const isListen = expr === 'listen';
     const isPaused = expr === 'paused';
 
-    const breath = 1 + Math.sin(t * 2.1) * 0.028;
+    const breath = 1 + Math.sin(t * 2.6) * 0.055;
     const R = (w * 0.25) * breath;
 
     // Deep outer emitter halo
@@ -1818,9 +1841,9 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
     orbCtx.translate(cx, cy);
     // Outer dashed emitter ring
     orbCtx.save();
-    orbCtx.rotate(t * (isThink ? 0.65 : 0.16));
+    orbCtx.rotate(t * (isThink ? 1.15 : 0.55));
     orbCtx.strokeStyle = ringCol;
-    orbCtx.lineWidth = 1.6;
+    orbCtx.lineWidth = 3.2;
     orbCtx.setLineDash([12, 10, 3, 10]);
     orbCtx.beginPath();
     orbCtx.arc(0, 0, R * 1.52, 0, Math.PI * 2);
@@ -1829,9 +1852,9 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
 
     // Counter-rotating segmented FUI arcs
     orbCtx.save();
-    orbCtx.rotate(-t * (isThink ? 0.95 : 0.28));
+    orbCtx.rotate(-t * (isThink ? 1.6 : 0.85));
     orbCtx.strokeStyle = arcCol;
-    orbCtx.lineWidth = 2.4;
+    orbCtx.lineWidth = 4.2;
     for (let k = 0; k < 3; k++) {
       const a0 = k * (Math.PI * 2 / 3) + 0.18;
       orbCtx.beginPath();
@@ -1842,7 +1865,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
 
     // Tilted orbital ellipses
     orbCtx.save();
-    orbCtx.rotate(t * (isThink ? 0.55 : 0.14));
+    orbCtx.rotate(t * (isThink ? 0.95 : 0.42));
     orbCtx.strokeStyle = isRed ? 'rgba(255,59,79,.32)' : 'rgba(101,245,193,.30)';
     orbCtx.lineWidth = 1.8;
     orbCtx.beginPath();
@@ -3158,7 +3181,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
   </script>
 <script>
 /* Muse wiring: Taro design -> existing Nova backend endpoints only.
-   STAGED Jarvis (not published; v5.3.64 remains live). Manual OTA only; no auto-update. */
+   Jarvis v5.3.65 live; animation-visibility fix STAGED only (not published). Manual OTA only; no auto-update. */
 (function(){
 "use strict";
 var IS_PC=document.getElementById("root").dataset.platform==="pc";
@@ -3335,7 +3358,7 @@ document.addEventListener("click",function(e){
 },true);
 var saved=null;try{saved=JSON.parse(localStorage.getItem("nova_mobile_one_time_pairing_v1")||"null")}catch(e){}
 if(!IS_PC&&saved&&saved.pcAddress)H.setPairingState({status:"Paired — checking backend…",host:saved.pcAddress});
-H.setUpdateState({status:"Jarvis STAGED ONLY · v5.3.64 live · Manual Check → Download → Apply only"});
+H.setUpdateState({status:"Jarvis v5.3.65 live · animation fix staged only · Manual Check → Download → Apply only"});
 refresh();refreshMemory();setInterval(refresh,5000);
 })();
 </script>

@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.65-pc",
-  "whatsNew": "Jarvis HUD for actual device test: overlay/hologram/Pepper's Ghost, wireframe core, fade task cards, real-only WebAudio waveform, hardened WebSocket client (backend WS not live yet), chat/proof receipt, Memory Inspector, Helper Desk, Emergency Stop training-stop. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.65.html",
-  "sha256": "c59745e1188669f1790892bce09e27cc499ad372199bd42e26a2437fa97552fb",
-  "size": 185923,
-  "sizeBytes": 185923,
+  "version": "v5.3.66-pc",
+  "whatsNew": "Visible animation fix: rotating orbit rings, orb float/pulse, hologram slide/fade, floating Jarvis cards/core, reduced-motion respected, stale staged text fixed. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.66.html",
+  "sha256": "abf30fc39baf487161a4ee0893f98ba7bb032a6acb04f53fa21534e4ed1e0e58",
+  "size": 188896,
+  "sizeBytes": 188896,
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe.",
-  "publishedAt": "2026-12-18T16:22:46.553615Z"
+  "publishedAt": "2026-12-19T00:30:35.273941Z"
 }
