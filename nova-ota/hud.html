@@ -444,6 +444,30 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
 @media(max-width:760px){.quadrant{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion: reduce){.event-card{animation:none !important}}
 #root.anim-off .event-card{animation:none !important}
+
+/* v5.3.69-ios staged: mobile slim home, no offline clutter/overlap.
+   Quadrant returns to Home only when connected with recorded values;
+   voice/focus/push controls move to More (see initBigUpdate). */
+[data-platform="ios"] .status-strip{justify-content:space-between}
+[data-platform="ios"] .model-badge:not(.active){display:none}
+[data-platform="ios"] .conn-btn,[data-platform="ios"] .estop{min-height:44px;flex-shrink:0}
+[data-platform="ios"] .home-layout{gap:8px;padding-bottom:8px}
+[data-platform="ios"] .home-stage{scrollbar-width:none;justify-content:flex-start;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 0 12px;scroll-padding-bottom:12px}
+[data-platform="ios"] .home-stage::-webkit-scrollbar{display:none}
+[data-platform="ios"] .home-layout:not(.has-messages) .orb-stage{margin:auto 0}
+[data-platform="ios"] .home-layout.has-messages .home-stage{overflow:hidden}
+[data-platform="ios"] .quadrant,[data-platform="ios"] .bigupdate-bar{display:none}
+[data-platform="ios"] .home-layout.home-real-status:not(.has-messages):not(.holo-open) .quadrant{display:grid}
+[data-platform="ios"] .home-layout.home-real-status .orb-shell{width:168px;height:168px}
+[data-platform="ios"] .more-status .bigupdate-bar{display:flex;justify-content:flex-start;margin-top:12px}
+[data-platform="ios"] .home-layout.has-messages .bigupdate-bar,[data-platform="ios"] .home-layout.has-messages .event-cards{display:none}
+[data-platform="ios"] .composer-wrap{position:relative;z-index:30}
+#root[data-platform="ios"].kb-open .home-layout{padding-bottom:max(8px,var(--sab))}
+#root[data-platform="ios"].kb-open .quadrant,#root[data-platform="ios"].kb-open .bigupdate-bar,#root[data-platform="ios"].kb-open .event-cards,#root[data-platform="ios"].kb-open .chips,#root[data-platform="ios"].kb-open .orb-intro{display:none !important}
+#root[data-platform="ios"].kb-open .orb-shell{width:56px !important;height:56px !important;min-width:0;max-width:56px;max-height:56px;flex:0 0 auto}
+#root[data-platform="ios"].kb-open .home-stage{padding-bottom:8px}
+@media(max-height:740px){[data-platform="ios"] .orb-shell{width:188px;height:188px}[data-platform="ios"] .orb-intro h1{font-size:24px}}
+@media(max-height:640px){[data-platform="ios"] .orb-shell{width:152px;height:152px}[data-platform="ios"] .chips{margin-top:8px}}
 </style>
 </head>
 <body>
@@ -741,8 +765,8 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
 
 
             <div class="glass card fui" id="bigupdate-card">
-              <h3>Full Big Update — staged</h3>
-              <p class="section-sub">Real events, bounded tasks, ask_user, quadrant, Town evidence, voice state. Proposed v5.3.68; v5.3.67 live. Manual updates only.</p>
+              <h3>Status details — v5.3.69-ios staged</h3>
+              <p class="section-sub">Real events, bounded tasks, ask_user, Town evidence, voice state. Quadrant shows on Home only when connected with recorded values; voice/focus controls live here in More. Proposed v5.3.69-ios; v5.3.68-ios live. Manual updates only.</p>
               <div class="cell" style="margin-bottom:10px"><div class="cell-label">Same-state / version</div><div class="cell-val" id="same-state-val">UNRECORDED</div></div>
               <div class="cell" style="margin-bottom:10px"><div class="cell-label">Bounded tasks (/tasks)</div><div class="cell-val" id="tasks-state-val">UNRECORDED</div></div>
               <div class="cell"><div class="cell-label">Events (/events)</div><div class="cell-val" id="events-state-val">UNRECORDED</div></div>
@@ -778,7 +802,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
             <div class="glass card">
               <h3>About</h3>
               <p class="section-sub">
-                Jarvis HUD (v5.3.67 live; FULL BIG UPDATE staged proposed v5.3.68 not live) wired by Muse to existing backend endpoints via unified <code class="mono">window.NovaHUD</code>.
+                Jarvis HUD (v5.3.68-ios live; mobile slim-home fix staged proposed v5.3.69-ios not live) wired by Muse to existing backend endpoints via unified <code class="mono">window.NovaHUD</code>.
                 Includes <code class="mono">ota-healthy</code> handshake retries (&lt;10s), incremental chat updates, and <code class="mono">visibilitychange</code> canvas pause.
               </p>
             </div>
@@ -3613,6 +3637,15 @@ function renderBigUpdate(m,ok,st){
   setText("q-ckpt",br["Checkpoint step"]);setText("q-memory",me["Truth notes"]);
   setText("q-approvals",me["Pending approvals"]);setText("q-cpu",di["CPU load %"]);
   setText("q-voice",di["Voice"]+" · NOT CONFIGURED");
+  var recorded=[cn["Events latest seq"],br["Checkpoint step"],me["Truth notes"],
+   me["Pending approvals"],di["CPU load %"]].filter(function(v){
+   return v!=null&&String(v).trim()!==""&&String(v).trim()!=="UNRECORDED"}).length
+   +(br["Model loaded"]?1:0);
+  var homeLayout=$("home-layout");
+  if(homeLayout)homeLayout.classList.toggle("home-real-status",!!ok&&recorded>=2);
+ }else{
+  var homeLayoutOff=$("home-layout");
+  if(homeLayoutOff)homeLayoutOff.classList.remove("home-real-status");
  }
  if(town&&!town.__err&&Array.isArray(town.plots)&&H.setTownState)H.setTownState(town.plots);
  if(voice&&!voice.__err&&voice.voice)setText("voice-state-pill",
@@ -3640,11 +3673,20 @@ function renderBigUpdate(m,ok,st){
   }
   lastEventSeq=ev.latest_seq;
  }
- setText("same-state-val",(IS_PC?"PC":"iPhone")+" HUD · v5.3.67 live / FULL BIG UPDATE staged v5.3.68 · backend "+
+ setText("same-state-val",(IS_PC?"PC":"iPhone")+" HUD · v5.3.68-ios live / mobile slim-home staged v5.3.69-ios · backend "+
   (ok?"CONNECTED":"OFFLINE")+" · events seq "+(lastEventSeq==null?"UNRECORDED":lastEventSeq)+
   " · animation "+(function(){try{return localStorage.getItem("nova_animation_pref_v1")||"auto"}catch(e){return "auto"}}()));
 }
 (function initBigUpdate(){
+ if(!IS_PC){
+  var statusCard=$("bigupdate-card");
+  var statusBar=document.querySelector(".bigupdate-bar");
+  if(statusCard&&statusBar){
+   statusCard.appendChild(statusBar);
+   statusCard.classList.add("more-status");
+   statusBar.classList.add("more-status-bar");
+  }
+ }
  var fd=$("focus-dim-btn");
  if(fd)fd.addEventListener("click",function(){
   var on=document.getElementById("root").classList.toggle("focus-dim");
@@ -3721,7 +3763,7 @@ document.addEventListener("click",function(e){
 },true);
 var saved=savedPair();
 if(!IS_PC&&saved&&saved.pcAddress&&!isLoopbackAddr(saved.pcAddress))H.setPairingState({status:"Paired — checking backend…",host:saved.pcAddress});
-H.setUpdateState({status:"Jarvis v5.3.67 live · FULL BIG UPDATE staged proposed v5.3.68 · Manual Check → Download → Apply only"});
+H.setUpdateState({status:"Jarvis v5.3.68-ios live · mobile slim-home staged proposed v5.3.69-ios · Manual Check → Download → Apply only"});
 refresh();refreshMemory();setInterval(refresh,5000);
 })();
 </script>
