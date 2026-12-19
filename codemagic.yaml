@@ -189,3 +189,64 @@ workflows:
     artifacts:
       - nova-build/Nova.ipa
       - nova-build/build-status.json
+
+  scooter-ios:
+    name: Scooter iOS IPA (unsigned)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+      cancel_previous_builds: true
+    when:
+      changeset:
+        includes:
+          - 'scooter-build/**'
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen and generate project
+        script: |
+          set -euo pipefail
+          brew install xcodegen
+          cd scooter-build/app && xcodegen generate
+          grep -q NSBluetoothAlwaysUsageDescription ScooterApp/Resources/Info.plist
+      - name: Build unsigned app
+        script: |
+          set -euo pipefail
+          cd scooter-build/app
+          xcodebuild -project ScooterApp.xcodeproj -scheme ScooterApp \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+      - name: Package unsigned IPA
+        script: |
+          set -euo pipefail
+          APP=$(find scooter-build/app/build -name 'ScooterApp.app' -path '*Release-iphoneos*' | head -1)
+          test -n "$APP"
+          rm -rf Payload scooter-build/Scooter.ipa
+          mkdir -p Payload
+          ditto "$APP" Payload/ScooterApp.app
+          zip -qry scooter-build/Scooter.ipa Payload
+          ls -lh scooter-build/Scooter.ipa
+          shasum -a 256 scooter-build/Scooter.ipa
+      - name: Publish IPA to Pages
+        script: |
+          set -euo pipefail
+          if [ -z "${GITHUB_TOKEN:-}" ]; then echo "GITHUB_TOKEN not set - artifacts only."; exit 0; fi
+          SIZE=$(stat -f%z scooter-build/Scooter.ipa)
+          SHA=$(shasum -a 256 scooter-build/Scooter.ipa | awk '{print $1}')
+          printf '{"status":"success","builder":"codemagic-mac-mini-m2","build_number":"%s","commit":"%s","ipa":"https://goldkid1000.github.io/scooter-build/Scooter.ipa","ipa_bytes":%s,"ipa_sha256":"%s","bundle_id":"com.goldkid1000.scooter"}\n' "$BUILD_NUMBER" "$CM_COMMIT" "$SIZE" "$SHA" > scooter-build/build-status.json
+          git config user.name "scooter-ci"
+          git config user.email "scooter-ci@users.noreply.github.com"
+          git add scooter-build/Scooter.ipa scooter-build/build-status.json
+          git commit -m "Scooter IPA Codemagic build $BUILD_NUMBER [skip ci]" || exit 0
+          git push "https://x-access-token:$GITHUB_TOKEN@github.com/goldkid1000/goldkid1000.github.io.git" HEAD:main
+    artifacts:
+      - scooter-build/Scooter.ipa
+      - scooter-build/build-status.json

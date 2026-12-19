@@ -1,0 +1,20 @@
+name: ScooterApp
+options: { bundleIdPrefix: com.goldkid1000, deploymentTarget: { iOS: "16.0" } }
+targets:
+  ScooterApp:
+    type: application
+    platform: iOS
+    sources: [ScooterApp]
+    info: { path: ScooterApp/Resources/Info.plist }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.goldkid1000.scooter
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"
+  ScooterAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [ScooterAppTests]
+    dependencies: [{ target: ScooterApp }]
