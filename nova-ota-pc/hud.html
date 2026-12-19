@@ -384,19 +384,20 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
 /* Muse staged Jarvis fixes */
 .jarvis-top{flex-wrap:wrap;max-width:100%;box-sizing:border-box}.jarvis-mode-pills{display:flex;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%}.jarvis-mode-pills .btn{min-width:0;padding:0 10px;white-space:nowrap}.jarvis-top .estop{flex:0 1 auto;white-space:nowrap}.jarvis-task-card{min-height:92px;box-sizing:border-box}.jt-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jt-badge{flex-shrink:0}.jt-detail{min-width:0;overflow-wrap:anywhere}.jt-pct{flex-shrink:0;margin-left:8px}.jarvis-layer{transition:opacity .24s var(--ease)}.jarvis-layer:not(.active){pointer-events:none!important}.approval{pointer-events:auto}[data-platform="ios"] .chat-stream{min-height:0}.plot-list button:focus-visible,#town-canvas:focus-visible{outline:3px solid var(--mint);outline-offset:2px}@media(max-width:430px){.jarvis-top{align-items:flex-start}.jarvis-mode-pills{order:1}.jarvis-top .estop{order:2;margin-left:auto}.jarvis-mode-pills .btn{font-size:12px;padding:0 8px}.jarvis-core-dock{max-height:52vh;overflow:hidden}.jarvis-cards{max-height:34vh;overflow-y:auto}}@media(orientation:landscape) and (max-height:500px){.jarvis-stage{flex-direction:row!important}.jarvis-core-dock{max-height:calc(100vh - 92px)}.jarvis-cards{max-height:calc(100vh - 92px);overflow-y:auto}}
 
-/* STAGED animation-visibility fix (not live; v5.3.65 remains live, approval needed for v5.3.66) */
-.orb-shell{animation:orbFloat 3.6s ease-in-out infinite;will-change:transform}
-.orb-shell::before,.orb-shell::after{content:"";position:absolute;inset:6%;border-radius:50%;pointer-events:none;z-index:2}
-.orb-shell::before{border:3px dashed rgba(101,245,193,.75);box-shadow:0 0 22px rgba(101,245,193,.35),inset 0 0 22px rgba(167,139,250,.22);animation:ringSpin 7s linear infinite}
-.orb-shell::after{inset:13%;border:3px solid transparent;border-top-color:rgba(167,139,250,.95);border-bottom-color:rgba(101,245,193,.95);filter:drop-shadow(0 0 8px rgba(101,245,193,.8));animation:ringSpinRev 4.5s linear infinite}
-@keyframes ringSpin{to{transform:rotate(360deg)}}
-@keyframes ringSpinRev{to{transform:rotate(-360deg)}}
-@keyframes orbFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-12px) scale(1.035)}}
+/* Animation fix v2 staged in v5.3.67 with Pair Bridge v2; v5.3.66 rings were effectively static on PC (stuck is-hidden / OS reduced-motion gates) */
+.orb-shell{animation:orbFloat 2.6s ease-in-out infinite;will-change:transform}
+.orb-shell::before,.orb-shell::after{content:"";position:absolute;inset:4%;border-radius:50%;pointer-events:none;z-index:2;will-change:transform}
+.orb-shell::before{border:4px dashed rgba(101,245,193,.9);box-shadow:0 0 26px rgba(101,245,193,.45),inset 0 0 22px rgba(167,139,250,.25);animation:ringSpin 3.2s linear infinite}
+.orb-shell::after{inset:11%;border:4px solid transparent;border-top-color:rgba(167,139,250,1);border-right-color:rgba(101,245,193,.55);border-bottom-color:rgba(101,245,193,1);border-left-color:rgba(167,139,250,.55);filter:drop-shadow(0 0 10px rgba(101,245,193,.9));animation:ringSpinRev 2.4s linear infinite}
+@keyframes ringSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes ringSpinRev{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+@keyframes orbFloat{0%,100%{transform:translateY(6px) scale(1)}50%{transform:translateY(-16px) scale(1.05)}}
 .brand-orb{animation:brandPulse 2.4s ease-in-out infinite}
 @keyframes brandPulse{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.16) rotate(24deg);filter:brightness(1.35)}}
 .expr-toast.show{animation:exprPop .55s var(--spring)}
 @keyframes exprPop{0%{opacity:0;transform:translate(-50%,14px) scale(.7)}55%{opacity:1;transform:translate(-50%,-4px) scale(1.18)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
-.holo{animation:holoInStrong .65s var(--spring),holoGlow 2.6s ease-in-out .65s infinite}
+.holo{animation:holoInStrong .65s var(--spring),holoGlow 2.6s ease-in-out .65s infinite,holoFloat 3s ease-in-out .65s infinite}
+@keyframes holoFloat{0%,100%{translate:0 4px}50%{translate:0 -10px}}
 @keyframes holoInStrong{0%{opacity:0;transform:translateX(70px) scale(.9);filter:blur(8px) brightness(1.7)}60%{opacity:1;transform:translateX(-8px) scale(1.015);filter:blur(0) brightness(1.25)}100%{opacity:1;transform:none;filter:none}}
 @keyframes holoGlow{0%,100%{box-shadow:0 0 0 1px rgba(101,245,193,.10),0 0 34px rgba(101,245,193,.16),0 24px 60px rgba(0,0,0,.55)}50%{box-shadow:0 0 0 2px rgba(101,245,193,.28),0 0 64px rgba(101,245,193,.34),0 24px 60px rgba(0,0,0,.55)}}
 .jarvis-layer.active .jarvis-core-dock{animation:coreFloat 3.2s ease-in-out infinite}
@@ -406,6 +407,24 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
 @keyframes cardFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 #root.is-hidden .orb-shell,#root.is-hidden .orb-shell::before,#root.is-hidden .orb-shell::after,#root.is-hidden .holo,#root.is-hidden .jarvis-core-dock,#root.is-hidden .jarvis-task-card{animation-play-state:paused !important}
 @media (prefers-reduced-motion: reduce){.orb-shell,.orb-shell::before,.orb-shell::after,.brand-orb,.expr-toast.show,.holo,.jarvis-layer.active .jarvis-core-dock,.jarvis-task-card.show{animation:none !important}}
+/* Explicit in-app Animation On (Settings toggle) overrides OS reduced-motion for Nova motion only */
+#root.anim-on .orb-shell{animation:orbFloat 2.6s ease-in-out infinite !important}
+#root.anim-on .orb-shell::before{animation:ringSpin 3.2s linear infinite !important}
+#root.anim-on .orb-shell::after{animation:ringSpinRev 2.4s linear infinite !important}
+#root.anim-on .brand-orb{animation:brandPulse 2.4s ease-in-out infinite !important}
+#root.anim-on .holo{animation:holoInStrong .65s var(--spring),holoGlow 2.6s ease-in-out .65s infinite,holoFloat 3s ease-in-out .65s infinite !important}
+#root.anim-on .jarvis-layer.active .jarvis-core-dock{animation:coreFloat 3.2s ease-in-out infinite !important}
+#root.anim-on .jarvis-task-card.show{animation:cardFloat 3.8s ease-in-out infinite !important}
+#root.anim-off .orb-shell,#root.anim-off .orb-shell::before,#root.anim-off .orb-shell::after,#root.anim-off .brand-orb,#root.anim-off .holo,#root.anim-off .jarvis-core-dock,#root.anim-off .jarvis-task-card{animation:none !important}
+
+/* Pair Bridge v2 staged */
+.pair-code-big{font-family:var(--mono);font-size:44px;font-weight:800;letter-spacing:.18em;text-align:center;padding:14px 8px;border-radius:16px;border:1px solid rgba(101,245,193,.55);background:rgba(7,18,31,.72);color:var(--mint);margin:10px 0}
+.pair-help{font-size:12.5px;line-height:1.45;color:var(--muted);margin:8px 0}
+.pair-addresses{display:flex;flex-direction:column;gap:7px;margin:10px 0}
+.pair-address{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 11px;border-radius:12px;border:1px solid var(--line-soft);background:rgba(7,18,31,.48);font-family:var(--mono);font-size:12px;word-break:break-all}
+.pair-address b{color:var(--mint);font-family:inherit;white-space:nowrap}
+.pair-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pair-actions .btn{flex:1 1 auto}
 </style>
 </head>
 <body>
@@ -651,11 +670,19 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
                 <div class="cell" style="margin-bottom:10px">
                   <div class="cell-label">Connection State</div>
                   <div class="cell-val" id="pair-status-val">OFFLINE / UNPAIRED</div></div><div class="cell" style="margin-bottom:10px"><div class="cell-label">System (/system)</div><div class="cell-val" id="system-state-val">UNRECORDED</div></div><div class="cell" style="margin-bottom:10px"><div class="cell-label">Activity (/activity)</div><div class="cell-val" id="activity-state-val">UNRECORDED</div></div><div>
+                <div id="pair-code-display" class="pair-code-big" hidden aria-live="polite">------</div>
+                <p class="pair-help" id="pair-help">PC: tap Start Pairing, then enter the PC address and 6-digit code on your phone. Phone: use the LAN address on same Wi-Fi, or Tailscale address away from home. Never use 127.0.0.1 on the phone.</p>
+                <div class="pair-addresses" id="pair-addresses" aria-live="polite"></div>
                 <form id="pair-form" style="display:flex;flex-direction:column;gap:10px">
-                  <label class="field">PC Bridge Address<input type="text" id="pair-host-input" placeholder="UNRECORDED (local IP or Tailscale host)" autocomplete="off" /></label>
-                  <label class="field">Pair Code<input type="password" id="pair-code-input" placeholder="Enter pair code" autocomplete="off" /></label>
-                  <button type="submit" class="btn primary">Pair Bridge</button>
+                  <label class="field" id="pair-host-field">PC Bridge Address<input type="text" id="pair-host-input" placeholder="192.168.x.x:8765 or 100.x.x.x:8765" autocomplete="off" autocapitalize="none" spellcheck="false" /></label>
+                  <label class="field" id="pair-code-field">Pair Code<input type="text" id="pair-code-input" placeholder="6-digit code" inputmode="numeric" autocomplete="one-time-code" maxlength="12" /></label>
+                  <button type="submit" class="btn primary" id="pair-submit-btn">Pair Bridge</button>
                 </form>
+                <div class="pair-actions">
+                  <button type="button" class="btn" id="pair-copy-btn" hidden>Copy address + code</button>
+                  <button type="button" class="btn" id="pair-cancel-btn" hidden>Cancel code</button>
+                  <button type="button" class="btn danger" id="pair-disconnect-btn" hidden>Disconnect / revoke</button>
+                </div>
               </div>
 
               <!-- Manual OTA Updates -->
@@ -724,13 +751,14 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
                 <button type="button" class="btn primary" id="dev-open-jarvis">Open Transparent Overlay</button>
                 <button type="button" class="btn" id="dev-open-ghost">Pepper's Ghost (#000)</button>
                 <button type="button" class="btn" id="dev-sim-overlay">PREVIEW ONLY — SIMULATE OVERLAY EVENT</button>
+                <button type="button" class="btn" id="dev-anim-toggle" aria-pressed="true">Animation: On</button>
               </div>
             </div>
 
             <div class="glass card">
               <h3>About</h3>
               <p class="section-sub">
-                Jarvis HUD (v5.3.65 live; animation fix staged, not live) wired by Muse to existing backend endpoints via unified <code class="mono">window.NovaHUD</code>.
+                Jarvis HUD (v5.3.66 live; Pair Bridge v2 staged, not live) wired by Muse to existing backend endpoints via unified <code class="mono">window.NovaHUD</code>.
                 Includes <code class="mono">ota-healthy</code> handshake retries (&lt;10s), incremental chat updates, and <code class="mono">visibilitychange</code> canvas pause.
               </p>
             </div>
@@ -908,9 +936,31 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
   const HOME_VIEW = IS_IOS ? 'nova' : 'home';
 
   const reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-  let reducedMotion = reducedMotionQuery ? reducedMotionQuery.matches : false;
+  // Animation preference: default follows OS reduced-motion; Settings toggle can force on/off.
+  let animPref = null;
+  try { animPref = localStorage.getItem('nova_animation_pref_v1'); } catch (_) {}
+  function computeReducedMotion() {
+    if (animPref === 'on') return false;
+    if (animPref === 'off') return true;
+    return reducedMotionQuery ? reducedMotionQuery.matches : false;
+  }
+  let reducedMotion = computeReducedMotion();
+  function syncAnimClasses() {
+    root.classList.toggle('anim-on', !reducedMotion);
+    root.classList.toggle('anim-off', reducedMotion);
+    const btn = document.getElementById('dev-anim-toggle');
+    if (btn) {
+      btn.textContent = 'Animation: ' + (reducedMotion ? 'Off' : 'On') +
+        (animPref ? '' : (reducedMotionQuery && reducedMotionQuery.matches ? ' (OS reduced motion)' : ''));
+      btn.setAttribute('aria-pressed', reducedMotion ? 'false' : 'true');
+    }
+  }
   if (reducedMotionQuery && reducedMotionQuery.addEventListener) {
-    reducedMotionQuery.addEventListener('change', (e) => { reducedMotion = e.matches; });
+    reducedMotionQuery.addEventListener('change', () => {
+      reducedMotion = computeReducedMotion();
+      syncAnimClasses();
+      if (!reducedMotion && typeof startLoop === 'function') startLoop();
+    });
   }
   let isHidden = document.hidden; document.getElementById('root').classList.toggle('is-hidden', isHidden);
 
@@ -1800,14 +1850,20 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
 
   let nextBlink = performance.now() + 2500;
   let blinkProg = 0;
+  let orbPhase = 0, orbLastNow = null;
 
   function drawOrb(now) {
     const w = orbCanvas.width, h = orbCanvas.height;
     const cx = w / 2, cy = h / 2;
     orbCtx.clearRect(0, 0, w, h);
 
-    const t = reducedMotion ? 0 : now * 0.001;
     const expr = state.expression;
+    // Accumulate phase so PAUSED slows motion (0.5x) instead of freezing/jumping; eyes stay closed.
+    if (orbLastNow == null) orbLastNow = now;
+    const orbDt = Math.min(0.05, Math.max(0, (now - orbLastNow) / 1000));
+    orbLastNow = now;
+    if (!reducedMotion) orbPhase += orbDt * (expr === 'paused' ? 0.5 : 1);
+    const t = reducedMotion ? 0 : orbPhase;
     const isRed = expr === 'train_red' || expr === 'error';
     const isThink = expr === 'think';
     const isSpeak = expr === 'speak';
@@ -1841,7 +1897,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
     orbCtx.translate(cx, cy);
     // Outer dashed emitter ring
     orbCtx.save();
-    orbCtx.rotate(t * (isThink ? 1.15 : 0.55));
+    orbCtx.rotate(t * (isThink ? 1.6 : 0.95));
     orbCtx.strokeStyle = ringCol;
     orbCtx.lineWidth = 3.2;
     orbCtx.setLineDash([12, 10, 3, 10]);
@@ -1852,7 +1908,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
 
     // Counter-rotating segmented FUI arcs
     orbCtx.save();
-    orbCtx.rotate(-t * (isThink ? 1.6 : 0.85));
+    orbCtx.rotate(-t * (isThink ? 2.1 : 1.45));
     orbCtx.strokeStyle = arcCol;
     orbCtx.lineWidth = 4.2;
     for (let k = 0; k < 3; k++) {
@@ -1865,7 +1921,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
 
     // Tilted orbital ellipses
     orbCtx.save();
-    orbCtx.rotate(t * (isThink ? 0.95 : 0.42));
+    orbCtx.rotate(t * (isThink ? 1.3 : 0.75));
     orbCtx.strokeStyle = isRed ? 'rgba(255,59,79,.32)' : 'rgba(101,245,193,.30)';
     orbCtx.lineWidth = 1.8;
     orbCtx.beginPath();
@@ -2305,7 +2361,8 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
     stars.forEach((s) => {
       const a = reducedMotion ? s.a : s.a * (0.62 + 0.38 * Math.sin(now * s.sp + s.ph));
       starCtx.fillStyle = 'rgba(237,248,255,' + a.toFixed(3) + ')';
-      starCtx.beginPath(); starCtx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2); starCtx.fill();
+      const driftX = reducedMotion ? s.x : ((s.x + now * 0.000006 * (1 + s.ph)) % 1);
+      starCtx.beginPath(); starCtx.arc(driftX * w, s.y * h, s.r, 0, Math.PI * 2); starCtx.fill();
     });
   }
 
@@ -2330,10 +2387,30 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
   function startLoop() { if (rafId == null && !isHidden) rafId = requestAnimationFrame(frame); }
   function stopLoop() { if (rafId != null) { cancelAnimationFrame(rafId); rafId = null; } }
 
-  document.addEventListener('visibilitychange', () => {
+  function syncVisibility() {
     isHidden = document.hidden;
+    // Keep the CSS pause class in sync: previously is-hidden was only set at load,
+    // so a HUD loaded while hidden kept CSS ring/orb animations paused forever.
+    root.classList.toggle('is-hidden', isHidden);
     if (isHidden) stopLoop();
     else startLoop();
+  }
+  document.addEventListener('visibilitychange', syncVisibility);
+  window.addEventListener('pageshow', syncVisibility);
+  window.addEventListener('focus', syncVisibility);
+  // Watchdog: unstick a stale hidden state / dead RAF while the window is visible.
+  setInterval(() => {
+    if (!document.hidden && (root.classList.contains('is-hidden') || (!reducedMotion && rafId == null))) syncVisibility();
+  }, 2000);
+  syncAnimClasses();
+  const animToggleBtn = $('dev-anim-toggle');
+  if (animToggleBtn) animToggleBtn.addEventListener('click', () => {
+    animPref = reducedMotion ? 'on' : 'off';
+    try { localStorage.setItem('nova_animation_pref_v1', animPref); } catch (_) {}
+    reducedMotion = computeReducedMotion();
+    syncAnimClasses();
+    if (!reducedMotion) startLoop();
+    else drawOrb(performance.now());
   });
   window.addEventListener('resize', () => {
     resizeStars();
@@ -3181,16 +3258,17 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
   </script>
 <script>
 /* Muse wiring: Taro design -> existing Nova backend endpoints only.
-   Jarvis v5.3.65 live; animation-visibility fix STAGED only (not published). Manual OTA only; no auto-update. */
+   Jarvis v5.3.66 live; Pair Bridge v2 STAGED only (not published). Manual OTA only; no auto-update. */
 (function(){
 "use strict";
 var IS_PC=document.getElementById("root").dataset.platform==="pc";
 var H=window.NovaHUD; if(!H)return;
 function $(id){return document.getElementById(id)}
-function normAddr(a){a=String(a||"").trim().replace(/\s+/g,"").replace(/^https?:\/\//i,"").replace(/\/.*$/,"");a=a.replace(/:8443$/i,":8765");if(a&&!/:\d+$/.test(a))a+=":8765";return a?"http://"+a:""}
+function normAddr(a){a=String(a||"").trim().replace(/\s+/g,"").replace(/^https?:\/\//i,"").replace(/\/.*$/,"");a=a.replace(/:(8443|18765)$/i,":8765");if(a&&!/:\d+$/.test(a))a+=":8765";return a?"http://"+a:""}
+function isLoopbackAddr(a){return /^(https?:\/\/)?(127\.0\.0\.1|localhost|\[::1\]|::1)(:\d+)?$/i.test(String(a||"").trim())}
+function savedPair(){try{return JSON.parse(localStorage.getItem("nova_mobile_one_time_pairing_v1")||"null")}catch(e){return null}}
 function link(){if(IS_PC)return{base:"http://127.0.0.1:8765",token:null};
- try{var p=JSON.parse(localStorage.getItem("nova_mobile_one_time_pairing_v1")||"null");
- if(p&&p.pairedOnce&&p.pcAddress)return{base:normAddr(p.pcAddress),token:p.token||null}}catch(e){}
+ var p=savedPair();if(p&&p.pairedOnce&&p.pcAddress&&!isLoopbackAddr(p.pcAddress))return{base:normAddr(p.pcAddress),token:p.token||null}
  return null}
 var pending={},seq=0;
 window.addEventListener("nova-native-fetch",function(e){var d=e.detail||{},p=pending[d.id];if(!p)return;delete pending[d.id];
@@ -3210,7 +3288,7 @@ function api(path,opts){var l=link();if(!l)return Promise.reject(new Error("Not 
  if(l.token)opts.headers.Authorization="Bearer "+l.token;
  if(opts.body&&!opts.headers["Content-Type"])opts.headers["Content-Type"]="application/json";
  return fetchT(l.base+path,opts).then(function(r){return r.json().catch(function(){return{}}).then(function(d){
-  if(!r.ok){var e=new Error(d.error||("HTTP "+r.status));e.data=d;throw e}return d})})}
+  if(!r.ok){var e=new Error(d.error||("HTTP "+r.status));e.data=d;e.status=r.status;throw e}return d})})}
 function post(path,obj){return api(path,{method:"POST",body:JSON.stringify(obj||{})})}
 var lastTruth=[],lastUndo=null,lockWasRunning=false,clarifyKey="",clarifyText="";
 function showClarify(q){if(!q){clarifyKey="";H.hideClarifyingQuestion();return}
@@ -3219,7 +3297,7 @@ function showClarify(q){if(!q){clarifyKey="";H.hideClarifyingQuestion();return}
 function refreshMemory(){return api("/memory/inspector?limit=100").then(function(d){
  lastTruth=d.memories||[];H.setMemoryData({truth:lastTruth,lore:[]});return d}).catch(function(){})}
 function refresh(){
- return Promise.all(["/state","/helpers","/training/status","/system","/activity"].map(function(p){
+ return Promise.all(["/state","/helpers","/training/status","/system","/activity","/pair/status"].map(function(p){
   return api(p).then(function(d){return[p,d]}).catch(function(e){return[p,{__err:String(e.message||e)}]})}))
  .then(function(rs){var m={};rs.forEach(function(x){m[x[0]]=x[1]});
   var st=m["/state"],ok=!st.__err;
@@ -3245,7 +3323,7 @@ function refresh(){
   if(running)H.openTrainingLockdown({preview:false,steps:(tr.step!=null?tr.step+" / "+(tr.total_steps||"?"):null),stepsPerSec:(tr.elapsed_s&&tr.step?Math.round(tr.step/tr.elapsed_s*100)/100:null),eta:(tr.eta_s!=null?Math.round(tr.eta_s)+"s · "+(tr.eta_at||""):null)});
   if(!running&&lockWasRunning)H.closeTrainingLockdown();
   lockWasRunning=running;
-  if(ok)H.setPairingState({status:"CONNECTED",host:link()?link().base.replace(/^http:\/\//,""):""});
+  updatePairFromRefresh(ok,st,m["/pair/status"]);
  }).catch(function(){H.setConnectionState(link()?"offline":"unpaired","Backend offline/unpaired.")})}
 function receiptWithElapsed(r,start){r=Object.assign({},r||{});r.elapsedSec=Math.max(1,Math.round((Date.now()-start)/1000));return r}
 function sendChat(text){
@@ -3294,21 +3372,180 @@ H.onApprovalDecision=function(d){
  post(d.proposal&&d.proposal.helperItem?(d.approved?"/helpers/approve":"/helpers/reject"):(d.approved?"/tools/approve":"/tools/reject"),{id:d.id}).then(function(r){
   H.appendMessage({role:"nova",text:r.reply||"Approval recorded.",proof_receipt:r.proof_receipt});refresh();
  }).catch(function(e){H.appendMessage({role:"nova",text:"Approval failed: "+e.message});refresh()})};
+/* Pair Bridge v2 staged: stable PC code, labelled addresses, health
+   preflight before claim (wrong address never burns the code), saved
+   LAN+Tailscale candidates for reconnect, cancel + revoke. */
+var pairCode="",pairExpiresAt=0,pairAddresses=[],pairTimer=null,pairBusy=false;
+function pairEls(){return{code:$("pair-code-display"),addrs:$("pair-addresses"),help:$("pair-help"),
+ copy:$("pair-copy-btn"),cancel:$("pair-cancel-btn"),disc:$("pair-disconnect-btn"),
+ host:$("pair-host-input"),codeInput:$("pair-code-input"),submit:$("pair-submit-btn")}}
+function renderPairAddresses(details){
+ var el=pairEls();if(!el.addrs)return;
+ var list=(details||[]).map(function(x){return typeof x==="string"?{kind:"PC",address:x}:x})
+  .filter(function(x){return x&&x.address&&!isLoopbackAddr(x.address)});
+ if(list.length)pairAddresses=list;
+ el.addrs.innerHTML=pairAddresses.map(function(x){
+  return '<div class="pair-address"><b>'+String(x.kind||"PC")+'</b><span>'+
+   String(x.address).replace(/^http:\/\//,"")+'</span></div>'}).join("");
+ if(el.copy)el.copy.hidden=!(IS_PC&&pairCode&&pairAddresses.length);
+}
+function pairCountdown(){
+ var el=pairEls(),left=Math.max(0,Math.round((pairExpiresAt-Date.now())/1000));
+ if(!pairCode||left<=0){
+  if(pairCode){pairCode="";pairExpiresAt=0;if(el.code)el.code.hidden=true;
+   if(el.cancel)el.cancel.hidden=true;if(el.copy)el.copy.hidden=true;
+   H.setPairingState({status:"Pair code expired — tap Start Pairing for a new code"})}
+  if(pairTimer){clearInterval(pairTimer);pairTimer=null}return}
+ var mm=Math.floor(left/60),ss=("0"+(left%60)).slice(-2);
+ H.setPairingState({status:"Pair code active · expires in "+mm+":"+ss+" · enter address + code on phone",
+  host:pairAddresses.length?pairAddresses[0].address.replace(/^http:\/\//,""):""});
+}
+function showPairCode(x){
+ var el=pairEls();pairCode=String(x.code||"");
+ pairExpiresAt=Date.now()+Math.max(0,(x.expires_in_s||600))*1000;
+ if(el.code){el.code.textContent=pairCode;el.code.hidden=!pairCode}
+ if(el.cancel)el.cancel.hidden=!pairCode;
+ renderPairAddresses(x.pc_address_details||x.pc_addresses||[]);
+ if(pairTimer)clearInterval(pairTimer);
+ pairCountdown();pairTimer=setInterval(pairCountdown,1000);
+}
+function updatePairFromRefresh(ok,st,pst){
+ var el=pairEls();
+ if(IS_PC){
+  if(pst&&!pst.__err){
+   renderPairAddresses(pst.pc_address_details||pst.pc_addresses||[]);
+   var devs=pst.paired_devices||[];
+   if(el.disc)el.disc.hidden=!devs.length;
+   if(pairCode)return; /* countdown owns status; refresh must not erase code */
+   if(pst.pairing_code_active){H.setPairingState({status:"Pair code active · "+(pst.pairing_code_expires_in_s||0)+"s left · tap Start Pairing to show same code"});return}
+   var on=devs.filter(function(d){return d.connected}).map(function(d){return d.device});
+   H.setPairingState({status:on.length?("CONNECTED · "+on.join(", ")):
+    (devs.length?("Paired: "+devs.map(function(d){return d.device}).join(", ")+" · phone not seen recently"):
+     "UNPAIRED · tap Start Pairing")});
+  }else if(!ok)H.setPairingState({status:"Backend offline — open/restart Nova on this PC"});
+  return;
+ }
+ var saved=savedPair();
+ if(el.disc)el.disc.hidden=!(saved&&saved.token);
+ if(ok){H.setPairingState({status:"CONNECTED",host:link()?link().base.replace(/^http:\/\//,""):""});
+  if(pst&&!pst.__err&&(pst.pc_addresses||[]).length&&saved){
+   saved.addresses=pst.pc_addresses;
+   try{localStorage.setItem("nova_mobile_one_time_pairing_v1",JSON.stringify(saved))}catch(e){}}}
+ else if(st&&st.__err&&/not paired/i.test(st.__err)&&saved&&saved.token)
+  H.setPairingState({status:"Token revoked or expired — pair again with a new PC code",host:saved.pcAddress||""});
+ else if(saved&&saved.pcAddress)
+  H.setPairingState({status:"Paired — PC unreachable. Same Wi-Fi or Tailscale on, Nova open on PC.",host:saved.pcAddress});
+}
+function healthCheck(addr){
+ return fetchT(addr+"/health",{method:"GET",timeoutMs:5000}).then(function(r){
+  return r.json().catch(function(){return{}}).then(function(d){
+   if(!r.ok||d.service!=="nova-backend")throw new Error("not Nova backend at "+addr.replace(/^http:\/\//,""));
+   return d})});
+}
+function candidateAddrs(entered){
+ var out=[],seen={};
+ function add(a){var n=normAddr(a);if(n&&!isLoopbackAddr(n)&&!seen[n]){seen[n]=1;out.push(n)}}
+ if(entered)add(entered);
+ var saved=savedPair();
+ if(saved){add(saved.pcAddress);(saved.addresses||[]).forEach(add)}
+ pairAddresses.forEach(function(x){add(x.address)});
+ return out;
+}
+function clearPairRecord(){
+ try{localStorage.removeItem("nova_mobile_one_time_pairing_v1")}catch(e){}
+ try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify({type:"pair-record",value:""}))}catch(e){}
+}
 H.onPairSubmit=function(d){
- if(IS_PC){H.setPairingState({status:"Starting pair code…"});post("/pair/start",{}).then(function(x){H.setPairingState({status:"Pair code "+x.code+" · expires "+(x.expires_in_s||"?")+"s · enter on phone",host:(x.pc_addresses&&x.pc_addresses[0])||""})}).catch(function(e){H.setPairingState({status:"Pair start failed: "+e.message})});return}
- var addr=normAddr(d.host),code=String(d.code||"").trim();
- if(!addr||!code){H.setPairingState({status:"Enter PC address + pair code"});return}
- H.setPairingState({status:"Pairing…"});
- fetchT(addr+"/pair/claim",{method:"POST",headers:{"Content-Type":"application/json"},
-  body:JSON.stringify({code:code,device:"iPhone"}),timeoutMs:10000})
- .then(function(r){return r.json().catch(function(){return{}}).then(function(x){
-  if(!r.ok)throw new Error(x.error||("HTTP "+r.status));return x})})
- .then(function(x){var rec={pairedOnce:true,pcAddress:addr.replace(/^http:\/\//,""),
-   pairedDeviceName:"NOVA PC",pairedAt:new Date().toISOString(),token:x.token};
-  try{localStorage.setItem("nova_mobile_one_time_pairing_v1",JSON.stringify(rec))}catch(e){}
-  try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify({type:"pair-record",value:JSON.stringify(rec)}))}catch(e){}
-  H.setPairingState({status:"CONNECTED",host:rec.pcAddress});refresh();refreshMemory()})
- .catch(function(e){H.setPairingState({status:"Pairing failed: "+e.message})})};
+ if(pairBusy)return;
+ if(IS_PC){
+  pairBusy=true;H.setPairingState({status:"Starting pair code…"});
+  post("/pair/start",{}).then(showPairCode)
+   .catch(function(e){H.setPairingState({status:"Pair start failed: "+e.message+" — is the backend running?"})})
+   .finally(function(){pairBusy=false});
+  return}
+ var rawHost=String(d.host||"").trim(),code=String(d.code||"").replace(/[^0-9]/g,"");
+ var pasted=rawHost.match(/^(.*?)[\s,;]+(\d{3}[\s-]?\d{3})$/);
+ if(pasted&&!code){rawHost=pasted[1];code=pasted[2].replace(/[^0-9]/g,"")}
+ if(rawHost&&isLoopbackAddr(rawHost)){H.setPairingState({status:"127.0.0.1 is the phone itself — enter the PC LAN or Tailscale address shown on the PC"});return}
+ if(code.length!==6){H.setPairingState({status:"Enter the 6-digit code shown on the PC"});return}
+ var cands=candidateAddrs(rawHost);
+ if(!cands.length){H.setPairingState({status:"Enter the PC address shown on the PC (LAN or Tailscale, port 8765)"});return}
+ pairBusy=true;H.setPairingState({status:"Finding Nova PC…"});
+ var tried=[];
+ function tryNext(i){
+  if(i>=cands.length)throw new Error("could not reach Nova at "+tried.join(", ")+
+   ". Same Wi-Fi or Tailscale on, Nova open on PC, address port 8765.");
+  var addr=cands[i];tried.push(addr.replace(/^http:\/\//,""));
+  return healthCheck(addr).then(function(){return addr}).catch(function(){return tryNext(i+1)});
+ }
+ tryNext(0).then(function(addr){
+  H.setPairingState({status:"PC found — pairing…",host:addr.replace(/^http:\/\//,"")});
+  return fetchT(addr+"/pair/claim",{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({code:code,device:"iPhone"}),timeoutMs:10000})
+  .then(function(r){return r.json().catch(function(){return{}}).then(function(x){
+   if(!r.ok){var e=new Error(x.error||("HTTP "+r.status));e.status=r.status;throw e}return x})})
+  .then(function(x){
+   var addrs=[addr].concat(x.pc_addresses||[]);
+   var rec={pairedOnce:true,pcAddress:addr.replace(/^http:\/\//,""),addresses:addrs,
+    pairedDeviceName:"NOVA PC",pairedAt:new Date().toISOString(),token:x.token};
+   try{localStorage.setItem("nova_mobile_one_time_pairing_v1",JSON.stringify(rec))}catch(e){}
+   try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify({type:"pair-record",value:JSON.stringify(rec)}))}catch(e){}
+   /* Verify the saved token really authorizes before saying CONNECTED. */
+   return fetchT(addr+"/state",{method:"GET",headers:{Authorization:"Bearer "+x.token},timeoutMs:8000})
+    .then(function(r){if(!r.ok)throw new Error("paired, but token check failed HTTP "+r.status);
+     H.setPairingState({status:"CONNECTED",host:rec.pcAddress});
+     var el=pairEls();if(el.disc)el.disc.hidden=false;if(el.codeInput)el.codeInput.value="";
+     refresh();refreshMemory()});
+  });
+ }).catch(function(e){H.setPairingState({status:"Pairing failed: "+e.message})})
+ .finally(function(){pairBusy=false});
+};
+(function initPairBridge(){
+ var el=pairEls();if(!el.submit)return;
+ if(IS_PC){
+  el.submit.textContent="Start Pairing";
+  var hf=$("pair-host-field"),cf=$("pair-code-field");
+  if(hf)hf.hidden=true;if(cf)cf.hidden=true;
+  if(el.help)el.help.textContent="Tap Start Pairing. On your phone enter one address below plus the big 6-digit code. Code stays the same until it expires, is used, or you cancel it.";
+ }else{
+  el.submit.textContent="Pair Phone";
+  var saved=savedPair();
+  if(saved&&saved.pcAddress&&el.host&&!el.host.value)el.host.value=saved.pcAddress;
+  if(el.disc)el.disc.hidden=!(saved&&saved.token);
+ }
+ if(el.copy)el.copy.addEventListener("click",function(){
+  var text=(pairAddresses.length?pairAddresses[0].address.replace(/^http:\/\//,"")+" ":"")+pairCode;
+  function done(){H.setPairingState({status:"Copied address + code · code expires in "+
+   Math.max(0,Math.round((pairExpiresAt-Date.now())/1000))+"s"})}
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+   navigator.clipboard.writeText(text).then(done).catch(function(){H.setPairingState({status:"Copy failed — read the address and code above"})});
+  else H.setPairingState({status:"Copy unavailable — read the address and code above"});
+ });
+ if(el.cancel)el.cancel.addEventListener("click",function(){
+  post("/pair/cancel",{}).then(function(){
+   pairCode="";pairExpiresAt=0;if(el.code)el.code.hidden=true;
+   el.cancel.hidden=true;if(el.copy)el.copy.hidden=true;
+   if(pairTimer){clearInterval(pairTimer);pairTimer=null}
+   H.setPairingState({status:"Pair code cancelled"})})
+  .catch(function(e){H.setPairingState({status:"Cancel failed: "+e.message})});
+ });
+ if(el.disc)el.disc.addEventListener("click",function(){
+  if(!window.confirm(IS_PC?"Revoke paired phone token(s)? Phone must pair again.":
+   "Disconnect this phone and revoke its token?"))return;
+  if(IS_PC){
+   post("/pair/disconnect",{all:true}).then(function(){
+    el.disc.hidden=true;H.setPairingState({status:"UNPAIRED · phone token(s) revoked"})})
+   .catch(function(e){H.setPairingState({status:"Revoke failed: "+e.message})});
+  }else{
+   post("/pair/disconnect",{}).then(function(){
+    clearPairRecord();el.disc.hidden=true;
+    H.setPairingState({status:"UNPAIRED · token revoked"});refresh()})
+   .catch(function(e){
+    clearPairRecord();el.disc.hidden=true;
+    H.setPairingState({status:"Disconnected on phone. PC unreachable, so revoke there too: "+e.message});refresh()});
+  }
+ });
+})();
 /* Manual OTA only, native bridges reused exactly. */
 function otaPost(t){try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify({type:t}))}catch(e){}}
 if(IS_PC){var b=window.novaOTA;
@@ -3356,9 +3593,9 @@ document.addEventListener("click",function(e){
    $("undo-toast").classList.add("show")});
  }
 },true);
-var saved=null;try{saved=JSON.parse(localStorage.getItem("nova_mobile_one_time_pairing_v1")||"null")}catch(e){}
-if(!IS_PC&&saved&&saved.pcAddress)H.setPairingState({status:"Paired — checking backend…",host:saved.pcAddress});
-H.setUpdateState({status:"Jarvis v5.3.65 live · animation fix staged only · Manual Check → Download → Apply only"});
+var saved=savedPair();
+if(!IS_PC&&saved&&saved.pcAddress&&!isLoopbackAddr(saved.pcAddress))H.setPairingState({status:"Paired — checking backend…",host:saved.pcAddress});
+H.setUpdateState({status:"Jarvis v5.3.66 live · Pair Bridge fix staged only · Manual Check → Download → Apply only"});
 refresh();refreshMemory();setInterval(refresh,5000);
 })();
 </script>

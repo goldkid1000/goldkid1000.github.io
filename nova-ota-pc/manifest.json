@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.66-pc",
-  "whatsNew": "Visible animation fix: rotating orbit rings, orb float/pulse, hologram slide/fade, floating Jarvis cards/core, reduced-motion respected, stale staged text fixed. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.66.html",
-  "sha256": "abf30fc39baf487161a4ee0893f98ba7bb032a6acb04f53fa21534e4ed1e0e58",
-  "size": 188896,
-  "sizeBytes": 188896,
+  "version": "v5.3.67-pc",
+  "whatsNew": "Pair Bridge v2: PC Start Pairing big stable code/countdown/LAN+Tailscale/copy/cancel/revoke; mobile Pair Phone rejects 127.0.0.1, health preflight, saved LAN+Tailscale reconnect, token verified before CONNECTED, disconnect revoke; animation visibility fix unsticks hidden-state, faster counter-rotating rings/orb float even PAUSED, Animation On/Off toggle. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.67.html",
+  "sha256": "9c08755b4e55a447a0fd1048e3344b81f41a90a94c67aa41554352647303080c",
+  "size": 203409,
+  "sizeBytes": 203409,
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe.",
-  "publishedAt": "2026-12-19T00:30:35.273941Z"
+  "publishedAt": "2026-12-19T00:37:36.732152Z"
 }

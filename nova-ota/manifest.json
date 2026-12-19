@@ -1,11 +1,11 @@
 {
-  "version": "v5.3.66-ios",
-  "whatsNew": "Visible animation fix: rotating orbit rings, orb float/pulse, hologram slide/fade, floating Jarvis cards/core, reduced-motion respected, stale staged text fixed. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.66.html",
-  "sha256": "7b57070c2aaa6de858b163864a872696ffff01564bf4a0c6ea52b2fcf5f5b866",
-  "size": 188079,
-  "sizeBytes": 188079,
+  "version": "v5.3.67-ios",
+  "whatsNew": "Pair Bridge v2: PC Start Pairing big stable code/countdown/LAN+Tailscale/copy/cancel/revoke; mobile Pair Phone rejects 127.0.0.1, health preflight, saved LAN+Tailscale reconnect, token verified before CONNECTED, disconnect revoke; animation visibility fix unsticks hidden-state, faster counter-rotating rings/orb float even PAUSED, Animation On/Off toggle. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.67.html",
+  "sha256": "065fb43b07add511e285a73055a711cb20141b9f6d03684de41db2269163531d",
+  "size": 202592,
+  "sizeBytes": 202592,
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA.",
   "minNativeVersion": "v5.3.13-ios",
-  "publishedAt": "2026-12-19T00:30:35.273941Z"
+  "publishedAt": "2026-12-19T00:37:36.732152Z"
 }
