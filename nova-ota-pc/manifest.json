@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.67-pc",
-  "whatsNew": "Pair Bridge v2: PC Start Pairing big stable code/countdown/LAN+Tailscale/copy/cancel/revoke; mobile Pair Phone rejects 127.0.0.1, health preflight, saved LAN+Tailscale reconnect, token verified before CONNECTED, disconnect revoke; animation visibility fix unsticks hidden-state, faster counter-rotating rings/orb float even PAUSED, Animation On/Off toggle. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.67.html",
-  "sha256": "9c08755b4e55a447a0fd1048e3344b81f41a90a94c67aa41554352647303080c",
-  "size": 203409,
-  "sizeBytes": 203409,
+  "version": "v5.3.68-pc",
+  "whatsNew": "FULL BIG UPDATE: real /events audit log, bounded tasks with ask_user/approval/Stop, quadrant hub Connection/Brain/Memory/Diagnostics, Town evidence plots, hologram cards from real events, context focus dimming, pairing error-copy, voice NOT CONFIGURED honest, same-state card; Pair Bridge v2 and animation preserved. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.68.html",
+  "sha256": "dc1fcd887d619a426ae4c1fdc717f9ae94ac6d56c2315971a026af680693f3d5",
+  "size": 213769,
+  "sizeBytes": 213769,
   "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe.",
-  "publishedAt": "2026-12-19T00:37:36.732152Z"
+  "publishedAt": "2026-12-19T02:22:51.588172Z"
 }

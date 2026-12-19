@@ -1,11 +1,11 @@
 {
-  "version": "v5.3.67-ios",
-  "whatsNew": "Pair Bridge v2: PC Start Pairing big stable code/countdown/LAN+Tailscale/copy/cancel/revoke; mobile Pair Phone rejects 127.0.0.1, health preflight, saved LAN+Tailscale reconnect, token verified before CONNECTED, disconnect revoke; animation visibility fix unsticks hidden-state, faster counter-rotating rings/orb float even PAUSED, Animation On/Off toggle. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.67.html",
-  "sha256": "065fb43b07add511e285a73055a711cb20141b9f6d03684de41db2269163531d",
-  "size": 202592,
-  "sizeBytes": 202592,
+  "version": "v5.3.68-ios",
+  "whatsNew": "FULL BIG UPDATE: real /events audit log, bounded tasks with ask_user/approval/Stop, quadrant hub Connection/Brain/Memory/Diagnostics, Town evidence plots, hologram cards from real events, context focus dimming, pairing error-copy, voice NOT CONFIGURED honest, same-state card; Pair Bridge v2 and animation preserved. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.68.html",
+  "sha256": "f318b810b1c5862b82708509c0fa6c575f44d867d9435a1b9d50a72277a09fe2",
+  "size": 212952,
+  "sizeBytes": 212952,
   "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA.",
   "minNativeVersion": "v5.3.13-ios",
-  "publishedAt": "2026-12-19T00:37:36.732152Z"
+  "publishedAt": "2026-12-19T02:22:51.588172Z"
 }

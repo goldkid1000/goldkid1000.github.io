@@ -185,7 +185,7 @@ code,.mono{font-family:var(--mono)}
 .world-badge h2{margin:0;font-size:15px;font-weight:700}
 .world-badge p{margin:2px 0 0;font-size:11.5px;color:var(--muted)}
 .world-ctrls{display:flex;gap:8px}
-.world-hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:4;font-family:var(--mono);font-size:11px;color:var(--faint);padding:6px 12px;border-radius:999px;background:rgba(7,18,31,.72);border:1px solid var(--line-soft);white-space:nowrap;pointer-events:none}
+.world-hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:4;font-family:var(--mono);font-size:11px;color:var(--faint);padding:6px 12px;border-radius:999px;background:rgba(7,18,31,.72);border:1px solid var(--line-soft);white-space:normal;text-align:center;max-width:calc(100% - 24px);box-sizing:border-box;pointer-events:none}
 .plot-list{position:absolute;left:12px;bottom:52px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
 .plot-list button{position:absolute;width:1px;height:1px;min-width:1px;min-height:1px;overflow:hidden;clip:rect(0 0 0 0);padding:0;border:0}
 .plot-list button:focus-visible{position:static;width:auto;height:auto;min-width:44px;min-height:44px;clip:auto;padding:0 14px;border-radius:12px;border:1px solid var(--mint);background:var(--glass-strong)}
@@ -426,6 +426,24 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
 .pair-address b{color:var(--mint);font-family:inherit;white-space:nowrap}
 .pair-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .pair-actions .btn{flex:1 1 auto}
+
+/* FULL BIG UPDATE staged: quadrant hub, focus dim, event cards, voice */
+.quadrant{width:min(920px,100%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.quad{padding:11px 12px;border-radius:14px;background:linear-gradient(180deg,rgba(25,56,73,.62),rgba(16,43,64,.5));border:1px solid var(--line-soft);text-align:left;color:var(--text);min-height:44px}
+.quad h4{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mint)}
+.quad .qrow{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.quad .qrow b{color:var(--text);font-weight:600;text-align:right;overflow-wrap:anywhere}
+.bigupdate-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px;align-items:center}
+.event-cards{display:flex;flex-direction:column;gap:8px;width:min(920px,100%);margin-top:10px}
+.event-card{padding:10px 12px;border-radius:12px;background:rgba(14,36,54,.9);border:1px solid rgba(101,245,193,.35);font-size:12.5px;animation:msgIn .3s var(--spring)}
+.event-card.failed{border-color:rgba(255,59,79,.6)}
+.event-card b{display:block;font-size:12.5px}.event-card span{color:var(--muted);overflow-wrap:anywhere}
+#root.focus-dim .quadrant,#root.focus-dim .chips,#root.focus-dim .orb-intro{opacity:.22;filter:saturate(.6)}
+#root.focus-dim .topbar,#root.focus-dim .composer-wrap,#root.focus-dim .clarifying-card,#root.focus-dim .approval{opacity:1 !important;filter:none !important}
+.home-layout.has-messages .quadrant,.home-layout.holo-open .quadrant{display:none}
+@media(max-width:760px){.quadrant{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion: reduce){.event-card{animation:none !important}}
+#root.anim-off .event-card{animation:none !important}
 </style>
 </head>
 <body>
@@ -473,6 +491,21 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
                 </button>
               </div>
             </div>
+
+
+            <!-- FULL BIG UPDATE staged: quadrant hub + voice + focus -->
+            <div class="quadrant" id="quadrant-hub" aria-label="Connection Brain Memory Diagnostics">
+              <div class="quad"><h4>Connection</h4><div class="qrow"><span>State</span><b id="q-conn">UNRECORDED</b></div><div class="qrow"><span>Events seq</span><b id="q-events">UNRECORDED</b></div></div>
+              <div class="quad"><h4>Brain</h4><div class="qrow"><span>Model</span><b id="q-brain">UNRECORDED</b></div><div class="qrow"><span>Checkpoint</span><b id="q-ckpt">UNRECORDED</b></div></div>
+              <div class="quad"><h4>Memory</h4><div class="qrow"><span>Truth notes</span><b id="q-memory">UNRECORDED</b></div><div class="qrow"><span>Approvals</span><b id="q-approvals">UNRECORDED</b></div></div>
+              <div class="quad"><h4>Diagnostics</h4><div class="qrow"><span>CPU %</span><b id="q-cpu">UNRECORDED</b></div><div class="qrow"><span>Voice</span><b id="q-voice">NOT CONFIGURED</b></div></div>
+            </div>
+            <div class="bigupdate-bar">
+              <span class="pill" id="voice-state-pill">Voice: NOT CONFIGURED · push-to-talk only</span>
+              <button type="button" class="btn" id="focus-dim-btn" aria-pressed="false">Focus dim</button>
+              <button type="button" class="btn" id="voice-ptt-btn">Push to talk</button>
+            </div>
+            <div class="event-cards" id="event-cards" aria-live="polite"></div>
 
             <!-- Auto Hologram / Browser / Inspector Popover (hidden by default) -->
             <div class="holo fui" id="holo-panel" hidden aria-live="off">
@@ -643,7 +676,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
                 <h3>Bridge Pairing</h3>
                 <div class="cell" style="margin-bottom:10px">
                   <div class="cell-label">Connection State</div>
-                  <div class="cell-val" id="pair-status-val">OFFLINE / UNPAIRED</div></div><div class="cell" style="margin-bottom:10px"><div class="cell-label">System (/system)</div><div class="cell-val" id="system-state-val">UNRECORDED</div></div><div class="cell" style="margin-bottom:10px"><div class="cell-label">Activity (/activity)</div><div class="cell-val" id="activity-state-val">UNRECORDED</div></div><div>
+                  <div class="cell-val" id="pair-status-val" aria-live="polite" style="overflow-wrap:anywhere;line-height:1.45">OFFLINE / UNPAIRED</div></div><div class="cell" style="margin-bottom:10px"><div class="cell-label">System (/system)</div><div class="cell-val" id="system-state-val">UNRECORDED</div></div><div class="cell" style="margin-bottom:10px"><div class="cell-label">Activity (/activity)</div><div class="cell-val" id="activity-state-val">UNRECORDED</div></div><div>
                 <div id="pair-code-display" class="pair-code-big" hidden aria-live="polite">------</div>
                 <p class="pair-help" id="pair-help">PC: tap Start Pairing, then enter the PC address and 6-digit code on your phone. Phone: use the LAN address on same Wi-Fi, or Tailscale address away from home. Never use 127.0.0.1 on the phone.</p>
                 <div class="pair-addresses" id="pair-addresses" aria-live="polite"></div>
@@ -656,6 +689,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
                   <button type="button" class="btn" id="pair-copy-btn" hidden>Copy address + code</button>
                   <button type="button" class="btn" id="pair-cancel-btn" hidden>Cancel code</button>
                   <button type="button" class="btn danger" id="pair-disconnect-btn" hidden>Disconnect / revoke</button>
+                  <button type="button" class="btn" id="pair-error-copy-btn">Copy pairing status (redacted)</button>
                 </div>
               </div>
 
@@ -691,6 +725,10 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
                 <h3>Memory &amp; Hologram</h3>
                 <p class="section-sub" style="margin-bottom:12px">Inspect <code>truth_memory</code> separately from <code>town_lore</code> with one-tap Delete + Undo.</p>
                 <button type="button" class="btn primary" id="open-memory-btn" style="margin-bottom:14px">Open Memory Inspector</button>
+                <div class="row" style="padding-top:10px;border-top:1px solid var(--line-soft);margin-bottom:10px">
+                  <span style="font-size:13px;color:var(--muted)">Nova Animation</span>
+                  <button type="button" class="btn" id="dev-anim-toggle" aria-pressed="true">Animation: On</button>
+                </div>
                 <div class="row" style="padding-top:10px;border-top:1px solid var(--line-soft)">
                   <span style="font-size:13px;color:var(--muted)">Auto Hologram Orb Side</span>
                   <div style="display:flex;gap:8px">
@@ -699,6 +737,15 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
                   </div>
                 </div>
               </div>
+            </div>
+
+
+            <div class="glass card fui" id="bigupdate-card">
+              <h3>Full Big Update — staged</h3>
+              <p class="section-sub">Real events, bounded tasks, ask_user, quadrant, Town evidence, voice state. Proposed v5.3.68; v5.3.67 live. Manual updates only.</p>
+              <div class="cell" style="margin-bottom:10px"><div class="cell-label">Same-state / version</div><div class="cell-val" id="same-state-val">UNRECORDED</div></div>
+              <div class="cell" style="margin-bottom:10px"><div class="cell-label">Bounded tasks (/tasks)</div><div class="cell-val" id="tasks-state-val">UNRECORDED</div></div>
+              <div class="cell"><div class="cell-label">Events (/events)</div><div class="cell-val" id="events-state-val">UNRECORDED</div></div>
             </div>
 
             <!-- Developer Preview Section (ONLY place for expression triggers & lockdown preview) -->
@@ -725,14 +772,13 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
                 <button type="button" class="btn primary" id="dev-open-jarvis">Open In-App Hologram</button>
                 <button type="button" class="btn" id="dev-open-ghost">Pepper's Ghost (#000)</button>
                 <button type="button" class="btn" id="dev-sim-overlay">PREVIEW ONLY — SIMULATE OVERLAY EVENT</button>
-                <button type="button" class="btn" id="dev-anim-toggle" aria-pressed="true">Animation: On</button>
               </div>
             </div>
 
             <div class="glass card">
               <h3>About</h3>
               <p class="section-sub">
-                Jarvis HUD (v5.3.66 live; Pair Bridge v2 staged, not live) wired by Muse to existing backend endpoints via unified <code class="mono">window.NovaHUD</code>.
+                Jarvis HUD (v5.3.67 live; FULL BIG UPDATE staged proposed v5.3.68 not live) wired by Muse to existing backend endpoints via unified <code class="mono">window.NovaHUD</code>.
                 Includes <code class="mono">ota-healthy</code> handshake retries (&lt;10s), incremental chat updates, and <code class="mono">visibilitychange</code> canvas pause.
               </p>
             </div>
@@ -1610,11 +1656,11 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
         '<div class="actions"><button type="button" class="btn danger" data-act="reject">Reject</button><button type="button" class="btn primary" data-act="approve">Approve</button></div>';
       card.querySelector('[data-act="approve"]').addEventListener('click', () => {
         window.dispatchEvent(new CustomEvent('nova:approval-decision', { detail: { id: item.id, approved: true } }));
-        if (typeof window.NovaHUD.onApprovalDecision === 'function') window.NovaHUD.onApprovalDecision({ id: item.id, approved: true });
+        if (typeof window.NovaHUD.onApprovalDecision === 'function') window.NovaHUD.onApprovalDecision({ id: item.id, approved: true, proposal: item });
       });
       card.querySelector('[data-act="reject"]').addEventListener('click', () => {
         window.dispatchEvent(new CustomEvent('nova:approval-decision', { detail: { id: item.id, approved: false } }));
-        if (typeof window.NovaHUD.onApprovalDecision === 'function') window.NovaHUD.onApprovalDecision({ id: item.id, approved: false });
+        if (typeof window.NovaHUD.onApprovalDecision === 'function') window.NovaHUD.onApprovalDecision({ id: item.id, approved: false, proposal: item });
       });
       list.appendChild(card);
     });
@@ -3254,7 +3300,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
   </script>
 <script>
 /* Muse wiring: Taro design -> existing Nova backend endpoints only.
-   Jarvis v5.3.66 live; Pair Bridge v2 STAGED only (not published). Manual OTA only; no auto-update. */
+   Jarvis v5.3.67 live; FULL BIG UPDATE staged proposed v5.3.68 (not published). Manual OTA only; no auto-update. */
 (function(){
 "use strict";
 var IS_PC=document.getElementById("root").dataset.platform==="pc";
@@ -3286,14 +3332,14 @@ function api(path,opts){var l=link();if(!l)return Promise.reject(new Error("Not 
  return fetchT(l.base+path,opts).then(function(r){return r.json().catch(function(){return{}}).then(function(d){
   if(!r.ok){var e=new Error(d.error||("HTTP "+r.status));e.data=d;e.status=r.status;throw e}return d})})}
 function post(path,obj){return api(path,{method:"POST",body:JSON.stringify(obj||{})})}
-var lastTruth=[],lastUndo=null,lockWasRunning=false,clarifyKey="",clarifyText="";
+var lastTruth=[],lastUndo=null,lockWasRunning=false,clarifyKey="",clarifyText="",clarifyTaskId=null,lastEventSeq=null;
 function showClarify(q){if(!q){clarifyKey="";H.hideClarifyingQuestion();return}
- var key=JSON.stringify(q);if(key===clarifyKey)return;clarifyKey=key;clarifyText=q.question||q.prompt||q.text||String(q);
+ var key=JSON.stringify(q);if(key===clarifyKey)return;clarifyKey=key;clarifyTaskId=q.task_id||null;clarifyText=q.question||q.prompt||q.text||String(q);
  H.showClarifyingQuestion({prompt:q.question||q.prompt||q.text||String(q),options:q.options||[]})}
 function refreshMemory(){return api("/memory/inspector?limit=100").then(function(d){
  lastTruth=d.memories||[];H.setMemoryData({truth:lastTruth,lore:[]});return d}).catch(function(){})}
 function refresh(){
- return Promise.all(["/state","/helpers","/training/status","/system","/activity","/pair/status"].map(function(p){
+ return Promise.all(["/state","/helpers","/training/status","/system","/activity","/pair/status","/quadrant","/town","/voice","/tasks","/events?since="+(lastEventSeq==null?0:lastEventSeq)+"&limit=20"].map(function(p){
   return api(p).then(function(d){return[p,d]}).catch(function(e){return[p,{__err:String(e.message||e)}]})}))
  .then(function(rs){var m={};rs.forEach(function(x){m[x[0]]=x[1]});
   var st=m["/state"],ok=!st.__err;
@@ -3302,6 +3348,12 @@ function refresh(){
   H.setActiveModel(ok&&st.model_loaded?("Nova checkpoint"+(st.checkpoint_step!=null?" step "+st.checkpoint_step:"")):"NOT CONFIGURED");
   if(ok)showClarify(st.pending_question||st.clarifying_question);
   var approvals=(ok&&st.pending_approvals||[]).map(function(a){return{id:a.id,kind:"tool",title:"Owner script approval",scope:a.action||"run_restricted",summary:(a.preview||"")+" · expires "+(a.expires_at||"UNRECORDED")}});
+  var taskList=(m["/tasks"]&&!m["/tasks"].__err&&m["/tasks"].tasks)||[];
+  taskList.filter(function(t){return t.state==="waiting_approval"}).forEach(function(t){
+   approvals.push({id:t.id,kind:"task",title:"Bounded task approval",scope:"task",
+    summary:(t.approval_required&&t.approval_required.summary)||t.goal})});
+  var waitingTask=taskList.find(function(t){return t.state==="waiting_user"&&t.pending_question});
+  if(ok&&waitingTask&&!(st.pending_question||st.clarifying_question))showClarify(waitingTask.pending_question);
   H.setApprovals(approvals);
   var hp=m["/helpers"];
   if(hp&&!hp.__err){
@@ -3319,7 +3371,7 @@ function refresh(){
   if(running)H.openTrainingLockdown({preview:false,steps:(tr.step!=null?tr.step+" / "+(tr.total_steps||"?"):null),stepsPerSec:(tr.elapsed_s&&tr.step?Math.round(tr.step/tr.elapsed_s*100)/100:null),eta:(tr.eta_s!=null?Math.round(tr.eta_s)+"s · "+(tr.eta_at||""):null)});
   if(!running&&lockWasRunning)H.closeTrainingLockdown();
   lockWasRunning=running;
-  updatePairFromRefresh(ok,st,m["/pair/status"]);
+  renderBigUpdate(m,ok,st);updatePairFromRefresh(ok,st,m["/pair/status"]);
  }).catch(function(){H.setConnectionState(link()?"offline":"unpaired","Backend offline/unpaired.")})}
 function receiptWithElapsed(r,start){r=Object.assign({},r||{});r.elapsedSec=Math.max(1,Math.round((Date.now()-start)/1000));return r}
 function sendChat(text){
@@ -3355,7 +3407,11 @@ function sendChat(text){
  }).catch(fail)}
 H.onUserMessage=sendChat;
 window.addEventListener("nova:clarifying-answer",function(e){
- var a=e.detail&&e.detail.answer;if(a){var q=clarifyText;clarifyKey="";clarifyText="";H.appendMessage({role:"user",text:a});sendChat(q?('Answer to your clarifying question "'+q+'": '+a):a)}});
+ var a=e.detail&&e.detail.answer;if(a){var q=clarifyText,tid=clarifyTaskId;clarifyKey="";clarifyText="";clarifyTaskId=null;H.appendMessage({role:"user",text:a});
+  if(tid){post("/tasks/answer",{id:tid,answer:a}).then(function(r){
+   H.appendMessage({role:"nova",text:"Task "+((r.task&&r.task.state)||"UNRECORDED")+"."});refresh()})
+   .catch(function(err){H.appendMessage({role:"nova",text:"Task answer failed: "+err.message})})}
+  else sendChat(q?('Answer to your clarifying question "'+q+'": '+a):a)}});
 window.addEventListener("nova:quick-chip",function(e){
  var kind=e.detail&&e.detail.chip;
  if(kind==="research"){var inp=$("chat-input");if(inp){inp.value="Research ";inp.focus()}}
@@ -3365,13 +3421,13 @@ window.addEventListener("nova:emergency-stop",function(){
   H.appendMessage({role:"nova",text:"Emergency Stop failed to reach backend: "+e.message})})});
 H.onApprovalDecision=function(d){
  if(!d||!d.id)return;
- post(d.proposal&&d.proposal.helperItem?(d.approved?"/helpers/approve":"/helpers/reject"):(d.approved?"/tools/approve":"/tools/reject"),{id:d.id}).then(function(r){
+ post(d.proposal&&d.proposal.helperItem?(d.approved?"/helpers/approve":"/helpers/reject"):(d.proposal&&d.proposal.kind==="task"?(d.approved?"/tasks/approve":"/tasks/reject"):(d.approved?"/tools/approve":"/tools/reject")),{id:d.id}).then(function(r){
   H.appendMessage({role:"nova",text:r.reply||"Approval recorded.",proof_receipt:r.proof_receipt});refresh();
  }).catch(function(e){H.appendMessage({role:"nova",text:"Approval failed: "+e.message});refresh()})};
 /* Pair Bridge v2 staged: stable PC code, labelled addresses, health
    preflight before claim (wrong address never burns the code), saved
    LAN+Tailscale candidates for reconnect, cancel + revoke. */
-var pairCode="",pairExpiresAt=0,pairAddresses=[],pairTimer=null,pairBusy=false;
+var pairCode="",pairExpiresAt=0,pairAddresses=[],pairTimer=null,pairBusy=false,pairStatusHoldUntil=0;
 function pairEls(){return{code:$("pair-code-display"),addrs:$("pair-addresses"),help:$("pair-help"),
  copy:$("pair-copy-btn"),cancel:$("pair-cancel-btn"),disc:$("pair-disconnect-btn"),
  host:$("pair-host-input"),codeInput:$("pair-code-input"),submit:$("pair-submit-btn")}}
@@ -3406,6 +3462,7 @@ function showPairCode(x){
  pairCountdown();pairTimer=setInterval(pairCountdown,1000);
 }
 function updatePairFromRefresh(ok,st,pst){
+ if(Date.now()<pairStatusHoldUntil&&!pairCode)return; /* keep fresh pair result/error readable */
  var el=pairEls();
  if(IS_PC){
   if(pst&&!pst.__err){
@@ -3462,10 +3519,10 @@ H.onPairSubmit=function(d){
  var rawHost=String(d.host||"").trim(),code=String(d.code||"").replace(/[^0-9]/g,"");
  var pasted=rawHost.match(/^(.*?)[\s,;]+(\d{3}[\s-]?\d{3})$/);
  if(pasted&&!code){rawHost=pasted[1];code=pasted[2].replace(/[^0-9]/g,"")}
- if(rawHost&&isLoopbackAddr(rawHost)){H.setPairingState({status:"127.0.0.1 is the phone itself — enter the PC LAN or Tailscale address shown on the PC"});return}
- if(code.length!==6){H.setPairingState({status:"Enter the 6-digit code shown on the PC"});return}
+ if(rawHost&&isLoopbackAddr(rawHost)){pairStatusHoldUntil=Date.now()+20000;H.setPairingState({status:"127.0.0.1 is the phone itself — enter the PC LAN or Tailscale address shown on the PC"});return}
+ if(code.length!==6){pairStatusHoldUntil=Date.now()+20000;H.setPairingState({status:"Enter the 6-digit code shown on the PC"});return}
  var cands=candidateAddrs(rawHost);
- if(!cands.length){H.setPairingState({status:"Enter the PC address shown on the PC (LAN or Tailscale, port 8765)"});return}
+ if(!cands.length){pairStatusHoldUntil=Date.now()+20000;H.setPairingState({status:"Enter the PC address shown on the PC (LAN or Tailscale, port 8765)"});return}
  pairBusy=true;H.setPairingState({status:"Finding Nova PC…"});
  var tried=[];
  function tryNext(i){
@@ -3493,7 +3550,7 @@ H.onPairSubmit=function(d){
      var el=pairEls();if(el.disc)el.disc.hidden=false;if(el.codeInput)el.codeInput.value="";
      refresh();refreshMemory()});
   });
- }).catch(function(e){H.setPairingState({status:"Pairing failed: "+e.message})})
+ }).catch(function(e){pairStatusHoldUntil=Date.now()+20000;H.setPairingState({status:"Pairing failed: "+e.message})})
  .finally(function(){pairBusy=false});
 };
 (function initPairBridge(){
@@ -3540,6 +3597,79 @@ H.onPairSubmit=function(d){
     clearPairRecord();el.disc.hidden=true;
     H.setPairingState({status:"Disconnected on phone. PC unreachable, so revoke there too: "+e.message});refresh()});
   }
+ });
+})();
+/* FULL BIG UPDATE staged renderer: real backend values or UNRECORDED. */
+function setText(id,v){var el=$(id);if(el)el.textContent=(v==null||v==="")?"UNRECORDED":String(v)}
+function renderBigUpdate(m,ok,st){
+ var q=m["/quadrant"],town=m["/town"],voice=m["/voice"],tasks=m["/tasks"],ev=m["/events?since="+(lastEventSeq==null?0:lastEventSeq)+"&limit=20"];
+ /* events key varies with since; find it */
+ Object.keys(m).forEach(function(k){if(k.indexOf("/events")===0)ev=m[k]});
+ setText("q-conn",ok?"CONNECTED":"OFFLINE / UNPAIRED");
+ if(q&&!q.__err){
+  var cells=function(name){var out={};((q[name]||{}).cells||[]).forEach(function(c){out[c.label]=c.value});return out};
+  var cn=cells("connection"),br=cells("brain"),me=cells("memory"),di=cells("diagnostics");
+  setText("q-events",cn["Events latest seq"]);setText("q-brain",br["Model loaded"]?"LOADED":"NOT LOADED");
+  setText("q-ckpt",br["Checkpoint step"]);setText("q-memory",me["Truth notes"]);
+  setText("q-approvals",me["Pending approvals"]);setText("q-cpu",di["CPU load %"]);
+  setText("q-voice",di["Voice"]+" · NOT CONFIGURED");
+ }
+ if(town&&!town.__err&&Array.isArray(town.plots)&&H.setTownState)H.setTownState(town.plots);
+ if(voice&&!voice.__err&&voice.voice)setText("voice-state-pill",
+  "Voice: "+voice.voice.state+" · NOT CONFIGURED · push-to-talk only");
+ var tl=(tasks&&!tasks.__err&&tasks.tasks)||[];
+ setText("tasks-state-val",tl.length?tl.slice(-3).map(function(t){
+  return t.goal+" ["+t.state+"] steps "+t.cursor+"/"+t.steps.length}).join(" · "):
+  "UNRECORDED — no bounded tasks yet");
+ if(ev&&!ev.__err){
+  setText("events-state-val","latest seq "+ev.latest_seq+" · polling /events");
+  var fresh=(ev.events||[]).filter(function(e){
+   return /^(task\.|chat\.proof|voice\.)/.test(e.type||"")});
+  if(lastEventSeq!=null&&fresh.length){
+   var wrap=$("event-cards");
+   if(wrap){wrap.innerHTML=fresh.slice(-3).map(function(e){
+    return '<div class="event-card'+(e.status==="failed"?" failed":"")+'"><b>'+
+     String(e.title||e.type).replace(/</g,"&lt;")+" · "+String(e.status||"")+
+     "</b><span>"+String(e.detail||"").replace(/</g,"&lt;")+"</span></div>"}).join("");
+    var last=fresh[fresh.length-1];
+    if(/^(task\.|voice\.)/.test(last.type||""))
+     H.openAutoHologram({type:"event",title:last.title||"Nova event",
+      status:String(last.status||"UNRECORDED").toUpperCase(),
+      items:[last.detail||"UNRECORDED","Event seq "+last.seq+" · "+(last.at||"UNRECORDED")]});
+   }
+  }
+  lastEventSeq=ev.latest_seq;
+ }
+ setText("same-state-val",(IS_PC?"PC":"iPhone")+" HUD · v5.3.67 live / FULL BIG UPDATE staged v5.3.68 · backend "+
+  (ok?"CONNECTED":"OFFLINE")+" · events seq "+(lastEventSeq==null?"UNRECORDED":lastEventSeq)+
+  " · animation "+(function(){try{return localStorage.getItem("nova_animation_pref_v1")||"auto"}catch(e){return "auto"}}()));
+}
+(function initBigUpdate(){
+ var fd=$("focus-dim-btn");
+ if(fd)fd.addEventListener("click",function(){
+  var on=document.getElementById("root").classList.toggle("focus-dim");
+  fd.setAttribute("aria-pressed",on?"true":"false")});
+ var ptt=$("voice-ptt-btn");
+ if(ptt)ptt.addEventListener("click",function(){
+  H.openAutoHologram({type:"voice",title:"Voice — NOT CONFIGURED",
+   status:"NOT CONFIGURED",
+   items:["Push-to-talk UI only. STT/TTS/VAD not adopted yet.",
+          "No always-on mic, no wake word, no audio retention.",
+          "Type in chat; voice commands will use the same router + approvals."]})});
+ var mic=$("mic-btn")||$("mic-send-btn");
+ if(mic&&IS_PC)mic.addEventListener("click",function(){if(ptt)ptt.click()});
+ var copyErr=$("pair-error-copy-btn");
+ if(copyErr)copyErr.addEventListener("click",function(){
+  var el=$("pair-status-val");
+  var text="Nova pairing status ("+(IS_PC?"PC":"iPhone")+"): "+
+   String(el?el.textContent:"UNRECORDED")
+    .replace(/\b\d{6}\b/g,"[code redacted]")
+    .replace(/(token|password|secret)\s*[:=]\s*\S+/gi,"$1=[redacted]");
+  function done(){H.setPairingState({status:"Copied redacted pairing status"})}
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+   navigator.clipboard.writeText(text).then(done).catch(function(){
+    H.setPairingState({status:"Copy failed — read pairing status above"})});
+  else H.setPairingState({status:"Copy unavailable — read pairing status above"});
  });
 })();
 /* Manual OTA only, native bridges reused exactly. */
@@ -3591,7 +3721,7 @@ document.addEventListener("click",function(e){
 },true);
 var saved=savedPair();
 if(!IS_PC&&saved&&saved.pcAddress&&!isLoopbackAddr(saved.pcAddress))H.setPairingState({status:"Paired — checking backend…",host:saved.pcAddress});
-H.setUpdateState({status:"Jarvis v5.3.66 live · Pair Bridge fix staged only · Manual Check → Download → Apply only"});
+H.setUpdateState({status:"Jarvis v5.3.67 live · FULL BIG UPDATE staged proposed v5.3.68 · Manual Check → Download → Apply only"});
 refresh();refreshMemory();setInterval(refresh,5000);
 })();
 </script>
