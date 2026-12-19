@@ -1,11 +1,11 @@
 {
-  "version": "v5.3.69-ios",
-  "whatsNew": "Mobile slim-home fix: offline/unrecorded quadrant and voice/focus/push clutter hidden on Home (voice/focus controls moved to More), top NOT CONFIGURED pill hidden until a model is active, composer can no longer cover home buttons, safe-area/keyboard layout tightened. Research/Inspect chips empty-chat only; UNPAIRED + STOP clear; animation, Pair Bridge v2 and ota-healthy preserved. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.69.html",
-  "sha256": "519ee1b5c019c950ba6ebc0a428df43779e19a17fdd89d2aed1e72cba430589f",
-  "size": 216219,
-  "sizeBytes": 216219,
-  "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Native module changes still need a new IPA.",
+  "version": "v5.3.70-ios",
+  "whatsNew": "Nova World island expansion: the 2.5D isometric island literally grows land rings, bridges and districts (Library, Training Hall, Memory Archive, Observatory, Research Pier, Tool Workshop, Game/App Studios, Market, Park) only from real backend milestones \u2014 corpus tokens, exam score, truth-memory notes, paired devices, research/tool events, training checkpoints. PLANNED/UNRECORDED otherwise, truth separate from lore, no fake population/stats. Construction animation on new unlocks, tap evidence sheet with next milestone, day/night, zoom/pan, mobile slim/no overlap, same island state on PC and phone. Animation, Pair Bridge v2 and ota-healthy preserved. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.70.html",
+  "sha256": "0277096ceb81f62e3f45a2d711e4f5c0262bbc8a94161efd2630975848414dc7",
+  "size": 228707,
+  "sizeBytes": 228707,
+  "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Backend copy (bigupdate.py + server.py) + restart needed for island evidence. Native module changes still need a new IPA.",
   "minNativeVersion": "v5.3.13-ios",
-  "publishedAt": "2026-12-19T05:26:40.855330Z"
+  "publishedAt": "2026-12-19T05:49:23.694337Z"
 }

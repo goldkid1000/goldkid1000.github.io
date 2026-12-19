@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.68-pc",
-  "whatsNew": "FULL BIG UPDATE: real /events audit log, bounded tasks with ask_user/approval/Stop, quadrant hub Connection/Brain/Memory/Diagnostics, Town evidence plots, hologram cards from real events, context focus dimming, pairing error-copy, voice NOT CONFIGURED honest, same-state card; Pair Bridge v2 and animation preserved. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.68.html",
-  "sha256": "dc1fcd887d619a426ae4c1fdc717f9ae94ac6d56c2315971a026af680693f3d5",
-  "size": 213769,
-  "sizeBytes": 213769,
-  "note": "PC HUD OTA. Native Electron changes still need a new app.asar/exe.",
-  "publishedAt": "2026-12-19T02:22:51.588172Z"
+  "version": "v5.3.70-pc",
+  "whatsNew": "Nova World island expansion: the 2.5D isometric island literally grows land rings, bridges and districts (Library, Training Hall, Memory Archive, Observatory, Research Pier, Tool Workshop, Game/App Studios, Market, Park) only from real backend milestones \u2014 corpus tokens, exam score, truth-memory notes, paired devices, research/tool events, training checkpoints. PLANNED/UNRECORDED otherwise, truth separate from lore, no fake population/stats. Construction animation on new unlocks, tap evidence sheet with next milestone, day/night, zoom/pan, mobile slim/no overlap, same island state on PC and phone. Animation, Pair Bridge v2 and ota-healthy preserved. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.70.html",
+  "sha256": "02f79e678195c8229e19887c2783502f3889109bbe408df8b5ef6c80a11c5c79",
+  "size": 226111,
+  "sizeBytes": 226111,
+  "note": "PC HUD OTA. Backend copy (bigupdate.py + server.py) + restart needed for island evidence. Native Electron changes still need a new build.",
+  "publishedAt": "2026-12-19T05:49:23.694337Z"
 }

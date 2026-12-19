@@ -443,6 +443,18 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
 @media(max-width:760px){.quadrant{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion: reduce){.event-card{animation:none !important}}
 #root.anim-off .event-card{animation:none !important}
+
+/* v5.3.70 staged: island-expansion World, compact badge/controls. */
+.world-badge{max-width:min(430px,calc(100vw - 150px))}
+.world-badge p{line-height:1.35}
+.world-ctrls{flex-wrap:wrap;justify-content:flex-end}
+.world-ctrls .btn{min-height:44px}
+[data-platform="ios"] .world-top{top:8px;left:10px;right:10px}
+[data-platform="ios"] .world-badge{padding:8px 11px;max-width:calc(100vw - 132px)}
+[data-platform="ios"] .world-badge h2{font-size:14px}
+[data-platform="ios"] .world-badge p{display:block;font-size:10.5px}
+[data-platform="ios"] .world-ctrls{flex-direction:column;gap:6px}
+[data-platform="ios"] .world-ctrls .btn{padding:0 10px;font-size:12px}
 </style>
 </head>
 <body>
@@ -575,21 +587,22 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
       </section>
 
       <!-- WORLD VIEW — 2.5D Isometric Little Town -->
-      <section class="view" id="view-world" hidden aria-label="Little Town World">
+      <section class="view" id="view-world" hidden aria-label="Nova Island World">
         <div class="world">
           <div class="world-top">
             <div class="world-badge glass fui">
-              <h2>Little Town — 2.5D World</h2>
-              <p>All plots (including Helper Desk) are PLANNED / EMPTY PLOT · Click or press Enter for Evidence Sheet</p>
+              <h2 id="town-title">Nova Island — World</h2>
+              <p id="town-subtitle">Island grows only on real milestones. Districts are PLANNED / UNRECORDED until backend evidence unlocks them. Tap a district for evidence.</p>
             </div>
             <div class="world-ctrls">
+              <button type="button" class="btn" id="town-daynight-btn" aria-label="Cycle day night">Auto</button>
               <button type="button" class="btn" id="town-zoom-out" aria-label="Zoom out">−</button>
               <button type="button" class="btn" id="town-zoom-in" aria-label="Zoom in">+</button>
-              <button type="button" class="btn" id="town-reset-btn">Reset View</button>
+              <button type="button" class="btn" id="town-reset-btn">Reset</button>
             </div>
           </div>
 
-          <canvas id="town-canvas" tabindex="0" role="application" aria-label="2.5D Isometric Little Town. Arrow keys pan, plus and minus zoom, 0 resets view, bracket keys cycle plots, Enter opens Evidence Sheet."></canvas>
+          <canvas id="town-canvas" tabindex="0" role="application" aria-label="2.5D isometric Nova island that expands with real learning milestones. Arrow keys pan, plus and minus zoom, 0 resets view, bracket keys cycle districts, Enter opens evidence sheet."></canvas>
           <div id="town-live" class="sr-only" aria-live="polite"></div>
           <div id="town-plot-list" class="plot-list" aria-label="Town plots keyboard list"></div>
           <div class="world-hint">Arrows pan · + / − zoom · 0 reset · [ / ] cycle plots · Enter inspect</div>
@@ -767,8 +780,8 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
 
 
             <div class="glass card fui" id="bigupdate-card">
-              <h3>Full Big Update — staged</h3>
-              <p class="section-sub">Real events, bounded tasks, ask_user, quadrant, Town evidence, voice state. Proposed v5.3.68; v5.3.67 live. Manual updates only.</p>
+              <h3>Island World — v5.3.70-pc staged</h3>
+              <p class="section-sub">Real events, bounded tasks, ask_user, quadrant, Town evidence, voice state. Proposed v5.3.70-pc; v5.3.68-pc live. Manual updates only.</p>
               <div class="cell" style="margin-bottom:10px"><div class="cell-label">Same-state / version</div><div class="cell-val" id="same-state-val">UNRECORDED</div></div>
               <div class="cell" style="margin-bottom:10px"><div class="cell-label">Bounded tasks (/tasks)</div><div class="cell-val" id="tasks-state-val">UNRECORDED</div></div>
               <div class="cell"><div class="cell-label">Events (/events)</div><div class="cell-val" id="events-state-val">UNRECORDED</div></div>
@@ -804,7 +817,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
             <div class="glass card">
               <h3>About</h3>
               <p class="section-sub">
-                Jarvis HUD (v5.3.67 live; FULL BIG UPDATE staged proposed v5.3.68 not live) wired by Muse to existing backend endpoints via unified <code class="mono">window.NovaHUD</code>.
+                Jarvis HUD (v5.3.68-pc live; island-expansion World staged proposed v5.3.70-pc not live) wired by Muse to existing backend endpoints via unified <code class="mono">window.NovaHUD</code>.
                 Includes <code class="mono">ota-healthy</code> handshake retries (&lt;10s), incremental chat updates, and <code class="mono">visibilitychange</code> canvas pause.
               </p>
             </div>
@@ -863,7 +876,9 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
           </button>
         </div>
         <p id="ev-desc" style="margin:0;font-size:13.5px;color:var(--muted)"></p>
+        <div class="cell"><div class="cell-label">District / Ring / Level</div><div class="cell-val" id="ev-district">UNRECORDED</div></div>
         <div class="cell"><div class="cell-label">What Nova Learned</div><div class="cell-val" id="ev-learned">UNRECORDED</div></div>
+        <div class="cell"><div class="cell-label">Next Milestone</div><div class="cell-val" id="ev-next">UNRECORDED</div></div>
         <div class="cell"><div class="cell-label">Exam Score</div><div class="cell-val num" id="ev-score">UNRECORDED</div></div>
         <div class="cell"><div class="cell-label">Unlock Date</div><div class="cell-val num" id="ev-date">UNRECORDED</div></div>
         <div class="cell"><div class="cell-label">File Proof</div><div class="cell-val" id="ev-proof">UNRECORDED</div></div>
@@ -1089,14 +1104,23 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
     lastFocused: null,
     pendingProposal: null,
     plots: [
-      { id: 'helper_desk', name: 'Helper Desk', gx: 0, gy: 0, status: 'PLANNED', desc: 'Planned three-seat desk plot (◆ Muse, ● ChatGPT, ▲ Grok).', learned: 'UNRECORDED', score: 'UNRECORDED', date: 'UNRECORDED', proof: 'UNRECORDED' },
-      { id: 'library', name: 'Library', gx: -2.2, gy: -1.3, status: 'PLANNED', desc: 'Planned corpus & reading room milestone plot.', learned: 'UNRECORDED', score: 'UNRECORDED', date: 'UNRECORDED', proof: 'UNRECORDED' },
-      { id: 'observatory', name: 'Observatory', gx: 2.2, gy: -1.3, status: 'PLANNED', desc: 'Planned reasoning & exam evaluation plot.', learned: 'UNRECORDED', score: 'UNRECORDED', date: 'UNRECORDED', proof: 'UNRECORDED' },
-      { id: 'game_studio', name: 'Game Studio', gx: -2.4, gy: 1.5, status: 'PLANNED', desc: 'Planned interactive game tooling plot.', learned: 'UNRECORDED', score: 'UNRECORDED', date: 'UNRECORDED', proof: 'UNRECORDED' },
-      { id: 'app_studio', name: 'App Studio', gx: 2.4, gy: 1.5, status: 'PLANNED', desc: 'Planned coding sandbox & app builder plot.', learned: 'UNRECORDED', score: 'UNRECORDED', date: 'UNRECORDED', proof: 'UNRECORDED' },
-      { id: 'training_hall', name: 'Training Hall', gx: 0, gy: -2.6, status: 'PLANNED', desc: 'Planned Stage 0 & Stage 1 scratch training hall.', learned: 'UNRECORDED', score: 'UNRECORDED', date: 'UNRECORDED', proof: 'UNRECORDED' },
-      { id: 'memory_archive', name: 'Memory Archive', gx: 0, gy: 2.6, status: 'PLANNED', desc: 'Planned SQLite FTS5 verified memory archive.', learned: 'UNRECORDED', score: 'UNRECORDED', date: 'UNRECORDED', proof: 'UNRECORDED' }
+      { id: 'helper_desk', name: 'Helper Desk', gx: 0, gy: 0, ring: 0, district: 'Core', level: 0, max_level: 1, status: 'PLANNED', desc: 'Core three-seat desk; unlocks when a real paired device is recorded.', learned: 'UNRECORDED', score: 'UNRECORDED', date: 'UNRECORDED', proof: 'UNRECORDED', next_milestone: '1 paired device' },
+      { id: 'library', name: 'Library', gx: -2.2, gy: -1.3, ring: 1, district: 'Learning Ring', level: 0, max_level: 4, status: 'PLANNED', desc: 'Corpus & reading room; grows with real clean corpus tokens.', learned: 'UNRECORDED', score: 'UNRECORDED', date: 'UNRECORDED', proof: 'UNRECORDED', next_milestone: '1,000,000 corpus train tokens' },
+      { id: 'training_hall', name: 'Training Hall', gx: 0, gy: -2.6, ring: 1, district: 'Learning Ring', level: 0, max_level: 4, status: 'PLANNED', desc: 'Scratch training hall; grows with real training checkpoints.', learned: 'UNRECORDED', score: 'UNRECORDED', date: 'UNRECORDED', proof: 'UNRECORDED', next_milestone: '1 checkpoint steps' },
+      { id: 'memory_archive', name: 'Memory Archive', gx: 0, gy: 2.6, ring: 1, district: 'Learning Ring', level: 0, max_level: 4, status: 'PLANNED', desc: 'Truth-memory archive; verified truth notes only, never town lore.', learned: 'UNRECORDED', score: 'UNRECORDED', date: 'UNRECORDED', proof: 'UNRECORDED', next_milestone: '1 truth-memory notes' },
+      { id: 'observatory', name: 'Observatory', gx: 2.2, gy: -1.3, ring: 2, district: 'Human-World Ring', level: 0, max_level: 4, status: 'PLANNED', desc: 'Exam evaluation; unlocks when a real locked-exam score is recorded.', learned: 'UNRECORDED', score: 'UNRECORDED', date: 'UNRECORDED', proof: 'UNRECORDED', next_milestone: '0 locked-exam weighted score' },
+      { id: 'research_pier', name: 'Research Pier', gx: 4.0, gy: -0.4, ring: 2, district: 'Human-World Ring', level: 0, max_level: 4, status: 'PLANNED', desc: 'Human-world research pier; grows with real research events.', learned: 'UNRECORDED', score: 'UNRECORDED', date: 'UNRECORDED', proof: 'UNRECORDED', next_milestone: '1 research events' },
+      { id: 'tool_workshop', name: 'Tool Workshop', gx: -4.0, gy: -0.4, ring: 2, district: 'Human-World Ring', level: 0, max_level: 4, status: 'PLANNED', desc: 'Tool workshop; grows with real tool-use events.', learned: 'UNRECORDED', score: 'UNRECORDED', date: 'UNRECORDED', proof: 'UNRECORDED', next_milestone: '1 tool events' },
+      { id: 'game_studio', name: 'Game Studio', gx: -2.4, gy: 1.5, ring: 2, district: 'Human-World Ring', level: 0, max_level: 3, status: 'PLANNED', desc: 'Game district; unlocks from real recorded game-task events.', learned: 'UNRECORDED', score: 'UNRECORDED', date: 'UNRECORDED', proof: 'UNRECORDED', next_milestone: '1 game-task events' },
+      { id: 'app_studio', name: 'App Studio', gx: 2.4, gy: 1.5, ring: 2, district: 'Human-World Ring', level: 0, max_level: 3, status: 'PLANNED', desc: 'App district; unlocks from real recorded app-task events.', learned: 'UNRECORDED', score: 'UNRECORDED', date: 'UNRECORDED', proof: 'UNRECORDED', next_milestone: '1 app-task events' },
+      { id: 'market', name: 'Market', gx: -5.0, gy: 1.9, ring: 3, district: 'Outer Ring', level: 0, max_level: 1, status: 'PLANNED', desc: 'Planned outer-ring market; no commerce milestone source wired yet.', learned: 'UNRECORDED', score: 'UNRECORDED', date: 'UNRECORDED', proof: 'UNRECORDED', next_milestone: '1 wired commerce milestone' },
+      { id: 'park', name: 'Park', gx: 5.0, gy: 1.9, ring: 3, district: 'Outer Ring', level: 0, max_level: 1, status: 'PLANNED', desc: 'Planned outer-ring park; unlocks only when a real milestone source is wired.', learned: 'UNRECORDED', score: 'UNRECORDED', date: 'UNRECORDED', proof: 'UNRECORDED', next_milestone: '1 wired park milestone' }
     ],
+    townIsland: null,
+    townRings: [],
+    townMilestones: null,
+    townAnim: null,
+    townDayNight: 'auto',
     selectedPlotIdx: 0,
     openPlotId: null
   };
@@ -2125,7 +2149,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
   /* ---------- 2.5D ISOMETRIC LITTLE TOWN (ALL PLANNED BY DEFAULT) ---------- */
   const townCanvas = $('town-canvas');
   const townCtx = townCanvas.getContext('2d');
-  const cam = { x: 0, y: 0, zoom: IS_IOS ? 0.76 : 1.0, pointers: new Map(), pinch: null, last: null, moved: false, hoverId: null };
+  const cam = { x: 0, y: 0, zoom: IS_IOS ? 0.55 : 0.85, pointers: new Map(), pinch: null, last: null, moved: false, hoverId: null };
   const townFireflies = Array.from({ length: 18 }, (_, i) => ({
     gx: ((i * 1.7) % 6) - 3,
     gy: ((i * 2.3) % 6) - 3,
@@ -2181,109 +2205,264 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
     townCtx.beginPath(); townCtx.arc(pt.x, pt.y - 18 * z, 2.3 * z, 0, Math.PI * 2); townCtx.fill();
   }
 
+  function townPhase() {
+    if (state.townDayNight === 'day' || state.townDayNight === 'night') {
+      return state.townDayNight;
+    }
+    const h = new Date().getHours();
+    if (h >= 6 && h < 18) return 'day';
+    if (h >= 18 && h < 20) return 'sunset';
+    return 'night';
+  }
+
+  function townRadius(now) {
+    const target = (state.townIsland && state.townIsland.radius_tiles) || 3.1;
+    const anim = state.townAnim;
+    if (!anim || reducedMotion) return target;
+    const u = Math.min(1, Math.max(0, (now - anim.start) / 1800));
+    const ease = 1 - Math.pow(1 - u, 3);
+    return anim.fromRadius + (target - anim.fromRadius) * ease;
+  }
+
+  function constructionProgress(plot, now) {
+    const anim = state.townAnim;
+    if (!anim || reducedMotion || !anim.newIds[plot.id]) return 1;
+    return Math.min(1, Math.max(0, (now - anim.start) / 1800));
+  }
+
   function drawTown(now) {
     const rect = townCanvas.parentElement.getBoundingClientRect();
     if (rect.width < 10 || rect.height < 10) return;
     townCtx.clearRect(0, 0, rect.width, rect.height);
     const t = reducedMotion ? 0 : now * 0.001;
     const z = cam.zoom;
+    const phase = townPhase();
+    const night = phase === 'night', sunset = phase === 'sunset';
 
-    // Island base + subtle grid
-    const center = iso(0, 0);
-    const islandG = townCtx.createRadialGradient(center.x, center.y, 20 * z, center.x, center.y, 490 * z);
-    islandG.addColorStop(0, 'rgba(25,56,73,.65)');
-    islandG.addColorStop(0.68, 'rgba(16,43,64,.34)');
-    islandG.addColorStop(1, 'rgba(7,18,31,0)');
-    diamond(center.x, center.y, 490 * z, 245 * z, islandG, 'rgba(101,245,193,.18)');
-
-    townCtx.strokeStyle = 'rgba(237,248,255,.048)';
-    townCtx.lineWidth = 1;
-    for (let g = -4; g <= 4; g++) {
-      const a = iso(g, -4), b = iso(g, 4);
-      townCtx.beginPath(); townCtx.moveTo(a.x, a.y); townCtx.lineTo(b.x, b.y); townCtx.stroke();
-      const c = iso(-4, g), d = iso(4, g);
-      townCtx.beginPath(); townCtx.moveTo(c.x, c.y); townCtx.lineTo(d.x, d.y); townCtx.stroke();
+    // Sky / sea backdrop by real local time (or owner toggle).
+    const sky = townCtx.createLinearGradient(0, 0, 0, rect.height);
+    if (night) { sky.addColorStop(0, '#050D18'); sky.addColorStop(1, '#0A2233'); }
+    else if (sunset) { sky.addColorStop(0, '#2A2340'); sky.addColorStop(0.6, '#4A2E3E'); sky.addColorStop(1, '#12303F'); }
+    else { sky.addColorStop(0, '#0E2C42'); sky.addColorStop(1, '#0B3A44'); }
+    townCtx.fillStyle = sky;
+    townCtx.fillRect(0, 0, rect.width, rect.height);
+    // Sun / moon
+    const orbX = IS_IOS ? rect.width - 118 : rect.width - 52, orbY = IS_IOS ? 118 : 92;
+    const glow = townCtx.createRadialGradient(orbX, orbY, 2, orbX, orbY, 46);
+    glow.addColorStop(0, night ? 'rgba(237,248,255,.75)' : 'rgba(245,196,81,.85)');
+    glow.addColorStop(1, 'rgba(245,196,81,0)');
+    townCtx.fillStyle = glow;
+    townCtx.beginPath(); townCtx.arc(orbX, orbY, 46, 0, Math.PI * 2); townCtx.fill();
+    townCtx.fillStyle = night ? '#EDF8FF' : '#F5C451';
+    townCtx.beginPath(); townCtx.arc(orbX, orbY, night ? 11 : 15, 0, Math.PI * 2); townCtx.fill();
+    if (night) {
+      townCtx.fillStyle = '#050D18';
+      townCtx.beginPath(); townCtx.arc(orbX + 6, orbY - 3, 10, 0, Math.PI * 2); townCtx.fill();
     }
 
-    // Glowing connecting pathways + subtle traveling pulse dots
+    const center = iso(0, 0);
+    const radius = townRadius(now);
+    const rw = radius * 96 * z, rh = radius * 48 * z;
+
+    // Water ripples around the island (land literally sits in the sea).
+    for (let i = 1; i <= 3; i++) {
+      const wob = reducedMotion ? 0 : Math.sin(t * 1.4 + i) * 3 * z;
+      diamond(center.x, center.y + 14 * z, rw + (26 * i + wob) * z,
+        rh + (13 * i + wob / 2) * z, null,
+        'rgba(101,245,193,' + (0.20 - i * 0.05).toFixed(2) + ')');
+    }
+    // Island cliff + land top; radius comes from backend milestones.
+    diamond(center.x, center.y + 22 * z, rw, rh, night ? '#0D2436' : '#173A4A', 'rgba(101,245,193,.28)');
+    diamond(center.x, center.y + 12 * z, rw, rh, night ? '#123243' : '#1B4A4A', null);
+    const landG = townCtx.createRadialGradient(center.x, center.y, 20 * z, center.x, center.y, rw);
+    landG.addColorStop(0, night ? 'rgba(31,84,74,.92)' : 'rgba(38,110,88,.92)');
+    landG.addColorStop(0.72, night ? 'rgba(22,66,66,.9)' : 'rgba(27,88,76,.9)');
+    landG.addColorStop(1, night ? 'rgba(16,52,58,.92)' : 'rgba(21,72,70,.92)');
+    diamond(center.x, center.y, rw, rh, landG, 'rgba(101,245,193,.45)');
+
+    // District land rings: solid when a real district unlocked there,
+    // dashed ghost ring while PLANNED.
+    const rings = (state.townRings && state.townRings.length)
+      ? state.townRings
+      : [0, 1, 2, 3].map((r) => ({ ring: r, status: 'PLANNED', radius_tiles: 1.6 + r * 1.7 }));
+    rings.forEach((ring) => {
+      const rr = Math.min(radius, ring.radius_tiles || (1.6 + ring.ring * 1.7));
+      const open = ring.status === 'UNLOCKED';
+      diamond(center.x, center.y, rr * 96 * z, rr * 48 * z, null,
+        open ? 'rgba(101,245,193,.5)' : 'rgba(167,139,250,.28)',
+        open ? null : [7, 7]);
+    });
+
+    // Paths to learning ring; plank land-bridges to unlocked outer rings.
     const hubPt = iso(0, 0);
     state.plots.forEach((p, idx) => {
       if (p.id === 'helper_desk') return;
       const pt = iso(p.gx, p.gy);
-      townCtx.strokeStyle = 'rgba(101,245,193,.22)';
-      townCtx.lineWidth = Math.max(1.5, 2.2 * z);
+      const unlocked = p.status === 'UNLOCKED';
+      const bridge = unlocked && (p.ring || 0) >= 2;
+      townCtx.strokeStyle = bridge ? 'rgba(245,196,81,.85)'
+        : unlocked ? 'rgba(101,245,193,.55)' : 'rgba(167,139,250,.18)';
+      townCtx.lineWidth = Math.max(1.5, (bridge ? 7 : 2.6) * z);
+      townCtx.setLineDash(unlocked ? [] : [5, 6]);
       townCtx.beginPath(); townCtx.moveTo(hubPt.x, hubPt.y); townCtx.lineTo(pt.x, pt.y); townCtx.stroke();
-
-      if (!reducedMotion) {
+      townCtx.setLineDash([]);
+      if (bridge) { // bridge planks
+        townCtx.strokeStyle = 'rgba(7,18,31,.55)';
+        townCtx.lineWidth = Math.max(1, 1.6 * z);
+        for (let u = 0.14; u < 1; u += 0.12) {
+          const px = hubPt.x + (pt.x - hubPt.x) * u;
+          const py = hubPt.y + (pt.y - hubPt.y) * u;
+          townCtx.beginPath();
+          townCtx.moveTo(px - 5 * z, py + 3 * z);
+          townCtx.lineTo(px + 5 * z, py - 3 * z);
+          townCtx.stroke();
+        }
+      }
+      if (unlocked && !reducedMotion) {
         const u = (t * 0.25 + idx * 0.17) % 1;
-        const px = hubPt.x + (pt.x - hubPt.x) * u;
-        const py = hubPt.y + (pt.y - hubPt.y) * u;
-        townCtx.fillStyle = 'rgba(101,245,193,.72)';
-        townCtx.beginPath(); townCtx.arc(px, py, 2.6 * z, 0, Math.PI * 2); townCtx.fill();
+        townCtx.fillStyle = 'rgba(101,245,193,.8)';
+        townCtx.beginPath();
+        townCtx.arc(hubPt.x + (pt.x - hubPt.x) * u,
+          hubPt.y + (pt.y - hubPt.y) * u, 2.6 * z, 0, Math.PI * 2);
+        townCtx.fill();
       }
     });
 
-    // Stylized trees & soft-glowing streetlamps
-    [[-1.1, -0.7], [1.1, -0.8], [-1.3, 0.9], [1.3, 0.8], [-0.9, -2.0], [1.0, 2.0]].forEach(([gx, gy]) => drawTree(iso(gx, gy), z));
-    [[-1.0, 0.1], [1.0, 0.1], [0, -1.3], [0, 1.3]].forEach(([gx, gy], i) => drawLamp(iso(gx, gy), z, 0.5 + 0.5 * Math.sin(t * 2 + i)));
+    // Trees + lamps appear as districts unlock (deterministic spots,
+    // count from real unlocked count — no invented population).
+    const unlockedCount = state.plots.filter((p) => p.status === 'UNLOCKED').length;
+    const treeSpots = [[-1.1, -0.7], [1.1, -0.8], [-1.3, 0.9], [1.3, 0.8],
+      [-0.9, -2.0], [1.0, 2.0], [-3.0, -1.8], [3.0, -1.9], [-3.2, 2.2],
+      [3.2, 2.1], [-1.8, 3.1], [1.9, 3.0]];
+    treeSpots.slice(0, Math.min(treeSpots.length, 2 + unlockedCount))
+      .forEach(([gx, gy]) => drawTree(iso(gx, gy), z));
+    const lampSpots = [[-1.0, 0.1], [1.0, 0.1], [0, -1.3], [0, 1.3],
+      [-2.8, 0.2], [2.8, 0.2], [0, -3.4], [0, 3.4]];
+    lampSpots.slice(0, Math.min(lampSpots.length, 2 + unlockedCount))
+      .forEach(([gx, gy], i) => drawLamp(iso(gx, gy), z,
+        (night ? 0.95 : 0.4) * (0.5 + 0.5 * Math.sin(t * 2 + i))));
 
-    // Ambient floating fireflies
-    townFireflies.forEach((f) => {
-      const pt = iso(f.gx + Math.sin(t * 0.4 + f.ph) * 0.15, f.gy + Math.cos(t * 0.35 + f.ph) * 0.15);
-      const a = 0.2 + 0.45 * (0.5 + 0.5 * Math.sin(t * 2.2 + f.ph));
-      townCtx.fillStyle = 'rgba(167,139,250,' + a.toFixed(2) + ')';
-      townCtx.beginPath(); townCtx.arc(pt.x, pt.y - 18 * z, 2.1 * z, 0, Math.PI * 2); townCtx.fill();
-    });
+    if (night || sunset) {
+      townFireflies.forEach((f) => {
+        const pt = iso(f.gx + Math.sin(t * 0.4 + f.ph) * 0.15,
+          f.gy + Math.cos(t * 0.35 + f.ph) * 0.15);
+        const a = 0.2 + 0.45 * (0.5 + 0.5 * Math.sin(t * 2.2 + f.ph));
+        townCtx.fillStyle = 'rgba(167,139,250,' + a.toFixed(2) + ')';
+        townCtx.beginPath();
+        townCtx.arc(pt.x, pt.y - 18 * z, 2.1 * z, 0, Math.PI * 2);
+        townCtx.fill();
+      });
+    }
 
-    // Pulsing holographic wireframe PLANNED / EMPTY PLOT pads (Helper Desk is also PLANNED!)
-    const sorted = state.plots.map((p, idx) => ({ p, idx })).sort((a, b) => (a.p.gx + a.p.gy) - (b.p.gx + b.p.gy));
+    const roofColors = { helper_desk: '#65F5C1', library: '#F5C451',
+      training_hall: '#FF806F', memory_archive: '#A78BFA',
+      observatory: '#7DD3FC', research_pier: '#2DD4BF',
+      tool_workshop: '#FBBF24', game_studio: '#F472B6',
+      app_studio: '#38BDF8', market: '#F5C451', park: '#4ADE80' };
+    const sorted = state.plots.map((p, idx) => ({ p, idx }))
+      .sort((a, b) => (a.p.gx + a.p.gy) - (b.p.gx + b.p.gy));
     const pulse = 0.5 + 0.5 * Math.sin(t * 2.4);
 
     sorted.forEach(({ p, idx }) => {
       const pt = iso(p.gx, p.gy);
-      const rw = 58 * z, rh = 29 * z;
+      const rw2 = 52 * z, rh2 = 26 * z;
       const isFocus = state.selectedPlotIdx === idx || cam.hoverId === p.id || state.openPlotId === p.id;
       const isUnlocked = p.status === 'UNLOCKED';
+      const prog = constructionProgress(p, now);
 
       if (isUnlocked) {
-        const h = 32 * z;
-        townCtx.beginPath(); townCtx.moveTo(pt.x - rw, pt.y); townCtx.lineTo(pt.x, pt.y + rh); townCtx.lineTo(pt.x, pt.y + rh - h); townCtx.lineTo(pt.x - rw, pt.y - h); townCtx.closePath();
-        townCtx.fillStyle = 'rgba(30,62,88,.94)'; townCtx.fill();
-        townCtx.beginPath(); townCtx.moveTo(pt.x + rw, pt.y); townCtx.lineTo(pt.x, pt.y + rh); townCtx.lineTo(pt.x, pt.y + rh - h); townCtx.lineTo(pt.x + rw, pt.y - h); townCtx.closePath();
-        townCtx.fillStyle = 'rgba(18,44,68,.95)'; townCtx.fill();
-        diamond(pt.x, pt.y - h, rw, rh, 'rgba(101,245,193,.38)', '#65F5C1');
+        const level = Math.max(1, p.level || 1);
+        const h = (20 + level * 11) * z * (0.25 + 0.75 * prog);
+        townCtx.beginPath();
+        townCtx.moveTo(pt.x - rw2, pt.y); townCtx.lineTo(pt.x, pt.y + rh2);
+        townCtx.lineTo(pt.x, pt.y + rh2 - h); townCtx.lineTo(pt.x - rw2, pt.y - h);
+        townCtx.closePath();
+        townCtx.fillStyle = night ? 'rgba(24,52,74,.96)' : 'rgba(30,62,88,.96)';
+        townCtx.fill();
+        townCtx.beginPath();
+        townCtx.moveTo(pt.x + rw2, pt.y); townCtx.lineTo(pt.x, pt.y + rh2);
+        townCtx.lineTo(pt.x, pt.y + rh2 - h); townCtx.lineTo(pt.x + rw2, pt.y - h);
+        townCtx.closePath();
+        townCtx.fillStyle = night ? 'rgba(15,38,58,.97)' : 'rgba(18,44,68,.97)';
+        townCtx.fill();
+        diamond(pt.x, pt.y - h, rw2, rh2,
+          (roofColors[p.id] || '#65F5C1') + '55', roofColors[p.id] || '#65F5C1');
+        // Lit windows scale with real district level.
+        const wins = level * 2;
+        for (let i = 0; i < wins; i++) {
+          const wx = pt.x + (i % 2 ? 16 : -20) * z + Math.floor(i / 2) * 9 * z;
+          const wy = pt.y - h + (12 + Math.floor(i / 2) * 12) * z;
+          if (wy > pt.y + rh2 - 6 * z) continue;
+          townCtx.fillStyle = night || sunset ? 'rgba(245,196,81,.95)' : 'rgba(237,248,255,.5)';
+          townCtx.fillRect(wx, wy, 5 * z, 6 * z);
+        }
+        if (prog < 1) { // construction scaffold + sparkles on new unlock
+          townCtx.strokeStyle = 'rgba(245,196,81,.9)';
+          townCtx.lineWidth = Math.max(1, 1.6 * z);
+          [[-rw2, 0], [rw2, 0], [0, rh2]].forEach(([dx, dy]) => {
+            townCtx.beginPath();
+            townCtx.moveTo(pt.x + dx, pt.y + dy);
+            townCtx.lineTo(pt.x + dx, pt.y + dy - h - 16 * z);
+            townCtx.stroke();
+          });
+          townCtx.beginPath();
+          townCtx.moveTo(pt.x - rw2, pt.y - h - 16 * z);
+          townCtx.lineTo(pt.x + rw2, pt.y - h - 16 * z);
+          townCtx.stroke();
+          for (let i = 0; i < 8; i++) {
+            const a = t * 3 + i * 0.8;
+            townCtx.fillStyle = 'rgba(101,245,193,.9)';
+            townCtx.beginPath();
+            townCtx.arc(pt.x + Math.cos(a) * 34 * z,
+              pt.y - h / 2 + Math.sin(a * 1.3) * 16 * z, 2.2 * z, 0, Math.PI * 2);
+            townCtx.fill();
+          }
+        }
       } else {
-        // Wireframe holographic planned pad + floating top wireframe outline
         const alpha = (isFocus ? 0.85 : 0.34 + pulse * 0.22).toFixed(2);
-        diamond(pt.x, pt.y, rw, rh, isFocus ? 'rgba(101,245,193,.18)' : 'rgba(25,56,73,.46)', 'rgba(101,245,193,' + alpha + ')', [6, 5]);
+        diamond(pt.x, pt.y, rw2, rh2,
+          isFocus ? 'rgba(167,139,250,.2)' : 'rgba(25,56,73,.4)',
+          'rgba(167,139,250,' + alpha + ')', [6, 5]);
         const lift = (10 + pulse * 3) * z;
-        diamond(pt.x, pt.y - lift, rw * 0.82, rh * 0.82, 'rgba(167,139,250,.06)', 'rgba(167,139,250,' + (0.25 + pulse * 0.2).toFixed(2) + ')', [4, 4]);
-        // 4 corner beacons
-        [[0, -rh], [rw, 0], [0, rh], [-rw, 0]].forEach(([dx, dy]) => {
-          townCtx.fillStyle = isFocus ? '#65F5C1' : 'rgba(101,245,193,.65)';
-          townCtx.beginPath(); townCtx.arc(pt.x + dx, pt.y + dy, 2.4 * z, 0, Math.PI * 2); townCtx.fill();
+        diamond(pt.x, pt.y - lift, rw2 * 0.82, rh2 * 0.82,
+          'rgba(167,139,250,.06)',
+          'rgba(167,139,250,' + (0.25 + pulse * 0.2).toFixed(2) + ')', [4, 4]);
+        [[0, -rh2], [rw2, 0], [0, rh2], [-rw2, 0]].forEach(([dx, dy]) => {
+          townCtx.fillStyle = isFocus ? '#A78BFA' : 'rgba(167,139,250,.65)';
+          townCtx.beginPath();
+          townCtx.arc(pt.x + dx, pt.y + dy, 2.4 * z, 0, Math.PI * 2);
+          townCtx.fill();
         });
       }
 
-      // Crisp non-overlapping label pill
-      const fs = Math.max(10.5, Math.min(12.5, 11.5 * z));
+      // Compact label pill (name + status/level), clamped on-screen.
+      const fs = Math.max(10, Math.min(12, 11 * z));
       townCtx.font = '600 ' + fs + 'px -apple-system, BlinkMacSystemFont, sans-serif';
-      const sub = isUnlocked ? 'UNLOCKED' : 'PLANNED / EMPTY PLOT';
-      const tw = Math.max(townCtx.measureText(p.name).width, townCtx.measureText(sub).width * 0.84) + 20;
-      const pad = 12;
+      const sub = IS_IOS
+        ? (isUnlocked ? ('LV ' + (p.level || 1)) : 'PLANNED')
+        : isUnlocked
+          ? ('UNLOCKED · LV ' + (p.level || 1) + '/' + (p.max_level || 1))
+          : 'PLANNED';
+      const label = IS_IOS ? (p.name + ' · ' + sub) : p.name;
+      const tw = Math.max(townCtx.measureText(label).width,
+        IS_IOS ? 0 : townCtx.measureText(sub).width * 0.84) + 16;
+      const lh = IS_IOS ? 20 : 30;
+      const pad = 8;
       const lx = Math.max(pad + tw / 2, Math.min(rect.width - pad - tw / 2, pt.x));
-      const ly = Math.max(76, Math.min(rect.height - pad - 36, pt.y + rh + 8 * z));
-
-      townCtx.fillStyle = isFocus ? 'rgba(14,36,54,.96)' : 'rgba(7,18,31,.88)';
+      const ly = Math.max(64, Math.min(rect.height - pad - lh - 2, pt.y + rh2 + 5 * z));
+      townCtx.fillStyle = isFocus ? 'rgba(14,36,54,.96)' : 'rgba(7,18,31,.86)';
       townCtx.strokeStyle = isFocus ? '#65F5C1' : 'rgba(237,248,255,.16)';
       townCtx.lineWidth = isFocus ? 1.5 : 1;
-      townCtx.beginPath(); townCtx.roundRect(lx - tw / 2, ly, tw, 33, 8); townCtx.fill(); townCtx.stroke();
-      townCtx.fillStyle = '#EDF8FF';
+      townCtx.beginPath(); townCtx.roundRect(lx - tw / 2, ly, tw, lh, 8);
+      townCtx.fill(); townCtx.stroke();
+      townCtx.fillStyle = IS_IOS && !isUnlocked ? 'rgba(237,248,255,.72)' : '#EDF8FF';
       townCtx.textAlign = 'center';
-      townCtx.fillText(p.name, lx, ly + 13.5);
-      townCtx.font = '600 ' + Math.max(9, fs - 2.2) + 'px ui-monospace, Menlo, monospace';
-      townCtx.fillStyle = isUnlocked ? '#65F5C1' : 'rgba(237,248,255,.56)';
-      townCtx.fillText(sub, lx, ly + 26.5);
+      townCtx.fillText(label, lx, ly + (IS_IOS ? 13.5 : 12.5));
+      if (!IS_IOS) {
+        townCtx.font = '600 ' + Math.max(8.5, fs - 2.2) + 'px ui-monospace, Menlo, monospace';
+        townCtx.fillStyle = isUnlocked ? '#65F5C1' : 'rgba(237,248,255,.56)';
+        townCtx.fillText(sub, lx, ly + 24);
+      }
     });
   }
 
@@ -2291,13 +2470,19 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
     if (!plot) return;
     state.openPlotId = plot.id;
     const isUnlocked = plot.status === 'UNLOCKED';
-    $('ev-status-pill').textContent = isUnlocked ? 'UNLOCKED' : 'PLANNED / EMPTY PLOT';
+    $('ev-status-pill').textContent = isUnlocked
+      ? ('UNLOCKED · LV ' + (plot.level || 1) + '/' + (plot.max_level || 1))
+      : 'PLANNED / UNRECORDED';
+    $('ev-district').textContent = (plot.district || 'UNRECORDED')
+      + ' · ring ' + (plot.ring != null ? plot.ring : 'UNRECORDED')
+      + ' · level ' + (plot.level || 0) + '/' + (plot.max_level || 1);
     $('ev-title').textContent = plot.name;
     $('ev-desc').textContent = plot.desc;
     $('ev-learned').textContent = plot.learned || 'UNRECORDED';
     $('ev-score').textContent = plot.score || 'UNRECORDED';
     $('ev-date').textContent = plot.date || 'UNRECORDED';
     $('ev-proof').textContent = plot.proof || 'UNRECORDED';
+    $('ev-next').textContent = plot.next_milestone || 'UNRECORDED';
     openDialog('evidence-dialog');
   }
   $('ev-close-btn').addEventListener('click', () => { state.openPlotId = null; closeDialog('evidence-dialog'); });
@@ -2308,7 +2493,8 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
     state.plots.forEach((p, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.textContent = p.name + ' (' + (p.status === 'UNLOCKED' ? 'Unlocked' : 'Planned Empty Plot') + ')';
+      btn.textContent = p.name + ' (' + (p.district || 'Island') + ', '
+        + (p.status === 'UNLOCKED' ? 'Unlocked level ' + (p.level || 1) : 'Planned, unrecorded') + ')';
       btn.addEventListener('focus', () => {
         state.selectedPlotIdx = idx;
         $('town-live').textContent = 'Selected ' + p.name + ', ' + (p.status === 'UNLOCKED' ? 'Unlocked' : 'Planned Empty Plot');
@@ -2382,7 +2568,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
     else if (e.key === 'ArrowDown') { e.preventDefault(); cam.y -= step; }
     else if (e.key === '+' || e.key === '=') { e.preventDefault(); cam.zoom = Math.min(2.2, cam.zoom * 1.14); }
     else if (e.key === '-') { e.preventDefault(); cam.zoom = Math.max(0.5, cam.zoom * 0.88); }
-    else if (e.key === '0') { e.preventDefault(); cam.x = 0; cam.y = 0; cam.zoom = IS_IOS ? 0.76 : 1.0; }
+    else if (e.key === '0') { e.preventDefault(); cam.x = 0; cam.y = 0; cam.zoom = IS_IOS ? 0.55 : 0.85; }
     else if (e.key === ']' || e.key === '[') {
       e.preventDefault();
       state.selectedPlotIdx = (state.selectedPlotIdx + (e.key === ']' ? 1 : state.plots.length - 1)) % state.plots.length;
@@ -2397,7 +2583,14 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
 
   if ($('town-zoom-in')) $('town-zoom-in').addEventListener('click', () => { cam.zoom = Math.min(2.2, cam.zoom * 1.15); if (reducedMotion) drawTown(performance.now()); });
   if ($('town-zoom-out')) $('town-zoom-out').addEventListener('click', () => { cam.zoom = Math.max(0.5, cam.zoom * 0.86); if (reducedMotion) drawTown(performance.now()); });
-  $('town-reset-btn').addEventListener('click', () => { cam.x = 0; cam.y = 0; cam.zoom = IS_IOS ? 0.76 : 1.0; if (reducedMotion) drawTown(performance.now()); });
+  $('town-reset-btn').addEventListener('click', () => { cam.x = 0; cam.y = 0; cam.zoom = IS_IOS ? 0.55 : 0.85; if (reducedMotion) drawTown(performance.now()); });
+  if ($('town-daynight-btn')) $('town-daynight-btn').addEventListener('click', () => {
+    const order = ['auto', 'day', 'night'];
+    state.townDayNight = order[(order.indexOf(state.townDayNight) + 1) % order.length];
+    $('town-daynight-btn').textContent = state.townDayNight === 'auto' ? 'Auto'
+      : state.townDayNight === 'day' ? 'Day' : 'Night';
+    drawTown(performance.now());
+  });
 
   /* ---------- SINGLE RAF LOOP WITH visibilitychange PAUSE ---------- */
   let rafId = null;
@@ -3260,12 +3453,35 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
       state.townLore = Array.isArray(data && data.lore) ? data.lore : [];
       renderMemory();
     },
-    setTownState: (plots) => {
-      if (Array.isArray(plots) && plots.length) {
-        state.plots = plots;
-        renderAccessiblePlotButtons();
-        if (state.view === 'world') drawTown(performance.now());
+    setTownState: (data) => {
+      const plots = Array.isArray(data) ? data : (data && data.plots);
+      if (!Array.isArray(plots) || !plots.length) return;
+      const prevUnlocked = {};
+      state.plots.forEach((p) => { if (p.status === 'UNLOCKED') prevUnlocked[p.id] = true; });
+      const prevRadius = (state.townIsland && state.townIsland.radius_tiles) || 3.1;
+      state.plots = plots;
+      if (data && !Array.isArray(data)) {
+        state.townIsland = data.island || null;
+        state.townRings = data.rings || [];
+        state.townMilestones = data.milestones || null;
       }
+      const newIds = {};
+      plots.forEach((p) => {
+        if (p.status === 'UNLOCKED' && !prevUnlocked[p.id]) newIds[p.id] = true;
+      });
+      const island = state.townIsland || {};
+      if (Object.keys(newIds).length || (island.radius_tiles && island.radius_tiles !== prevRadius)) {
+        state.townAnim = { start: performance.now(), fromRadius: prevRadius, newIds };
+      }
+      const sub = $('town-subtitle');
+      if (sub) {
+        const open = plots.filter((p) => p.status === 'UNLOCKED').length;
+        sub.textContent = 'Island radius ' + (island.radius_tiles || 'UNRECORDED')
+          + ' tiles · ' + open + '/' + plots.length
+          + ' districts unlocked · land grows only on real milestones. Tap a district for evidence.';
+      }
+      renderAccessiblePlotButtons();
+      if (state.view === 'world') drawTown(performance.now());
     },
     setSystemState:(d)=>{const el=$('system-state-val'); if(el)el.textContent=JSON.stringify(d).slice(0,500);},
     setActivityState:(d)=>{const el=$('activity-state-val'); const items=(d&&d.items)||[]; if(el)el.textContent=items.length?items.slice(0,3).map(i=>(i.author||'Nova')+': '+(i.message||i.detail||i.stepTitle||'UNRECORDED')).join(' · ').slice(0,500):'UNRECORDED — no activity recorded';},
@@ -3618,7 +3834,7 @@ function renderBigUpdate(m,ok,st){
   setText("q-approvals",me["Pending approvals"]);setText("q-cpu",di["CPU load %"]);
   setText("q-voice",di["Voice"]+" · NOT CONFIGURED");
  }
- if(town&&!town.__err&&Array.isArray(town.plots)&&H.setTownState)H.setTownState(town.plots);
+ if(town&&!town.__err&&Array.isArray(town.plots)&&H.setTownState)H.setTownState(town);
  if(voice&&!voice.__err&&voice.voice)setText("voice-state-pill",
   "Voice: "+voice.voice.state+" · NOT CONFIGURED · push-to-talk only");
  var tl=(tasks&&!tasks.__err&&tasks.tasks)||[];
@@ -3644,7 +3860,7 @@ function renderBigUpdate(m,ok,st){
   }
   lastEventSeq=ev.latest_seq;
  }
- setText("same-state-val",(IS_PC?"PC":"iPhone")+" HUD · v5.3.67 live / FULL BIG UPDATE staged v5.3.68 · backend "+
+ setText("same-state-val",(IS_PC?"PC":"iPhone")+" HUD · v5.3.68-pc live / island World staged v5.3.70-pc · backend "+
   (ok?"CONNECTED":"OFFLINE")+" · events seq "+(lastEventSeq==null?"UNRECORDED":lastEventSeq)+
   " · animation "+(function(){try{return localStorage.getItem("nova_animation_pref_v1")||"auto"}catch(e){return "auto"}}()));
 }
@@ -3725,7 +3941,7 @@ document.addEventListener("click",function(e){
 },true);
 var saved=savedPair();
 if(!IS_PC&&saved&&saved.pcAddress&&!isLoopbackAddr(saved.pcAddress))H.setPairingState({status:"Paired — checking backend…",host:saved.pcAddress});
-H.setUpdateState({status:"Jarvis v5.3.67 live · FULL BIG UPDATE staged proposed v5.3.68 · Manual Check → Download → Apply only"});
+H.setUpdateState({status:"Jarvis v5.3.68-pc live · island World staged proposed v5.3.70-pc · Manual Check → Download → Apply only"});
 refresh();refreshMemory();setInterval(refresh,5000);
 })();
 </script>
