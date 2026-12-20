@@ -1,11 +1,11 @@
 {
-  "version": "v5.3.75-ios",
-  "whatsNew": "Brain tab fix: Nova Status button moved into Brain header (no longer overlapping pulses/Web Search), STAGED label removed, connections count honest (3/6 formed, 4/6 measured). Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.75.html",
-  "sha256": "02118200c96541a42264e6dd9b54e0df8c32a33b68064748be012ab3c9a6b31f",
-  "size": 276195,
-  "sizeBytes": 276195,
+  "version": "v5.3.76-ios",
+  "whatsNew": "Brain tab fix: Nova Status in header (no overlap), STAGED label removed, connections honest (3/6 formed, 4/6 measured), theme buttons removed (cyan only). Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.76.html",
+  "sha256": "5c498f3ec7bc92ebf1d925e6609858ed8efea19669738b5c99548763bb3cd0b0",
+  "size": 275443,
+  "sizeBytes": 275443,
   "note": "HUD/UI/logic OTA. Manual updates only: Check, Download, Apply. Backend /learn + /events for live Brain values; offline shows UNRECORDED/last real check.",
   "minNativeVersion": "v5.3.13-ios",
-  "publishedAt": "2026-12-20T05:27:37.684688Z"
+  "publishedAt": "2026-12-20T05:28:09.759283Z"
 }
