@@ -1,11 +1,11 @@
 {
-  "version": "v5.3.77-ios",
-  "whatsNew": "Brain tab fix: Connections/Active Pulses pills moved above the canvas so they no longer cover the Web Search node; node orbit shrunk. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.77.html",
-  "sha256": "0db083706023c908855240e6b94f1ef6e05bebeaa09a2c8e9c1cc6ad1b1a9a18",
-  "size": 275509,
-  "sizeBytes": 275509,
-  "note": "HUD/UI/logic OTA. Manual updates only: Check, Download, Apply. Backend /learn + /events for live Brain values; offline shows UNRECORDED/last real check.",
+  "version": "v5.3.78-ios",
+  "whatsNew": "Brain Stage 2 exam scores launched: Language 2/10, Code 3/10, Memory 3/10, Tools 0/10 (graph history Stage 0-SFT v3-Stage 2; connections 3/6 formed, 4/6 measured). Learn: Stage 2 training complete step 22070/22070, locked exam 16.5% weighted FAIL, no promotion. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.78.html",
+  "sha256": "f73e3d584f3c5a245adbb83286a5fd911c2a89fc4dd7de5596a4236bcd85b302",
+  "size": 275561,
+  "sizeBytes": 275561,
+  "note": "HUD/UI/logic OTA. Manual updates only: Check, Download, Apply. Backend /learn + /events for live Brain values; offline shows Stage 2 last real check.",
   "minNativeVersion": "v5.3.13-ios",
-  "publishedAt": "2026-12-20T05:32:09.588881Z"
+  "publishedAt": "2026-12-20T22:30:57.324996Z"
 }
