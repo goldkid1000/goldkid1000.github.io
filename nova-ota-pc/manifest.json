@@ -1,10 +1,10 @@
 {
-  "version": "v5.3.73-pc",
-  "whatsNew": "Real-time Kaggle training status in Learn + More: stage, phase, steps/tokens/loss/bpc and exam score from real recorded reports, started/updated timestamps with stale warning, ETA labelled estimate only, next training plan and corpus/exam gates, and the in-app training gate (Kaggle until Muse says go, no promised date). Muse updates the backend record from real Kaggle reports; unknown values show UNRECORDED, never fake live progress. Includes Learn tab (Muse runs Atlas/Pixel/Cipher/Echo, ChatGPT/Grok manual relay) and More hub. Slim home, island World, animation, Pair Bridge v2 and ota-healthy preserved. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.73.html",
-  "sha256": "8affea6d35303c97d1b8757e9a5442124b8b80ac48ecea2c0215e42251d3e728",
-  "size": 245414,
-  "sizeBytes": 245414,
-  "note": "PC HUD OTA. Backend copy (server.py + bigupdate.py + nova/training_status.py + training/training_status.json) + restart needed for Learn/More live values; offline shows UNRECORDED. Native Electron changes still need a new build.",
-  "publishedAt": "2026-12-19T14:25:00.673859Z"
+  "version": "v5.3.74-pc",
+  "whatsNew": "Brain tab replaces World/Town: Gemini AI Neural Brain HUD exact design, lobes dim unknown / bright learned from real locked-exam evidence, connections form/strengthen automatically only from real learning/events (no Links/Response Log toggles, no preview; Brain Event Log auto-appears), clickable nodes with learned evidence + Stage0-SFTv3 graphs, live /learn + /events wiring, no chat in Brain tab, no fake data. Other tabs unchanged. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.74.html",
+  "sha256": "da34a3d294968afc5efccef2d7cda26e8ea815c6aca65adc0420b1fb00ca8a95",
+  "size": 273739,
+  "sizeBytes": 273739,
+  "note": "HUD/UI/logic OTA. Manual updates only: Check, Download, Apply. Backend /learn + /events for live Brain values; offline shows UNRECORDED/last real check.",
+  "publishedAt": "2026-12-20T05:22:37.040676Z"
 }

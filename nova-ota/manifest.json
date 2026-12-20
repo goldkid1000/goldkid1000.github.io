@@ -1,11 +1,11 @@
 {
-  "version": "v5.3.73-ios",
-  "whatsNew": "Real-time Kaggle training status in Learn + More: stage, phase, steps/tokens/loss/bpc and exam score from real recorded reports, started/updated timestamps with stale warning, ETA labelled estimate only, next training plan and corpus/exam gates, and the in-app training gate (Kaggle until Muse says go, no promised date). Muse updates the backend record from real Kaggle reports; unknown values show UNRECORDED, never fake live progress. Includes Learn tab (Muse runs Atlas/Pixel/Cipher/Echo, ChatGPT/Grok manual relay) and More hub. Slim home, island World, animation, Pair Bridge v2 and ota-healthy preserved. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.73.html",
-  "sha256": "20eb12fc7112fc687ef70fe53272d3e9768b9ba44dee7abd4bfe2c54cd3d5b28",
-  "size": 247912,
-  "sizeBytes": 247912,
-  "note": "HUD/UI/logic OTA. Requires native-fetch IPA (v5.3.13+). Backend copy (server.py + bigupdate.py + nova/training_status.py + training/training_status.json) + restart needed for Learn/More live values; offline shows UNRECORDED. Native module changes still need a new IPA.",
+  "version": "v5.3.74-ios",
+  "whatsNew": "Brain tab replaces World/Town: Gemini AI Neural Brain HUD exact design, lobes dim unknown / bright learned from real locked-exam evidence, connections form/strengthen automatically only from real learning/events (no Links/Response Log toggles, no preview; Brain Event Log auto-appears), clickable nodes with learned evidence + Stage0-SFTv3 graphs, live /learn + /events wiring, no chat in Brain tab, no fake data. Other tabs unchanged. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.74.html",
+  "sha256": "0145b7e36bc676471138eb49a4137c2438da513b1fe8bc9224ec950a21596bf3",
+  "size": 276342,
+  "sizeBytes": 276342,
+  "note": "HUD/UI/logic OTA. Manual updates only: Check, Download, Apply. Backend /learn + /events for live Brain values; offline shows UNRECORDED/last real check.",
   "minNativeVersion": "v5.3.13-ios",
-  "publishedAt": "2026-12-19T14:25:00.673859Z"
+  "publishedAt": "2026-12-20T05:22:37.035371Z"
 }
