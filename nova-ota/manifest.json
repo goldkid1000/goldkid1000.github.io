@@ -1,11 +1,11 @@
 {
-  "version": "v5.3.76-ios",
-  "whatsNew": "Brain tab fix: Nova Status in header (no overlap), STAGED label removed, connections honest (3/6 formed, 4/6 measured), theme buttons removed (cyan only). Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.76.html",
-  "sha256": "5c498f3ec7bc92ebf1d925e6609858ed8efea19669738b5c99548763bb3cd0b0",
-  "size": 275443,
-  "sizeBytes": 275443,
+  "version": "v5.3.77-ios",
+  "whatsNew": "Brain tab fix: Connections/Active Pulses pills moved above the canvas so they no longer cover the Web Search node; node orbit shrunk. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.77.html",
+  "sha256": "0db083706023c908855240e6b94f1ef6e05bebeaa09a2c8e9c1cc6ad1b1a9a18",
+  "size": 275509,
+  "sizeBytes": 275509,
   "note": "HUD/UI/logic OTA. Manual updates only: Check, Download, Apply. Backend /learn + /events for live Brain values; offline shows UNRECORDED/last real check.",
   "minNativeVersion": "v5.3.13-ios",
-  "publishedAt": "2026-12-20T05:28:09.759283Z"
+  "publishedAt": "2026-12-20T05:32:09.588881Z"
 }

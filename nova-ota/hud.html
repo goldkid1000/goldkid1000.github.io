@@ -476,7 +476,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
 .train-status .stale{color:var(--coral,#ff806f);font-weight:700}
 
 
-/* v5.3.76 Brain tab: Gemini AI Neural Brain HUD, scoped to Brain view only */
+/* v5.3.77 Brain tab: Gemini AI Neural Brain HUD, scoped to Brain view only */
 #view-world .brain-gemini, #view-world .brain-gemini *{box-sizing:border-box}
 #view-world .brain-gemini{margin:0}
 #view-world .brain-gemini button, #view-world .brain-gemini input{font:inherit}
@@ -816,7 +816,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
         </div>
       </section>
 
-      <!-- BRAIN VIEW — Gemini AI Neural Brain HUD (replaces World/Town, v5.3.76) -->
+      <!-- BRAIN VIEW — Gemini AI Neural Brain HUD (replaces World/Town, v5.3.77) -->
       <section class="view" id="view-world" hidden aria-label="Nova Brain">
 <div class="brain-gemini hud-grid min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-100"><!-- Top HUD Header -->
   <header class="hud-panel sticky top-0 z-30 border-b border-slate-700/50 px-3 sm:px-6 py-3">
@@ -837,7 +837,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
             </span>
           </div>
           <p id="modeIndicator" class="text-[11px] text-slate-400 font-mono">
-            Gemini design · Muse wiring · v5.3.76 · real Nova backend
+            Gemini design · Muse wiring · v5.3.77 · real Nova backend
           </p>
         </div>
       </div>
@@ -859,8 +859,8 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
   <main class="relative flex-1 flex flex-col lg:flex-row max-w-[1600px] w-full mx-auto p-3 sm:p-5 gap-4">
     <!-- Central Neural Brain Canvas Stage -->
     <section class="relative flex-1 min-h-[440px] sm:min-h-[540px] lg:min-h-[640px] rounded-2xl hud-panel overflow-hidden flex flex-col">
-      <!-- Top-left HUD Readout -->
-      <div class="absolute top-3 left-3 z-10 flex flex-wrap items-center gap-2 pointer-events-none">
+      <!-- HUD Readout: normal flow above canvas so pills never cover nodes -->
+      <div id="brainReadout" class="relative z-10 flex flex-wrap items-center gap-2 px-3 pt-3 pb-1 pointer-events-none">
         <div class="px-2.5 py-1 rounded-lg bg-slate-950/75 border border-slate-700/60 text-[11px] font-mono text-slate-300">
           CONNECTIONS: <span id="synapseCount" class="text-cyan-300">UNRECORDED</span>
         </div>
@@ -2663,7 +2663,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
     orbCtx.restore();
   }
 
-  /* Town/World renderer removed in v5.3.76: Brain tab replaces it. */
+  /* Town/World renderer removed in v5.3.77: Brain tab replaces it. */
 
   /* ---------- SINGLE RAF LOOP WITH visibilitychange PAUSE ---------- */
   let rafId = null;
@@ -3524,7 +3524,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
       state.townLore = Array.isArray(data && data.lore) ? data.lore : [];
       renderMemory();
     },
-    setTownState: () => {}, /* Brain tab replaced Town in v5.3.76 */
+    setTownState: () => {}, /* Brain tab replaced Town in v5.3.77 */
     setSystemState:(d)=>{const el=$('system-state-val'); if(el)el.textContent=JSON.stringify(d).slice(0,500);},
     setActivityState:(d)=>{const el=$('activity-state-val'); const items=(d&&d.items)||[]; if(el)el.textContent=items.length?items.slice(0,3).map(i=>(i.author||'Nova')+': '+(i.message||i.detail||i.stepTitle||'UNRECORDED')).join(' · ').slice(0,500):'UNRECORDED — no activity recorded';},
     setHelperDeskState, setLearnState,
@@ -4133,7 +4133,7 @@ refresh();refreshMemory();setInterval(refresh,5000);
 })();
 </script>
 <script>
-/* v5.3.76 Brain tab: Gemini design, Muse wiring to real /learn /events; no chat in Brain tab. */
+/* v5.3.77 Brain tab: Gemini design, Muse wiring to real /learn /events; no chat in Brain tab. */
 
     /**
      * AI Neural Brain HUD Application
@@ -4356,7 +4356,7 @@ refresh();refreshMemory();setInterval(refresh,5000);
       }
 
       function updateModeIndicator() {
-        modeIndicator.textContent = state.backendLive ? 'Gemini design · Muse wiring · LIVE Nova /learn + /events' : 'Gemini design · Muse wiring · v5.3.76 · last real check Dec 19 2026 11:06 PM EST · STALE between Kaggle checks';
+        modeIndicator.textContent = state.backendLive ? 'Gemini design · Muse wiring · LIVE Nova /learn + /events' : 'Gemini design · Muse wiring · v5.3.77 · last real check Dec 19 2026 11:06 PM EST · STALE between Kaggle checks';
         modeIndicator.className = state.backendLive ? 'text-[11px] text-emerald-400 font-mono' : 'text-[11px] text-slate-400 font-mono';
         document.getElementById('synapseCount').textContent = NODES.filter(n=>typeof n.score==='number' && n.score>0).length + '/' + NODES.length + ' formed · ' + NODES.filter(n=>n.score!==null).length + '/' + NODES.length + ' measured';
       }
@@ -4492,9 +4492,9 @@ refresh();refreshMemory();setInterval(refresh,5000);
 
       function computeNodePositions() {
         const cx = viewW * 0.5;
-        const cy = viewH * 0.5;
-        const rx = Math.min(viewW * 0.41, 360);
-        const ry = Math.min(viewH * 0.39, 250);
+        const cy = viewH * 0.53;
+        const rx = Math.min(viewW * 0.40, 350);
+        const ry = Math.min(viewH * 0.33, 225);
         nodePositions = NODES.map((node) => {
           const x = cx + Math.cos(node.angle) * rx;
           const y = cy + Math.sin(node.angle) * ry;
@@ -4527,7 +4527,7 @@ refresh();refreshMemory();setInterval(refresh,5000);
 
         const t = THEMES[state.theme];
         const cx = viewW * 0.5;
-        const cy = viewH * 0.5;
+        const cy = viewH * 0.53;
         const brainScale = Math.min(viewW / 760, viewH / 560, 1.15);
 
         ctx.clearRect(0, 0, viewW, viewH);
