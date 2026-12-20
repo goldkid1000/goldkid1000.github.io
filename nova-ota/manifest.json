@@ -1,11 +1,11 @@
 {
-  "version": "v5.3.78-ios",
-  "whatsNew": "Brain Stage 2 exam scores launched: Language 2/10, Code 3/10, Memory 3/10, Tools 0/10 (graph history Stage 0-SFT v3-Stage 2; connections 3/6 formed, 4/6 measured). Learn: Stage 2 training complete step 22070/22070, locked exam 16.5% weighted FAIL, no promotion. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.78.html",
-  "sha256": "f73e3d584f3c5a245adbb83286a5fd911c2a89fc4dd7de5596a4236bcd85b302",
-  "size": 275561,
-  "sizeBytes": 275561,
-  "note": "HUD/UI/logic OTA. Manual updates only: Check, Download, Apply. Backend /learn + /events for live Brain values; offline shows Stage 2 last real check.",
+  "version": "v5.3.79-ios",
+  "whatsNew": "Brain 600-lessons-on-Stage-2 scores launched: Language 0/10, Code 4/10, Memory 7/10, Tools 3/10 (graph history Stage 0-SFT v3-Stage 2-SFT S2; connections 3/6 formed, 4/6 measured). Learn: locked exam 33.5% weighted, 25/70, FAIL, no promotion. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.79.html",
+  "sha256": "c306b0ad0bb547cf37b64d1e9858b147598f664b5d79b2bf5299c43efcd2ed9a",
+  "size": 275661,
+  "sizeBytes": 275661,
+  "note": "HUD/UI/logic OTA. Manual updates only: Check, Download, Apply. Backend /learn + /events for live Brain values; offline shows SFT-on-Stage-2 last real check.",
   "minNativeVersion": "v5.3.13-ios",
-  "publishedAt": "2026-12-20T22:30:57.324996Z"
+  "publishedAt": "2026-12-20T23:02:12.985160Z"
 }

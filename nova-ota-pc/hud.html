@@ -451,7 +451,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
 .train-status .stale{color:var(--coral,#ff806f);font-weight:700}
 
 
-/* v5.3.78 Brain tab: Gemini AI Neural Brain HUD, scoped to Brain view only */
+/* v5.3.79 Brain tab: Gemini AI Neural Brain HUD, scoped to Brain view only */
 #view-world .brain-gemini, #view-world .brain-gemini *{box-sizing:border-box}
 #view-world .brain-gemini{margin:0}
 #view-world .brain-gemini button, #view-world .brain-gemini input{font:inherit}
@@ -817,7 +817,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
         </div>
       </section>
 
-      <!-- BRAIN VIEW — Gemini AI Neural Brain HUD (replaces World/Town, v5.3.78) -->
+      <!-- BRAIN VIEW — Gemini AI Neural Brain HUD (replaces World/Town, v5.3.79) -->
       <section class="view" id="view-world" hidden aria-label="Nova Brain">
 <div class="brain-gemini hud-grid min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-100"><!-- Top HUD Header -->
   <header class="hud-panel sticky top-0 z-30 border-b border-slate-700/50 px-3 sm:px-6 py-3">
@@ -838,7 +838,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
             </span>
           </div>
           <p id="modeIndicator" class="text-[11px] text-slate-400 font-mono">
-            Gemini design · Muse wiring · v5.3.78 · real Nova backend
+            Gemini design · Muse wiring · v5.3.79 · real Nova backend
           </p>
         </div>
       </div>
@@ -911,7 +911,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
           <div class="text-[10px] font-mono uppercase text-slate-400 mb-1">What Nova has learned</div>
           <div id="inspectorLearned" class="text-xs text-slate-200 leading-relaxed">Click a node for its real learning evidence.</div>
           <div id="inspectorActivity" class="text-xs font-mono text-slate-300" style="margin-top:6px">
-            Stage 2 locked exam Language 2/10. Stage 2 training complete; exam 16.5% weighted FAIL, no promotion.
+            600 lessons on Stage 2: locked exam 33.5% weighted FAIL, no promotion. Language 0/10, Code 4/10, Memory 7/10, Tools 3/10.
           </div>
         </div>
         <div class="rounded-xl bg-slate-950/70 border border-slate-800/90 p-2.5">
@@ -2642,7 +2642,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
     orbCtx.restore();
   }
 
-  /* Town/World renderer removed in v5.3.78: Brain tab replaces it. */
+  /* Town/World renderer removed in v5.3.79: Brain tab replaces it. */
 
   /* ---------- SINGLE RAF LOOP WITH visibilitychange PAUSE ---------- */
   let rafId = null;
@@ -3503,7 +3503,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
       state.townLore = Array.isArray(data && data.lore) ? data.lore : [];
       renderMemory();
     },
-    setTownState: () => {}, /* Brain tab replaced Town in v5.3.78 */
+    setTownState: () => {}, /* Brain tab replaced Town in v5.3.79 */
     setSystemState:(d)=>{const el=$('system-state-val'); if(el)el.textContent=JSON.stringify(d).slice(0,500);},
     setActivityState:(d)=>{const el=$('activity-state-val'); const items=(d&&d.items)||[]; if(el)el.textContent=items.length?items.slice(0,3).map(i=>(i.author||'Nova')+': '+(i.message||i.detail||i.stepTitle||'UNRECORDED')).join(' · ').slice(0,500):'UNRECORDED — no activity recorded';},
     setHelperDeskState, setLearnState,
@@ -3994,10 +3994,10 @@ function renderTrainingStatus(m){
         (ln.kaggle&&ln.kaggle.training_status)||null;
  var pill=$("learn-train-pill");
  if(!ks){
-  setText("learn-kaggle","Stage 2 training COMPLETE step 22070/22070 (Dec 20 2026). Locked exam 16.5% weighted, 11/70, FAIL — no promotion. Language 2/10, Programming 3/10, GameDev 2/10, Reasoning 0/10, Memory 3/10, ToolUse 0/10, Honesty 1/10. Backend offline/unpaired for live values.");
+  setText("learn-kaggle","600 approved lessons on Stage 2 base COMPLETE (Dec 20 2026). Locked exam 33.5% weighted, 25/70, FAIL — no promotion (Stage 2 base was 16.5%). Language 0/10, Programming 4/10, GameDev 5/10, Reasoning 2/10, Memory 7/10, ToolUse 3/10, Honesty 4/10. Candidate persistence verified. Backend offline/unpaired for live values.");
   if(pill)pill.textContent="UNRECORDED";
-  setText("more-training-val","Stage 2 training complete · step 22070/22070");
-  setText("more-exam-val","Locked exam: 16.5% weighted FAIL · no promotion");
+  setText("more-training-val","600 lessons on Stage 2 complete");
+  setText("more-exam-val","Locked exam: 33.5% weighted FAIL · no promotion");
   return;
  }
  var lines=[];
@@ -4093,7 +4093,7 @@ refresh();refreshMemory();setInterval(refresh,5000);
 })();
 </script>
 <script>
-/* v5.3.78 Brain tab: Gemini design, Muse wiring to real /learn /events; no chat in Brain tab. */
+/* v5.3.79 Brain tab: Gemini design, Muse wiring to real /learn /events; no chat in Brain tab. */
 
     /**
      * AI Neural Brain HUD Application
@@ -4133,15 +4133,15 @@ refresh();refreshMemory();setInterval(refresh,5000);
           label: 'Knowledge Graph',
           angle: -2.55,
           radiusFactor: 0.39,
-          exam: '2/10',
+          exam: '0/10',
           gate: '≥5/10',
-          score: 2,
-          history: [1,1,0,0,0,2],
-          learned: 'Forming again. Language was 0/10 in SFT v1-v3, rose to 2/10 on the Stage 2 base exam; still below the 5/10 limited gate.',
+          score: 0,
+          history: [1,1,0,0,0,2,0],
+          learned: 'Not learned yet. Language rose to 2/10 on the Stage 2 base, dropped to 0/10 after 600 lessons; below the 5/10 limited gate. Bigger brain + more clean data next, not lessons alone.',
           lobe: 'frontal',
           keywords: ['graph', 'entity', 'relation', 'ontology', 'concept', 'explain', 'what is'],
           desc: 'Nova knowledge/language lobe. Brightness follows real locked-exam evidence.',
-          activity: 'Language 2/10 in Stage 2 locked exam — forming, below gate.',
+          activity: 'Language 0/10 after 600 lessons on Stage 2 — dim, not learned yet.',
         },
         {
           id: 'search',
@@ -4163,30 +4163,30 @@ refresh();refreshMemory();setInterval(refresh,5000);
           label: 'Code Engine',
           angle: -0.58,
           radiusFactor: 0.39,
-          exam: '3/10',
+          exam: '4/10',
           gate: '≥5/10',
-          score: 3,
-          history: [2,4,1,4,4,3],
-          learned: 'Forming. Programming held 4/10 in SFT v2-v3, dipped to 3/10 on the Stage 2 base exam (no lessons on this base yet); below the 5/10 limited gate.',
+          score: 4,
+          history: [2,4,1,4,4,3,4],
+          learned: 'Forming. Programming dipped to 3/10 on the Stage 2 base, recovered to 4/10 after 600 lessons; still below the 5/10 limited gate.',
           lobe: 'frontal',
           keywords: ['code', 'python', 'javascript', 'html', 'bug', 'function', 'api', 'build', 'ui'],
           desc: 'Programming lobe from the locked exam.',
-          activity: 'Programming 3/10 in Stage 2 locked exam.',
+          activity: 'Programming 4/10 after 600 lessons on Stage 2.',
         },
         {
           id: 'memory',
           label: 'Memory Vault',
           angle: 0.62,
           radiusFactor: 0.39,
-          exam: '3/10',
+          exam: '7/10',
           gate: '≥5/10',
-          score: 3,
-          history: [1,1,5,6,7,3],
-          learned: 'Dropped on the new base. Memory reached 7/10 after SFT lessons on Stage 1, but the Stage 2 base (no lessons yet) scored 3/10; lessons are next.',
+          score: 7,
+          history: [1,1,5,6,7,3,7],
+          learned: 'Brightest learning. Memory was 3/10 on the Stage 2 base, rose to 7/10 after 600 lessons; above the 5/10 limited gate.',
           lobe: 'temporal',
           keywords: ['remember', 'history', 'context', 'previous', 'vault', 'recall', 'session'],
           desc: 'Memory lobe; truth memory stays separate from town lore.',
-          activity: 'Memory 3/10 in Stage 2 locked exam — lessons next.',
+          activity: 'Memory 7/10 after 600 lessons on Stage 2 — brightest node.',
         },
         {
           id: 'vision',
@@ -4208,15 +4208,15 @@ refresh();refreshMemory();setInterval(refresh,5000);
           label: 'Tools & APIs',
           angle: 2.52,
           radiusFactor: 0.39,
-          exam: '0/10',
+          exam: '3/10',
           gate: '≥8/10',
-          score: 0,
-          history: [0,1,0,2,2,0],
-          learned: 'Not learned yet on this base. Tool use was 2/10 after SFT lessons on Stage 1, 0/10 on the Stage 2 base exam; below 5/10 limited and 8/10 full gates.',
+          score: 3,
+          history: [0,1,0,2,2,0,3],
+          learned: 'Forming. Tool use was 0/10 on the Stage 2 base, rose to 3/10 after 600 lessons; below 5/10 limited and 8/10 full gates.',
           lobe: 'temporal',
           keywords: ['tool', 'webhook', 'run', 'execute', 'integrate', 'workflow', 'automate'],
           desc: 'Tool-use lobe through deterministic router and ToolGate.',
-          activity: 'ToolUse 0/10 in Stage 2 locked exam; full gate ≥8/10.',
+          activity: 'ToolUse 3/10 after 600 lessons on Stage 2; full gate ≥8/10.',
         },
       ];
 
@@ -4316,13 +4316,13 @@ refresh();refreshMemory();setInterval(refresh,5000);
       }
 
       function updateModeIndicator() {
-        modeIndicator.textContent = state.backendLive ? 'Gemini design · Muse wiring · LIVE Nova /learn + /events' : 'Gemini design · Muse wiring · v5.3.78 · Stage 2 training complete · exam 16.5% FAIL · last real check Dec 20 2026';
+        modeIndicator.textContent = state.backendLive ? 'Gemini design · Muse wiring · LIVE Nova /learn + /events' : 'Gemini design · Muse wiring · v5.3.79 · 600 lessons on Stage 2 · exam 33.5% FAIL · last real check Dec 20 2026';
         modeIndicator.className = state.backendLive ? 'text-[11px] text-emerald-400 font-mono' : 'text-[11px] text-slate-400 font-mono';
         document.getElementById('synapseCount').textContent = NODES.filter(n=>typeof n.score==='number' && n.score>0).length + '/' + NODES.length + ' formed · ' + NODES.filter(n=>n.score!==null).length + '/' + NODES.length + ' measured';
       }
 
 
-      const EXAM_STAGES = ['Stage 0','Stage 1','SFT v1','SFT v2','SFT v3','Stage 2'];
+      const EXAM_STAGES = ['Stage 0','Stage 1','SFT v1','SFT v2','SFT v3','Stage 2','SFT S2'];
       function renderLearningGraph(node) {
         const box = document.getElementById('inspectorGraph');
         const trend = document.getElementById('inspectorTrend');
@@ -4348,7 +4348,7 @@ refresh();refreshMemory();setInterval(refresh,5000);
         box.innerHTML=svg+'</svg>';
         const latest=node.history[node.history.length-1], before=node.history[node.history.length-2], first=node.history[0];
         const word=d=>d>0?'▲ improved +'+d:d<0?'▼ decreased '+d:'■ flat 0';
-        trend.textContent='Latest vs SFT v3: '+word(latest-before)+' · vs Stage 0: '+word(latest-first)+' · now '+latest+'/10';
+        trend.textContent='Latest vs Stage 2: '+word(latest-before)+' · vs Stage 0: '+word(latest-first)+' · now '+latest+'/10';
       }
 
       function selectNode(nodeId) {
@@ -4742,7 +4742,7 @@ refresh();refreshMemory();setInterval(refresh,5000);
         var exam = (learn && learn.exam) || {};
         var ts = ((learn && learn.kaggle) || {}).training_status || {};
         var sft = ts.sft || {};
-        var cats = exam.stage2_categories_correct || exam.latest_categories_correct || null;
+        var cats = exam.sft_stage2_categories_correct || exam.latest_categories_correct || null;
         var byId = {knowledge:['Language','language'], code:['Programming','programming'],
                     memory:['Memory','memory'], tools:['ToolUse','tool_use','Tools']};
         NODES.forEach(function(n){
