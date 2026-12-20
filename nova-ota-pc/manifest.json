@@ -1,10 +1,11 @@
 {
-  "version": "v5.3.74-pc",
-  "whatsNew": "Brain tab replaces World/Town: Gemini AI Neural Brain HUD exact design, lobes dim unknown / bright learned from real locked-exam evidence, connections form/strengthen automatically only from real learning/events (no Links/Response Log toggles, no preview; Brain Event Log auto-appears), clickable nodes with learned evidence + Stage0-SFTv3 graphs, live /learn + /events wiring, no chat in Brain tab, no fake data. Other tabs unchanged. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.74.html",
-  "sha256": "da34a3d294968afc5efccef2d7cda26e8ea815c6aca65adc0420b1fb00ca8a95",
-  "size": 273739,
-  "sizeBytes": 273739,
+  "version": "v5.3.75-pc",
+  "whatsNew": "Brain tab fix: Nova Status button moved into Brain header (no longer overlapping pulses/Web Search), STAGED label removed, connections count honest (3/6 formed, 4/6 measured). Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.75.html",
+  "sha256": "f2b4b7d5ce00cc1c7528cf8a556d7ee570df33816ec72e8c0580ee29fa48d74b",
+  "size": 273592,
+  "sizeBytes": 273592,
   "note": "HUD/UI/logic OTA. Manual updates only: Check, Download, Apply. Backend /learn + /events for live Brain values; offline shows UNRECORDED/last real check.",
-  "publishedAt": "2026-12-20T05:22:37.040676Z"
+  "minNativeVersion": "v5.3.13-pc",
+  "publishedAt": "2026-12-20T05:27:37.684688Z"
 }

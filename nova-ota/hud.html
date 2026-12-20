@@ -174,21 +174,6 @@ code,.mono{font-family:var(--mono)}
 .icon-btn.send:active{transform:scale(.92)}
 .slash-hint{align-self:center;font-family:var(--mono);font-size:11px;color:var(--faint);padding:5px 8px;border-radius:8px;border:1px solid var(--line-soft);background:rgba(7,18,31,.5);white-space:nowrap}
 
-/* WORLD */
-.world{position:relative;flex:1;min-height:0;overflow:hidden}
-#town-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-#town-canvas:active{cursor:grabbing}
-#town-canvas:focus-visible{outline-offset:-4px}
-.world-top{position:absolute;top:12px;left:14px;right:14px;z-index:4;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;pointer-events:none}
-.world-top>*{pointer-events:auto}
-.world-badge{padding:10px 14px;border-radius:var(--r-md)}
-.world-badge h2{margin:0;font-size:15px;font-weight:700}
-.world-badge p{margin:2px 0 0;font-size:11.5px;color:var(--muted)}
-.world-ctrls{display:flex;gap:8px}
-.world-hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:4;font-family:var(--mono);font-size:11px;color:var(--faint);padding:6px 12px;border-radius:999px;background:rgba(7,18,31,.72);border:1px solid var(--line-soft);white-space:normal;text-align:center;max-width:calc(100% - 24px);box-sizing:border-box;pointer-events:none}
-.plot-list{position:absolute;left:12px;bottom:52px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
-.plot-list button{position:absolute;width:1px;height:1px;min-width:1px;min-height:1px;overflow:hidden;clip:rect(0 0 0 0);padding:0;border:0}
-.plot-list button:focus-visible{position:static;width:auto;height:auto;min-width:44px;min-height:44px;clip:auto;padding:0 14px;border-radius:12px;border:1px solid var(--mint);background:var(--glass-strong)}
 
 /* HELPERS */
 .seat{display:flex;flex-direction:column;gap:6px}
@@ -316,8 +301,6 @@ code,.mono{font-family:var(--mono)}
 [data-platform="ios"] .lock-inner{padding:16px 14px calc(22px + var(--sab))}
 [data-platform="ios"] .undo-toast{bottom:calc(78px + var(--sab))}
 [data-platform="pc"] .undo-toast{bottom:26px}
-[data-platform="ios"] .world-badge{padding:8px 12px}
-[data-platform="ios"] .world-badge p{display:none}
 
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
@@ -383,7 +366,6 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
 
   
 /* Muse staged Jarvis fixes */
-.jarvis-top{flex-wrap:wrap;max-width:100%;box-sizing:border-box}.jarvis-mode-pills{display:flex;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%}.jarvis-mode-pills .btn{min-width:0;padding:0 10px;white-space:nowrap}.jarvis-top .estop{flex:0 1 auto;white-space:nowrap}.jarvis-task-card{min-height:92px;box-sizing:border-box}.jt-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jt-badge{flex-shrink:0}.jt-detail{min-width:0;overflow-wrap:anywhere}.jt-pct{flex-shrink:0;margin-left:8px}.jarvis-layer{transition:opacity .24s var(--ease)}.jarvis-layer:not(.active){pointer-events:none!important}.approval{pointer-events:auto}[data-platform="ios"] .chat-stream{min-height:0}.plot-list button:focus-visible,#town-canvas:focus-visible{outline:3px solid var(--mint);outline-offset:2px}@media(max-width:430px){.jarvis-top{align-items:flex-start}.jarvis-mode-pills{order:1}.jarvis-top .estop{order:2;margin-left:auto}.jarvis-mode-pills .btn{font-size:12px;padding:0 8px}.jarvis-core-dock{max-height:52vh;overflow:hidden}.jarvis-cards{max-height:34vh;overflow-y:auto}}@media(orientation:landscape) and (max-height:500px){.jarvis-stage{flex-direction:row!important}.jarvis-core-dock{max-height:calc(100vh - 92px)}.jarvis-cards{max-height:calc(100vh - 92px);overflow-y:auto}}
 
 /* Animation fix v2 staged in v5.3.67 with Pair Bridge v2; v5.3.66 rings were effectively static on PC (stuck is-hidden / OS reduced-motion gates) */
 .orb-shell{animation:orbFloat 2.6s ease-in-out infinite;will-change:transform}
@@ -469,17 +451,6 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
 @media(max-height:740px){[data-platform="ios"] .orb-shell{width:188px;height:188px}[data-platform="ios"] .orb-intro h1{font-size:24px}}
 @media(max-height:640px){[data-platform="ios"] .orb-shell{width:152px;height:152px}[data-platform="ios"] .chips{margin-top:8px}}
 
-/* v5.3.70 staged: island-expansion World, compact badge/controls. */
-.world-badge{max-width:min(430px,calc(100vw - 150px))}
-.world-badge p{line-height:1.35}
-.world-ctrls{flex-wrap:wrap;justify-content:flex-end}
-.world-ctrls .btn{min-height:44px}
-[data-platform="ios"] .world-top{top:8px;left:10px;right:10px}
-[data-platform="ios"] .world-badge{padding:8px 11px;max-width:calc(100vw - 132px)}
-[data-platform="ios"] .world-badge h2{font-size:14px}
-[data-platform="ios"] .world-badge p{display:block;font-size:10.5px}
-[data-platform="ios"] .world-ctrls{flex-direction:column;gap:6px}
-[data-platform="ios"] .world-ctrls .btn{padding:0 10px;font-size:12px}
 
 /* v5.3.71 staged: Muse runs internal agents; ChatGPT/Grok manual relay. */
 .relay-card{display:flex;flex-direction:column;gap:8px}
@@ -503,6 +474,242 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
 /* v5.3.73 staged: real-time training status card. */
 .train-status{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13.5px;line-height:1.5}
 .train-status .stale{color:var(--coral,#ff806f);font-weight:700}
+
+
+/* v5.3.75 Brain tab: Gemini AI Neural Brain HUD, scoped to Brain view only */
+#view-world .brain-gemini, #view-world .brain-gemini *{box-sizing:border-box}
+#view-world .brain-gemini{margin:0}
+#view-world .brain-gemini button, #view-world .brain-gemini input{font:inherit}
+#view-world .brain-gemini button{cursor:pointer}
+#view-world .brain-gemini .dark{}
+#view-world .brain-gemini .min-h-screen{min-height:100vh}
+#view-world .brain-gemini .flex{display:flex}
+#view-world .brain-gemini .flex-col{flex-direction:column}
+#view-world .brain-gemini .flex-wrap{flex-wrap:wrap}
+#view-world .brain-gemini .flex-1{flex:1 1 0%}
+#view-world .brain-gemini .inline-flex{display:inline-flex}
+#view-world .brain-gemini .grid{display:grid}
+#view-world .brain-gemini .grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#view-world .brain-gemini .hidden{display:none}
+#view-world .brain-gemini .relative{position:relative}
+#view-world .brain-gemini .absolute{position:absolute}
+#view-world .brain-gemini .fixed{position:fixed}
+#view-world .brain-gemini .sticky{position:sticky}
+#view-world .brain-gemini .inset-0{inset:0}
+#view-world .brain-gemini .top-0{top:0}
+#view-world .brain-gemini .bottom-0{bottom:0}
+#view-world .brain-gemini .top-3{top:.75rem}
+#view-world .brain-gemini .left-3{left:.75rem}
+#view-world .brain-gemini .right-3{right:.75rem}
+#view-world .brain-gemini .z-10{z-index:10}
+#view-world .brain-gemini .z-30{z-index:30}
+#view-world .brain-gemini .z-50{z-index:50}
+#view-world .brain-gemini .items-center{align-items:center}
+#view-world .brain-gemini .items-start{align-items:flex-start}
+#view-world .brain-gemini .items-stretch{align-items:stretch}
+#view-world .brain-gemini .justify-between{justify-content:space-between}
+#view-world .brain-gemini .justify-center{justify-content:center}
+#view-world .brain-gemini .justify-end{justify-content:flex-end}
+#view-world .brain-gemini .shrink-0{flex-shrink:0}
+#view-world .brain-gemini .overflow-hidden{overflow:hidden}
+#view-world .brain-gemini .overflow-x-auto{overflow-x:auto}
+#view-world .brain-gemini .overflow-y-auto{overflow-y:auto}
+#view-world .brain-gemini .pointer-events-none{pointer-events:none}
+#view-world .brain-gemini .cursor-pointer{cursor:pointer}
+#view-world .brain-gemini .backdrop-blur-sm{backdrop-filter:blur(4px)}
+#view-world .brain-gemini .max-w-\[1600px\]{max-width:1600px}
+#view-world .brain-gemini .max-w-md{max-width:28rem}
+#view-world .brain-gemini .mx-auto{margin-left:auto;margin-right:auto}
+#view-world .brain-gemini .w-full{width:100%}
+#view-world .brain-gemini .h-full{height:100%}
+#view-world .brain-gemini .w-9{width:2.25rem}
+#view-world .brain-gemini .h-9{height:2.25rem}
+#view-world .brain-gemini .w-5{width:1.25rem}
+#view-world .brain-gemini .h-5{height:1.25rem}
+#view-world .brain-gemini .w-2{width:.5rem}
+#view-world .brain-gemini .h-2{height:.5rem}
+#view-world .brain-gemini .w-1\.5{width:.375rem}
+#view-world .brain-gemini .h-1\.5{height:.375rem}
+#view-world .brain-gemini .w-20{width:5rem}
+#view-world .brain-gemini .min-h-\[440px\]{min-height:440px}
+#view-world .brain-gemini .min-h-\[260px\]{min-height:260px}
+#view-world .brain-gemini .max-h-\[440px\]{max-height:440px}
+#view-world .brain-gemini .gap-1{gap:.25rem}
+#view-world .brain-gemini .gap-1\.5{gap:.375rem}
+#view-world .brain-gemini .gap-2{gap:.5rem}
+#view-world .brain-gemini .gap-2\.5{gap:.625rem}
+#view-world .brain-gemini .gap-3{gap:.75rem}
+#view-world .brain-gemini .gap-4{gap:1rem}
+#view-world .brain-gemini .space-y-3>*+*{margin-top:.75rem}
+#view-world .brain-gemini .space-y-4>*+*{margin-top:1rem}
+#view-world .brain-gemini .p-1{padding:.25rem}
+#view-world .brain-gemini .p-2{padding:.5rem}
+#view-world .brain-gemini .p-2\.5{padding:.625rem}
+#view-world .brain-gemini .p-3{padding:.75rem}
+#view-world .brain-gemini .p-4{padding:1rem}
+#view-world .brain-gemini .p-5{padding:1.25rem}
+#view-world .brain-gemini .px-2{padding-left:.5rem;padding-right:.5rem}
+#view-world .brain-gemini .px-2\.5{padding-left:.625rem;padding-right:.625rem}
+#view-world .brain-gemini .px-3{padding-left:.75rem;padding-right:.75rem}
+#view-world .brain-gemini .px-3\.5{padding-left:.875rem;padding-right:.875rem}
+#view-world .brain-gemini .px-4{padding-left:1rem;padding-right:1rem}
+#view-world .brain-gemini .px-5{padding-left:1.25rem;padding-right:1.25rem}
+#view-world .brain-gemini .py-0\.5{padding-top:.125rem;padding-bottom:.125rem}
+#view-world .brain-gemini .py-1{padding-top:.25rem;padding-bottom:.25rem}
+#view-world .brain-gemini .py-1\.5{padding-top:.375rem;padding-bottom:.375rem}
+#view-world .brain-gemini .py-2{padding-top:.5rem;padding-bottom:.5rem}
+#view-world .brain-gemini .py-2\.5{padding-top:.625rem;padding-bottom:.625rem}
+#view-world .brain-gemini .py-3{padding-top:.75rem;padding-bottom:.75rem}
+#view-world .brain-gemini .pr-1{padding-right:.25rem}
+#view-world .brain-gemini .mb-1{margin-bottom:.25rem}
+#view-world .brain-gemini .mt-0\.5{margin-top:.125rem}
+#view-world .brain-gemini .border{border:1px solid}
+#view-world .brain-gemini .border-b{border-bottom:1px solid}
+#view-world .brain-gemini .border-t{border-top:1px solid}
+#view-world .brain-gemini .rounded-lg{border-radius:.5rem}
+#view-world .brain-gemini .rounded-xl{border-radius:.75rem}
+#view-world .brain-gemini .rounded-2xl{border-radius:1rem}
+#view-world .brain-gemini .rounded-full{border-radius:9999px}
+#view-world .brain-gemini .font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+#view-world .brain-gemini .font-medium{font-weight:500}
+#view-world .brain-gemini .font-semibold{font-weight:600}
+#view-world .brain-gemini .uppercase{text-transform:uppercase}
+#view-world .brain-gemini .tracking-tight{letter-spacing:-.025em}
+#view-world .brain-gemini .tracking-wider{letter-spacing:.05em}
+#view-world .brain-gemini .leading-relaxed{line-height:1.625}
+#view-world .brain-gemini .text-center{text-align:center}
+#view-world .brain-gemini .text-\[10px\]{font-size:10px}
+#view-world .brain-gemini .text-\[11px\]{font-size:11px}
+#view-world .brain-gemini .text-xs{font-size:.75rem}
+#view-world .brain-gemini .text-sm{font-size:.875rem}
+#view-world .brain-gemini .text-base{font-size:1rem}
+#view-world .brain-gemini .text-white{color:#fff}
+#view-world .brain-gemini .text-slate-100{color:#f1f5f9}
+#view-world .brain-gemini .text-slate-200{color:#e2e8f0}
+#view-world .brain-gemini .text-slate-300{color:#cbd5e1}
+#view-world .brain-gemini .text-slate-400{color:#94a3b8}
+#view-world .brain-gemini .text-slate-950{color:#020617}
+#view-world .brain-gemini .text-cyan-200{color:#a5f3fc}
+#view-world .brain-gemini .text-cyan-300{color:#67e8f9}
+#view-world .brain-gemini .text-emerald-300{color:#6ee7b7}
+#view-world .brain-gemini .text-amber-300{color:#fcd34d}
+#view-world .brain-gemini .bg-current{background:currentColor}
+#view-world .brain-gemini .bg-cyan-400{background:#22d3ee}
+#view-world .brain-gemini .bg-emerald-400{background:#34d399}
+#view-world .brain-gemini .bg-slate-950{background:#020617}
+#view-world .brain-gemini .bg-cyan-500\/10{background:rgba(6,182,212,.1)}
+#view-world .brain-gemini .bg-cyan-500\/15{background:rgba(6,182,212,.15)}
+#view-world .brain-gemini .bg-cyan-500\/20{background:rgba(6,182,212,.2)}
+#view-world .brain-gemini .bg-emerald-500\/15{background:rgba(16,185,129,.15)}
+#view-world .brain-gemini .bg-slate-900\/70{background:rgba(15,23,42,.7)}
+#view-world .brain-gemini .bg-slate-900\/80{background:rgba(15,23,42,.8)}
+#view-world .brain-gemini .bg-slate-950\/70{background:rgba(2,6,23,.7)}
+#view-world .brain-gemini .bg-slate-950\/75{background:rgba(2,6,23,.75)}
+#view-world .brain-gemini .bg-slate-950\/80{background:rgba(2,6,23,.8)}
+#view-world .brain-gemini .bg-slate-950\/90{background:rgba(2,6,23,.9)}
+#view-world .brain-gemini .border-cyan-400\/30{border-color:rgba(34,211,238,.3)}
+#view-world .brain-gemini .border-cyan-400\/40{border-color:rgba(34,211,238,.4)}
+#view-world .brain-gemini .border-cyan-400\/50{border-color:rgba(34,211,238,.5)}
+#view-world .brain-gemini .border-emerald-400\/30{border-color:rgba(52,211,153,.3)}
+#view-world .brain-gemini .border-slate-700{border-color:#334155}
+#view-world .brain-gemini .border-slate-700\/50{border-color:rgba(51,65,85,.5)}
+#view-world .brain-gemini .border-slate-700\/60{border-color:rgba(51,65,85,.6)}
+#view-world .brain-gemini .border-slate-700\/70{border-color:rgba(51,65,85,.7)}
+#view-world .brain-gemini .border-slate-700\/80{border-color:rgba(51,65,85,.8)}
+#view-world .brain-gemini .border-slate-800{border-color:#1e293b}
+#view-world .brain-gemini .border-slate-800\/80{border-color:rgba(30,41,59,.8)}
+#view-world .brain-gemini .border-slate-800\/90{border-color:rgba(30,41,59,.9)}
+#view-world .brain-gemini .shadow-\[0_0_16px_var\(--accent-glow\)\]{box-shadow:0 0 16px var(--accent-glow)}
+#view-world .brain-gemini .shadow-\[0_0_20px_var\(--accent-glow\)\]{box-shadow:0 0 20px var(--accent-glow)}
+#view-world .brain-gemini .shadow-\[0_0_24px_var\(--accent-glow\)\]{box-shadow:0 0 24px var(--accent-glow)}
+#view-world .brain-gemini .accent-cyan-400{accent-color:#22d3ee}
+#view-world .brain-gemini .transition{transition:all .15s ease}
+#view-world .brain-gemini .whitespace-pre-wrap{white-space:pre-wrap}
+#view-world .brain-gemini .break-words{overflow-wrap:break-word}
+#view-world .brain-gemini .hover\:bg-cyan-300:hover{background:#67e8f9}
+#view-world .brain-gemini .hover\:bg-cyan-500\/30:hover{background:rgba(6,182,212,.3)}
+#view-world .brain-gemini .hover\:bg-slate-800:hover{background:#1e293b}
+#view-world .brain-gemini .hover\:bg-slate-800\/70:hover{background:rgba(30,41,59,.7)}
+#view-world .brain-gemini .hover\:bg-slate-900:hover{background:#0f172a}
+#view-world .brain-gemini .hover\:text-amber-300:hover{color:#fcd34d}
+#view-world .brain-gemini .hover\:text-slate-200:hover{color:#e2e8f0}
+#view-world .brain-gemini .hover\:text-violet-300:hover{color:#c4b5fd}
+#view-world .brain-gemini .hover\:text-white:hover{color:#fff}
+#view-world .brain-gemini .focus\:border-cyan-400:focus{border-color:#22d3ee}
+#view-world .brain-gemini .focus\:outline-none:focus{outline:none}
+#view-world .brain-gemini .active\:scale-95:active{transform:scale(.95)}
+#view-world .brain-gemini .disabled\:opacity-50:disabled{opacity:.5}
+#view-world .brain-gemini .placeholder\:text-slate-500::placeholder{color:#64748b}
+@media(min-width:640px){#view-world .brain-gemini .sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}
+#view-world .brain-gemini .sm\:p-5{padding:1.25rem}
+#view-world .brain-gemini .sm\:text-base{font-size:1rem}
+#view-world .brain-gemini .sm\:min-h-\[540px\]{min-height:540px}
+#view-world .brain-gemini .sm\:flex-row{flex-direction:row}
+#view-world .brain-gemini .sm\:items-center{align-items:center}
+#view-world .brain-gemini .sm\:flex-initial{flex:0 1 auto}}
+@media(min-width:768px){#view-world .brain-gemini .md\:flex{display:flex}}
+@media(min-width:1024px){#view-world .brain-gemini .lg\:flex-row{flex-direction:row}
+#view-world .brain-gemini .lg\:min-h-\[640px\]{min-height:640px}
+#view-world .brain-gemini .lg\:w-\[390px\]{width:390px}}
+@media(min-width:1280px){#view-world .brain-gemini .xl\:w-\[420px\]{width:420px}}
+#view-world .brain-gemini button{min-height:44px}
+#view-world .brain-gemini{
+      --accent: #22d3ee;
+      --accent-secondary: #818cf8;
+      --accent-glow: rgba(34, 211, 238, 0.35);
+      --surface-bg: #050811;
+    }
+#view-world .brain-gemini, #view-world .brain-gemini{
+      background-color: var(--surface-bg);
+      color: #e2e8f0;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+      overflow-x: hidden;
+    }
+#view-world .brain-gemini .hud-grid{
+      background-image:
+        radial-gradient(circle at 50% 45%, var(--accent-glow) 0%, transparent 45%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+    }
+#view-world .brain-gemini .hud-panel{
+      background: rgba(10, 16, 31, 0.78);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+@keyframes hudPulse{
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.35); opacity: 0.35; }
+    }
+#view-world .brain-gemini .status-dot-pulse{
+      animation: hudPulse 1.8s ease-in-out infinite;
+    }
+#view-world .brain-gemini .hud-scroll::-webkit-scrollbar{
+      width: 6px;
+    }
+#view-world .brain-gemini .hud-scroll::-webkit-scrollbar-track{
+      background: rgba(15, 23, 42, 0.4);
+    }
+#view-world .brain-gemini .hud-scroll::-webkit-scrollbar-thumb{
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+#view-world .brain-gemini #brainCanvas{
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+/* v5.3.74 Brain tab shell fit (Gemini layout inside existing view) */
+#view-world{overflow-y:auto;-webkit-overflow-scrolling:touch;background:#050811}
+#view-world .brain-gemini{min-height:100%}
+#view-world .brain-gemini .min-h-\[440px\]{min-height:380px}
+@media(max-width:640px){#view-world .brain-gemini .min-h-\[440px\]{min-height:340px}}
+#view-world .brain-gemini header{position:relative}
+#view-world .brain-gemini button{background:#0f172a;color:#e2e8f0;border:1px solid rgba(148,163,184,.35);cursor:pointer}
+#view-world .brain-gemini .theme-btn[data-theme="cyan"]{color:#67e8f9}
+#view-world .brain-gemini .node-pill{color:#cbd5e1}
 
 </style>
 </head>
@@ -609,27 +816,164 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
         </div>
       </section>
 
-      <!-- WORLD VIEW — 2.5D Isometric Little Town -->
-      <section class="view" id="view-world" hidden aria-label="Nova Island World">
-        <div class="world">
-          <div class="world-top">
-            <div class="world-badge glass fui">
-              <h2 id="town-title">Nova Island — World</h2>
-              <p id="town-subtitle">Island grows only on real milestones. Districts are PLANNED / UNRECORDED until backend evidence unlocks them. Tap a district for evidence.</p>
-            </div>
-            <div class="world-ctrls">
-              <button type="button" class="btn" id="town-daynight-btn" aria-label="Cycle day night">Auto</button>
-              <button type="button" class="btn" id="town-zoom-out" aria-label="Zoom out">−</button>
-              <button type="button" class="btn" id="town-zoom-in" aria-label="Zoom in">+</button>
-              <button type="button" class="btn" id="town-reset-btn">Reset</button>
-            </div>
-          </div>
-
-          <canvas id="town-canvas" tabindex="0" role="application" aria-label="2.5D isometric Nova island that expands with real learning milestones. Arrow keys pan, plus and minus zoom, 0 resets view, bracket keys cycle districts, Enter opens evidence sheet."></canvas>
-          <div id="town-live" class="sr-only" aria-live="polite"></div>
-          <div id="town-plot-list" class="plot-list" aria-label="Town plots keyboard list"></div>
-          
+      <!-- BRAIN VIEW — Gemini AI Neural Brain HUD (replaces World/Town, v5.3.75) -->
+      <section class="view" id="view-world" hidden aria-label="Nova Brain">
+<div class="brain-gemini hud-grid min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-100"><!-- Top HUD Header -->
+  <header class="hud-panel sticky top-0 z-30 border-b border-slate-700/50 px-3 sm:px-6 py-3">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand + AI State -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center border border-cyan-400/40 bg-cyan-500/10 text-cyan-300 shadow-[0_0_20px_var(--accent-glow)]">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 4a3.5 3.5 0 0 0-3.3 4.7A3.5 3.5 0 0 0 5 14.5 3.5 3.5 0 0 0 8.5 18H11V4H9.5Zm5 0a3.5 3.5 0 0 1 3.3 4.7A3.5 3.5 0 0 1 19 14.5 3.5 3.5 0 0 1 15.5 18H13V4h1.5Z"/>
+          </svg>
         </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-semibold tracking-tight text-white">Neural Cortex HUD</h1>
+            <span id="stateBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-current status-dot-pulse"></span>
+              <span id="stateText">Idle</span>
+            </span>
+          </div>
+          <p id="modeIndicator" class="text-[11px] text-slate-400 font-mono">
+            Gemini design · Muse wiring · v5.3.75 · real Nova backend
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Theme Presets -->
+        <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-900/80 border border-slate-700/60" role="group" aria-label="Theme Presets">
+          <button data-theme="cyan" class="theme-btn px-2.5 py-1 rounded-lg text-xs font-medium text-cyan-300 bg-cyan-500/20 border border-cyan-400/40 transition" title="Cyan Synapse">Cyan</button>
+          <button data-theme="amber" class="theme-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-amber-300 transition" title="Amber Core">Amber</button>
+          <button data-theme="violet" class="theme-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-violet-300 transition" title="Violet Cortex">Violet</button>
+        </div>
+        <button id="novaStatusBtn" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-900/80 hover:bg-slate-800 text-slate-200 border border-slate-700/70 transition">Nova Status</button>
+
+        <!-- Pulse Speed -->
+        <label class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700/70 text-xs text-slate-300">
+          <span class="font-mono text-[11px] text-slate-400">Speed</span>
+          <input id="speedSlider" type="range" min="0.4" max="2.6" step="0.1" value="1.0" class="w-20 accent-cyan-400 cursor-pointer" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="relative flex-1 flex flex-col lg:flex-row max-w-[1600px] w-full mx-auto p-3 sm:p-5 gap-4">
+    <!-- Central Neural Brain Canvas Stage -->
+    <section class="relative flex-1 min-h-[440px] sm:min-h-[540px] lg:min-h-[640px] rounded-2xl hud-panel overflow-hidden flex flex-col">
+      <!-- Top-left HUD Readout -->
+      <div class="absolute top-3 left-3 z-10 flex flex-wrap items-center gap-2 pointer-events-none">
+        <div class="px-2.5 py-1 rounded-lg bg-slate-950/75 border border-slate-700/60 text-[11px] font-mono text-slate-300">
+          CONNECTIONS: <span id="synapseCount" class="text-cyan-300">UNRECORDED</span>
+        </div>
+        <div class="px-2.5 py-1 rounded-lg bg-slate-950/75 border border-slate-700/60 text-[11px] font-mono text-slate-300">
+          ACTIVE PULSES: <span id="pulseCount" class="text-cyan-300">0</span>
+        </div>
+      </div>
+
+      <!-- Interactive Canvas -->
+      <canvas id="brainCanvas" class="flex-1 w-full h-full cursor-pointer"></canvas>
+
+      <!-- Bottom Quick Node Pills (for easy mobile/keyboard access) -->
+      <div id="nodeQuickBar" class="relative z-10 flex items-center gap-1.5 overflow-x-auto px-3 py-2.5 bg-slate-950/75 border-t border-slate-800/80 hud-scroll"></div>
+    </section>
+
+    <!-- Right Inspector & Live Response Drawer -->
+    <aside id="sideDrawer" class="w-full lg:w-[390px] xl:w-[420px] flex flex-col gap-4 shrink-0">
+      <!-- Node Inspector Card -->
+      <div id="inspectorCard" class="hud-panel rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Capability Node Inspector</div>
+            <h2 id="inspectorTitle" class="text-base font-semibold text-white mt-0.5">Knowledge Graph</h2>
+          </div>
+          <span id="inspectorStatus" class="px-2 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+            CONNECTED
+          </span>
+        </div>
+        <p id="inspectorDesc" class="text-xs text-slate-300 leading-relaxed">
+          Nova knowledge/language evidence from the locked exam; dim means not learned yet.
+        </p>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2">
+            <div class="text-[10px] font-mono text-slate-400">EXAM</div>
+            <div id="inspectorLatency" class="text-sm font-mono font-semibold text-cyan-300 mt-0.5">0/10</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2">
+            <div class="text-[10px] font-mono text-slate-400">GATE</div>
+            <div id="inspectorLoad" class="text-sm font-mono font-semibold text-slate-100 mt-0.5">≥5/10</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2">
+            <div class="text-[10px] font-mono text-slate-400">SOURCE</div>
+            <div id="inspectorSource" class="text-[11px] font-mono font-semibold text-amber-300 mt-0.5">LAST REAL CHECK</div>
+          </div>
+        </div>
+        <div class="rounded-xl bg-slate-950/70 border border-slate-800/90 p-2.5">
+          <div class="text-[10px] font-mono uppercase text-slate-400 mb-1">What Nova has learned</div>
+          <div id="inspectorLearned" class="text-xs text-slate-200 leading-relaxed">Click a node for its real learning evidence.</div>
+          <div id="inspectorActivity" class="text-xs font-mono text-slate-300" style="margin-top:6px">
+            SFT v3 locked exam Language 0/10. Stage 2 training running at last real check.
+          </div>
+        </div>
+        <div class="rounded-xl bg-slate-950/70 border border-slate-800/90 p-2.5">
+          <div class="text-[10px] font-mono uppercase text-slate-400 mb-1">Learning graph · locked exam /10</div>
+          <div id="inspectorGraph" aria-label="Learning history graph"></div>
+          <div id="inspectorTrend" class="text-xs font-mono text-slate-300"></div>
+        </div>
+      </div>
+
+      <!-- Live Response Drawer -->
+      <div id="responseDrawer" class="hud-panel rounded-2xl p-4 flex-1 min-h-[260px] max-h-[440px] flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Live Brain Events</div>
+            <h3 class="text-sm font-semibold text-white">Brain Event Log</h3>
+          </div>
+          <button id="clearLogBtn" class="text-[11px] font-mono text-slate-400 hover:text-slate-200 px-2 py-1 rounded-lg hover:bg-slate-800/70 transition">
+            Clear
+          </button>
+        </div>
+        <div id="responseLog" class="hud-scroll flex-1 overflow-y-auto space-y-3 pr-1 text-xs leading-relaxed">
+          <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3 text-slate-300">
+            <div class="text-[10px] font-mono text-cyan-300 mb-1">NOVA · REAL BACKEND / LAST REAL CHECK</div>
+            Brain HUD. Click Code Engine or any node to see what Nova learned and its graph. This log shows real backend events only; no chat here.
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+
+  <!-- Inline Nova Status Modal (no alert/confirm) -->
+  <div id="novaStatusModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="hud-panel w-full max-w-md rounded-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold text-white">Nova Backend Status</h3>
+        <button id="closeNovaStatusBtn" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Real Nova backend only. No API key in this HUD. Live /learn and /events override the labelled last-real-check snapshot; between Kaggle checks training status honestly goes STALE.
+      </p>
+      <input
+        id="novaStatusInput"
+        type="password"
+        placeholder="UNRECORDED" readonly
+        class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none"
+      />
+      <div class="flex justify-end gap-2">
+        <button id="closeNovaStatusBtn2" type="button" class="px-3 py-1.5 rounded-xl text-xs text-slate-300 hover:bg-slate-800 border border-slate-700">
+          Close
+        </button>
+        <button id="refreshNovaStatusBtn" type="button" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-cyan-400 text-slate-950 hover:bg-cyan-300">
+          Refresh Status
+        </button>
+      </div>
+    </div>
+  </div></div>
       </section>
 
       <!-- LEARN VIEW (replaces Helpers entirely) -->
@@ -899,8 +1243,8 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
           <span>Nova</span>
         </button>
         <button class="nav-btn" role="tab" aria-selected="false" data-view="world">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 3 21 8 12 13 3 8 12 3"/><polyline points="3 13 12 18 21 13"/><polyline points="3 17 12 22 21 17"/></svg>
-          <span>World</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4a3.5 3.5 0 0 0-3.3 4.7A3.5 3.5 0 0 0 5 14.5 3.5 3.5 0 0 0 8.5 18H11V4H9.5Zm5 0a3.5 3.5 0 0 1 3.3 4.7A3.5 3.5 0 0 1 19 14.5 3.5 3.5 0 0 1 15.5 18H13V4h1.5Z"/></svg>
+          <span>Brain</span>
         </button>
         <button class="nav-btn" role="tab" aria-selected="false" data-view="learn">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
@@ -1289,10 +1633,6 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
     if (viewName === HOME_VIEW && chatInput) {
       chatInput.value = state.chatDraft;
       syncComposer();
-    }
-    if (viewName === 'world') {
-      resizeTown();
-      drawTown(performance.now());
     }
   }
 
@@ -2329,451 +2669,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
     orbCtx.restore();
   }
 
-  /* ---------- 2.5D ISOMETRIC LITTLE TOWN (ALL PLANNED BY DEFAULT) ---------- */
-  const townCanvas = $('town-canvas');
-  const townCtx = townCanvas.getContext('2d');
-  const cam = { x: 0, y: 0, zoom: IS_IOS ? 0.55 : 0.85, pointers: new Map(), pinch: null, last: null, moved: false, hoverId: null };
-  const townFireflies = Array.from({ length: 18 }, (_, i) => ({
-    gx: ((i * 1.7) % 6) - 3,
-    gy: ((i * 2.3) % 6) - 3,
-    ph: i * 1.1
-  }));
-
-  function resizeTown() {
-    const rect = townCanvas.parentElement.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    townCanvas.width = Math.max(1, rect.width) * dpr;
-    townCanvas.height = Math.max(1, rect.height) * dpr;
-    townCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  function iso(gx, gy) {
-    const rect = townCanvas.parentElement.getBoundingClientRect();
-    const tw = 108 * cam.zoom, th = 54 * cam.zoom;
-    return {
-      x: rect.width / 2 + cam.x + (gx - gy) * (tw / 2),
-      y: rect.height / 2 + 12 + cam.y + (gx + gy) * (th / 2)
-    };
-  }
-
-  function diamond(cx, cy, rw, rh, fill, stroke, dash) {
-    townCtx.save();
-    if (dash) townCtx.setLineDash(dash);
-    townCtx.beginPath();
-    townCtx.moveTo(cx, cy - rh); townCtx.lineTo(cx + rw, cy); townCtx.lineTo(cx, cy + rh); townCtx.lineTo(cx - rw, cy);
-    townCtx.closePath();
-    if (fill) { townCtx.fillStyle = fill; townCtx.fill(); }
-    if (stroke) { townCtx.strokeStyle = stroke; townCtx.lineWidth = 1.6; townCtx.stroke(); }
-    townCtx.restore();
-  }
-
-  function drawTree(pt, z) {
-    townCtx.fillStyle = 'rgba(101,245,193,.16)';
-    townCtx.beginPath(); townCtx.ellipse(pt.x, pt.y + 2 * z, 9 * z, 4.5 * z, 0, 0, Math.PI * 2); townCtx.fill();
-    townCtx.strokeStyle = 'rgba(237,248,255,.35)'; townCtx.lineWidth = 2 * z;
-    townCtx.beginPath(); townCtx.moveTo(pt.x, pt.y); townCtx.lineTo(pt.x, pt.y - 9 * z); townCtx.stroke();
-    townCtx.fillStyle = 'rgba(101,245,193,.42)';
-    townCtx.beginPath(); townCtx.moveTo(pt.x, pt.y - 25 * z); townCtx.lineTo(pt.x + 9 * z, pt.y - 9 * z); townCtx.lineTo(pt.x - 9 * z, pt.y - 9 * z); townCtx.closePath(); townCtx.fill();
-  }
-
-  function drawLamp(pt, z, pulse) {
-    townCtx.strokeStyle = 'rgba(237,248,255,.45)'; townCtx.lineWidth = 1.6 * z;
-    townCtx.beginPath(); townCtx.moveTo(pt.x, pt.y); townCtx.lineTo(pt.x, pt.y - 17 * z); townCtx.stroke();
-    const g = townCtx.createRadialGradient(pt.x, pt.y - 18 * z, 1, pt.x, pt.y - 18 * z, (14 + pulse * 4) * z);
-    g.addColorStop(0, 'rgba(101,245,193,.85)');
-    g.addColorStop(1, 'rgba(101,245,193,0)');
-    townCtx.fillStyle = g;
-    townCtx.beginPath(); townCtx.arc(pt.x, pt.y - 18 * z, (14 + pulse * 4) * z, 0, Math.PI * 2); townCtx.fill();
-    townCtx.fillStyle = '#EDF8FF';
-    townCtx.beginPath(); townCtx.arc(pt.x, pt.y - 18 * z, 2.3 * z, 0, Math.PI * 2); townCtx.fill();
-  }
-
-  function townPhase() {
-    if (state.townDayNight === 'day' || state.townDayNight === 'night') {
-      return state.townDayNight;
-    }
-    const h = new Date().getHours();
-    if (h >= 6 && h < 18) return 'day';
-    if (h >= 18 && h < 20) return 'sunset';
-    return 'night';
-  }
-
-  function townRadius(now) {
-    const target = (state.townIsland && state.townIsland.radius_tiles) || 3.1;
-    const anim = state.townAnim;
-    if (!anim || reducedMotion) return target;
-    const u = Math.min(1, Math.max(0, (now - anim.start) / 1800));
-    const ease = 1 - Math.pow(1 - u, 3);
-    return anim.fromRadius + (target - anim.fromRadius) * ease;
-  }
-
-  function constructionProgress(plot, now) {
-    const anim = state.townAnim;
-    if (!anim || reducedMotion || !anim.newIds[plot.id]) return 1;
-    return Math.min(1, Math.max(0, (now - anim.start) / 1800));
-  }
-
-  function drawTown(now) {
-    const rect = townCanvas.parentElement.getBoundingClientRect();
-    if (rect.width < 10 || rect.height < 10) return;
-    townCtx.clearRect(0, 0, rect.width, rect.height);
-    const t = reducedMotion ? 0 : now * 0.001;
-    const z = cam.zoom;
-    const phase = townPhase();
-    const night = phase === 'night', sunset = phase === 'sunset';
-
-    // Sky / sea backdrop by real local time (or owner toggle).
-    const sky = townCtx.createLinearGradient(0, 0, 0, rect.height);
-    if (night) { sky.addColorStop(0, '#050D18'); sky.addColorStop(1, '#0A2233'); }
-    else if (sunset) { sky.addColorStop(0, '#2A2340'); sky.addColorStop(0.6, '#4A2E3E'); sky.addColorStop(1, '#12303F'); }
-    else { sky.addColorStop(0, '#0E2C42'); sky.addColorStop(1, '#0B3A44'); }
-    townCtx.fillStyle = sky;
-    townCtx.fillRect(0, 0, rect.width, rect.height);
-    // Sun / moon
-    const orbX = IS_IOS ? rect.width - 118 : rect.width - 52, orbY = IS_IOS ? 118 : 92;
-    const glow = townCtx.createRadialGradient(orbX, orbY, 2, orbX, orbY, 46);
-    glow.addColorStop(0, night ? 'rgba(237,248,255,.75)' : 'rgba(245,196,81,.85)');
-    glow.addColorStop(1, 'rgba(245,196,81,0)');
-    townCtx.fillStyle = glow;
-    townCtx.beginPath(); townCtx.arc(orbX, orbY, 46, 0, Math.PI * 2); townCtx.fill();
-    townCtx.fillStyle = night ? '#EDF8FF' : '#F5C451';
-    townCtx.beginPath(); townCtx.arc(orbX, orbY, night ? 11 : 15, 0, Math.PI * 2); townCtx.fill();
-    if (night) {
-      townCtx.fillStyle = '#050D18';
-      townCtx.beginPath(); townCtx.arc(orbX + 6, orbY - 3, 10, 0, Math.PI * 2); townCtx.fill();
-    }
-
-    const center = iso(0, 0);
-    const radius = townRadius(now);
-    const rw = radius * 96 * z, rh = radius * 48 * z;
-
-    // Water ripples around the island (land literally sits in the sea).
-    for (let i = 1; i <= 3; i++) {
-      const wob = reducedMotion ? 0 : Math.sin(t * 1.4 + i) * 3 * z;
-      diamond(center.x, center.y + 14 * z, rw + (26 * i + wob) * z,
-        rh + (13 * i + wob / 2) * z, null,
-        'rgba(101,245,193,' + (0.20 - i * 0.05).toFixed(2) + ')');
-    }
-    // Island cliff + land top; radius comes from backend milestones.
-    diamond(center.x, center.y + 22 * z, rw, rh, night ? '#0D2436' : '#173A4A', 'rgba(101,245,193,.28)');
-    diamond(center.x, center.y + 12 * z, rw, rh, night ? '#123243' : '#1B4A4A', null);
-    const landG = townCtx.createRadialGradient(center.x, center.y, 20 * z, center.x, center.y, rw);
-    landG.addColorStop(0, night ? 'rgba(31,84,74,.92)' : 'rgba(38,110,88,.92)');
-    landG.addColorStop(0.72, night ? 'rgba(22,66,66,.9)' : 'rgba(27,88,76,.9)');
-    landG.addColorStop(1, night ? 'rgba(16,52,58,.92)' : 'rgba(21,72,70,.92)');
-    diamond(center.x, center.y, rw, rh, landG, 'rgba(101,245,193,.45)');
-
-    // District land rings: solid when a real district unlocked there,
-    // dashed ghost ring while PLANNED.
-    const rings = (state.townRings && state.townRings.length)
-      ? state.townRings
-      : [0, 1, 2, 3].map((r) => ({ ring: r, status: 'PLANNED', radius_tiles: 1.6 + r * 1.7 }));
-    rings.forEach((ring) => {
-      const rr = Math.min(radius, ring.radius_tiles || (1.6 + ring.ring * 1.7));
-      const open = ring.status === 'UNLOCKED';
-      diamond(center.x, center.y, rr * 96 * z, rr * 48 * z, null,
-        open ? 'rgba(101,245,193,.5)' : 'rgba(167,139,250,.28)',
-        open ? null : [7, 7]);
-    });
-
-    // Paths to learning ring; plank land-bridges to unlocked outer rings.
-    const hubPt = iso(0, 0);
-    state.plots.forEach((p, idx) => {
-      if (p.id === 'helper_desk') return;
-      const pt = iso(p.gx, p.gy);
-      const unlocked = p.status === 'UNLOCKED';
-      const bridge = unlocked && (p.ring || 0) >= 2;
-      townCtx.strokeStyle = bridge ? 'rgba(245,196,81,.85)'
-        : unlocked ? 'rgba(101,245,193,.55)' : 'rgba(167,139,250,.18)';
-      townCtx.lineWidth = Math.max(1.5, (bridge ? 7 : 2.6) * z);
-      townCtx.setLineDash(unlocked ? [] : [5, 6]);
-      townCtx.beginPath(); townCtx.moveTo(hubPt.x, hubPt.y); townCtx.lineTo(pt.x, pt.y); townCtx.stroke();
-      townCtx.setLineDash([]);
-      if (bridge) { // bridge planks
-        townCtx.strokeStyle = 'rgba(7,18,31,.55)';
-        townCtx.lineWidth = Math.max(1, 1.6 * z);
-        for (let u = 0.14; u < 1; u += 0.12) {
-          const px = hubPt.x + (pt.x - hubPt.x) * u;
-          const py = hubPt.y + (pt.y - hubPt.y) * u;
-          townCtx.beginPath();
-          townCtx.moveTo(px - 5 * z, py + 3 * z);
-          townCtx.lineTo(px + 5 * z, py - 3 * z);
-          townCtx.stroke();
-        }
-      }
-      if (unlocked && !reducedMotion) {
-        const u = (t * 0.25 + idx * 0.17) % 1;
-        townCtx.fillStyle = 'rgba(101,245,193,.8)';
-        townCtx.beginPath();
-        townCtx.arc(hubPt.x + (pt.x - hubPt.x) * u,
-          hubPt.y + (pt.y - hubPt.y) * u, 2.6 * z, 0, Math.PI * 2);
-        townCtx.fill();
-      }
-    });
-
-    // Trees + lamps appear as districts unlock (deterministic spots,
-    // count from real unlocked count — no invented population).
-    const unlockedCount = state.plots.filter((p) => p.status === 'UNLOCKED').length;
-    const treeSpots = [[-1.1, -0.7], [1.1, -0.8], [-1.3, 0.9], [1.3, 0.8],
-      [-0.9, -2.0], [1.0, 2.0], [-3.0, -1.8], [3.0, -1.9], [-3.2, 2.2],
-      [3.2, 2.1], [-1.8, 3.1], [1.9, 3.0]];
-    treeSpots.slice(0, Math.min(treeSpots.length, 2 + unlockedCount))
-      .forEach(([gx, gy]) => drawTree(iso(gx, gy), z));
-    const lampSpots = [[-1.0, 0.1], [1.0, 0.1], [0, -1.3], [0, 1.3],
-      [-2.8, 0.2], [2.8, 0.2], [0, -3.4], [0, 3.4]];
-    lampSpots.slice(0, Math.min(lampSpots.length, 2 + unlockedCount))
-      .forEach(([gx, gy], i) => drawLamp(iso(gx, gy), z,
-        (night ? 0.95 : 0.4) * (0.5 + 0.5 * Math.sin(t * 2 + i))));
-
-    if (night || sunset) {
-      townFireflies.forEach((f) => {
-        const pt = iso(f.gx + Math.sin(t * 0.4 + f.ph) * 0.15,
-          f.gy + Math.cos(t * 0.35 + f.ph) * 0.15);
-        const a = 0.2 + 0.45 * (0.5 + 0.5 * Math.sin(t * 2.2 + f.ph));
-        townCtx.fillStyle = 'rgba(167,139,250,' + a.toFixed(2) + ')';
-        townCtx.beginPath();
-        townCtx.arc(pt.x, pt.y - 18 * z, 2.1 * z, 0, Math.PI * 2);
-        townCtx.fill();
-      });
-    }
-
-    const roofColors = { helper_desk: '#65F5C1', library: '#F5C451',
-      training_hall: '#FF806F', memory_archive: '#A78BFA',
-      observatory: '#7DD3FC', research_pier: '#2DD4BF',
-      tool_workshop: '#FBBF24', game_studio: '#F472B6',
-      app_studio: '#38BDF8', market: '#F5C451', park: '#4ADE80' };
-    const sorted = state.plots.map((p, idx) => ({ p, idx }))
-      .sort((a, b) => (a.p.gx + a.p.gy) - (b.p.gx + b.p.gy));
-    const pulse = 0.5 + 0.5 * Math.sin(t * 2.4);
-
-    sorted.forEach(({ p, idx }) => {
-      const pt = iso(p.gx, p.gy);
-      const rw2 = 52 * z, rh2 = 26 * z;
-      const isFocus = state.selectedPlotIdx === idx || cam.hoverId === p.id || state.openPlotId === p.id;
-      const isUnlocked = p.status === 'UNLOCKED';
-      const prog = constructionProgress(p, now);
-
-      if (isUnlocked) {
-        const level = Math.max(1, p.level || 1);
-        const h = (20 + level * 11) * z * (0.25 + 0.75 * prog);
-        townCtx.beginPath();
-        townCtx.moveTo(pt.x - rw2, pt.y); townCtx.lineTo(pt.x, pt.y + rh2);
-        townCtx.lineTo(pt.x, pt.y + rh2 - h); townCtx.lineTo(pt.x - rw2, pt.y - h);
-        townCtx.closePath();
-        townCtx.fillStyle = night ? 'rgba(24,52,74,.96)' : 'rgba(30,62,88,.96)';
-        townCtx.fill();
-        townCtx.beginPath();
-        townCtx.moveTo(pt.x + rw2, pt.y); townCtx.lineTo(pt.x, pt.y + rh2);
-        townCtx.lineTo(pt.x, pt.y + rh2 - h); townCtx.lineTo(pt.x + rw2, pt.y - h);
-        townCtx.closePath();
-        townCtx.fillStyle = night ? 'rgba(15,38,58,.97)' : 'rgba(18,44,68,.97)';
-        townCtx.fill();
-        diamond(pt.x, pt.y - h, rw2, rh2,
-          (roofColors[p.id] || '#65F5C1') + '55', roofColors[p.id] || '#65F5C1');
-        // Lit windows scale with real district level.
-        const wins = level * 2;
-        for (let i = 0; i < wins; i++) {
-          const wx = pt.x + (i % 2 ? 16 : -20) * z + Math.floor(i / 2) * 9 * z;
-          const wy = pt.y - h + (12 + Math.floor(i / 2) * 12) * z;
-          if (wy > pt.y + rh2 - 6 * z) continue;
-          townCtx.fillStyle = night || sunset ? 'rgba(245,196,81,.95)' : 'rgba(237,248,255,.5)';
-          townCtx.fillRect(wx, wy, 5 * z, 6 * z);
-        }
-        if (prog < 1) { // construction scaffold + sparkles on new unlock
-          townCtx.strokeStyle = 'rgba(245,196,81,.9)';
-          townCtx.lineWidth = Math.max(1, 1.6 * z);
-          [[-rw2, 0], [rw2, 0], [0, rh2]].forEach(([dx, dy]) => {
-            townCtx.beginPath();
-            townCtx.moveTo(pt.x + dx, pt.y + dy);
-            townCtx.lineTo(pt.x + dx, pt.y + dy - h - 16 * z);
-            townCtx.stroke();
-          });
-          townCtx.beginPath();
-          townCtx.moveTo(pt.x - rw2, pt.y - h - 16 * z);
-          townCtx.lineTo(pt.x + rw2, pt.y - h - 16 * z);
-          townCtx.stroke();
-          for (let i = 0; i < 8; i++) {
-            const a = t * 3 + i * 0.8;
-            townCtx.fillStyle = 'rgba(101,245,193,.9)';
-            townCtx.beginPath();
-            townCtx.arc(pt.x + Math.cos(a) * 34 * z,
-              pt.y - h / 2 + Math.sin(a * 1.3) * 16 * z, 2.2 * z, 0, Math.PI * 2);
-            townCtx.fill();
-          }
-        }
-      } else {
-        const alpha = (isFocus ? 0.85 : 0.34 + pulse * 0.22).toFixed(2);
-        diamond(pt.x, pt.y, rw2, rh2,
-          isFocus ? 'rgba(167,139,250,.2)' : 'rgba(25,56,73,.4)',
-          'rgba(167,139,250,' + alpha + ')', [6, 5]);
-        const lift = (10 + pulse * 3) * z;
-        diamond(pt.x, pt.y - lift, rw2 * 0.82, rh2 * 0.82,
-          'rgba(167,139,250,.06)',
-          'rgba(167,139,250,' + (0.25 + pulse * 0.2).toFixed(2) + ')', [4, 4]);
-        [[0, -rh2], [rw2, 0], [0, rh2], [-rw2, 0]].forEach(([dx, dy]) => {
-          townCtx.fillStyle = isFocus ? '#A78BFA' : 'rgba(167,139,250,.65)';
-          townCtx.beginPath();
-          townCtx.arc(pt.x + dx, pt.y + dy, 2.4 * z, 0, Math.PI * 2);
-          townCtx.fill();
-        });
-      }
-
-      // Compact label pill (name + status/level), clamped on-screen.
-      const fs = Math.max(10, Math.min(12, 11 * z));
-      townCtx.font = '600 ' + fs + 'px -apple-system, BlinkMacSystemFont, sans-serif';
-      const sub = IS_IOS
-        ? (isUnlocked ? ('LV ' + (p.level || 1)) : 'PLANNED')
-        : isUnlocked
-          ? ('UNLOCKED · LV ' + (p.level || 1) + '/' + (p.max_level || 1))
-          : 'PLANNED';
-      const label = IS_IOS ? (p.name + ' · ' + sub) : p.name;
-      const tw = Math.max(townCtx.measureText(label).width,
-        IS_IOS ? 0 : townCtx.measureText(sub).width * 0.84) + 16;
-      const lh = IS_IOS ? 20 : 30;
-      const pad = 8;
-      const lx = Math.max(pad + tw / 2, Math.min(rect.width - pad - tw / 2, pt.x));
-      const ly = Math.max(64, Math.min(rect.height - pad - lh - 2, pt.y + rh2 + 5 * z));
-      townCtx.fillStyle = isFocus ? 'rgba(14,36,54,.96)' : 'rgba(7,18,31,.86)';
-      townCtx.strokeStyle = isFocus ? '#65F5C1' : 'rgba(237,248,255,.16)';
-      townCtx.lineWidth = isFocus ? 1.5 : 1;
-      townCtx.beginPath(); townCtx.roundRect(lx - tw / 2, ly, tw, lh, 8);
-      townCtx.fill(); townCtx.stroke();
-      townCtx.fillStyle = IS_IOS && !isUnlocked ? 'rgba(237,248,255,.72)' : '#EDF8FF';
-      townCtx.textAlign = 'center';
-      townCtx.fillText(label, lx, ly + (IS_IOS ? 13.5 : 12.5));
-      if (!IS_IOS) {
-        townCtx.font = '600 ' + Math.max(8.5, fs - 2.2) + 'px ui-monospace, Menlo, monospace';
-        townCtx.fillStyle = isUnlocked ? '#65F5C1' : 'rgba(237,248,255,.56)';
-        townCtx.fillText(sub, lx, ly + 24);
-      }
-    });
-  }
-
-  function openPlotEvidence(plot) {
-    if (!plot) return;
-    state.openPlotId = plot.id;
-    const isUnlocked = plot.status === 'UNLOCKED';
-    $('ev-status-pill').textContent = isUnlocked
-      ? ('UNLOCKED · LV ' + (plot.level || 1) + '/' + (plot.max_level || 1))
-      : 'PLANNED / UNRECORDED';
-    $('ev-district').textContent = (plot.district || 'UNRECORDED')
-      + ' · ring ' + (plot.ring != null ? plot.ring : 'UNRECORDED')
-      + ' · level ' + (plot.level || 0) + '/' + (plot.max_level || 1);
-    $('ev-title').textContent = plot.name;
-    $('ev-desc').textContent = plot.desc;
-    $('ev-learned').textContent = plot.learned || 'UNRECORDED';
-    $('ev-score').textContent = plot.score || 'UNRECORDED';
-    $('ev-date').textContent = plot.date || 'UNRECORDED';
-    $('ev-proof').textContent = plot.proof || 'UNRECORDED';
-    $('ev-next').textContent = plot.next_milestone || 'UNRECORDED';
-    openDialog('evidence-dialog');
-  }
-  $('ev-close-btn').addEventListener('click', () => { state.openPlotId = null; closeDialog('evidence-dialog'); });
-
-  function renderAccessiblePlotButtons() {
-    const list = $('town-plot-list');
-    list.innerHTML = '';
-    state.plots.forEach((p, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.textContent = p.name + ' (' + (p.district || 'Island') + ', '
-        + (p.status === 'UNLOCKED' ? 'Unlocked level ' + (p.level || 1) : 'Planned, unrecorded') + ')';
-      btn.addEventListener('focus', () => {
-        state.selectedPlotIdx = idx;
-        $('town-live').textContent = 'Selected ' + p.name + ', ' + (p.status === 'UNLOCKED' ? 'Unlocked' : 'Planned Empty Plot');
-        drawTown(performance.now());
-      });
-      btn.addEventListener('click', () => openPlotEvidence(p));
-      list.appendChild(btn);
-    });
-  }
-  renderAccessiblePlotButtons();
-
-  function hitPlot(clientX, clientY) {
-    const rect = townCanvas.getBoundingClientRect();
-    const mx = clientX - rect.left, my = clientY - rect.top;
-    for (let i = state.plots.length - 1; i >= 0; i--) {
-      const p = state.plots[i];
-      const pt = iso(p.gx, p.gy);
-      if (Math.abs(mx - pt.x) / (64 * cam.zoom) + Math.abs(my - pt.y) / (36 * cam.zoom) <= 1.2) return { plot: p, idx: i };
-    }
-    return null;
-  }
-
-  townCanvas.addEventListener('pointerdown', (e) => {
-    townCanvas.setPointerCapture(e.pointerId);
-    cam.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    cam.moved = false;
-    if (cam.pointers.size === 1) cam.last = { x: e.clientX, y: e.clientY };
-  });
-  townCanvas.addEventListener('pointermove', (e) => {
-    if (cam.pointers.has(e.pointerId)) {
-      cam.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (cam.pointers.size === 1 && cam.last) {
-        const dx = e.clientX - cam.last.x, dy = e.clientY - cam.last.y;
-        if (Math.abs(dx) + Math.abs(dy) > 3) cam.moved = true;
-        cam.x += dx; cam.y += dy;
-        cam.last = { x: e.clientX, y: e.clientY };
-      } else if (cam.pointers.size === 2) {
-        const pts = Array.from(cam.pointers.values());
-        const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-        if (cam.pinch) cam.zoom = Math.max(0.5, Math.min(2.2, cam.zoom * (d / cam.pinch)));
-        cam.pinch = d; cam.moved = true;
-      }
-      if (reducedMotion) drawTown(performance.now());
-    } else if (!IS_IOS) {
-      const hit = hitPlot(e.clientX, e.clientY);
-      cam.hoverId = hit ? hit.plot.id : null;
-      townCanvas.style.cursor = hit ? 'pointer' : 'grab';
-      if (reducedMotion) drawTown(performance.now());
-    }
-  });
-  townCanvas.addEventListener('pointerup', (e) => {
-    cam.pointers.delete(e.pointerId);
-    if (cam.pointers.size < 2) cam.pinch = null;
-    if (cam.pointers.size === 0 && !cam.moved) {
-      const hit = hitPlot(e.clientX, e.clientY);
-      if (hit) { state.selectedPlotIdx = hit.idx; openPlotEvidence(hit.plot); }
-    }
-  });
-  townCanvas.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    cam.zoom = Math.max(0.5, Math.min(2.2, cam.zoom * (e.deltaY < 0 ? 1.1 : 0.9)));
-    if (reducedMotion) drawTown(performance.now());
-  }, { passive: false });
-
-  // Town keyboard navigation (Arrow pan, +/- zoom, 0 reset, [/] cycle, Enter open)
-  townCanvas.addEventListener('keydown', (e) => {
-    const step = 36;
-    if (e.key === 'ArrowLeft') { e.preventDefault(); cam.x += step; }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); cam.x -= step; }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); cam.y += step; }
-    else if (e.key === 'ArrowDown') { e.preventDefault(); cam.y -= step; }
-    else if (e.key === '+' || e.key === '=') { e.preventDefault(); cam.zoom = Math.min(2.2, cam.zoom * 1.14); }
-    else if (e.key === '-') { e.preventDefault(); cam.zoom = Math.max(0.5, cam.zoom * 0.88); }
-    else if (e.key === '0') { e.preventDefault(); cam.x = 0; cam.y = 0; cam.zoom = IS_IOS ? 0.55 : 0.85; }
-    else if (e.key === ']' || e.key === '[') {
-      e.preventDefault();
-      state.selectedPlotIdx = (state.selectedPlotIdx + (e.key === ']' ? 1 : state.plots.length - 1)) % state.plots.length;
-      const p = state.plots[state.selectedPlotIdx];
-      $('town-live').textContent = 'Focused ' + p.name + ', ' + p.status;
-    } else if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      openPlotEvidence(state.plots[state.selectedPlotIdx]);
-    } else return;
-    if (reducedMotion) drawTown(performance.now());
-  });
-
-  if ($('town-zoom-in')) $('town-zoom-in').addEventListener('click', () => { cam.zoom = Math.min(2.2, cam.zoom * 1.15); if (reducedMotion) drawTown(performance.now()); });
-  if ($('town-zoom-out')) $('town-zoom-out').addEventListener('click', () => { cam.zoom = Math.max(0.5, cam.zoom * 0.86); if (reducedMotion) drawTown(performance.now()); });
-  $('town-reset-btn').addEventListener('click', () => { cam.x = 0; cam.y = 0; cam.zoom = IS_IOS ? 0.55 : 0.85; if (reducedMotion) drawTown(performance.now()); });
-  if ($('town-daynight-btn')) $('town-daynight-btn').addEventListener('click', () => {
-    const order = ['auto', 'day', 'night'];
-    state.townDayNight = order[(order.indexOf(state.townDayNight) + 1) % order.length];
-    $('town-daynight-btn').textContent = state.townDayNight === 'auto' ? 'Auto'
-      : state.townDayNight === 'day' ? 'Day' : 'Night';
-    drawTown(performance.now());
-  });
+  /* Town/World renderer removed in v5.3.75: Brain tab replaces it. */
 
   /* ---------- SINGLE RAF LOOP WITH visibilitychange PAUSE ---------- */
   let rafId = null;
@@ -2795,7 +2691,6 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
     if (jarvisState.displayMode === 'standard') {
       if(state.view===HOME_VIEW||state.view==='world'){drawStars(now); active.push('stars'); jarvisState.canvasTicks.stars += 1;}
       if (state.view === HOME_VIEW) { drawOrb(now); active.push('orb'); jarvisState.canvasTicks.orb += 1; }
-      else if (state.view === 'world') { drawTown(now); active.push('town'); jarvisState.canvasTicks.town += 1; }
     } else if (jarvisState.displayMode === 'peppers-ghost') {
       renderJarvisCore(now); active.push('peppers-ghost'); jarvisState.canvasTicks.ghost += 1;
     } else {
@@ -2836,7 +2731,6 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
   });
   window.addEventListener('resize', () => {
     resizeStars();
-    if (state.view === 'world') { resizeTown(); drawTown(performance.now()); }
     if (state.hologramOpen) updateOrbShift();
   });
 
@@ -3636,36 +3530,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
       state.townLore = Array.isArray(data && data.lore) ? data.lore : [];
       renderMemory();
     },
-    setTownState: (data) => {
-      const plots = Array.isArray(data) ? data : (data && data.plots);
-      if (!Array.isArray(plots) || !plots.length) return;
-      const prevUnlocked = {};
-      state.plots.forEach((p) => { if (p.status === 'UNLOCKED') prevUnlocked[p.id] = true; });
-      const prevRadius = (state.townIsland && state.townIsland.radius_tiles) || 3.1;
-      state.plots = plots;
-      if (data && !Array.isArray(data)) {
-        state.townIsland = data.island || null;
-        state.townRings = data.rings || [];
-        state.townMilestones = data.milestones || null;
-      }
-      const newIds = {};
-      plots.forEach((p) => {
-        if (p.status === 'UNLOCKED' && !prevUnlocked[p.id]) newIds[p.id] = true;
-      });
-      const island = state.townIsland || {};
-      if (Object.keys(newIds).length || (island.radius_tiles && island.radius_tiles !== prevRadius)) {
-        state.townAnim = { start: performance.now(), fromRadius: prevRadius, newIds };
-      }
-      const sub = $('town-subtitle');
-      if (sub) {
-        const open = plots.filter((p) => p.status === 'UNLOCKED').length;
-        sub.textContent = 'Island radius ' + (island.radius_tiles || 'UNRECORDED')
-          + ' tiles · ' + open + '/' + plots.length
-          + ' districts unlocked · land grows only on real milestones. Tap a district for evidence.';
-      }
-      renderAccessiblePlotButtons();
-      if (state.view === 'world') drawTown(performance.now());
-    },
+    setTownState: () => {}, /* Brain tab replaced Town in v5.3.75 */
     setSystemState:(d)=>{const el=$('system-state-val'); if(el)el.textContent=JSON.stringify(d).slice(0,500);},
     setActivityState:(d)=>{const el=$('activity-state-val'); const items=(d&&d.items)||[]; if(el)el.textContent=items.length?items.slice(0,3).map(i=>(i.author||'Nova')+': '+(i.message||i.detail||i.stepTitle||'UNRECORDED')).join(' · ').slice(0,500):'UNRECORDED — no activity recorded';},
     setHelperDeskState, setLearnState,
@@ -4272,6 +4137,718 @@ if(!IS_PC&&saved&&saved.pcAddress&&!isLoopbackAddr(saved.pcAddress))H.setPairing
 H.setUpdateState({status:"Jarvis v5.3.70-ios live · Learn + More hub + real-time training status staged v5.3.73-ios · Manual Check → Download → Apply only"});
 refresh();refreshMemory();setInterval(refresh,5000);
 })();
+</script>
+<script>
+/* v5.3.75 Brain tab: Gemini design, Muse wiring to real /learn /events; no chat in Brain tab. */
+
+    /**
+     * AI Neural Brain HUD Application
+     * Combines an interactive HTML5 Canvas holographic brain + orbiting capability nodes
+     * Gemini-created design, Muse wiring to real Nova backend; no simulated fallback.
+     */
+    (() => {
+      // --- Theme Presets ---
+      const THEMES = {
+        cyan: {
+          accent: '#22d3ee',
+          secondary: '#818cf8',
+          glow: 'rgba(34, 211, 238, 0.35)',
+          pulse: '#67e8f9',
+          ring: 'rgba(34, 211, 238, 0.25)',
+        },
+        amber: {
+          accent: '#fbbf24',
+          secondary: '#fb7185',
+          glow: 'rgba(251, 191, 36, 0.32)',
+          pulse: '#fde68a',
+          ring: 'rgba(251, 191, 36, 0.25)',
+        },
+        violet: {
+          accent: '#c084fc',
+          secondary: '#38bdf8',
+          glow: 'rgba(192, 132, 252, 0.35)',
+          pulse: '#e9d5ff',
+          ring: 'rgba(192, 132, 252, 0.25)',
+        },
+      };
+
+      // --- Capability Nodes ---
+      const NODES = [
+        {
+          id: 'knowledge',
+          label: 'Knowledge Graph',
+          angle: -2.55,
+          radiusFactor: 0.39,
+          exam: '0/10',
+          gate: '≥5/10',
+          score: 0,
+          history: [1,1,0,0,0],
+          learned: 'Not learned yet. Language dropped from 1/10 to 0/10 after SFT; Stage 2 English-heavy training is the current fix.',
+          lobe: 'frontal',
+          keywords: ['graph', 'entity', 'relation', 'ontology', 'concept', 'explain', 'what is'],
+          desc: 'Nova knowledge/language lobe. Brightness follows real locked-exam evidence.',
+          activity: 'Language 0/10 in SFT v3 locked exam — dim, not learned yet.',
+        },
+        {
+          id: 'search',
+          label: 'Web Search',
+          angle: -1.57,
+          radiusFactor: 0.41,
+          exam: 'UNRECORDED',
+          gate: 'proof req.',
+          score: null,
+          history: null,
+          learned: 'UNRECORDED. No locked-exam category or device proof for Web Search yet, so no learning claim or graph is shown.',
+          lobe: 'parietal',
+          keywords: ['search', 'latest', 'news', 'current', 'web', 'today', 'source', 'research'],
+          desc: 'Research lobe. Appears connected only with recorded research/tool evidence.',
+          activity: 'UNRECORDED in this staged snapshot; live /events can prove activity.',
+        },
+        {
+          id: 'code',
+          label: 'Code Engine',
+          angle: -0.58,
+          radiusFactor: 0.39,
+          exam: '4/10',
+          gate: '≥5/10',
+          score: 4,
+          history: [2,4,1,4,4],
+          learned: 'Forming. Programming recovered from 1/10 in SFT v1 to 4/10 in SFT v2 and held 4/10 in v3; still below the 5/10 limited gate.',
+          lobe: 'frontal',
+          keywords: ['code', 'python', 'javascript', 'html', 'bug', 'function', 'api', 'build', 'ui'],
+          desc: 'Programming lobe from the locked exam.',
+          activity: 'Programming 4/10 in SFT v3 locked exam.',
+        },
+        {
+          id: 'memory',
+          label: 'Memory Vault',
+          angle: 0.62,
+          radiusFactor: 0.39,
+          exam: '7/10',
+          gate: '≥5/10',
+          score: 7,
+          history: [1,1,5,6,7],
+          learned: 'Brightest learning. Memory rose 1/10 to 5/10, then 6/10, then 7/10 across SFT v1-v3; above the 5/10 limited gate.',
+          lobe: 'temporal',
+          keywords: ['remember', 'history', 'context', 'previous', 'vault', 'recall', 'session'],
+          desc: 'Memory lobe; truth memory stays separate from town lore.',
+          activity: 'Memory 7/10 in SFT v3 locked exam — brightest node.',
+        },
+        {
+          id: 'vision',
+          label: 'Vision / Media',
+          angle: 1.57,
+          radiusFactor: 0.41,
+          exam: 'UNRECORDED',
+          gate: 'proof req.',
+          score: null,
+          history: null,
+          learned: 'UNRECORDED. No vision/media proof recorded yet, so this lobe stays dim with no graph.',
+          lobe: 'occipital',
+          keywords: ['image', 'draw', 'visual', 'brain', 'diagram', 'design', 'color', 'glow'],
+          desc: 'Vision/media lobe. No device proof recorded yet.',
+          activity: 'UNRECORDED — stays dim until real proof.',
+        },
+        {
+          id: 'tools',
+          label: 'Tools & APIs',
+          angle: 2.52,
+          radiusFactor: 0.39,
+          exam: '2/10',
+          gate: '≥8/10',
+          score: 2,
+          history: [0,1,0,2,2],
+          learned: 'Forming. Tool use rose from 0/10 to 2/10 by SFT v2 and held 2/10 in v3; below 5/10 limited and 8/10 full gates.',
+          lobe: 'temporal',
+          keywords: ['tool', 'webhook', 'run', 'execute', 'integrate', 'workflow', 'automate'],
+          desc: 'Tool-use lobe through deterministic router and ToolGate.',
+          activity: 'ToolUse 2/10 in SFT v3 locked exam; full gate ≥8/10.',
+        },
+      ];
+
+
+      const brainRoot = document.querySelector('#view-world .brain-gemini');
+      const brainView = document.getElementById('view-world');
+      function novaLink(){
+        var isPC = document.getElementById('root').dataset.platform === 'pc';
+        if (isPC) return {base:'http://127.0.0.1:8765', token:null};
+        try {
+          var p = JSON.parse(localStorage.getItem('nova_mobile_one_time_pairing_v1') || 'null');
+          if (p && p.pairedOnce && p.pcAddress && !/^(127\.0\.0\.1|localhost)/i.test(p.pcAddress)) {
+            var a = String(p.pcAddress).replace(/\s+/g,'').replace(/^https?:\/\//i,'').replace(/\/.*$/,'').replace(/:(8443|18765)$/i,':8765');
+            if (!/:\d+$/.test(a)) a += ':8765';
+            return {base:'http://' + a, token:p.token || null};
+          }
+        } catch(e) {}
+        return null;
+      }
+      let brainNativeSeq = 0; const brainNativePending = {};
+      window.addEventListener('nova-native-fetch', function(e){
+        var d = e.detail || {}, p = brainNativePending[d.id]; if (!p) return;
+        delete brainNativePending[d.id];
+        if (d.error) p.reject(new Error(d.error));
+        else { try { p.resolve(JSON.parse(d.body || '{}')); } catch(err){ p.reject(err); } }
+      });
+      function novaApi(path, opts){
+        opts = opts || {};
+        var l = novaLink();
+        if (!l) return Promise.reject(new Error('Not paired — pair phone with Nova PC first.'));
+        var headers = Object.assign({}, opts.headers || {});
+        if (l.token) headers.Authorization = 'Bearer ' + l.token;
+        if (opts.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+        var url = l.base + path;
+        if (window.__NOVA_NATIVE_FETCH__ && window.ReactNativeWebView && /^http:\/\//i.test(url)) {
+          return new Promise(function(resolve, reject){
+            var id = 'brain' + (++brainNativeSeq) + '_' + Date.now();
+            var t = setTimeout(function(){ delete brainNativePending[id]; reject(new Error('timeout')); }, 15000);
+            brainNativePending[id] = {resolve:function(v){clearTimeout(t);resolve(v);},
+                                      reject:function(e){clearTimeout(t);reject(e);}};
+            try { window.ReactNativeWebView.postMessage(JSON.stringify({type:'nova-fetch',id:id,url:url,
+              method:opts.method||'GET',headers:headers,body:opts.body||null,timeoutMs:15000})); }
+            catch(e){ delete brainNativePending[id]; clearTimeout(t); reject(e); }
+          });
+        }
+        return fetch(url, {method:opts.method||'GET', headers:headers, body:opts.body})
+          .then(function(r){ return r.json().catch(function(){return {};}).then(function(d){
+            if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status)); return d; }); });
+      }
+
+      // --- State ---
+      const state = {
+        theme: 'cyan',
+        aiState: 'Idle', // Idle | Thinking | Streaming | Connected
+        speed: 1.0,
+        selectedNodeId: 'knowledge',
+        hoveredNodeId: null,
+        lobeEnergy: { frontal: 0.3, parietal: 0.25, temporal: 0.25, occipital: 0.25 },
+        pulses: [], // { nodeId, progress, speed, direction: 'out'|'in', color }
+        particles: [],
+        backendLive: false, lastSeq: null, lastLearnKey: null,
+      };
+
+      // --- DOM Refs ---
+      const canvas = document.getElementById('brainCanvas');
+      const ctx = canvas.getContext('2d');
+      const stateText = document.getElementById('stateText');
+      const modeIndicator = document.getElementById('modeIndicator');
+      const pulseCountEl = document.getElementById('pulseCount');
+      const speedSlider = document.getElementById('speedSlider');
+      const nodeQuickBar = document.getElementById('nodeQuickBar');
+      const responseLog = document.getElementById('responseLog');
+      const sideDrawer = document.getElementById('sideDrawer');
+      const novaStatusModal = document.getElementById('novaStatusModal');
+      const novaStatusInput = document.getElementById('novaStatusInput');
+
+      // --- Helpers ---
+      function setAIState(nextState) {
+        state.aiState = nextState;
+        stateText.textContent = nextState;
+      }
+
+      function applyTheme(themeKey) {
+        state.theme = themeKey;
+        const t = THEMES[themeKey] || THEMES.cyan;
+        brainRoot.style.setProperty('--accent', t.accent);
+        brainRoot.style.setProperty('--accent-secondary', t.secondary);
+        brainRoot.style.setProperty('--accent-glow', t.glow);
+
+        brainRoot.querySelectorAll('.theme-btn').forEach((btn) => {
+          const active = btn.dataset.theme === themeKey;
+          btn.classList.toggle('bg-cyan-500/20', active && themeKey === 'cyan');
+          btn.classList.toggle('border', active);
+          btn.classList.toggle('border-cyan-400/40', active && themeKey === 'cyan');
+          btn.classList.toggle('text-white', active);
+        });
+      }
+
+      function updateModeIndicator() {
+        modeIndicator.textContent = state.backendLive ? 'Gemini design · Muse wiring · LIVE Nova /learn + /events' : 'Gemini design · Muse wiring · v5.3.75 · last real check Dec 19 2026 11:06 PM EST · STALE between Kaggle checks';
+        modeIndicator.className = state.backendLive ? 'text-[11px] text-emerald-400 font-mono' : 'text-[11px] text-slate-400 font-mono';
+        document.getElementById('synapseCount').textContent = NODES.filter(n=>typeof n.score==='number' && n.score>0).length + '/' + NODES.length + ' formed · ' + NODES.filter(n=>n.score!==null).length + '/' + NODES.length + ' measured';
+      }
+
+
+      const EXAM_STAGES = ['Stage 0','Stage 1','SFT v1','SFT v2','SFT v3'];
+      function renderLearningGraph(node) {
+        const box = document.getElementById('inspectorGraph');
+        const trend = document.getElementById('inspectorTrend');
+        if (!node.history) {
+          box.innerHTML = '<div class="text-xs font-mono text-slate-400" style="padding:14px 4px">UNRECORDED — no exam history to graph.</div>';
+          trend.textContent = 'Trend: UNRECORDED';
+          return;
+        }
+        const w=260,h=96,padL=24,padR=10,padT=12,padB=22;
+        const x=i=>padL+i*((w-padL-padR)/(node.history.length-1));
+        const y=v=>padT+(10-v)*((h-padT-padB)/10);
+        const pts=node.history.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ');
+        let svg='<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="96" role="img" aria-label="'+node.label+' scores '+node.history.join(', ')+' out of 10">';
+        [0,5,10].forEach(v=>{svg+='<line x1="'+padL+'" y1="'+y(v)+'" x2="'+(w-padR)+'" y2="'+y(v)+'" stroke="rgba(148,163,184,.25)" stroke-dasharray="3 4"/><text x="2" y="'+(y(v)+3)+'" fill="#94a3b8" font-size="8">'+v+'</text>';});
+        svg+='<polyline points="'+pts+'" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+        node.history.forEach((v,i)=>{
+          const prev=i?node.history[i-1]:v;
+          const col=v>prev?'#65F5C1':v<prev?'#FF806F':'#67e8f9';
+          svg+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="4" fill="'+col+'" stroke="#050811" stroke-width="1.5"><title>'+EXAM_STAGES[i]+': '+v+'/10</title></circle>';
+          svg+='<text x="'+x(i)+'" y="'+(y(v)-8)+'" fill="#e2e8f0" font-size="9" text-anchor="middle">'+v+'</text>';
+          svg+='<text x="'+x(i)+'" y="'+(h-6)+'" fill="#94a3b8" font-size="7.5" text-anchor="middle">'+EXAM_STAGES[i].replace('Stage ','S')+'</text>';
+        });
+        box.innerHTML=svg+'</svg>';
+        const latest=node.history[node.history.length-1], before=node.history[node.history.length-2], first=node.history[0];
+        const word=d=>d>0?'▲ improved +'+d:d<0?'▼ decreased '+d:'■ flat 0';
+        trend.textContent='Latest vs SFT v2: '+word(latest-before)+' · vs Stage 0: '+word(latest-first)+' · now '+latest+'/10';
+      }
+
+      function selectNode(nodeId) {
+        state.selectedNodeId = nodeId;
+        const node = NODES.find((n) => n.id === nodeId) || NODES[0];
+        document.getElementById('inspectorTitle').textContent = node.label;
+        document.getElementById('inspectorDesc').textContent = node.desc;
+        document.getElementById('inspectorLatency').textContent = node.exam;
+        document.getElementById('inspectorLoad').textContent = node.gate;
+        document.getElementById('inspectorLearned').textContent = node.learned;
+        document.getElementById('inspectorActivity').textContent = node.activity;
+        renderLearningGraph(node);
+        const srcEl = document.getElementById('inspectorSource');
+        srcEl.textContent = state.backendLive ? 'LIVE /learn' : 'LAST REAL CHECK';
+        srcEl.className = `text-[11px] font-mono font-semibold mt-0.5 ${state.backendLive ? 'text-emerald-300' : 'text-amber-300'}`;
+        const st=document.getElementById('inspectorStatus'); st.textContent=node.score==null?'UNRECORDED':node.score===0?'DIM — NOT LEARNED YET':node.score>=7?'BRIGHT':'FORMING';
+
+        // Update quick bar active styling
+        brainRoot.querySelectorAll('.node-pill').forEach((pill) => {
+          const isSel = pill.dataset.nodeId === nodeId;
+          pill.className = isSel
+            ? 'node-pill shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-cyan-500/25 text-cyan-200 border border-cyan-400/60 transition'
+            : 'node-pill shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-slate-900/90 text-slate-300 border border-slate-700/70 hover:border-slate-500 transition';
+        });
+
+      }
+
+      function buildQuickBar() {
+        nodeQuickBar.innerHTML = '';
+        NODES.forEach((node) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'node-pill';
+          btn.dataset.nodeId = node.id;
+          btn.textContent = node.label;
+          btn.addEventListener('click', () => selectNode(node.id));
+          nodeQuickBar.appendChild(btn);
+        });
+        selectNode(state.selectedNodeId);
+      }
+
+
+      // --- Automatic brain connections (no manual toggle, no preview) ---
+      // Strength target = real exam score/10. Unknown or 0/10 stays unformed
+      // (faint dashed). Display eases to a new target only when live evidence
+      // changes the score, so a link visibly forms/strengthens as Nova learns.
+      function linkTarget(node){
+        return (typeof node.score === 'number')
+          ? Math.max(0, Math.min(1, node.score / 10)) : 0;
+      }
+      const linkDisplay = {}, linkActivation = {};
+      NODES.forEach(function(n){ linkDisplay[n.id] = linkTarget(n); linkActivation[n.id] = 0; });
+      function activateLink(nodeId){
+        if (!NODES.some(function(n){ return n.id === nodeId; })) return;
+        linkActivation[nodeId] = performance.now();
+        spawnPulse(nodeId, 'in');
+      }
+      function nodeForEvent(it){
+        var text = [it.type, it.category, it.node, it.subject, it.title, it.message]
+          .filter(Boolean).join(' ').toLowerCase();
+        if (/memory|remember|recall/.test(text)) return 'memory';
+        if (/code|programming|python|javascript|compile|test/.test(text)) return 'code';
+        if (/tool|api|connector|execute/.test(text)) return 'tools';
+        if (/search|research|web|browse/.test(text)) return 'search';
+        if (/vision|image|media|camera/.test(text)) return 'vision';
+        if (/language|knowledge|exam|lesson|sft|learn/.test(text)) return 'knowledge';
+        return null; // unclassified real event: log it, invent no node link
+      }
+
+      function spawnPulse(nodeId, direction = 'out', count = 1) {
+        const t = THEMES[state.theme];
+        for (let i = 0; i < count; i++) {
+          state.pulses.push({
+            nodeId,
+            progress: direction === 'out' ? -i * 0.14 : 1 + i * 0.14,
+            speed: (0.014 + Math.random() * 0.008) * (direction === 'out' ? 1 : -1),
+            direction,
+            color: i % 2 === 0 ? t.pulse : t.secondary,
+          });
+        }
+      }
+
+      // Pulses fire ONLY on real /events arrivals. 
+
+      // --- Canvas Sizing & Geometry ---
+      let viewW = 800;
+      let viewH = 600;
+      let dpr = 1;
+      let nodePositions = [];
+
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        viewW = Math.max(320, rect.width);
+        viewH = Math.max(320, rect.height);
+        canvas.width = Math.round(viewW * dpr);
+        canvas.height = Math.round(viewH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        computeNodePositions();
+      }
+
+      function computeNodePositions() {
+        const cx = viewW * 0.5;
+        const cy = viewH * 0.5;
+        const rx = Math.min(viewW * 0.41, 360);
+        const ry = Math.min(viewH * 0.39, 250);
+        nodePositions = NODES.map((node) => {
+          const x = cx + Math.cos(node.angle) * rx;
+          const y = cy + Math.sin(node.angle) * ry;
+          return { ...node, x, y, r: (viewW < 640 ? 20 : 25) * (typeof node.score === 'number' ? 0.8 + node.score / 25 : 0.8) };
+        });
+      }
+
+      // --- Particle Init ---
+      function initParticles() {
+        state.particles = Array.from({ length: 64 }, () => ({
+          angle: Math.random() * Math.PI * 2,
+          dist: 20 + Math.random() * 85,
+          speed: (0.003 + Math.random() * 0.008) * (Math.random() > 0.5 ? 1 : -1),
+          size: 1 + Math.random() * 2.2,
+          alpha: 0.25 + Math.random() * 0.65,
+        }));
+      }
+
+      // --- Canvas Rendering ---
+      let tick = 0;
+      function render(now) {
+        if (brainView.hidden || document.hidden) { setTimeout(function(){ requestAnimationFrame(render); }, 400); return; }
+        tick += 0.016 * state.speed;
+
+        // Decay lobe energies toward baseline
+        const baseEnergy = state.aiState === 'Streaming' ? 0.85 : state.aiState === 'Thinking' ? 0.7 : 0.28;
+        Object.keys(state.lobeEnergy).forEach((k) => {
+          state.lobeEnergy[k] += (baseEnergy - state.lobeEnergy[k]) * 0.04;
+        });
+
+        const t = THEMES[state.theme];
+        const cx = viewW * 0.5;
+        const cy = viewH * 0.5;
+        const brainScale = Math.min(viewW / 760, viewH / 560, 1.15);
+
+        ctx.clearRect(0, 0, viewW, viewH);
+
+        // 1. Rotating Holographic Energy Rings
+        ctx.save();
+        ctx.translate(cx, cy);
+        for (let i = 0; i < 3; i++) {
+          const ringR = (108 + i * 24) * brainScale;
+          ctx.save();
+          ctx.rotate(tick * (i % 2 === 0 ? 0.22 : -0.16) * (i + 1) * 0.4);
+          ctx.strokeStyle = t.ring;
+          ctx.lineWidth = i === 0 ? 1.5 : 1;
+          ctx.setLineDash(i === 1 ? [8, 12] : [22, 14]);
+          ctx.beginPath();
+          ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // 2. Curved Connection Beams & Pulses
+        { // auto connections: formed/strengthened only by real learning evidence
+          nodePositions.forEach((n) => {
+            const isSelected = n.id === state.selectedNodeId;
+            const isHovered = n.id === state.hoveredNodeId;
+            const ctrlX = (cx + n.x) * 0.5 + (n.y - cy) * 0.14;
+            const ctrlY = (cy + n.y) * 0.5 - (n.x - cx) * 0.14;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.quadraticCurveTo(ctrlX, ctrlY, n.x, n.y);
+            var nScore = (typeof n.score === 'number') ? n.score : null;
+            var target = linkTarget(n);
+            if (typeof linkDisplay[n.id] !== 'number') linkDisplay[n.id] = target;
+            linkDisplay[n.id] += (target - linkDisplay[n.id]) * 0.045;
+            var formed = linkDisplay[n.id];
+            var activeAge = performance.now() - (linkActivation[n.id] || 0);
+            var active = activeAge < 2600 ? 1 - activeAge / 2600 : 0;
+            ctx.setLineDash(formed <= 0.02 ? [3, 7] : []);
+            ctx.globalAlpha = Math.min(1, (formed <= 0.02 ? 0.16 : 0.25 + 0.75 * formed) + active * 0.35);
+            ctx.strokeStyle = (nScore === null || nScore === 0) && active === 0
+              ? 'rgba(100,116,139,0.55)' : t.accent;
+            ctx.lineWidth = (0.7 + 2.6 * formed + active * 1.4)
+              * (isSelected ? 1.35 : isHovered ? 1.15 : 1);
+            if (isSelected || active > 0) {
+              ctx.shadowColor = t.accent;
+              ctx.shadowBlur = 8 + active * 16;
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.globalAlpha = 1;
+            ctx.restore();
+          });
+
+          // Update & draw traveling data pulses
+          const nextPulses = [];
+          for (const p of state.pulses) {
+            const node = nodePositions.find((n) => n.id === p.nodeId);
+            if (!node) continue;
+            p.progress += p.speed * state.speed;
+            const tVal = Math.max(0, Math.min(1, p.progress));
+            const ctrlX = (cx + node.x) * 0.5 + (node.y - cy) * 0.14;
+            const ctrlY = (cy + node.y) * 0.5 - (node.x - cx) * 0.14;
+
+            const inv = 1 - tVal;
+            const px = inv * inv * cx + 2 * inv * tVal * ctrlX + tVal * tVal * node.x;
+            const py = inv * inv * cy + 2 * inv * tVal * ctrlY + tVal * tVal * node.y;
+
+            ctx.save();
+            ctx.fillStyle = p.color;
+            ctx.shadowColor = p.color;
+            ctx.shadowBlur = 14;
+            ctx.beginPath();
+            ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            const alive = p.direction === 'out' ? p.progress <= 1.05 : p.progress >= -0.05;
+            if (alive) nextPulses.push(p);
+          }
+          state.pulses = nextPulses;
+        }
+        pulseCountEl.textContent = String(state.pulses.length);
+
+        // 3. Central Holographic Brain Silhouette + Synapse Particles
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(brainScale, brainScale);
+
+        const glowStrength = 18 + (state.lobeEnergy.frontal + state.lobeEnergy.parietal) * 18;
+        const grad = ctx.createRadialGradient(0, 0, 12, 0, 0, 105);
+        grad.addColorStop(0, t.glow);
+        grad.addColorStop(1, 'rgba(5, 8, 17, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, 105, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Left & Right Hemispheres contour
+        ctx.strokeStyle = t.accent;
+        ctx.lineWidth = 2.2;
+        ctx.shadowColor = t.accent;
+        ctx.shadowBlur = glowStrength;
+
+        ctx.beginPath();
+        // Left hemisphere
+        ctx.moveTo(0, -56);
+        ctx.bezierCurveTo(-56, -64, -84, -22, -74, 18);
+        ctx.bezierCurveTo(-68, 48, -36, 62, -6, 58);
+        // Right hemisphere
+        ctx.moveTo(0, -56);
+        ctx.bezierCurveTo(56, -64, 84, -22, 74, 18);
+        ctx.bezierCurveTo(68, 48, 36, 62, 6, 58);
+        ctx.stroke();
+
+        // Midline fissure
+        ctx.strokeStyle = t.secondary;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath();
+        ctx.moveTo(0, -54);
+        ctx.lineTo(0, 56);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Orbiting neural particles inside cortex
+        state.particles.forEach((pt) => {
+          pt.angle += pt.speed * state.speed;
+          const wobble = Math.sin(tick * 2 + pt.angle * 3) * 8;
+          const x = Math.cos(pt.angle) * (pt.dist * 0.72 + wobble);
+          const y = Math.sin(pt.angle) * (pt.dist * 0.54);
+          ctx.fillStyle = t.pulse;
+          ctx.globalAlpha = pt.alpha * (0.65 + state.lobeEnergy.frontal * 0.35);
+          ctx.beginPath();
+          ctx.arc(x, y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        ctx.restore();
+
+        // 4. Orbiting Capability Nodes
+        nodePositions.forEach((n) => {
+          const isSelected = n.id === state.selectedNodeId;
+          const isHovered = n.id === state.hoveredNodeId;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          var ndScore = (typeof n.score === 'number') ? n.score : null;
+          ctx.globalAlpha = ndScore === null ? 0.45 : 0.55 + 0.45 * (ndScore / 10);
+          ctx.fillStyle = isSelected ? 'rgba(15, 23, 42, 0.96)' : 'rgba(8, 13, 26, 0.88)';
+          ctx.fill();
+          ctx.lineWidth = isSelected ? 2.5 : isHovered ? 2 : 1.4;
+          ctx.strokeStyle = isSelected || isHovered ? t.accent : 'rgba(148, 163, 184, 0.45)';
+          if (isSelected) {
+            ctx.shadowColor = t.accent;
+            ctx.shadowBlur = 16;
+          }
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          // Inner dot
+          ctx.fillStyle = (ndScore === null || ndScore === 0) ? '#64748b' : (isSelected ? t.accent : t.secondary);
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Label below node
+          ctx.font = '600 11px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = (ndScore === null || ndScore === 0) ? '#94a3b8' : (isSelected ? '#ffffff' : '#cbd5e1');
+          ctx.fillText(n.label, n.x, n.y + n.r + 15);
+          ctx.restore();
+        });
+
+        requestAnimationFrame(render);
+      }
+
+      // --- Pointer Hit Testing ---
+      function getNodeAt(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        return nodePositions.find((n) => Math.hypot(n.x - x, n.y - y) <= n.r + 8) || null;
+      }
+
+      canvas.addEventListener('mousemove', (e) => {
+        const hit = getNodeAt(e.clientX, e.clientY);
+        state.hoveredNodeId = hit ? hit.id : null;
+        canvas.style.cursor = hit ? 'pointer' : 'default';
+      });
+
+      canvas.addEventListener('click', (e) => {
+        const hit = getNodeAt(e.clientX, e.clientY);
+        if (hit) {
+          selectNode(hit.id);
+        }
+      });
+
+      // --- Brain event log (real backend events only; no chat in Brain tab) ---
+      function appendLogEntry(role, sourceLabel, initialText = '') {
+        const wrap = document.createElement('div');
+        const isUser = role === 'user';
+        wrap.className = isUser
+          ? 'rounded-xl bg-cyan-500/10 border border-cyan-400/30 p-3 text-slate-100'
+          : 'rounded-xl bg-slate-900/80 border border-slate-800 p-3 text-slate-200';
+        const header = document.createElement('div');
+        header.className = 'text-[10px] font-mono text-slate-400 mb-1';
+        header.textContent = sourceLabel;
+        const body = document.createElement('div');
+        body.className = 'whitespace-pre-wrap break-words';
+        body.textContent = initialText;
+        wrap.appendChild(header);
+        wrap.appendChild(body);
+        responseLog.appendChild(wrap);
+        responseLog.scrollTop = responseLog.scrollHeight;
+        return body;
+      }
+
+      // --- Controls Wiring ---
+      brainRoot.querySelectorAll('.theme-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyTheme(btn.dataset.theme));
+      });
+
+
+      speedSlider.addEventListener('input', (e) => {
+        state.speed = parseFloat(e.target.value) || 1.0;
+      });
+
+      document.getElementById('clearLogBtn').addEventListener('click', () => {
+        responseLog.innerHTML = '';
+      });
+
+
+      // API Modal
+      document.getElementById('novaStatusBtn').addEventListener('click', () => {
+        novaStatusInput.value = state.backendLive ? 'LIVE /learn' : 'LAST REAL CHECK · STALE between Kaggle checks';
+        novaStatusModal.classList.remove('hidden');
+        novaStatusModal.classList.add('flex');
+      });
+      document.getElementById('closeNovaStatusBtn').addEventListener('click', () => {
+        novaStatusModal.classList.add('hidden');
+        novaStatusModal.classList.remove('flex');
+      });
+      document.getElementById('refreshNovaStatusBtn').addEventListener('click', () => { pollNova(); novaStatusModal.classList.add('hidden'); novaStatusModal.classList.remove('flex'); });
+      document.getElementById('closeNovaStatusBtn2').addEventListener('click', () => { novaStatusModal.classList.add('hidden'); novaStatusModal.classList.remove('flex'); });
+
+      function applyLiveExam(learn){
+        // Override snapshot scores ONLY from real backend fields, never invent.
+        var exam = (learn && learn.exam) || {};
+        var ts = ((learn && learn.kaggle) || {}).training_status || {};
+        var sft = ts.sft || {};
+        var cats = exam.categories_correct || exam.sft_categories_correct ||
+                   exam.latest_categories_correct || null;
+        var byId = {knowledge:['Language','language'], code:['Programming','programming'],
+                    memory:['Memory','memory'], tools:['ToolUse','tool_use','Tools']};
+        NODES.forEach(function(n){
+          var v = null;
+          if (cats && byId[n.id]) {
+            for (var i=0;i<byId[n.id].length;i++) if (typeof cats[byId[n.id][i]] === 'number') v = cats[byId[n.id][i]];
+          }
+          if (v === null && n.id === 'knowledge' && typeof sft.v3_language_correct === 'number') v = sft.v3_language_correct;
+          if (v === null && n.id === 'memory' && typeof sft.v3_memory_correct === 'number') v = sft.v3_memory_correct;
+          if (v !== null) { n.score = v; n.exam = v + '/10';
+            if (n.history) n.history[n.history.length - 1] = v;
+            n.activity = n.label + ' ' + v + '/10 from live /learn locked-exam record.'; }
+        });
+        return ts;
+      }
+      async function pollNova() {
+        try {
+          const learn = await novaApi('/learn');
+          const ts = applyLiveExam(learn);
+          state.backendLive = true;
+          var learnKey = ts.step != null ? ts.step + '/' + (ts.total_steps || '') + ':' + (ts.status || '') : null;
+          if (learnKey && learnKey !== state.lastLearnKey) {
+            var firstLearnCheck = state.lastLearnKey === null;
+            state.lastLearnKey = learnKey;
+            appendLogEntry('ai','NOVA · LIVE /learn', 'Stage 2 step ' + ts.step + '/' + (ts.total_steps || 'UNRECORDED') + ' · ' + (ts.status || 'UNRECORDED'));
+            // Real training progress: Stage 2 corpus is English + code, so
+            // those two links activate on an actual step change (not on the
+            // first snapshot load, and never from a manual/preview control).
+            if (!firstLearnCheck && (ts.running === true || /TRAINING_RUNNING|running/i.test(ts.status || ''))) {
+              activateLink('knowledge'); activateLink('code');
+            }
+          }
+          const ev = await novaApi('/events?since=' + (state.lastSeq ?? 0) + '&limit=20');
+          const items = ev.events || ev.items || [];
+          const fresh = state.lastSeq === null ? items.slice(-5) : items.filter(it => it.seq > state.lastSeq);
+          fresh.forEach(it => {
+            var eventNode = nodeForEvent(it);
+            if (eventNode) activateLink(eventNode);
+            appendLogEntry('ai','NOVA · REAL EVENT #' + (it.seq ?? 'UNRECORDED'),
+              (it.type || 'event') + (it.ts || it.time || it.created_at ? ' · ' + (it.ts || it.time || it.created_at) : ''));
+          });
+          if (items.length) state.lastSeq = Math.max(...items.map(i=>i.seq||0), state.lastSeq||0);
+          else if (typeof ev.latest_seq === 'number' && state.lastSeq === null) state.lastSeq = ev.latest_seq;
+        } catch(e) { state.backendLive = false; }
+        updateModeIndicator(); selectNode(state.selectedNodeId);
+      }
+
+      // --- Boot ---
+      window.addEventListener('resize', resizeCanvas);
+      if (window.MutationObserver) new MutationObserver(function(){ if (!brainView.hidden) resizeCanvas(); })
+        .observe(brainView, {attributes:true, attributeFilter:['hidden']});
+      initParticles();
+      buildQuickBar();
+      updateModeIndicator();
+      applyTheme('cyan');
+      resizeCanvas();
+      requestAnimationFrame(render); pollNova(); setInterval(pollNova, 15000);
+    })();
+  
 </script>
 </body>
 </html>
