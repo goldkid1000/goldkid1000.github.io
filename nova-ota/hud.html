@@ -476,7 +476,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
 .train-status .stale{color:var(--coral,#ff806f);font-weight:700}
 
 
-/* v5.3.79 Brain tab: Gemini AI Neural Brain HUD, scoped to Brain view only */
+/* v5.3.80 Brain tab: Gemini AI Neural Brain HUD, scoped to Brain view only */
 #view-world .brain-gemini, #view-world .brain-gemini *{box-sizing:border-box}
 #view-world .brain-gemini{margin:0}
 #view-world .brain-gemini button, #view-world .brain-gemini input{font:inherit}
@@ -816,7 +816,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
         </div>
       </section>
 
-      <!-- BRAIN VIEW — Gemini AI Neural Brain HUD (replaces World/Town, v5.3.79) -->
+      <!-- BRAIN VIEW — Gemini AI Neural Brain HUD (replaces World/Town, v5.3.80) -->
       <section class="view" id="view-world" hidden aria-label="Nova Brain">
 <div class="brain-gemini hud-grid min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-100"><!-- Top HUD Header -->
   <header class="hud-panel sticky top-0 z-30 border-b border-slate-700/50 px-3 sm:px-6 py-3">
@@ -837,7 +837,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
             </span>
           </div>
           <p id="modeIndicator" class="text-[11px] text-slate-400 font-mono">
-            Gemini design · Muse wiring · v5.3.79 · real Nova backend
+            Gemini design · Muse wiring · v5.3.80 · real Nova backend
           </p>
         </div>
       </div>
@@ -1184,8 +1184,8 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
 
 
             <div class="glass card fui" id="bigupdate-card">
-              <h3>Status details — v5.3.73-ios staged</h3>
-              <p class="section-sub">Real events, bounded tasks, ask_user, Town evidence, voice state. Learn tab replaces Helpers: teaching queue + manual relay cards. Proposed v5.3.73-ios; v5.3.70-ios live. Manual updates only.</p>
+              <h3>Status details — v5.3.80-ios live</h3>
+              <p class="section-sub">Real events, bounded tasks, ask_user, Town evidence, voice state. Learn tab replaces Helpers: teaching queue + manual relay cards. v5.3.80-ios live. Manual updates only.</p>
               <div class="cell" style="margin-bottom:10px"><div class="cell-label">Same-state / version</div><div class="cell-val" id="same-state-val">UNRECORDED</div></div>
               <div class="cell" style="margin-bottom:10px"><div class="cell-label">Bounded tasks (/tasks)</div><div class="cell-val" id="tasks-state-val">UNRECORDED</div></div>
               <div class="cell"><div class="cell-label">Events (/events)</div><div class="cell-val" id="events-state-val">UNRECORDED</div></div>
@@ -1221,7 +1221,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
             <div class="glass card">
               <h3>About</h3>
               <p class="section-sub">
-                Jarvis HUD (v5.3.70-ios live; Learn + More hub + real-time training status staged v5.3.73-ios not live) wired by Muse to existing backend endpoints via unified <code class="mono">window.NovaHUD</code>.
+                Jarvis HUD (v5.3.80-ios live; Learn + More hub + real-time training status) wired by Muse to existing backend endpoints via unified <code class="mono">window.NovaHUD</code>.
                 Includes <code class="mono">ota-healthy</code> handshake retries (&lt;10s), incremental chat updates, and <code class="mono">visibilitychange</code> canvas pause.
               </p>
             </div>
@@ -2663,7 +2663,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
     orbCtx.restore();
   }
 
-  /* Town/World renderer removed in v5.3.79: Brain tab replaces it. */
+  /* Town/World renderer removed in v5.3.80: Brain tab replaces it. */
 
   /* ---------- SINGLE RAF LOOP WITH visibilitychange PAUSE ---------- */
   let rafId = null;
@@ -3524,7 +3524,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
       state.townLore = Array.isArray(data && data.lore) ? data.lore : [];
       renderMemory();
     },
-    setTownState: () => {}, /* Brain tab replaced Town in v5.3.79 */
+    setTownState: () => {}, /* Brain tab replaced Town in v5.3.80 */
     setSystemState:(d)=>{const el=$('system-state-val'); if(el)el.textContent=JSON.stringify(d).slice(0,500);},
     setActivityState:(d)=>{const el=$('activity-state-val'); const items=(d&&d.items)||[]; if(el)el.textContent=items.length?items.slice(0,3).map(i=>(i.author||'Nova')+': '+(i.message||i.detail||i.stepTitle||'UNRECORDED')).join(' · ').slice(0,500):'UNRECORDED — no activity recorded';},
     setHelperDeskState, setLearnState,
@@ -3914,7 +3914,7 @@ function renderBigUpdate(m,ok,st){
   }
   lastEventSeq=ev.latest_seq;
  }
- setText("same-state-val",(IS_PC?"PC":"iPhone")+" HUD · v5.3.70-ios live / Learn + More hub + real-time training status staged v5.3.73-ios · backend "+
+ setText("same-state-val",(IS_PC?"PC":"iPhone")+" HUD · v5.3.80-ios live / Learn + More hub + real-time training status · backend "+
   (ok?"CONNECTED":"OFFLINE")+" · events seq "+(lastEventSeq==null?"UNRECORDED":lastEventSeq)+
   " · animation "+(function(){try{return localStorage.getItem("nova_animation_pref_v1")||"auto"}catch(e){return "auto"}}()));
 }
@@ -4127,12 +4127,12 @@ document.addEventListener("click",function(e){
 },true);
 var saved=savedPair();
 if(!IS_PC&&saved&&saved.pcAddress&&!isLoopbackAddr(saved.pcAddress))H.setPairingState({status:"Paired — checking backend…",host:saved.pcAddress});
-H.setUpdateState({status:"Jarvis v5.3.70-ios live · Learn + More hub + real-time training status staged v5.3.73-ios · Manual Check → Download → Apply only"});
+H.setUpdateState({status:"Jarvis v5.3.80-ios live · Manual Check → Download → Apply only"});
 refresh();refreshMemory();setInterval(refresh,5000);
 })();
 </script>
 <script>
-/* v5.3.79 Brain tab: Gemini design, Muse wiring to real /learn /events; no chat in Brain tab. */
+/* v5.3.80 Brain tab: Gemini design, Muse wiring to real /learn /events; no chat in Brain tab. */
 
     /**
      * AI Neural Brain HUD Application
@@ -4355,7 +4355,7 @@ refresh();refreshMemory();setInterval(refresh,5000);
       }
 
       function updateModeIndicator() {
-        modeIndicator.textContent = state.backendLive ? 'Gemini design · Muse wiring · LIVE Nova /learn + /events' : 'Gemini design · Muse wiring · v5.3.79 · 600 lessons on Stage 2 · exam 33.5% FAIL · last real check Dec 20 2026';
+        modeIndicator.textContent = state.backendLive ? 'Gemini design · Muse wiring · LIVE Nova /learn + /events' : 'Gemini design · Muse wiring · v5.3.80 · 600 lessons on Stage 2 · exam 33.5% FAIL · last real check Dec 20 2026';
         modeIndicator.className = state.backendLive ? 'text-[11px] text-emerald-400 font-mono' : 'text-[11px] text-slate-400 font-mono';
         document.getElementById('synapseCount').textContent = NODES.filter(n=>typeof n.score==='number' && n.score>0).length + '/' + NODES.length + ' formed · ' + NODES.filter(n=>n.score!==null).length + '/' + NODES.length + ' measured';
       }

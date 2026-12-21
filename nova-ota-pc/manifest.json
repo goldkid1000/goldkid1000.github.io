@@ -1,11 +1,11 @@
 {
-  "version": "v5.3.79-pc",
-  "whatsNew": "Brain 600-lessons-on-Stage-2 scores launched: Language 0/10, Code 4/10, Memory 7/10, Tools 3/10 (graph history Stage 0-SFT v3-Stage 2-SFT S2; connections 3/6 formed, 4/6 measured). Learn: locked exam 33.5% weighted, 25/70, FAIL, no promotion. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.79.html",
-  "sha256": "e1fe22015f558da4c8521814a5e9ce138ec5a4e1d32bb0143565fc6bde5953fe",
-  "size": 273058,
-  "sizeBytes": 273058,
-  "note": "HUD/UI/logic OTA. Manual updates only: Check, Download, Apply. Backend /learn + /events for live Brain values; offline shows SFT-on-Stage-2 last real check.",
+  "version": "v5.3.80-pc",
+  "whatsNew": "Bug fixes: Dynamic Island pill-only (Windows frame/white box gone), island pops up only when Nova is minimized to system tray, island face animation fixed under Windows reduced-motion, backend path/spawn fixed with real error log, headphone mic/speaker plug-in detection with auto-switch + Audio picker (Auto), borderless main window with Nova titlebar, island right-click menu fixed (no app-open, no freeze; click outside/Esc closes). Voice still NOT CONFIGURED. Manual updates only: Check, Download, Apply.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.80.html",
+  "sha256": "c312a49c14f02fe8303130369a4a77390dcc42c7cef9dd6fb062800f469d9b45",
+  "size": 272924,
+  "sizeBytes": 272924,
+  "note": "HUD/UI/logic OTA. Manual updates only: Check, Download, Apply. Native island/audio/borderless/right-click fixes ship in PC app update (manual install), not HUD OTA. Voice NOT CONFIGURED.",
   "minNativeVersion": "v5.3.13-pc",
-  "publishedAt": "2026-12-20T23:02:12.985160Z"
+  "publishedAt": "2026-12-21T11:30:07.042695Z"
 }
