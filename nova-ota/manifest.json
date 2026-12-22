@@ -1,11 +1,11 @@
 {
-  "version": "v5.3.80-ios",
-  "whatsNew": "Bug fixes: Dynamic Island pill-only (Windows frame/white box gone), island pops up only when Nova is minimized to system tray, island face animation fixed under Windows reduced-motion, backend path/spawn fixed with real error log, headphone mic/speaker plug-in detection with auto-switch + Audio picker (Auto), borderless main window with Nova titlebar, island right-click menu fixed (no app-open, no freeze; click outside/Esc closes). Voice still NOT CONFIGURED. Manual updates only: Check, Download, Apply.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.80.html",
-  "sha256": "bb1f97d08023331b29c78961a422d3b633e091afe3a939171524bb5a3c7eb7f0",
-  "size": 275523,
-  "sizeBytes": 275523,
-  "note": "HUD/UI/logic OTA. Manual updates only: Check, Download, Apply. Native island/audio/borderless/right-click fixes ship in PC app update (manual install), not HUD OTA. Voice NOT CONFIGURED.",
+  "version": "v5.3.81-ios",
+  "whatsNew": "Clean UI: Home stays clean with no clutter buttons. More now has search and a system-status truth list (real backend values when it answers, UNRECORDED / NOT CONFIGURED when it does not), and cards that only appear for real events. Learn shows the lesson-approval queue clearly. Brain shows the Stage 3 next-step timeline. Also in this update: Dynamic Island priority queue and core system \u2014 those are native/backend parts that need a manual install; this HUD update does not deliver native parts. Voice still NOT CONFIGURED. Manual updates only: Check, Download, Apply. Unsigned \u2014 SHA-256 check only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.81.html",
+  "sha256": "962ae6e0a43b3ac4accf4cdf94e7ab220785882493accf64660cc897ff5cebae",
+  "size": 293507,
+  "sizeBytes": 293507,
+  "note": "HUD/UI/logic OTA. Manual updates only: Check, Download, Apply. Unsigned \u2014 SHA-256 check only, no signature; native signed update channel NOT CONFIGURED. Dynamic Island priority queue and core system (/system/capabilities, /system/health) are native/backend parts needing manual install \u2014 HUD OTA does not deliver native. Voice NOT CONFIGURED.",
   "minNativeVersion": "v5.3.13-ios",
-  "publishedAt": "2026-12-21T11:30:07.042695Z"
+  "publishedAt": "2026-12-22T01:15:54.042938Z"
 }
