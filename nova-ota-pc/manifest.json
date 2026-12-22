@@ -1,11 +1,11 @@
 {
-  "version": "v5.3.81-pc",
-  "whatsNew": "Clean UI: Home stays clean with no clutter buttons. More now has search and a system-status truth list (real backend values when it answers, UNRECORDED / NOT CONFIGURED when it does not), and cards that only appear for real events. Learn shows the lesson-approval queue clearly. Brain shows the Stage 3 next-step timeline. Also in this update: Dynamic Island priority queue and core system \u2014 those are native/backend parts that need a manual install; this HUD update does not deliver native parts. Voice still NOT CONFIGURED. Manual updates only: Check, Download, Apply. Unsigned \u2014 SHA-256 check only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.81.html",
-  "sha256": "a7ff6fb86b6e7af36d7993661acd02ba3e49796fb3fae1ab03eee9aff9aee681",
-  "size": 290908,
-  "sizeBytes": 290908,
-  "note": "HUD/UI/logic OTA. Manual updates only: Check, Download, Apply. Unsigned \u2014 SHA-256 check only, no signature; native signed update channel NOT CONFIGURED. Dynamic Island priority queue and core system (/system/capabilities, /system/health) are native/backend parts needing manual install \u2014 HUD OTA does not deliver native. Voice NOT CONFIGURED.",
+  "version": "v5.3.82-pc",
+  "whatsNew": "Overnight ideas, launched now: Home stays clean with no clutter buttons. More gets a what's-new card, an updated capability truth list, and a devices & sync panel. Learn gets an agent-status row, Studios gets a project shelf \u2014 real backend values when it answers, UNRECORDED / empty when it does not, no fake data. Honest labels: chat is NOT ready (exam FAIL 33.5%, Language 0), Stage 3 paused at 9,152 / 38,558 steps, resume ~Dec 25 from checkpoint. Voice, computer control, generation, vision and calls are NOT CONFIGURED. The overnight backend ideas and island command center are native/backend parts that need a manual PC install \u2014 this HUD update does not deliver native parts. Manual updates only: Check, Download, Apply. Unsigned \u2014 SHA-256 check only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.82.html",
+  "sha256": "cc57460d5605b0c9ad252e0f53bac0c814cb61f3c8a6281fdedfdad1ba5ddd98",
+  "size": 301626,
+  "sizeBytes": 301626,
+  "note": "HUD/UI/logic OTA. Manual updates only: Check, Download, Apply. Unsigned \u2014 SHA-256 check only, no signature; native signed update channel NOT CONFIGURED. Overnight backend ideas (reasoning/memory/tools/tasks/sync) and island command center are STAGED native/backend parts needing manual PC install \u2014 HUD OTA does not deliver native. Chat NOT ready (33.5% FAIL, Language 0); voice/computer control/generation/vision/calls NOT CONFIGURED.",
   "minNativeVersion": "v5.3.13-pc",
-  "publishedAt": "2026-12-22T01:15:54.042938Z"
+  "publishedAt": "2026-12-22T02:22:00.031456Z"
 }

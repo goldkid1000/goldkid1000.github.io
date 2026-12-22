@@ -476,7 +476,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
 .train-status .stale{color:var(--coral,#ff806f);font-weight:700}
 
 
-/* v5.3.81 Brain tab: Gemini AI Neural Brain HUD, scoped to Brain view only */
+/* v5.3.82 Brain tab: Gemini AI Neural Brain HUD, scoped to Brain view only */
 #view-world .brain-gemini, #view-world .brain-gemini *{box-sizing:border-box}
 #view-world .brain-gemini{margin:0}
 #view-world .brain-gemini button, #view-world .brain-gemini input{font:inherit}
@@ -816,7 +816,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
         </div>
       </section>
 
-      <!-- BRAIN VIEW — Gemini AI Neural Brain HUD (replaces World/Town, v5.3.81) -->
+      <!-- BRAIN VIEW — Gemini AI Neural Brain HUD (replaces World/Town, v5.3.82) -->
       <section class="view" id="view-world" hidden aria-label="Nova Brain">
 <div class="brain-gemini hud-grid min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-100"><!-- Top HUD Header -->
   <header class="hud-panel sticky top-0 z-30 border-b border-slate-700/50 px-3 sm:px-6 py-3">
@@ -837,7 +837,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
             </span>
           </div>
           <p id="modeIndicator" class="text-[11px] text-slate-400 font-mono">
-            Gemini design · Muse wiring · v5.3.81 · real Nova backend
+            Gemini design · Muse wiring · v5.3.82 · real Nova backend
           </p>
         </div>
       </div>
@@ -1184,8 +1184,8 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
 
 
             <div class="glass card fui" id="bigupdate-card">
-              <h3>Status details — v5.3.81-ios live</h3>
-              <p class="section-sub">Real events, bounded tasks, ask_user, Town evidence, voice state. Learn tab replaces Helpers: teaching queue + manual relay cards. v5.3.81-ios live. Manual updates only.</p>
+              <h3>Status details — v5.3.82-ios live</h3>
+              <p class="section-sub">Real events, bounded tasks, ask_user, Town evidence, voice state. Learn tab replaces Helpers: teaching queue + manual relay cards. v5.3.82-ios live. Manual updates only.</p>
               <div class="cell" style="margin-bottom:10px"><div class="cell-label">Same-state / version</div><div class="cell-val" id="same-state-val">UNRECORDED</div></div>
               <div class="cell" style="margin-bottom:10px"><div class="cell-label">Bounded tasks (/tasks)</div><div class="cell-val" id="tasks-state-val">UNRECORDED</div></div>
               <div class="cell"><div class="cell-label">Events (/events)</div><div class="cell-val" id="events-state-val">UNRECORDED</div></div>
@@ -1221,7 +1221,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
             <div class="glass card">
               <h3>About</h3>
               <p class="section-sub">
-                Jarvis HUD (v5.3.81-ios live; Learn + More hub + real-time training status) wired by Muse to existing backend endpoints via unified <code class="mono">window.NovaHUD</code>.
+                Jarvis HUD (v5.3.82-ios live; Learn + More hub + real-time training status) wired by Muse to existing backend endpoints via unified <code class="mono">window.NovaHUD</code>.
                 Includes <code class="mono">ota-healthy</code> handshake retries (&lt;10s), incremental chat updates, and <code class="mono">visibilitychange</code> canvas pause.
               </p>
             </div>
@@ -2663,7 +2663,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
     orbCtx.restore();
   }
 
-  /* Town/World renderer removed in v5.3.81: Brain tab replaces it. */
+  /* Town/World renderer removed in v5.3.82: Brain tab replaces it. */
 
   /* ---------- SINGLE RAF LOOP WITH visibilitychange PAUSE ---------- */
   let rafId = null;
@@ -3524,7 +3524,7 @@ html[data-display-mode="peppers-ghost"],html[data-display-mode="peppers-ghost"] 
       state.townLore = Array.isArray(data && data.lore) ? data.lore : [];
       renderMemory();
     },
-    setTownState: () => {}, /* Brain tab replaced Town in v5.3.81 */
+    setTownState: () => {}, /* Brain tab replaced Town in v5.3.82 */
     setSystemState:(d)=>{const el=$('system-state-val'); if(el)el.textContent=JSON.stringify(d).slice(0,500);},
     setActivityState:(d)=>{const el=$('activity-state-val'); const items=(d&&d.items)||[]; if(el)el.textContent=items.length?items.slice(0,3).map(i=>(i.author||'Nova')+': '+(i.message||i.detail||i.stepTitle||'UNRECORDED')).join(' · ').slice(0,500):'UNRECORDED — no activity recorded';},
     setHelperDeskState, setLearnState,
@@ -3914,7 +3914,7 @@ function renderBigUpdate(m,ok,st){
   }
   lastEventSeq=ev.latest_seq;
  }
- setText("same-state-val",(IS_PC?"PC":"iPhone")+" HUD · v5.3.81-ios live / Learn + More hub + real-time training status · backend "+
+ setText("same-state-val",(IS_PC?"PC":"iPhone")+" HUD · v5.3.82-ios live / Learn + More hub + real-time training status · backend "+
   (ok?"CONNECTED":"OFFLINE")+" · events seq "+(lastEventSeq==null?"UNRECORDED":lastEventSeq)+
   " · animation "+(function(){try{return localStorage.getItem("nova_animation_pref_v1")||"auto"}catch(e){return "auto"}}()));
 }
@@ -4127,12 +4127,12 @@ document.addEventListener("click",function(e){
 },true);
 var saved=savedPair();
 if(!IS_PC&&saved&&saved.pcAddress&&!isLoopbackAddr(saved.pcAddress))H.setPairingState({status:"Paired — checking backend…",host:saved.pcAddress});
-H.setUpdateState({status:"Jarvis v5.3.81-ios live · Manual Check → Download → Apply only"});
+H.setUpdateState({status:"Jarvis v5.3.82-ios live · Manual Check → Download → Apply only"});
 refresh();refreshMemory();setInterval(refresh,5000);
 })();
 </script>
 <script>
-/* v5.3.81 Brain tab: Gemini design, Muse wiring to real /learn /events; no chat in Brain tab. */
+/* v5.3.82 Brain tab: Gemini design, Muse wiring to real /learn /events; no chat in Brain tab. */
 
     /**
      * AI Neural Brain HUD Application
@@ -4355,7 +4355,7 @@ refresh();refreshMemory();setInterval(refresh,5000);
       }
 
       function updateModeIndicator() {
-        modeIndicator.textContent = state.backendLive ? 'Gemini design · Muse wiring · LIVE Nova /learn + /events' : 'Gemini design · Muse wiring · v5.3.81 · 600 lessons on Stage 2 · exam 33.5% FAIL · last real check Dec 20 2026';
+        modeIndicator.textContent = state.backendLive ? 'Gemini design · Muse wiring · LIVE Nova /learn + /events' : 'Gemini design · Muse wiring · v5.3.82 · 600 lessons on Stage 2 · exam 33.5% FAIL · last real check Dec 20 2026';
         modeIndicator.className = state.backendLive ? 'text-[11px] text-emerald-400 font-mono' : 'text-[11px] text-slate-400 font-mono';
         document.getElementById('synapseCount').textContent = NODES.filter(n=>typeof n.score==='number' && n.score>0).length + '/' + NODES.length + ' formed · ' + NODES.filter(n=>n.score!==null).length + '/' + NODES.length + ' measured';
       }
@@ -4841,7 +4841,7 @@ refresh();refreshMemory();setInterval(refresh,5000);
   
 </script>
 <style>
-/* v5.3.81 clean-system layer. Home untouched; lives in More/Learn/Brain only. */
+/* v5.3.82 clean-system layer. Home untouched; lives in More/Learn/Brain only. */
 .stg-tag{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid rgba(101,245,193,.45);color:#8ff5cf;font:700 10px/1.6 system-ui;letter-spacing:.08em}
 .stg-tag.warn{border-color:rgba(255,190,90,.55);color:#ffd28a}
 .stg-tag.dim{border-color:rgba(148,180,220,.4);color:#a9c4e2}
@@ -4875,7 +4875,7 @@ refresh();refreshMemory();setInterval(refresh,5000);
 .stg-step b{display:block;font-size:12px;color:#e8f6ff}
 
 </style><script>
-/* v5.3.81 clean-system layer (Dec 21, 2026, owner go).
+/* v5.3.82 clean-system layer (Dec 21, 2026, owner go).
    Rule: Home stays clean — zero nodes added there. Everything here lives
    inside More/Settings, Learn, Brain only.
    Contextual cards render ONLY for real events: handed in via
@@ -5117,6 +5117,168 @@ refresh();refreshMemory();setInterval(refresh,5000);
       '</div></div>');
     if (header) header.insertAdjacentElement('afterend', tl); else brainView.prepend(tl);
   }
+})();
+
+</script><style>
+/* v5.3.82 overnight-ideas layer. Home untouched; More/Learn/Studios only. */
+.ovn-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:12.5px;color:#cfe6f7;line-height:1.5}
+.ovn-list li{padding-left:14px;position:relative}
+.ovn-list li::before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;background:#65f5c1}
+.ovn-empty{margin-top:10px;border:1px dashed rgba(120,200,255,.35);border-radius:12px;padding:12px;text-align:center;color:#a9c4e2;font-size:12.5px;line-height:1.5}
+.ovn-rows{margin-top:8px;display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#e8f6ff}
+.ovn-row{display:flex;justify-content:space-between;gap:12px;border-top:1px solid rgba(120,180,230,.14);padding-top:6px}
+.ovn-row b{font-size:11.5px;text-align:right}
+
+</style><script>
+/* v5.3.82 overnight ideas (owner: "Let's launch now", Dec 21, 2026).
+   Home stays clean — zero nodes added there. Panels live inside
+   More/Settings, Learn, Studios only. Real backend values when the
+   backend answers (/system/capabilities, /system/health); otherwise
+   UNRECORDED / NOT CONFIGURED / STAGED-manual-install. No fake data,
+   no sample entries, no invented progress. */
+(function () {
+  'use strict';
+  var moreView = document.getElementById('view-more') || document.getElementById('view-settings');
+  var learnView = document.getElementById('view-learn');
+  var studiosView = document.getElementById('view-studios');
+  function el(html) { var d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function innerOf(view) { return view ? (view.querySelector('.page-inner') || view) : null; }
+
+  /* ---------- More: what's new + capability truth + devices/sync ---------- */
+  var devicesBox = null;
+  if (moreView) {
+    var block = el('<div data-ovn="more-block" style="display:flex;flex-direction:column;gap:12px">' +
+      '<div class="stg-card" data-clean-searchable data-ovn="whats-new"><div class="stg-head"><h3>What\'s new in v5.3.82</h3><span class="stg-tag">OVERNIGHT IDEAS</span></div>' +
+      '<div class="stg-sub">Home stays clean — everything new lives inside the tabs you already have.</div><ul class="ovn-list">' +
+      '<li>This what\'s-new card and an updated capability truth list (below).</li>' +
+      '<li>Agent status in Learn, project shelf in Studios, devices &amp; sync here in More — real backend values when it answers, UNRECORDED when it does not.</li>' +
+      '<li>Overnight backend ideas (reasoning, memory, tools, tasks, sync) and the island command center are STAGED native/backend parts: they need a manual PC install. This HUD update does not deliver native parts.</li>' +
+      '<li>Nothing here makes Nova chat-ready yet — see the truth list.</li></ul></div>' +
+      '<div class="stg-card" data-clean-searchable data-ovn="capability-truth"><div class="stg-head"><h3>Capability truth — v5.3.82</h3><span class="stg-tag warn">HONEST LABELS</span></div>' +
+      '<div class="stg-sub">If it is not proven on your devices, it says so.</div><ul class="stg-truth">' +
+      '<li><span>Chat (Nova talking)</span><b class="stg-no">NOT READY · exam FAIL 33.5% · Language 0</b></li>' +
+      '<li><span>Stage 3 training</span><b class="stg-no">PAUSED · 9,152 / 38,558 steps · resume ~Dec 25 from checkpoint</b></li>' +
+      '<li><span>Voice (speaking / listening)</span><b class="stg-no">NOT CONFIGURED</b></li>' +
+      '<li><span>Computer control</span><b class="stg-no">NOT CONFIGURED · approval-gated design only</b></li>' +
+      '<li><span>Image / video / music generation</span><b class="stg-no">NOT CONFIGURED</b></li>' +
+      '<li><span>Vision</span><b class="stg-no">NOT CONFIGURED</b></li>' +
+      '<li><span>Calls</span><b class="stg-no">NOT CONFIGURED</b></li>' +
+      '<li><span>Reasoning / memory / tools / tasks / sync</span><b class="stg-unk">STAGED backend · manual PC install · HUD does not deliver it</b></li>' +
+      '<li><span>Island command center</span><b class="stg-unk">STAGED PC native · manual install</b></li>' +
+      '<li><span>Updates</span><b class="stg-ok">MANUAL · Check → Download → Apply · unsigned, SHA-256 check only</b></li>' +
+      '</ul></div>' +
+      '<div class="stg-card" data-clean-searchable data-ovn="devices"><div class="stg-head"><h3>Devices &amp; sync</h3><span class="stg-tag dim">REAL OR UNRECORDED</span></div>' +
+      '<div class="stg-sub">Paired devices and sync state, read from the real backend when it answers.</div>' +
+      '<div id="ovn-devices"><div class="ovn-empty">UNRECORDED — no device list from the backend yet.<br>That is not proof no devices are paired.</div></div></div>' +
+      '</div>');
+    var inner = innerOf(moreView);
+    var cleanBlock = inner.querySelector('[data-clean="more-block"]');
+    if (cleanBlock) cleanBlock.insertAdjacentElement('afterend', block);
+    else inner.insertBefore(block, inner.children[1] || null);
+    devicesBox = block.querySelector('#ovn-devices');
+  }
+
+  /* ---------- Learn: agent status row ---------- */
+  var agentsBox = null;
+  if (learnView) {
+    var card = el('<div class="stg-card" data-ovn="agent-status" style="margin-top:12px"><div class="stg-head"><h3>Agent status</h3><span class="stg-tag dim">REAL OR UNRECORDED</span></div>' +
+      '<div class="stg-sub">Atlas, Pixel, Cipher and Echo teaching queue — shown only from real backend values. ChatGPT / Grok stay manual relay, not live.</div>' +
+      '<div id="ovn-agents"><div class="ovn-empty">UNRECORDED — no agent status from the backend yet.</div></div></div>');
+    innerOf(learnView).appendChild(card);
+    agentsBox = card.querySelector('#ovn-agents');
+  }
+
+  /* ---------- Studios: project shelf ---------- */
+  var projectsBox = null;
+  if (studiosView) {
+    var shelf = el('<div class="stg-card" data-ovn="project-shelf" style="margin-top:12px"><div class="stg-head"><h3>Project shelf</h3><span class="stg-tag dim">REAL OR EMPTY</span></div>' +
+      '<div class="stg-sub">Your real Nova projects appear here when the backend reports them. No sample projects, ever.</div>' +
+      '<div id="ovn-projects"><div class="ovn-empty">Empty / UNRECORDED — no projects reported by the backend yet.</div></div></div>');
+    var sInner = innerOf(studiosView);
+    sInner.insertBefore(shelf, sInner.children[1] || null);
+    projectsBox = shelf.querySelector('#ovn-projects');
+  }
+
+  /* ---------- real backend fill (same pairing rules as the rest of the HUD) ---------- */
+  var IS_PC = document.getElementById('root') && document.getElementById('root').dataset.platform === 'pc';
+  function isLoopback(a) { return /^(https?:\/\/)?(127\.0\.0\.1|localhost|\[::1\]|::1)(:\d+)?$/i.test(String(a || '').trim()); }
+  function normAddr(a) {
+    a = String(a || '').trim().replace(/\s+/g, '').replace(/^https?:\/\//i, '').replace(/\/.*$/, '');
+    a = a.replace(/:(8443|18765)$/i, ':8765');
+    if (a && !/:\d+$/.test(a)) a += ':8765';
+    return a ? 'http://' + a : '';
+  }
+  function link() {
+    if (IS_PC) return { base: 'http://127.0.0.1:8765', token: null };
+    try {
+      var p = JSON.parse(localStorage.getItem('nova_mobile_one_time_pairing_v1') || 'null');
+      if (p && p.pairedOnce && p.pcAddress && !isLoopback(p.pcAddress)) return { base: normAddr(p.pcAddress), token: p.token || null };
+    } catch (e) { /* unpaired */ }
+    return null;
+  }
+  var pending = {}, seq = 0;
+  window.addEventListener('nova-native-fetch', function (e) {
+    var d = e.detail || {}, p = pending[d.id];
+    if (!p) return; delete pending[d.id];
+    if (d.error) p.reject(new Error(d.error));
+    else p.resolve({ ok: d.status >= 200 && d.status < 300, status: d.status,
+      json: function () { return Promise.resolve(JSON.parse(d.body || '{}')); } });
+  });
+  function fetchT(url, headers) {
+    if (!IS_PC && window.__NOVA_NATIVE_FETCH__ && window.ReactNativeWebView && /^http:\/\//i.test(url)) {
+      return new Promise(function (resolve, reject) {
+        var id = 'ovn' + (++seq) + '_' + Date.now();
+        var t = setTimeout(function () { delete pending[id]; reject(new Error('timeout')); }, 5000);
+        pending[id] = { resolve: function (v) { clearTimeout(t); resolve(v); },
+                        reject: function (e) { clearTimeout(t); reject(e); } };
+        try { window.ReactNativeWebView.postMessage(JSON.stringify(
+          { type: 'nova-fetch', id: id, url: url, method: 'GET', headers: headers, body: null, timeoutMs: 5000 })); }
+        catch (e) { delete pending[id]; clearTimeout(t); reject(e); }
+      });
+    }
+    var c = new AbortController(), t2 = setTimeout(function () { c.abort(); }, 5000);
+    return fetch(url, { method: 'GET', headers: headers, signal: c.signal })
+      .finally(function () { clearTimeout(t2); });
+  }
+  function api(path) {
+    var l = link();
+    if (!l) return Promise.reject(new Error('unpaired'));
+    var headers = {};
+    if (l.token) headers.Authorization = 'Bearer ' + l.token;
+    return fetchT(l.base + path, headers).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok) { var e = new Error(d.error || ('HTTP ' + r.status)); e.status = r.status; throw e; }
+        return d;
+      });
+    });
+  }
+  function renderRows(box, list) {
+    if (!box || !Array.isArray(list) || !list.length) return false;
+    var rows = list.slice(0, 12).map(function (item) {
+      if (!item || typeof item !== 'object') return '';
+      var name = item.name || item.id || item.title;
+      if (!name) return '';
+      var status = item.label || item.status || item.state || 'UNRECORDED';
+      return '<div class="ovn-row"><span>' + esc(name) + '</span><b class="stg-unk">' + esc(status) + '</b></div>';
+    }).filter(Boolean);
+    if (!rows.length) return false;
+    box.innerHTML = '<div class="ovn-rows">' + rows.join('') + '</div>';
+    return true;
+  }
+  function fillFrom(d) {
+    if (!d || typeof d !== 'object') return;
+    renderRows(agentsBox, d.agents || d.agent_status || d.agentStatus);
+    renderRows(projectsBox, d.projects || d.project_shelf || d.projectShelf);
+    renderRows(devicesBox, d.devices || d.paired_devices || d.pairedDevices);
+  }
+  function refresh() {
+    if (!link()) return; /* UNRECORDED empties stay — honest degrade */
+    api('/system/capabilities').then(fillFrom).catch(function () { /* stay UNRECORDED */ });
+    api('/system/health').then(fillFrom).catch(function () { /* stay UNRECORDED */ });
+  }
+  refresh();
+  setInterval(refresh, 60000);
 })();
 
 </script></body>
