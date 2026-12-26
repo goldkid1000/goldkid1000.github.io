@@ -1,6 +1,1 @@
-{
-  "version": "0.4.6",
-  "notes": "## VoidOS 0.4.6\n- Lock then Home pops up by itself at sign-in (click, Enter or Esc to enter)\n- Home/Lock reworked toward the preview: readable text, no overlap/clipping",
-  "size": 3740672,
-  "sha256": "3784d93758a2746125db6061931f62e46dda6068946609b269c2bdb29c9238e1"
-}
+{"version": "0.5.2", "notes": "## VoidOS 0.5.2\n- Default UI: clicking Install turns Start with Windows ON (old removal OFF no longer blocks sign-in load); bar paints before autostart repair, no taskbar flash, no whole Home/Lock\n- Warframe lock/sign-in background reapplies once with honest status\n- Whole-screen Home removed: greeting opens a compact Home panel only\n- School mode: Focus, notes save/edit/pin/search/delete/undo, study timer; off restores exactly\n- Game/Performance: exact restore, held notifications, real FPS or not measured\n- Windows 11 updates never blocked; manual Check/Download/Apply", "size": 4102144, "sha256": "cf34dac952619c8a04bf3cba126b7201ff864ad04ea22d3c3944075232519d7f", "parts": 2}
