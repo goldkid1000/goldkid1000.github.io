@@ -1,10 +1,10 @@
 {
-  "version": "v5.8.1-pc",
-  "whatsNew": "Nova v5.8.1: calm elegant animation fix - no more jumping around. She stays in one place, slow smooth hand/arm/head movement, gentle breathing only, silent on open. Tall elegant body, Agents live dashboard without ChatGPT/Gemini, Settings Check for updates + Save/auto-save, pairing. Truth Stage 4 best 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.8.1.html",
-  "sha256": "0ad230b991a192f29e6ed946fb8b6752b7f530bce41a327535a2040e30a9f449",
-  "size": 605335,
-  "sizeBytes": 605335,
-  "note": "Published Dec 28 2026: calm no-jump animation. Bundle includes id=root and ota-healthy. Chat NOT ready. Live voice/computer/vision NOT CONFIGURED.",
+  "version": "v5.8.3-pc",
+  "whatsNew": "Nova v5.8.3: single startup boot fix - no more two boots. Native splash once, then straight to Home, silent. Calm elegant animation, tall body, Agents live dashboard without ChatGPT/Gemini, Settings Check for updates + Save/auto-save, pairing. Truth Stage 4 best 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.8.3.html",
+  "sha256": "75ac4e726127950e3fd1da17c531d7ce7e2bdc965d63a7e6b836166d1e4a5f5c",
+  "size": 603518,
+  "sizeBytes": 603518,
+  "note": "Published Dec 28 2026: single boot. Bundle includes id=root and ota-healthy, no HUD boot overlay. Chat NOT ready. Live voice/computer/vision NOT CONFIGURED.",
   "minNativeVersion": "v5.3.13-ios"
 }
