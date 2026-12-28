@@ -1,10 +1,10 @@
 {
-  "version": "v5.5.2-ios",
-  "whatsNew": "Nova v5.5.2 mobile fix: iOS safe-area/dvh, fixed 5-tab bottom nav, 44px+ tap targets, 16px inputs (no focus zoom), full-width update/pairing buttons, no sideways overflow, boot skip target. Chat on Home, Brain/Agents dashboards, Body v4 animation, hologram boot Voice C, full Settings Check for updates + Save/auto-save, pairing code, owner data-sharing. Truth Stage 4 best 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.5.2.html",
-  "sha256": "9ba2f10acc48d364ce788dcb824c96bc33d9579190acab83ff775242a4878e93",
-  "size": 736137,
-  "sizeBytes": 736137,
-  "note": "Published Dec 28 2026 mobile fix on owner go-ahead. Bundle includes id=root marker. Chat NOT ready. Voice/computer/vision NOT CONFIGURED live.",
+  "version": "v5.6.0-ios",
+  "whatsNew": "Nova v5.6.0: silent startup (Nova no longer speaks when the app opens, boot audio removed), real 3D moving body on PC + iPhone (walks side to side, turns rotateY, steps toward/away, depth ghost layers, ring/core parallax; JS-driven so OS reduce-motion cannot freeze her, in-app Reduce motion toggle still stops her). Chat on Home, Brain/Agents dashboards, full Settings Check for updates + Save/auto-save, pairing code, owner data-sharing. Truth Stage 4 best 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.6.0.html",
+  "sha256": "13d1114a5c399b98bcbcdd76c18c22cbe15188b02b0d327e54fa3fb308ce992e",
+  "size": 669927,
+  "sizeBytes": 669927,
+  "note": "Published Dec 28 2026 on owner go-ahead: silent boot, 3D moving body. Bundle includes id=root. Chat NOT ready. Live voice/computer/vision NOT CONFIGURED.",
   "minNativeVersion": "v5.3.13-ios"
 }
