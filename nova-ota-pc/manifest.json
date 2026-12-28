@@ -2,9 +2,9 @@
   "version": "v5.7.0-pc",
   "whatsNew": "Nova v5.7.0: LIVE moving body - real animated rig loop, hands/arms/head moving, waves and gestures, silent (no speaking on open), PC + iPhone. Chat on Home, Brain/Agents dashboards, Settings Check for updates + Save/auto-save, pairing. Truth Stage 4 best 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.7.0.html",
-  "sha256": "585710fb761de8c2a5fbe4c033f4d67c4e9b713cc51205a3a7e79d05663c9656",
-  "size": 711866,
-  "sizeBytes": 711866,
+  "sha256": "5fc0f07a293e48cb6107d4e274976224997b139d1c14457ab564b15df43013a9",
+  "size": 693746,
+  "sizeBytes": 693746,
   "note": "Published Dec 28 2026 on owner go-ahead: live animated body loop, silent. Bundle includes id=root. Chat NOT ready. Live voice/computer/vision NOT CONFIGURED.",
   "minNativeVersion": "v5.3.13-pc"
 }
