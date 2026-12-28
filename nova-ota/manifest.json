@@ -1,10 +1,8 @@
 {
-  "version": "v5.6.0-ios",
-  "whatsNew": "Nova v5.6.0: silent startup (Nova no longer speaks when the app opens, boot audio removed), real 3D moving body on PC + iPhone (walks side to side, turns rotateY, steps toward/away, depth ghost layers, ring/core parallax; JS-driven so OS reduce-motion cannot freeze her, in-app Reduce motion toggle still stops her). Chat on Home, Brain/Agents dashboards, full Settings Check for updates + Save/auto-save, pairing code, owner data-sharing. Truth Stage 4 best 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.6.0.html",
-  "sha256": "13d1114a5c399b98bcbcdd76c18c22cbe15188b02b0d327e54fa3fb308ce992e",
-  "size": 669927,
-  "sizeBytes": 669927,
-  "note": "Published Dec 28 2026 on owner go-ahead: silent boot, 3D moving body. Bundle includes id=root. Chat NOT ready. Live voice/computer/vision NOT CONFIGURED.",
-  "minNativeVersion": "v5.3.13-ios"
+  "version": "v5.6.1-ios",
+  "whatsNew": "Silent startup, 3D moving body, healthy-signal fix so Nova no longer rolls back to the older version. Embedded in the new IPA too.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.6.1.html",
+  "sha256": "fb203cb9b1054eab66614c2e451334c998cb94627e7e4c19e673193aa2073298",
+  "sizeBytes": 670239,
+  "publishedAt": "2026-12-28T22:20:00Z"
 }

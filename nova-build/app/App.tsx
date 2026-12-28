@@ -171,7 +171,10 @@ export default function App() {
   const rollback = useCallback(
     async (reason: string) => {
       const failedVersion = otaRef.current.currentVersion;
-      const prev = await loadBundle(OTA_PREVIOUS);
+      const prevRaw = await loadBundle(OTA_PREVIOUS);
+      // Never roll back below the embedded HUD (v5.6.1+): an older stored
+      // bundle is discarded and the embedded HUD shows instead.
+      const prev = prevRaw && isNewerVersion(prevRaw.version, EMBEDDED_OTA_VERSION) ? prevRaw : null;
       await AsyncStorage.multiRemove([OTA_CURRENT, OTA_UNCONFIRMED, OTA_PENDING, OTA_PREVIOUS]).catch(() => {});
       if (failedVersion && failedVersion !== EMBEDDED_OTA_VERSION) {
         await AsyncStorage.setItem(OTA_FAILED, failedVersion).catch(() => {});
@@ -207,8 +210,8 @@ export default function App() {
     (version: string) => {
       if (healthyTimer.current) clearTimeout(healthyTimer.current);
       healthyTimer.current = setTimeout(() => {
-        rollback('new HUD did not report healthy in 10s');
-      }, 10000);
+        rollback('new HUD did not report healthy in 20s');
+      }, 20000);
       AsyncStorage.setItem(OTA_UNCONFIRMED, version).catch(() => {});
     },
     [rollback],
@@ -245,6 +248,13 @@ export default function App() {
         await AsyncStorage.multiRemove([OTA_CURRENT, OTA_UNCONFIRMED]).catch(() => {});
         current = null;
       }
+      if (previous && !isNewerVersion(previous.version, EMBEDDED_OTA_VERSION)) {
+        await AsyncStorage.removeItem(OTA_PREVIOUS).catch(() => {});
+      }
+      const failedStored = await AsyncStorage.getItem(OTA_FAILED).catch(() => null);
+      if (failedStored && !isNewerVersion(failedStored, EMBEDDED_OTA_VERSION)) {
+        await AsyncStorage.removeItem(OTA_FAILED).catch(() => {});
+      }
       if (pending && !isNewerVersion(pending.version, current?.version || EMBEDDED_OTA_VERSION)) {
         await AsyncStorage.removeItem(OTA_PENDING).catch(() => {});
         pending = null;
@@ -254,7 +264,7 @@ export default function App() {
         // App was killed before the new bundle proved healthy: roll back.
         await AsyncStorage.setItem(OTA_FAILED, current.version).catch(() => {});
         await AsyncStorage.multiRemove([OTA_CURRENT, OTA_UNCONFIRMED]).catch(() => {});
-        if (previous) {
+        if (previous && isNewerVersion(previous.version, EMBEDDED_OTA_VERSION)) {
           await AsyncStorage.setItem(OTA_CURRENT, JSON.stringify(previous)).catch(() => {});
           currentRef.current = previous;
           setHtml(previous.html);
