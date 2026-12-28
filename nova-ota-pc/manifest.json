@@ -1,10 +1,10 @@
 {
-  "version": "v5.6.0-pc",
-  "whatsNew": "Nova v5.6.0: silent startup (Nova no longer speaks when the app opens, boot audio removed), real 3D moving body on PC + iPhone (walks side to side, turns rotateY, steps toward/away, depth ghost layers, ring/core parallax; JS-driven so OS reduce-motion cannot freeze her, in-app Reduce motion toggle still stops her). Chat on Home, Brain/Agents dashboards, full Settings Check for updates + Save/auto-save, pairing code, owner data-sharing. Truth Stage 4 best 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.6.0.html",
-  "sha256": "f426224e19e7f9b09eb99c36afa3f9269d4eed466a48e23d7cb8608b9d1bbed6",
-  "size": 668896,
-  "sizeBytes": 668896,
-  "note": "Published Dec 28 2026 on owner go-ahead: silent boot, 3D moving body. Bundle includes id=root. Chat NOT ready. Live voice/computer/vision NOT CONFIGURED.",
+  "version": "v5.7.0-pc",
+  "whatsNew": "Nova v5.7.0: LIVE moving body - real animated rig loop, hands/arms/head moving, waves and gestures, silent (no speaking on open), PC + iPhone. Chat on Home, Brain/Agents dashboards, Settings Check for updates + Save/auto-save, pairing. Truth Stage 4 best 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.7.0.html",
+  "sha256": "585710fb761de8c2a5fbe4c033f4d67c4e9b713cc51205a3a7e79d05663c9656",
+  "size": 711866,
+  "sizeBytes": 711866,
+  "note": "Published Dec 28 2026 on owner go-ahead: live animated body loop, silent. Bundle includes id=root. Chat NOT ready. Live voice/computer/vision NOT CONFIGURED.",
   "minNativeVersion": "v5.3.13-pc"
 }

@@ -1,8 +1,10 @@
 {
-  "version": "v5.6.1-ios",
-  "whatsNew": "Silent startup, 3D moving body, healthy-signal fix so Nova no longer rolls back to the older version. Embedded in the new IPA too.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.6.1.html",
-  "sha256": "fb203cb9b1054eab66614c2e451334c998cb94627e7e4c19e673193aa2073298",
-  "sizeBytes": 670239,
-  "publishedAt": "2026-12-28T22:20:00Z"
+  "version": "v5.7.0-ios",
+  "whatsNew": "Nova v5.7.0: LIVE moving body - real animated rig loop, hands/arms/head moving, waves and gestures, silent (no speaking on open), PC + iPhone. Chat on Home, Brain/Agents dashboards, Settings Check for updates + Save/auto-save, pairing. Truth Stage 4 best 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.7.0.html",
+  "sha256": "53cacd9748176368636b2c9a57f711dd319e9954ae6ce3e2258e5a7e7b9e9fd0",
+  "size": 712897,
+  "sizeBytes": 712897,
+  "note": "Published Dec 28 2026 on owner go-ahead: live animated body loop, silent. Bundle includes id=root. Chat NOT ready. Live voice/computer/vision NOT CONFIGURED.",
+  "minNativeVersion": "v5.3.13-ios"
 }
