@@ -1,10 +1,10 @@
 {
-  "version": "v5.8.3-pc",
-  "whatsNew": "Nova v5.8.3: single startup boot fix - no more two boots. Native splash once, then straight to Home, silent. Calm elegant animation, tall body, Agents live dashboard without ChatGPT/Gemini, Settings Check for updates + Save/auto-save, pairing. Truth Stage 4 best 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.8.3.html",
-  "sha256": "75ac4e726127950e3fd1da17c531d7ce7e2bdc965d63a7e6b836166d1e4a5f5c",
-  "size": 603518,
-  "sizeBytes": 603518,
-  "note": "Published Dec 28 2026: single boot. Bundle includes id=root and ota-healthy, no HUD boot overlay. Chat NOT ready. Live voice/computer/vision NOT CONFIGURED.",
-  "minNativeVersion": "v5.3.13-ios"
+  "version": "v5.8.4-pc",
+  "whatsNew": "Nova v5.8.4: box around Nova removed - true transparent cutout like Cosmo, no black rectangle on PC or mobile. She stands in the scene, calm elegant hand/arm/head movement, silent single startup boot. Tall body, Agents live dashboard without ChatGPT/Gemini, Settings Check for updates + Save/auto-save, pairing. Truth Stage 4 best 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.8.4.html",
+  "sha256": "4273157d695a7db3dee5c24886c8a9ae5e9b3e131d1f824c694f3b0172ce6bc1",
+  "size": 2799797,
+  "sizeBytes": 2799797,
+  "note": "Published Dec 28 2026: transparent cutout body, no rectangle. Bundle includes id=root and ota-healthy. Chat NOT ready. Live voice/computer/vision NOT CONFIGURED.",
+  "minNativeVersion": "v5.3.13-pc"
 }
