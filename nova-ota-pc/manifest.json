@@ -1,10 +1,10 @@
 {
-  "version": "v5.5.0-pc",
-  "whatsNew": "Nova v5.5.0: chat on Home, Brain dashboard with animated node brain, Agents dashboard (UNRECORDED until live feed), Body v4 walk/idle/gesture/speak/think animation, hologram startup boot with Voice C Clear Bright, full Settings with big Check for updates, Save settings button + automatic save verified on device, PC/mobile pairing code in Settings (PC Start pairing shows 6-digit code + addresses; phone enters address + code once and saves pairing), owner data-sharing panel. Truth Stage 4 best 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED until proven on PC. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.5.0.html",
-  "sha256": "481c7bbb4ac0a8f878209759e64d6f96bddf67405e46aefa435ad9ff0503d9be",
-  "size": 735096,
-  "sizeBytes": 735096,
-  "note": "Published Dec 28 2026 on owner go-ahead. Chat NOT ready. Voice/computer/vision NOT CONFIGURED live.",
+  "version": "v5.5.1-pc",
+  "whatsNew": "Nova v5.5.1 (fixes mobile download incomplete error): chat on Home, Brain dashboard with animated node brain, Agents dashboard (UNRECORDED until live feed), Body v4 walk/idle/gesture/speak/think animation, hologram startup boot with Voice C Clear Bright, full Settings with big Check for updates, Save settings button + automatic save verified on device, PC/mobile pairing code in Settings (PC Start pairing shows 6-digit code + addresses; phone enters address + code once and saves pairing), owner data-sharing panel. Truth Stage 4 best 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED until proven on PC. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.5.1.html",
+  "sha256": "021fe8696b234e2418903fe4c5f87a73848cb24cae4cc0b9064617cf5b32e0a5",
+  "size": 735106,
+  "sizeBytes": 735106,
+  "note": "Published Dec 28 2026 fix: bundle now includes id=root marker phone validator requires. Published Dec 28 2026 on owner go-ahead. Chat NOT ready. Voice/computer/vision NOT CONFIGURED live.",
   "minNativeVersion": "v5.3.13-pc"
 }

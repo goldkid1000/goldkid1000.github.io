@@ -1,10 +1,10 @@
 {
-  "version": "v5.5.0-ios",
-  "whatsNew": "Nova v5.5.0: chat on Home, Brain dashboard with animated node brain, Agents dashboard (UNRECORDED until live feed), Body v4 walk/idle/gesture/speak/think animation, hologram startup boot with Voice C Clear Bright, full Settings with big Check for updates, Save settings button + automatic save verified on device, PC/mobile pairing code in Settings (PC Start pairing shows 6-digit code + addresses; phone enters address + code once and saves pairing), owner data-sharing panel. Truth Stage 4 best 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED until proven on PC. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.5.0.html",
-  "sha256": "16814a9b1c299a4107d4fc7bd9e4cbf391a277a2ad7e41434cb9cc007a9da2b3",
-  "size": 735134,
-  "sizeBytes": 735134,
-  "note": "Published Dec 28 2026 on owner go-ahead. Chat NOT ready. Voice/computer/vision NOT CONFIGURED live.",
-  "minNativeVersion": "v5.3.13-pc"
+  "version": "v5.5.1-ios",
+  "whatsNew": "Nova v5.5.1 (fixes mobile download incomplete error): chat on Home, Brain dashboard with animated node brain, Agents dashboard (UNRECORDED until live feed), Body v4 walk/idle/gesture/speak/think animation, hologram startup boot with Voice C Clear Bright, full Settings with big Check for updates, Save settings button + automatic save verified on device, PC/mobile pairing code in Settings (PC Start pairing shows 6-digit code + addresses; phone enters address + code once and saves pairing), owner data-sharing panel. Truth Stage 4 best 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED until proven on PC. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.5.1.html",
+  "sha256": "0b09c6288321bcdff85e3c3a9cdcfc9b0c26e845f4166c9a8a7f27576c6e5976",
+  "size": 735144,
+  "sizeBytes": 735144,
+  "note": "Published Dec 28 2026 fix: bundle now includes id=root marker phone validator requires. Published Dec 28 2026 on owner go-ahead. Chat NOT ready. Voice/computer/vision NOT CONFIGURED live.",
+  "minNativeVersion": "v5.3.13-ios"
 }
