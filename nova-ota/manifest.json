@@ -1,10 +1,10 @@
 {
-  "version": "v5.8.5-ios",
-  "whatsNew": "Nova v5.8.5: box around Nova removed - true transparent cutout like Cosmo, no black rectangle PC or mobile, she stands in the scene. Plus pairing repair: PC pairing/backend address fixed. Calm elegant movement, silent single startup boot, Agents live without ChatGPT/Gemini, Settings Check for updates + Save/auto-save. Truth Stage 4 best 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.8.5.html",
-  "sha256": "ccd60210a1e08ffdef18cdeccca8e170c143153f2f76b31cc19dec58d6f4177c",
-  "size": 2803363,
-  "sizeBytes": 2803363,
-  "note": "Published Dec 28 2026: transparent cutout no box + pairing repair. id=root and ota-healthy included. Chat NOT ready. Live voice/computer/vision NOT CONFIGURED.",
+  "version": "v5.9.0-ios",
+  "whatsNew": "Nova v5.9.0: new antimatter Warframe body from Gemini design - pearl-white/violet suit, cyan face core, antimatter crown, null-star orbs. Calm wave/gesture animation, transparent no box, silent single startup boot, Agents live, pairing + Settings save. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.9.0.html",
+  "sha256": "00303b9cd264558721640d3f4ac7b7296aab1215dc4c40c497933b3de56f5a37",
+  "size": 1654088,
+  "sizeBytes": 1654088,
+  "note": "Published Dec 28 2026: Gemini antimatter design animated transparent silent. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios"
 }
