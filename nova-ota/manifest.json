@@ -1,11 +1,11 @@
 {
-  "version": "v5.3.83-ios",
-  "whatsNew": "Bug repairs + animation polish: exam truth fixed (Stage 4 best diagnostic 51.0%, Stage 8 latest 41.0%, not promoted, not chat-ready), Stage 3 complete, dead buttons fixed, Brain reduced-motion, smoother tab/card motion. Gemini/Grok design exact, no fake data. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.83.html",
-  "sha256": "7e24faf5d8f06972ff51ba8f1b00fbaa4f8a8bae7e086eeeb72c2fe492e50580",
-  "size": 305582,
-  "sizeBytes": 305582,
+  "version": "v5.3.84-ios",
+  "whatsNew": "Full UI rework: truth strip (Stage 4 best diagnostic 51.0%, Stage 8 latest 41.0%, not promoted, not chat-ready), clearer type/nav/cards, Home clean until real values, tab keyboard + active animation fixed, orb halo, card stagger, 390px no sideways scroll. Gemini/Grok original HUD design, Muse rework wiring/animation. No fake data. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.84.html",
+  "sha256": "bd5c83a70bbd43aff3f50955ef8eb22b1081a9df8057461c03aaa239b3c2393d",
+  "size": 315153,
+  "sizeBytes": 315153,
   "note": "HUD/UI/logic OTA. Manual Check, Download, Apply only. Unsigned - SHA-256 check only. HUD OTA does not deliver native island parts; island repairs need manual PC install. Voice/computer/vision NOT CONFIGURED. Chat NOT ready (Stage 4 best diagnostic 51.0%, Stage 8 latest 41.0%, not promoted).",
   "minNativeVersion": "v5.3.13-ios",
-  "publishedAt": "2026-12-28T17:59:50.126895Z"
+  "publishedAt": "2026-12-28T18:19:29.623247Z"
 }

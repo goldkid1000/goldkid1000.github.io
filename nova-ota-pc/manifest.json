@@ -1,11 +1,11 @@
 {
-  "version": "v5.3.83-pc",
-  "whatsNew": "Bug repairs + animation polish: exam truth fixed (Stage 4 best diagnostic 51.0%, Stage 8 latest 41.0%, not promoted, not chat-ready), Stage 3 complete, dead buttons fixed, Brain reduced-motion, smoother tab/card motion. Gemini/Grok design exact, no fake data. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.83.html",
-  "sha256": "6a53a2a209f2f2799b2ae83641b03a3327a28908668e99ade3bf53d02c00b15c",
-  "size": 302899,
-  "sizeBytes": 302899,
+  "version": "v5.3.84-pc",
+  "whatsNew": "Full UI rework: truth strip (Stage 4 best diagnostic 51.0%, Stage 8 latest 41.0%, not promoted, not chat-ready), clearer type/nav/cards, Home clean until real values, tab keyboard + active animation fixed, orb halo, card stagger, 390px no sideways scroll. Gemini/Grok original HUD design, Muse rework wiring/animation. No fake data. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.84.html",
+  "sha256": "c2aef9f6f4d6c12ad1c2c5368b7ca4948b256ebe42dbd9c1bc00e8def17a1ca6",
+  "size": 312480,
+  "sizeBytes": 312480,
   "note": "HUD/UI/logic OTA. Manual Check, Download, Apply only. Unsigned - SHA-256 check only. HUD OTA does not deliver native island parts; island repairs need manual PC install. Voice/computer/vision NOT CONFIGURED. Chat NOT ready (Stage 4 best diagnostic 51.0%, Stage 8 latest 41.0%, not promoted).",
   "minNativeVersion": "v5.3.13-pc",
-  "publishedAt": "2026-12-28T17:59:50.126895Z"
+  "publishedAt": "2026-12-28T18:19:29.623247Z"
 }
