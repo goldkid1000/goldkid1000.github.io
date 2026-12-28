@@ -1,10 +1,10 @@
 {
-  "version": "v5.8.4-pc",
-  "whatsNew": "Nova v5.8.4: box around Nova removed - true transparent cutout like Cosmo, no black rectangle on PC or mobile. She stands in the scene, calm elegant hand/arm/head movement, silent single startup boot. Tall body, Agents live dashboard without ChatGPT/Gemini, Settings Check for updates + Save/auto-save, pairing. Truth Stage 4 best 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.8.4.html",
-  "sha256": "4273157d695a7db3dee5c24886c8a9ae5e9b3e131d1f824c694f3b0172ce6bc1",
-  "size": 2799797,
-  "sizeBytes": 2799797,
-  "note": "Published Dec 28 2026: transparent cutout body, no rectangle. Bundle includes id=root and ota-healthy. Chat NOT ready. Live voice/computer/vision NOT CONFIGURED.",
+  "version": "v5.8.5-pc",
+  "whatsNew": "Nova v5.8.5: box around Nova removed - true transparent cutout like Cosmo, no black rectangle PC or mobile, she stands in the scene. Plus pairing repair: PC pairing/backend address fixed. Calm elegant movement, silent single startup boot, Agents live without ChatGPT/Gemini, Settings Check for updates + Save/auto-save. Truth Stage 4 best 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.8.5.html",
+  "sha256": "f556e1aa807c529ed96287d228b6e139ede2fbccc59879620930c9e35a2eb486",
+  "size": 2799687,
+  "sizeBytes": 2799687,
+  "note": "Published Dec 28 2026: transparent cutout no box + pairing repair. id=root and ota-healthy included. Chat NOT ready. Live voice/computer/vision NOT CONFIGURED.",
   "minNativeVersion": "v5.3.13-pc"
 }
