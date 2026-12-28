@@ -1,10 +1,10 @@
 {
-  "version": "v5.7.0-pc",
-  "whatsNew": "Nova v5.7.0: LIVE moving body - real animated rig loop, hands/arms/head moving, waves and gestures, silent (no speaking on open), PC + iPhone. Chat on Home, Brain/Agents dashboards, Settings Check for updates + Save/auto-save, pairing. Truth Stage 4 best 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.7.0.html",
-  "sha256": "5fc0f07a293e48cb6107d4e274976224997b139d1c14457ab564b15df43013a9",
-  "size": 693746,
-  "sizeBytes": 693746,
-  "note": "Published Dec 28 2026 on owner go-ahead: live animated body loop, silent. Bundle includes id=root. Chat NOT ready. Live voice/computer/vision NOT CONFIGURED.",
-  "minNativeVersion": "v5.3.13-pc"
+  "version": "v5.8.0-pc",
+  "whatsNew": "Nova v5.8.0: NEW tall elegant body animation - proper proportions, small head, long arms/legs, waves and gestures with hands moving, silent on open, no squished/chibi body, no black box. Includes Agents live dashboard without ChatGPT/Gemini, mobile compact layout, Settings Check for updates + Save/auto-save, pairing. Truth Stage 4 best 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.8.0.html",
+  "sha256": "cbb5b431e3f5a45dd4ac0557ea26429c5c646ef695b6417cd8fa1e26d5ae31e7",
+  "size": 587811,
+  "sizeBytes": 587811,
+  "note": "Published Dec 28 2026: tall elegant animated body redo, silent. Bundle includes id=root and ota-healthy. Chat NOT ready. Live voice/computer/vision NOT CONFIGURED.",
+  "minNativeVersion": "v5.3.13-ios"
 }
