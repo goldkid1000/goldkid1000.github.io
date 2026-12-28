@@ -1,10 +1,10 @@
 {
-  "version": "v5.4.0-ios",
-  "whatsNew": "New body UI: Nova Body v4 as face (transparent, smaller fit PC+mobile, no box), idle/speak/think hologram animation, Voice C Clear Bright female speak preview (live voice NOT CONFIGURED until proven on PC), owner data-sharing panel wired to backend /owner-data (consent/categories/revoke/delete, secrets blocked, not training), truth Stage 4 best 51.0% Stage 8 41.0% not promoted not chat-ready. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.4.0.html",
-  "sha256": "7010e2fe4d4ce9039f5cfb82721e0f380eb60a147073b1aca74e8af56f13c9f5",
-  "size": 179403,
-  "sizeBytes": 179403,
+  "version": "v5.5.0-ios",
+  "whatsNew": "Nova v5.5.0: chat on Home, Brain dashboard with animated node brain, Agents dashboard (UNRECORDED until live feed), Body v4 walk/idle/gesture/speak/think animation, hologram startup boot with Voice C Clear Bright, full Settings with big Check for updates, Save settings button + automatic save verified on device, PC/mobile pairing code in Settings (PC Start pairing shows 6-digit code + addresses; phone enters address + code once and saves pairing), owner data-sharing panel. Truth Stage 4 best 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED until proven on PC. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.5.0.html",
+  "sha256": "16814a9b1c299a4107d4fc7bd9e4cbf391a277a2ad7e41434cb9cc007a9da2b3",
+  "size": 735134,
+  "sizeBytes": 735134,
   "note": "Published Dec 28 2026 on owner go-ahead. Chat NOT ready. Voice/computer/vision NOT CONFIGURED live.",
   "minNativeVersion": "v5.3.13-pc"
 }
