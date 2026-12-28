@@ -1,10 +1,10 @@
 {
-  "version": "v5.9.1-pc",
-  "whatsNew": "Nova v5.9.1: improved mobile UI fit, animation states Idle/Wave/Speaking/Thinking/Build-Create with blueprint assembling + progress, speak waveform, think orbs. Antimatter body transparent silent. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.9.1.html",
-  "sha256": "a9288a9f75d6ec6d5c93efafe6cf7653d8b0cfa760ab6db14b1752fe201f9b57",
-  "size": 1655560,
-  "sizeBytes": 1655560,
-  "note": "Published Dec 28 2026 mobile UI + animations. id=root and ota-healthy included.",
+  "version": "v5.9.2-pc",
+  "whatsNew": "Nova v5.9.2: standing still fix - no side-to-side sway, body planted in one place, hands/head still move in the loop, no turn/bounce. Antimatter transparent silent. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.9.2.html",
+  "sha256": "fe5e054585d0dbe968194ff1cd990ef62872d2fb92f227682e1523f7d336e0e1",
+  "size": 1731620,
+  "sizeBytes": 1731620,
+  "note": "Published Dec 28 2026 standing-still fix. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios"
 }
