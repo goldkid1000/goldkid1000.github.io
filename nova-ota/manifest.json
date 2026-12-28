@@ -1,11 +1,11 @@
 {
-  "version": "v5.3.82-ios",
-  "whatsNew": "Overnight ideas, launched now: Home stays clean with no clutter buttons. More gets a what's-new card, an updated capability truth list, and a devices & sync panel. Learn gets an agent-status row, Studios gets a project shelf \u2014 real backend values when it answers, UNRECORDED / empty when it does not, no fake data. Honest labels: chat is NOT ready (exam FAIL 33.5%, Language 0), Stage 3 paused at 9,152 / 38,558 steps, resume ~Dec 25 from checkpoint. Voice, computer control, generation, vision and calls are NOT CONFIGURED. The overnight backend ideas and island command center are native/backend parts that need a manual PC install \u2014 this HUD update does not deliver native parts. Manual updates only: Check, Download, Apply. Unsigned \u2014 SHA-256 check only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.82.html",
-  "sha256": "2d6b80aea1e8763dde0ad23fa1bf399c4ba246480b0a34ed106975adfa049231",
-  "size": 304225,
-  "sizeBytes": 304225,
-  "note": "HUD/UI/logic OTA. Manual updates only: Check, Download, Apply. Unsigned \u2014 SHA-256 check only, no signature; native signed update channel NOT CONFIGURED. Overnight backend ideas (reasoning/memory/tools/tasks/sync) and island command center are STAGED native/backend parts needing manual PC install \u2014 HUD OTA does not deliver native. Chat NOT ready (33.5% FAIL, Language 0); voice/computer control/generation/vision/calls NOT CONFIGURED.",
+  "version": "v5.3.83-ios",
+  "whatsNew": "Bug repairs + animation polish: exam truth fixed (Stage 4 best diagnostic 51.0%, Stage 8 latest 41.0%, not promoted, not chat-ready), Stage 3 complete, dead buttons fixed, Brain reduced-motion, smoother tab/card motion. Gemini/Grok design exact, no fake data. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.3.83.html",
+  "sha256": "7e24faf5d8f06972ff51ba8f1b00fbaa4f8a8bae7e086eeeb72c2fe492e50580",
+  "size": 305582,
+  "sizeBytes": 305582,
+  "note": "HUD/UI/logic OTA. Manual Check, Download, Apply only. Unsigned - SHA-256 check only. HUD OTA does not deliver native island parts; island repairs need manual PC install. Voice/computer/vision NOT CONFIGURED. Chat NOT ready (Stage 4 best diagnostic 51.0%, Stage 8 latest 41.0%, not promoted).",
   "minNativeVersion": "v5.3.13-ios",
-  "publishedAt": "2026-12-22T02:22:00.031456Z"
+  "publishedAt": "2026-12-28T17:59:50.126895Z"
 }
