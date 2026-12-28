@@ -1,11 +1,10 @@
 {
-  "version": "v5.3.84-pc",
-  "whatsNew": "Full UI rework: truth strip (Stage 4 best diagnostic 51.0%, Stage 8 latest 41.0%, not promoted, not chat-ready), clearer type/nav/cards, Home clean until real values, tab keyboard + active animation fixed, orb halo, card stagger, 390px no sideways scroll. Gemini/Grok original HUD design, Muse rework wiring/animation. No fake data. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.3.84.html",
-  "sha256": "c2aef9f6f4d6c12ad1c2c5368b7ca4948b256ebe42dbd9c1bc00e8def17a1ca6",
-  "size": 312480,
-  "sizeBytes": 312480,
-  "note": "HUD/UI/logic OTA. Manual Check, Download, Apply only. Unsigned - SHA-256 check only. HUD OTA does not deliver native island parts; island repairs need manual PC install. Voice/computer/vision NOT CONFIGURED. Chat NOT ready (Stage 4 best diagnostic 51.0%, Stage 8 latest 41.0%, not promoted).",
-  "minNativeVersion": "v5.3.13-pc",
-  "publishedAt": "2026-12-28T18:19:29.623247Z"
+  "version": "v5.4.0-pc",
+  "whatsNew": "New body UI: Nova Body v4 as face (transparent, smaller fit PC+mobile, no box), idle/speak/think hologram animation, Voice C Clear Bright female speak preview (live voice NOT CONFIGURED until proven on PC), owner data-sharing panel wired to backend /owner-data (consent/categories/revoke/delete, secrets blocked, not training), truth Stage 4 best 51.0% Stage 8 41.0% not promoted not chat-ready. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.4.0.html",
+  "sha256": "eb72dd34ae2e0f99644b3a4ed1a51890cf14fb8b948429ec92086213a784d492",
+  "size": 179399,
+  "sizeBytes": 179399,
+  "note": "Published Dec 28 2026 on owner go-ahead. Chat NOT ready. Voice/computer/vision NOT CONFIGURED live.",
+  "minNativeVersion": "v5.3.13-pc"
 }
