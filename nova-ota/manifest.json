@@ -1,10 +1,10 @@
 {
-  "version": "v5.10.12-ios",
-  "whatsNew": "Nova v5.10.12: Nova icon fix. Dec 29 3:20 PM Nova showed the Chrome logo / blank page icon instead of her own. Cause: the window icon path pointed inside app.asar where Windows cannot load an .ico, so it fell back, and the .ico file was still old robot art. Fixed: antimatter icon, extracted to a real file Windows can load, AppUserModelId set for taskbar grouping. Shortcuts pointed at the antimatter icon on PC. Desktop blank icons for several apps also traced to VoidOS icon extraction, fixed on the VoidOS side separately. PC + phone: Check, Download, Apply v5.10.12, reopen Nova, check desktop/bar/search/taskbar icons. Device proof owed. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.10.12.html",
-  "sha256": "fcbc489ebc90abbf37ba105accbf66cb60e9dbceb0ce0e5ccc9e3997f7f1396d",
-  "size": 1789908,
-  "sizeBytes": 1789908,
-  "note": "Published Dec 29 2026 Nova icon fix. id=root and ota-healthy included.",
+  "version": "v5.10.13-ios",
+  "whatsNew": "Nova v5.10.13: pairing fix PC + phone. Pairing failed on PC Start pairing and phone claim with no clear reason; backend code tests OK locally, likely cause backend not running or not found on the PC. PC shell now also looks in Desktop Nova nova-backend, OneDrive copy, and beside the app, not only Desktop Nova backend. PC pair box shows Backend status line plus Restart backend button; Start pairing restarts backend once by itself and retries; still failing says plainly backend not running and names the exact folder expected. Phone checks PC answers first, then separates cannot-reach-PC (Nova open on PC, same Wi-Fi or Tailscale on both) from wrong or expired code (once only, 10 minutes, 5 wrong tries cancels). Steps: PC and phone Check, Download, Apply v5.10.13, reopen both. PC Settings pair box must say Backend: running (tap Restart backend if not) and shell native-20261229-pairing-fix, then Start pairing. Phone Settings Pair with PC, enter PC address plus 6-digit code. Device proof owed, not claimed connected. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.10.13.html",
+  "sha256": "0b54e06e6d1d28f68d3c5df6f9c8e70ab15e3b7bab7f85588bdf901106453fc2",
+  "size": 1797194,
+  "sizeBytes": 1797194,
+  "note": "Published Dec 29 2026 pairing fix. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios"
 }
