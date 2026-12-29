@@ -1,10 +1,10 @@
 {
-  "version": "v5.10.5-ios",
-  "whatsNew": "Nova v5.10.5: mobile Home fixed - Nova bigger, status cards 2x2 fully on screen (no cut-off swipe row), duplicate stat tiles removed, chat, composer and tabs no longer overlap. Duplicate startup removed: PC shows only the native silent orb startup, phone shows one silent startup. Old Island/startup cache deleted on first open; Island installer downloads as INSTALL-NOVA-ISLAND-v5105.bat so old cached copies are not reused - delete old INSTALL-NOVA-ISLAND files in Downloads, run the v5105 one; new Island menu stays open until wallpaper click once installed. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.10.5.html",
-  "sha256": "abda56db4b2c6d6536143c9d5a2e6ec9fd67a1a1d58e0345f7bd2624f8c46b0f",
-  "size": 1778553,
-  "sizeBytes": 1778553,
-  "note": "Published Dec 29 2026 mobile Home fit, duplicate startup removed, Island old cache cleared. id=root and ota-healthy included.",
+  "version": "v5.10.6-ios",
+  "whatsNew": "Nova v5.10.6: Dynamic Island menu whole refix - right-click menu stays open until wallpaper click, Esc, its X, or a pick; focus steal and mouse-away no longer close it fast. Bigger menu, all items visible. Idle tray-only text removed. PC old shell: run one-time INSTALL-NOVA-ISLAND-v5106.bat from Settings, then Island fixes ride Check, Download, Apply. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.10.6.html",
+  "sha256": "b22a2f59bb81b738f87dd19cb027be2e524c1095136598e7cf0fa9bb7fa1a1ae",
+  "size": 1779127,
+  "sizeBytes": 1779127,
+  "note": "Published Dec 29 2026 Island menu whole refix, idle tray-only removed. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios"
 }

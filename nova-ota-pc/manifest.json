@@ -1,16 +1,16 @@
 {
-  "version": "v5.10.5-pc",
-  "whatsNew": "Nova v5.10.5: mobile Home fixed - Nova bigger, status cards 2x2 fully on screen (no cut-off swipe row), duplicate stat tiles removed, chat, composer and tabs no longer overlap. Duplicate startup removed: PC shows only the native silent orb startup, phone shows one silent startup. Old Island/startup cache deleted on first open; Island installer downloads as INSTALL-NOVA-ISLAND-v5105.bat so old cached copies are not reused - delete old INSTALL-NOVA-ISLAND files in Downloads, run the v5105 one; new Island menu stays open until wallpaper click once installed. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.10.5.html",
-  "sha256": "e43429c88fd23ee52aa926839f5d2e5db074c0f7c59784b9f5f65741397ba2f1",
-  "size": 1775684,
-  "sizeBytes": 1775684,
-  "note": "Published Dec 29 2026 mobile Home fit, duplicate startup removed, Island old cache cleared. id=root and ota-healthy included.",
+  "version": "v5.10.6-pc",
+  "whatsNew": "Nova v5.10.6: Dynamic Island menu whole refix - right-click menu stays open until wallpaper click, Esc, its X, or a pick; focus steal and mouse-away no longer close it fast. Bigger menu, all items visible. Idle tray-only text removed. PC old shell: run one-time INSTALL-NOVA-ISLAND-v5106.bat from Settings, then Island fixes ride Check, Download, Apply. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.10.6.html",
+  "sha256": "9b6da43aad15b78979ac949c74247d2de3239619a30434038436e98ee9ff2d6b",
+  "size": 1776258,
+  "sizeBytes": 1776258,
+  "note": "Published Dec 29 2026 Island menu whole refix, idle tray-only removed. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios",
   "native": {
-    "version": "native-20261229-new-startup",
-    "asarB64Url": "https://goldkid1000.github.io/nova-ota-pc/app-native-20261229-startup.asar.b64",
-    "sha256": "66f9b8bc7d96e8fc9e73dbba0528fa4e2ab279a3ff85cbc8a733d2718efd6e44",
-    "sizeBytes": 1648522
+    "version": "native-20261229-island-refix",
+    "asarB64Url": "https://goldkid1000.github.io/nova-ota-pc/app-native-20261229-island-refix.asar.b64",
+    "sha256": "20765243707c7c22a9d232fae02303f61386dbafaecef816f7ee6e2ace4afe7e",
+    "sizeBytes": 1651632
   }
 }
