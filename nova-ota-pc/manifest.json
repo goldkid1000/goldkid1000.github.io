@@ -1,11 +1,11 @@
 {
-  "version": "v5.10.14-pc",
-  "whatsNew": "Nova v5.10.14: icon refix, pairing fix included. Desktop had only the Nova folder generic picture and a dead old shortcut; icon art muddy at small sizes. Tighter antimatter icon 16-256, Nova recreates Desktop and Start shortcuts with that icon every launch and refreshes icon cache. Steps: Check, Download, Apply v5.10.14 PC and phone, reopen Nova once on PC, desktop Nova icon should show antimatter head in cyan ring. Photo proof owed. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.10.14.html",
-  "sha256": "ad1279ab27c5cbe66c55917be8e793e379e067684d84f10db638eabc394d9994",
-  "size": 1792435,
-  "sizeBytes": 1792435,
-  "note": "Published Dec 29 2026 icon refix. id=root and ota-healthy included.",
+  "version": "v5.10.15-pc",
+  "whatsNew": "Nova v5.10.15: holo shapes + smooth pop-up. Bug: create a hologram sword showed a generic rounded cube. Fix: recognizable shard silhouettes assemble - sword blade/guard/handle, car, house, robot, rocket, plane, boat, castle, tree, heart, star, crown, shield, controller, phone, laptop, bike, planet, key, dragon, cat, helmet, shoe, book, blaster, wings. Nova orb aside, table rises scale/fade/glow, smooth close, transform/opacity only. Preview labelled, real build locked. Icon refix and pairing fix included. Steps: Check, Download, Apply v5.10.15 PC and phone, try create a hologram sword. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.10.15.html",
+  "sha256": "b17e798a8ed9f1d43b27c57082fb329ff70374eca3919909bf330fd4bf13ada7",
+  "size": 1815381,
+  "sizeBytes": 1815381,
+  "note": "Published Dec 29 2026 holo shapes. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios",
   "native": {
     "version": "native-20261229-icon-refix",
