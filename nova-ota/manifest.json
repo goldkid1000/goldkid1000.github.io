@@ -1,10 +1,10 @@
 {
-  "version": "v5.9.4-ios",
-  "whatsNew": "Nova v5.9.4 pairing fix: phone pairing by code now works through the Nova app native bridge (the old web fetch died as Load failed). Enter PC address + 6-digit code from PC Settings Pair phone. Agents feed and backend check use the same bridge. Silent single startup, antimatter body standing still, no box. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.9.4.html",
-  "sha256": "1b6e4a678f76ae1a07559087af53defe3e04667fd7566bdae0cba211e1ed2172",
-  "size": 1732637,
-  "sizeBytes": 1732637,
-  "note": "Published Dec 29 2026 pairing fix. id=root and ota-healthy included. Phone backend calls via native nova-fetch bridge.",
+  "version": "v5.9.5-ios",
+  "whatsNew": "Nova v5.9.5 merged: pairing by code through the app native bridge (no more Load failed) PLUS important status strip instead of bottom animation buttons, calm speaking animation, mobile side-sway fixed, silent single startup. New Build/Create animation: hologram shards assemble into a glowing core in a turning ring, no box around her, she stands still. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.9.5.html",
+  "sha256": "ec90e87f854800ab99e61514f9775f4f9b8ae0bac9bd12c3c8b423b2d6241a4f",
+  "size": 1740569,
+  "sizeBytes": 1740569,
+  "note": "Published Dec 29 2026 merged pairing+status+build animation. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios"
 }
