@@ -1,10 +1,10 @@
 {
   "version": "v5.9.4-pc",
-  "whatsNew": "Nova v5.9.4: bottom animation buttons removed, replaced with important status (not chat-ready 51.0/41.0, Stage 9 next, Voice C not live yet, updates+pairing). Speaking animation fixed and calm standing still with waveform pill. Mobile side-to-side sway fixed, she stands still. Silent single startup, old boot code removed. Manual Check, Download, Apply only.",
+  "whatsNew": "Nova v5.9.4 pairing fix: phone pairing by code now works through the Nova app native bridge (the old web fetch died as Load failed). Enter PC address + 6-digit code from PC Settings Pair phone. Agents feed and backend check use the same bridge. Silent single startup, antimatter body standing still, no box. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.9.4.html",
-  "sha256": "f0fb4bba8eb83a73e825716861ff47cd08d616c4d96e028fd010aaece3bd94de",
-  "size": 1731174,
-  "sizeBytes": 1731174,
-  "note": "Published Dec 29 2026 status strip + speaking + sway + startup. id=root and ota-healthy included. No boot overlay, no audio code, no bottom animation buttons.",
+  "sha256": "dc9c877e59e1c969ff25a3371bad3e586c7122ff695e7c9ba9dbc21c01a661c4",
+  "size": 1729246,
+  "sizeBytes": 1729246,
+  "note": "Published Dec 29 2026 pairing fix. id=root and ota-healthy included. Phone backend calls via native nova-fetch bridge.",
   "minNativeVersion": "v5.3.13-ios"
 }
