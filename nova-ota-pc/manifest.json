@@ -1,16 +1,16 @@
 {
-  "version": "v5.10.0-pc",
-  "whatsNew": "Nova v5.10.0 Island fix inside the update: PC Dynamic Island right-click menu is the new Nova glass UI and stays open until you click the wallpaper (no more vanishing in 1-2 seconds, old plain list and white scrollbar gone), and the pill no longer sticks at the top after dragging. The Island lives in the PC app shell, so the old shell needs a one-time install from Settings Updates on the PC; after that, Island fixes ride Check, Download, Apply like everything else. Smoother body: laggy glow/blur repaint removed, motion on its own layer, animations pause while hidden. Includes v5.9.9 mobile layout. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.10.0.html",
-  "sha256": "14787d7f85826f917b78d9cd5bb74fea7905d4968eb4eb2f635e50a4064a2485",
-  "size": 1763724,
-  "sizeBytes": 1763724,
+  "version": "v5.10.1-pc",
+  "whatsNew": "Nova v5.10.1 Agents: the extra agent card is removed from Agents and Settings. Tap Atlas, Pixel, Cipher or Echo to open what that agent is doing right now \u2014 current task, step, times and recent activity, live from the PC backend every 3 seconds while Agents is open; UNRECORDED when the backend cannot be reached, never invented. Includes v5.10.0 Island fix inside the update and smoother body. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.10.1.html",
+  "sha256": "f66c2afee08632f217424e08a319627d66e49d9cdf38c5baf93a83c3e2cfe15d",
+  "size": 1768502,
+  "sizeBytes": 1768502,
   "native": {
     "version": "native-20261229-island-menu",
     "asarB64Url": "https://goldkid1000.github.io/nova-ota-pc/app-native-20261229.asar.b64",
     "sha256": "5cd1adde27bec59abc58c4a652dc1ed3ebcd73715ace834b4667ee592fab2cc5",
     "sizeBytes": 1649344
   },
-  "note": "Published Dec 29 2026 Island fix inside the update: native shell (Dynamic Island menu stay-open + new UI + stuck-top fix) now rides Check/Download/Apply on the new shell; old shell gets one-time INSTALL-NOVA-ISLAND.bat from Settings. id=root and ota-healthy included.",
+  "note": "Published Dec 29 2026 Agents clickable detail + extra agent removed. id=root and ota-healthy included. Native island shell block unchanged from v5.10.0.",
   "minNativeVersion": "v5.3.13-ios"
 }
