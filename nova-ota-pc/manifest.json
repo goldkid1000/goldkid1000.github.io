@@ -1,11 +1,11 @@
 {
-  "version": "v5.11.1-pc",
-  "whatsNew": "Nova v5.11.1: browser agent hologram. Ask Nova to go on a website, book, order, or fill a form and she shrinks to her head-in-ring orb while a holo browser window pops up with address bar, page, cursor, steps checklist, an approval gate before submit, pay or send, and a result card. Preview only: browser agent NOT CONFIGURED until brain exam floors plus tool approval, never faked. Full UI refresh, creation gallery, holo types, icon and pairing fixes included. Steps: Check, Download, Apply v5.11.1 PC and phone, ask Nova to browse and book a table. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.11.1.html",
-  "sha256": "6f6249a728e4a398bc89ca2b6f388023ad0510973ab1ed7ee5a27ffb9d4bbadd",
-  "size": 1867437,
-  "sizeBytes": 1867437,
-  "note": "Published Dec 29 2026 browser agent holo type. id=root and ota-healthy included.",
+  "version": "v5.11.2-pc",
+  "whatsNew": "Nova v5.11.2: browser hologram fix. The holo shape was collapsing to a tiny diamond in the real UI; now the browser window renders big in the holo panel with address bar, cursor, steps checklist and approval gate, and asks like book a table correctly open Browser Agent. Preview only: browser agent NOT CONFIGURED until brain exam floors plus tool approval. Steps: Check, Download, Apply v5.11.2 PC and phone, ask Nova to book a table for Friday. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.11.2.html",
+  "sha256": "5b9a0316210d994936d382ad49a42ca48d45543baec13d437273e1cabb45a391",
+  "size": 1867598,
+  "sizeBytes": 1867598,
+  "note": "Published Dec 29 2026 browser holo actual-UI fix. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios",
   "native": {
     "version": "native-20261229-icon-refix",
