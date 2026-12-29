@@ -1,10 +1,10 @@
 {
-  "version": "v5.10.10-ios",
-  "whatsNew": "Nova v5.10.10: Island menu no longer makes everything disappear. Right-clicking the pill made the VoidOS bar, wallpaper and desktop icons vanish because the menu window covered the whole screen at the exact monitor size. The menu window is now pill+menu sized only, never fullscreen, so the desktop stays visible around it. Menu still stays open until wallpaper click, Esc, its X, or a pick; focus steal and mouse-away do not close it. New shell native-20261229-island-window-fix rides Check, Download, Apply on PC (no installer needed if you already have the island-refix shell). VoidOS v0.7.12 excludes the Island from fullscreen/step-aside tests too. PC: Check, Download, Apply v5.10.10, reopen, minimize, right-click pill: menu stays AND bar/wallpaper/icons stay, click wallpaper closes only the menu. Device proof owed. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.10.10.html",
-  "sha256": "960cba661bdcb003fa81e27736da6b003a287aa5c6e4d2d8c2b03fde2656b45e",
-  "size": 1788510,
-  "sizeBytes": 1788510,
-  "note": "Published Dec 29 2026 Island menu window fix: pill+menu sized window, never fullscreen, desktop stays visible. id=root and ota-healthy included.",
+  "version": "v5.10.11-ios",
+  "whatsNew": "Nova v5.10.11: Island shell install actually lands. Caught on PC Dec 29 3:12 PM: v5.10.10 screen Applied but the shell swap failed native apply FAILED ENOENT not found in pending.asar, so the pill+menu window fix never installed and everything could still disappear on right-click. Cause: Electron treats any .asar path as a virtual archive; the updater now reads shell files as regular files and the pending shell is no longer named .asar. Honest catch: shells before this one carry the broken updater, so this shell lands once via INSTALL-NOVA-ISLAND-v5111.bat (Settings, Dynamic Island fix) or direct install; after that, Island shell fixes ride Check, Download, Apply inside Nova. Menu window pill+menu sized only, never fullscreen; menu stays until wallpaper click, Esc, X, or pick. PC: Check, Download, Apply v5.10.11, then run the v5111 installer if Island status does not say NEW shell, wait SUCCESS, reopen, minimize, right-click pill. Device proof owed. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.10.11.html",
+  "sha256": "0ec63023e07944ccb038d9f2d92f1f7d9d111ba786f8e7a14c59c9115590b0c7",
+  "size": 1789439,
+  "sizeBytes": 1789439,
+  "note": "Published Dec 29 2026 native-apply ENOENT fix. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios"
 }
