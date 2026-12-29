@@ -1,16 +1,16 @@
 {
-  "version": "v5.10.11-pc",
-  "whatsNew": "Nova v5.10.11: Island shell install actually lands. Caught on PC Dec 29 3:12 PM: v5.10.10 screen Applied but the shell swap failed native apply FAILED ENOENT not found in pending.asar, so the pill+menu window fix never installed and everything could still disappear on right-click. Cause: Electron treats any .asar path as a virtual archive; the updater now reads shell files as regular files and the pending shell is no longer named .asar. Honest catch: shells before this one carry the broken updater, so this shell lands once via INSTALL-NOVA-ISLAND-v5111.bat (Settings, Dynamic Island fix) or direct install; after that, Island shell fixes ride Check, Download, Apply inside Nova. Menu window pill+menu sized only, never fullscreen; menu stays until wallpaper click, Esc, X, or pick. PC: Check, Download, Apply v5.10.11, then run the v5111 installer if Island status does not say NEW shell, wait SUCCESS, reopen, minimize, right-click pill. Device proof owed. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.10.11.html",
-  "sha256": "4549f98a74fe91f81432c2293c6fa5858e17373b6757d2b7e88db8edcd7828f2",
-  "size": 1783847,
-  "sizeBytes": 1783847,
-  "note": "Published Dec 29 2026 native-apply ENOENT fix. id=root and ota-healthy included.",
+  "version": "v5.10.12-pc",
+  "whatsNew": "Nova v5.10.12: Nova icon fix. Dec 29 3:20 PM Nova showed the Chrome logo / blank page icon instead of her own. Cause: the window icon path pointed inside app.asar where Windows cannot load an .ico, so it fell back, and the .ico file was still old robot art. Fixed: antimatter icon, extracted to a real file Windows can load, AppUserModelId set for taskbar grouping. Shortcuts pointed at the antimatter icon on PC. Desktop blank icons for several apps also traced to VoidOS icon extraction, fixed on the VoidOS side separately. PC + phone: Check, Download, Apply v5.10.12, reopen Nova, check desktop/bar/search/taskbar icons. Device proof owed. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.10.12.html",
+  "sha256": "4311f5f8462c9b9679e3616329eef94f12499c79be5ccdf631a16ce8fbf3b634",
+  "size": 1784316,
+  "sizeBytes": 1784316,
+  "note": "Published Dec 29 2026 Nova icon fix. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios",
   "native": {
-    "version": "native-20261229-native-apply-fix",
-    "asarB64Url": "https://goldkid1000.github.io/nova-ota-pc/app-native-20261229-native-apply-fix.asar.b64",
-    "sha256": "499c198fbd7581d12c8485db87a330d1eb1db957ed879270f5baf99f8cba4e1f",
-    "sizeBytes": 1655402
+    "version": "native-20261229-icon-fix",
+    "asarB64Url": "https://goldkid1000.github.io/nova-ota-pc/app-native-20261229-icon-fix.asar.b64",
+    "sha256": "7a1edbaefcb89b75d49e332a91a889257aba53ac06376a874f061dd10fb6476d",
+    "sizeBytes": 1669550
   }
 }
