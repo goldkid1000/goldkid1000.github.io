@@ -1,10 +1,10 @@
 {
-  "version": "v5.9.8-pc",
-  "whatsNew": "Nova v5.9.8 orb + bigger holo: ask Nova to create / make / build / design something on Home and she turns into a small glowing orb in the corner so she is not in the way, Home moves to the side, and the holo-table takes almost the whole stage \u2014 much bigger hologram, parts assembling into a glowing core in turning rings, labelled with your request, steps shown (idea received, hologram preview, real build locked). Close button turns her back into her body in the center. Preview system only: her brain is not chat-ready yet, so real creation stays locked behind exam floors + your approval, never faked. Smooth performance: holo/orb animations run only while open. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.9.8.html",
-  "sha256": "4f3a1772972f359eacbadd90b27f4677034eba9fb0a45f68bf3f1206585879d6",
-  "size": 1751743,
-  "sizeBytes": 1751743,
-  "note": "Published Dec 29 2026 orb + bigger holo (Nova turns into orb, Home moves aside, holo-table almost whole stage, truth-locked preview). id=root and ota-healthy included.",
+  "version": "v5.9.9-pc",
+  "whatsNew": "Nova v5.9.9 mobile layout improved: on the phone her head and the bottom tabs clear the notch and home bar, her full body, the status strip, the chat box and the 5 tabs fit the first screen with nothing hidden behind the tabs, every button is a full-size tap target, the status strip swipes sideways, chat scrolls inside its card with the newest message in view, and the holo-table fits the phone width with her orb above it instead of covering it. PC layout unchanged. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.9.9.html",
+  "sha256": "644f1ef460340d5764604c51db7e2897b9f336164c19d760d50f8761fe81cee8",
+  "size": 1759234,
+  "sizeBytes": 1759234,
+  "note": "Published Dec 29 2026 mobile layout improved (safe areas, first screen fits, status strip swipe row, composer above tabs, holo fits phone; PC layout unchanged). id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios"
 }
