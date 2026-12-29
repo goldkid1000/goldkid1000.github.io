@@ -1,11 +1,11 @@
 {
-  "version": "v5.10.4-pc",
-  "whatsNew": "Nova v5.10.4: startup changed completely. Old startup removed; new silent startup is an antimatter orb forming inside turning rings, then Home - no sound, no old body, no progress bar. Island menu: new shell native-20261229-new-startup carries the stay-open glass menu and the new startup; if Settings still shows old shell, tap Install Island fix once and run the installer from Downloads - it closes Nova itself, installs, verifies and reopens Nova. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.10.4.html",
-  "sha256": "d38f3c817be0760071452c9c9b5097afaa3cff77bb4743191e1a925e5c4e552a",
-  "size": 1774161,
-  "sizeBytes": 1774161,
-  "note": "Published Dec 29 2026 new silent startup, old startup removed, Island menu shell. id=root and ota-healthy included.",
+  "version": "v5.10.5-pc",
+  "whatsNew": "Nova v5.10.5: mobile Home fixed - Nova bigger, status cards 2x2 fully on screen (no cut-off swipe row), duplicate stat tiles removed, chat, composer and tabs no longer overlap. Duplicate startup removed: PC shows only the native silent orb startup, phone shows one silent startup. Old Island/startup cache deleted on first open; Island installer downloads as INSTALL-NOVA-ISLAND-v5105.bat so old cached copies are not reused - delete old INSTALL-NOVA-ISLAND files in Downloads, run the v5105 one; new Island menu stays open until wallpaper click once installed. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.10.5.html",
+  "sha256": "e43429c88fd23ee52aa926839f5d2e5db074c0f7c59784b9f5f65741397ba2f1",
+  "size": 1775684,
+  "sizeBytes": 1775684,
+  "note": "Published Dec 29 2026 mobile Home fit, duplicate startup removed, Island old cache cleared. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios",
   "native": {
     "version": "native-20261229-new-startup",
