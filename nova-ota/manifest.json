@@ -1,10 +1,10 @@
 {
-  "version": "v5.10.9-ios",
-  "whatsNew": "Nova v5.10.9: PC test fixes. Home/title version labels fixed (were stale v5.10.7 while Settings said v5.10.8; all labels now v5.10.9). Island status no longer stuck on checking: shell check times out in 3 seconds and resolves to the real shell version or a plain not-reported/check-failed line, install button always stays. Installer now searches directly for resources app.asar copies including dist win-unpacked folders, lists every Nova copy found, swaps and hash-verifies every one, SUCCESS only if all verify. PC: Settings Check, Download, Apply v5.10.9, reopen, Settings top and Home should both say v5.10.9; if Island status says OLD shell or not reported, tap Install Island fix, run INSTALL-NOVA-ISLAND-v5109.bat from Downloads, wait for big SUCCESS. Device proof owed. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.10.9.html",
-  "sha256": "73cb6e29b38e298e0f2c0e1a3ec30e27aecf4c7ce22cb85a7205d6376f5b7bf0",
-  "size": 1787286,
-  "sizeBytes": 1787286,
-  "note": "Published Dec 29 2026 PC test fixes: stale Home/title label, Island status 3s timeout, installer finds every app.asar copy incl dist/win-unpacked. id=root and ota-healthy included.",
+  "version": "v5.10.10-ios",
+  "whatsNew": "Nova v5.10.10: Island menu no longer makes everything disappear. Right-clicking the pill made the VoidOS bar, wallpaper and desktop icons vanish because the menu window covered the whole screen at the exact monitor size. The menu window is now pill+menu sized only, never fullscreen, so the desktop stays visible around it. Menu still stays open until wallpaper click, Esc, its X, or a pick; focus steal and mouse-away do not close it. New shell native-20261229-island-window-fix rides Check, Download, Apply on PC (no installer needed if you already have the island-refix shell). VoidOS v0.7.12 excludes the Island from fullscreen/step-aside tests too. PC: Check, Download, Apply v5.10.10, reopen, minimize, right-click pill: menu stays AND bar/wallpaper/icons stay, click wallpaper closes only the menu. Device proof owed. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.10.10.html",
+  "sha256": "960cba661bdcb003fa81e27736da6b003a287aa5c6e4d2d8c2b03fde2656b45e",
+  "size": 1788510,
+  "sizeBytes": 1788510,
+  "note": "Published Dec 29 2026 Island menu window fix: pill+menu sized window, never fullscreen, desktop stays visible. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios"
 }
