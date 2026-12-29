@@ -1,10 +1,10 @@
 {
-  "version": "v5.9.3-pc",
-  "whatsNew": "Nova v5.9.3 startup update: silent single startup - opens straight to Home, no second boot screen, no speaking on open, old boot code removed. Antimatter body standing still, transparent, no box. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.9.3.html",
-  "sha256": "84f5379b95c3c605a655c15e561fff61a1428658e7d7b9237a97943f7593aa6b",
-  "size": 1726990,
-  "sizeBytes": 1726990,
-  "note": "Published Dec 29 2026 startup update. id=root and ota-healthy included. No novaBoot overlay, no audio code.",
+  "version": "v5.9.4-pc",
+  "whatsNew": "Nova v5.9.4: bottom animation buttons removed, replaced with important status (not chat-ready 51.0/41.0, Stage 9 next, Voice C not live yet, updates+pairing). Speaking animation fixed and calm standing still with waveform pill. Mobile side-to-side sway fixed, she stands still. Silent single startup, old boot code removed. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.9.4.html",
+  "sha256": "f0fb4bba8eb83a73e825716861ff47cd08d616c4d96e028fd010aaece3bd94de",
+  "size": 1731174,
+  "sizeBytes": 1731174,
+  "note": "Published Dec 29 2026 status strip + speaking + sway + startup. id=root and ota-healthy included. No boot overlay, no audio code, no bottom animation buttons.",
   "minNativeVersion": "v5.3.13-ios"
 }
