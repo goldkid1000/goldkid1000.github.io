@@ -1,10 +1,10 @@
 {
-  "version": "v5.9.9-ios",
-  "whatsNew": "Nova v5.9.9 mobile layout improved: on the phone her head and the bottom tabs clear the notch and home bar, her full body, the status strip, the chat box and the 5 tabs fit the first screen with nothing hidden behind the tabs, every button is a full-size tap target, the status strip swipes sideways, chat scrolls inside its card with the newest message in view, and the holo-table fits the phone width with her orb above it instead of covering it. PC layout unchanged. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.9.9.html",
-  "sha256": "d02af920b587a3e916391a2d647099d31f4b3c4d6ebcba7ec0f11cc090348a6f",
-  "size": 1762627,
-  "sizeBytes": 1762627,
-  "note": "Published Dec 29 2026 mobile layout improved (safe areas, first screen fits, status strip swipe row, composer above tabs, holo fits phone; PC layout unchanged). id=root and ota-healthy included.",
+  "version": "v5.10.0-ios",
+  "whatsNew": "Nova v5.10.0 Island fix inside the update: PC Dynamic Island right-click menu is the new Nova glass UI and stays open until you click the wallpaper (no more vanishing in 1-2 seconds, old plain list and white scrollbar gone), and the pill no longer sticks at the top after dragging. The Island lives in the PC app shell, so the old shell needs a one-time install from Settings Updates on the PC; after that, Island fixes ride Check, Download, Apply like everything else. Smoother body: laggy glow/blur repaint removed, motion on its own layer, animations pause while hidden. Includes v5.9.9 mobile layout. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.10.0.html",
+  "sha256": "0045d9a3f216114c0314ff830cdcd86c47011a629462e80a3573560b1163c662",
+  "size": 1764466,
+  "sizeBytes": 1764466,
+  "note": "Published Dec 29 2026 Island fix inside the update (PC shell; phone layout unchanged from v5.9.9). id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios"
 }
