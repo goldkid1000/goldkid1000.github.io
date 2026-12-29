@@ -1,10 +1,10 @@
 {
-  "version": "v5.9.7-pc",
-  "whatsNew": "Nova v5.9.7 holo-create system: ask Nova to create / make / build / design something on Home and she moves to the side while a holo-table pops up \u2014 hologram parts assembling into a glowing core in turning rings over a grid table, labelled with your request, steps shown (idea received, hologram preview, real build locked). Preview system only: her brain is not chat-ready yet, so real creation stays locked behind exam floors + your approval, never faked. Close button brings her back to center. Settings Body animation Build/Create opens it too. Smooth performance: holo animations run only while the table is open, transform/opacity only, no backdrop blur. Includes v5.9.6 Bugs & errors fixed list. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.9.7.html",
-  "sha256": "6a22b1d89adffb9d3aca102c9f6aaa2ca02e0a29a3248e3ef8d45d967103c8eb",
-  "size": 1747681,
-  "sizeBytes": 1747681,
-  "note": "Published Dec 29 2026 holo-create system (move aside + holo-table preview, truth-locked) + smooth performance. id=root and ota-healthy included.",
+  "version": "v5.9.8-pc",
+  "whatsNew": "Nova v5.9.8 orb + bigger holo: ask Nova to create / make / build / design something on Home and she turns into a small glowing orb in the corner so she is not in the way, Home moves to the side, and the holo-table takes almost the whole stage \u2014 much bigger hologram, parts assembling into a glowing core in turning rings, labelled with your request, steps shown (idea received, hologram preview, real build locked). Close button turns her back into her body in the center. Preview system only: her brain is not chat-ready yet, so real creation stays locked behind exam floors + your approval, never faked. Smooth performance: holo/orb animations run only while open. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.9.8.html",
+  "sha256": "4f3a1772972f359eacbadd90b27f4677034eba9fb0a45f68bf3f1206585879d6",
+  "size": 1751743,
+  "sizeBytes": 1751743,
+  "note": "Published Dec 29 2026 orb + bigger holo (Nova turns into orb, Home moves aside, holo-table almost whole stage, truth-locked preview). id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios"
 }
