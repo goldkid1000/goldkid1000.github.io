@@ -1,7 +1,7 @@
 @echo off
 setlocal
-title Nova Island Fix v5108 - Install
-echo Nova Island fix installer v5108
+title Nova Island Fix v5109 - Install
+echo Nova Island fix installer v5109
 echo This finds every Nova copy, closes Nova, installs the new Island
 echo shell into every copy, verifies each one, and reopens Nova.
 echo Wait for the big SUCCESS or FAILED at the end. Do not close this window.
@@ -28,7 +28,7 @@ $url = 'https://goldkid1000.github.io/nova-ota-pc/app-native-20261229-island-ref
 $desktop = [Environment]::GetFolderPath('Desktop')
 if (-not $desktop) { $desktop = Join-Path $env:USERPROFILE 'Desktop' }
 $log = Join-Path $desktop 'NOVA-ISLAND-INSTALL-LOG.txt'
-$tmp = Join-Path $env:TEMP 'nova-island-fix-v5108'
+$tmp = Join-Path $env:TEMP 'nova-island-fix-v5109'
 New-Item -ItemType Directory -Force $tmp | Out-Null
 function L($m) { $line = '[' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + '] ' + $m; Write-Host $line; try { Add-Content -LiteralPath $log -Value $line } catch {} }
 function Banner($word, $detail) {
@@ -39,7 +39,7 @@ function Banner($word, $detail) {
   Write-Host '============================================================'
   Write-Host ''
 }
-L 'Nova Island installer v5108 start'
+L 'Nova Island installer v5109 start'
 L ('Log file: ' + $log)
 $failReason = $null
 $primaryExe = $null
@@ -125,12 +125,42 @@ try {
       AddExe $f.FullName 'folder search'
     }
   }
+
+  # ---- Also find app.asar copies directly (dist\win-unpacked etc.) ----
+  # Older builds can sit in a folder with no Nova.exe beside resources,
+  # so searching only for Nova.exe missed a 4th old copy on this PC.
+  $foundAsars = New-Object System.Collections.Generic.List[string]
+  $asarRoots = @($roots) + @($desktop,
+    (Join-Path $env:USERPROFILE 'Desktop'),
+    (Join-Path $env:USERPROFILE 'OneDrive\Desktop'),
+    (Join-Path $env:USERPROFILE 'Documents'))
+  foreach ($r in ($asarRoots | Select-Object -Unique)) {
+    if (-not $r -or -not (Test-Path -LiteralPath $r)) { continue }
+    foreach ($f in (Get-ChildItem -LiteralPath $r -Filter 'app.asar' -Recurse -Depth 8 -ErrorAction SilentlyContinue)) {
+      if ($f.FullName -notmatch '\\resources\\app\.asar$') { continue }
+      $dup = $false
+      foreach ($e in $foundAsars) { if ($e -ieq $f.FullName) { $dup = $true; break } }
+      if (-not $dup) { $foundAsars.Add($f.FullName); L ('Found Nova shell copy (app.asar search): ' + $f.FullName) }
+    }
+  }
+  L ('Shell copies found by app.asar search: ' + $foundAsars.Count)
+
   if (-not $primaryExe -and $exeSet.Count -gt 0) { $primaryExe = $exeSet[0] }
 
   foreach ($exe in $exeSet) {
     $a = Join-Path (Split-Path $exe) 'resources\app.asar'
     if (Test-Path -LiteralPath $a) { $targets += [pscustomobject]@{ Exe = $exe; Asar = $a } }
     else { L ('No resources\app.asar beside ' + $exe + ' - skipped') }
+  }
+
+  foreach ($a in $foundAsars) {
+    $known = $false
+    foreach ($t in $targets) { if ($t.Asar -ieq $a) { $known = $true; break } }
+    if (-not $known) {
+      $dir = Split-Path (Split-Path $a)
+      $targets += [pscustomobject]@{ Exe = (Join-Path $dir 'Nova.exe'); Asar = $a }
+      L ('Extra shell copy added to update list: ' + $a)
+    }
   }
   if ($targets.Count -eq 0) { throw 'No Nova copy with resources\app.asar was found on this PC. Photo this window and send it to Cosmo - do not delete anything.' }
   $primaryTarget = $targets | Where-Object { $_.Exe -ieq $primaryExe } | Select-Object -First 1
@@ -159,13 +189,13 @@ try {
       else {
         $bak = $t.Asar + '.bak-pre-island-refix'
         if (-not (Test-Path -LiteralPath $bak)) { Copy-Item -LiteralPath $t.Asar -Destination $bak -Force }
-        $staging = $t.Asar + '.new-v5108'
+        $staging = $t.Asar + '.new-v5109'
         Copy-Item -LiteralPath $asar -Destination $staging -Force
         if ((Get-FileHash -LiteralPath $staging -Algorithm SHA256).Hash.ToLower() -ne $wantSha) { throw 'staging hash mismatch' }
         $lastErr = $null
         for ($tryN = 0; $tryN -lt 40 -and -not $ok; $tryN++) {
           try {
-            $old = $t.Asar + '.old-v5108'
+            $old = $t.Asar + '.old-v5109'
             if (Test-Path -LiteralPath $old) { Remove-Item -LiteralPath $old -Force -ErrorAction SilentlyContinue }
             Move-Item -LiteralPath $t.Asar -Destination $old -Force
             try { Move-Item -LiteralPath $staging -Destination $t.Asar -Force }
