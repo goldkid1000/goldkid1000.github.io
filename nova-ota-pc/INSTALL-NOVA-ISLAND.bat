@@ -1,7 +1,7 @@
 @echo off
 setlocal
-title Nova Island Fix v5107 - Install
-echo Nova Island fix installer v5107
+title Nova Island Fix v5108 - Install
+echo Nova Island fix installer v5108
 echo This finds every Nova copy, closes Nova, installs the new Island
 echo shell into every copy, verifies each one, and reopens Nova.
 echo Wait for the big SUCCESS or FAILED at the end. Do not close this window.
@@ -28,7 +28,7 @@ $url = 'https://goldkid1000.github.io/nova-ota-pc/app-native-20261229-island-ref
 $desktop = [Environment]::GetFolderPath('Desktop')
 if (-not $desktop) { $desktop = Join-Path $env:USERPROFILE 'Desktop' }
 $log = Join-Path $desktop 'NOVA-ISLAND-INSTALL-LOG.txt'
-$tmp = Join-Path $env:TEMP 'nova-island-fix-v5107'
+$tmp = Join-Path $env:TEMP 'nova-island-fix-v5108'
 New-Item -ItemType Directory -Force $tmp | Out-Null
 function L($m) { $line = '[' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + '] ' + $m; Write-Host $line; try { Add-Content -LiteralPath $log -Value $line } catch {} }
 function Banner($word, $detail) {
@@ -39,7 +39,7 @@ function Banner($word, $detail) {
   Write-Host '============================================================'
   Write-Host ''
 }
-L 'Nova Island installer v5107 start'
+L 'Nova Island installer v5108 start'
 L ('Log file: ' + $log)
 $failReason = $null
 $primaryExe = $null
@@ -159,13 +159,13 @@ try {
       else {
         $bak = $t.Asar + '.bak-pre-island-refix'
         if (-not (Test-Path -LiteralPath $bak)) { Copy-Item -LiteralPath $t.Asar -Destination $bak -Force }
-        $staging = $t.Asar + '.new-v5107'
+        $staging = $t.Asar + '.new-v5108'
         Copy-Item -LiteralPath $asar -Destination $staging -Force
         if ((Get-FileHash -LiteralPath $staging -Algorithm SHA256).Hash.ToLower() -ne $wantSha) { throw 'staging hash mismatch' }
         $lastErr = $null
         for ($tryN = 0; $tryN -lt 40 -and -not $ok; $tryN++) {
           try {
-            $old = $t.Asar + '.old-v5107'
+            $old = $t.Asar + '.old-v5108'
             if (Test-Path -LiteralPath $old) { Remove-Item -LiteralPath $old -Force -ErrorAction SilentlyContinue }
             Move-Item -LiteralPath $t.Asar -Destination $old -Force
             try { Move-Item -LiteralPath $staging -Destination $t.Asar -Force }
