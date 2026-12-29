@@ -1,11 +1,11 @@
 {
-  "version": "v5.11.0-pc",
-  "whatsNew": "Nova v5.11.0: full UI refresh plus brand new features. Antimatter glass across Home, Brain, Agents, Learn, Settings. New creation gallery with replay, quick-create chips, search Nova, notifications center with real events only, training dashboard showing true stage scores and exam floors, pairing and voice status cards, owner data controls, accessibility toggles (bigger text, high contrast), performance mode with real FPS meter, keyboard shortcuts. Holo shrink head-in-ring orb, creation types, icon refix, pairing fix included. Preview labelled, real build locked until exam floors + approval. Steps: Check, Download, Apply v5.11.0 PC and phone, try search, create a hologram sword, open the gallery and replay it. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.11.0.html",
-  "sha256": "4f2ad773a800afae1e5c8dbac8e1c794e0165582ca0ee66cae84320ca66ea1b2",
-  "size": 1864159,
-  "sizeBytes": 1864159,
-  "note": "Published Dec 29 2026 full UI refresh + new features. id=root and ota-healthy included.",
+  "version": "v5.11.1-pc",
+  "whatsNew": "Nova v5.11.1: browser agent hologram. Ask Nova to go on a website, book, order, or fill a form and she shrinks to her head-in-ring orb while a holo browser window pops up with address bar, page, cursor, steps checklist, an approval gate before submit, pay or send, and a result card. Preview only: browser agent NOT CONFIGURED until brain exam floors plus tool approval, never faked. Full UI refresh, creation gallery, holo types, icon and pairing fixes included. Steps: Check, Download, Apply v5.11.1 PC and phone, ask Nova to browse and book a table. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.11.1.html",
+  "sha256": "6f6249a728e4a398bc89ca2b6f388023ad0510973ab1ed7ee5a27ffb9d4bbadd",
+  "size": 1867437,
+  "sizeBytes": 1867437,
+  "note": "Published Dec 29 2026 browser agent holo type. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios",
   "native": {
     "version": "native-20261229-icon-refix",
