@@ -1,10 +1,10 @@
 {
-  "version": "v5.9.6-ios",
-  "whatsNew": "Nova v5.9.6: Bugs & errors fixed list added in Settings (PC + mobile) \u2014 what was wrong and what fixed it, newest first: pairing Load failed, mobile sway, speaking animation, bottom buttons, double startup/speaking on open, jumping/box, mobile reverting, incomplete bundle. Island stuck-top fix built, PC install owed, labelled as such. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.9.6.html",
-  "sha256": "1fbaa04bc2dba641a514f1f67a447a7c2282efb1b1dcdf32f8ebf27e0807ce57",
-  "size": 1743196,
-  "sizeBytes": 1743196,
-  "note": "Published Dec 29 2026 bugs & errors fixed changelog in Settings. id=root and ota-healthy included.",
+  "version": "v5.9.7-ios",
+  "whatsNew": "Nova v5.9.7 holo-create system: ask Nova to create / make / build / design something on Home and she moves to the side while a holo-table pops up \u2014 hologram parts assembling into a glowing core in turning rings over a grid table, labelled with your request, steps shown (idea received, hologram preview, real build locked). Preview system only: her brain is not chat-ready yet, so real creation stays locked behind exam floors + your approval, never faked. Close button brings her back to center. Settings Body animation Build/Create opens it too. Smooth performance: holo animations run only while the table is open, transform/opacity only, no backdrop blur. Includes v5.9.6 Bugs & errors fixed list. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.9.7.html",
+  "sha256": "b986e576e77795ff9b087feefd455b5c2458e27e5ba0f75098355e6901002efe",
+  "size": 1751074,
+  "sizeBytes": 1751074,
+  "note": "Published Dec 29 2026 holo-create system (move aside + holo-table preview, truth-locked) + smooth performance. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios"
 }
