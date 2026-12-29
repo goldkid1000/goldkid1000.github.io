@@ -1,10 +1,10 @@
 {
-  "version": "v5.10.1-ios",
-  "whatsNew": "Nova v5.10.1 Agents: the extra agent card is removed from Agents and Settings. Tap Atlas, Pixel, Cipher or Echo to open what that agent is doing right now \u2014 current task, step, times and recent activity, live from the PC backend every 3 seconds while Agents is open; UNRECORDED when the backend cannot be reached, never invented. Includes v5.10.0 Island fix inside the update and smoother body. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.10.1.html",
-  "sha256": "9ba8470c96fe51a563773de666c47d7e0b10be1d5bde307b0382bcb4bdd69221",
-  "size": 1769244,
-  "sizeBytes": 1769244,
-  "note": "Published Dec 29 2026 Agents clickable detail + extra agent removed. id=root and ota-healthy included.",
+  "version": "v5.10.2-ios",
+  "whatsNew": "Nova v5.10.2 mobile Home centered: on phone Home only, Nova, title, truth box, status tiles and chat card sit centered in one column. Brain, Agents, Learn, Settings and PC layout unchanged. Includes v5.10.1 clickable agents with the extra agent card removed, and v5.10.0 Island fix inside the update. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.10.2.html",
+  "sha256": "5327b9751b194273f8e59e5dbd4d5517bf86d2b12918072bef9738a0c818de85",
+  "size": 1771416,
+  "sizeBytes": 1771416,
+  "note": "Published Dec 29 2026 mobile Home centered layout only. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios"
 }
