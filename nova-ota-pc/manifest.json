@@ -1,11 +1,11 @@
 {
-  "version": "v5.10.15-pc",
-  "whatsNew": "Nova v5.10.15: holo shapes + smooth pop-up. Bug: create a hologram sword showed a generic rounded cube. Fix: recognizable shard silhouettes assemble - sword blade/guard/handle, car, house, robot, rocket, plane, boat, castle, tree, heart, star, crown, shield, controller, phone, laptop, bike, planet, key, dragon, cat, helmet, shoe, book, blaster, wings. Nova orb aside, table rises scale/fade/glow, smooth close, transform/opacity only. Preview labelled, real build locked. Icon refix and pairing fix included. Steps: Check, Download, Apply v5.10.15 PC and phone, try create a hologram sword. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.10.15.html",
-  "sha256": "b17e798a8ed9f1d43b27c57082fb329ff70374eca3919909bf330fd4bf13ada7",
-  "size": 1815381,
-  "sizeBytes": 1815381,
-  "note": "Published Dec 29 2026 holo shapes. id=root and ota-healthy included.",
+  "version": "v5.10.16-pc",
+  "whatsNew": "Nova v5.10.16: holo creation types. Ask for music, coding, 2D drawing, 3D model, animation, game or document and the hologram assembles that type - notes/waveform/instruments, code shards/files/compiled, canvas/colors, wireframe/parts/axes, frames/timeline keyframes, scene/character/coins/HUD, title/text/chart. Smooth pop-up, orb aside. Preview labelled, real build locked until exam floors + approval. Holo shapes, icon refix, pairing fix included. Steps: Check, Download, Apply v5.10.16 PC and phone, try create music, then code an app. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.10.16.html",
+  "sha256": "652ac5d10e05cd1e1b4f0899c7e9d7cedc9f9025e1d41192581172676c7366dd",
+  "size": 1823551,
+  "sizeBytes": 1823551,
+  "note": "Published Dec 29 2026 holo creation types. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios",
   "native": {
     "version": "native-20261229-icon-refix",

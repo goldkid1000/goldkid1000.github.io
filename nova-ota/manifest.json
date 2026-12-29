@@ -1,10 +1,10 @@
 {
-  "version": "v5.10.15-ios",
-  "whatsNew": "Nova v5.10.15: holo shapes + smooth pop-up. Bug: create a hologram sword showed a generic rounded cube. Fix: recognizable shard silhouettes assemble - sword blade/guard/handle, car, house, robot, rocket, plane, boat, castle, tree, heart, star, crown, shield, controller, phone, laptop, bike, planet, key, dragon, cat, helmet, shoe, book, blaster, wings. Nova orb aside, table rises scale/fade/glow, smooth close, transform/opacity only. Preview labelled, real build locked. Icon refix and pairing fix included. Steps: Check, Download, Apply v5.10.15 PC and phone, try create a hologram sword. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.10.15.html",
-  "sha256": "6e686b1469f7f1ed829fb06ca502b1401927b891098fb24e74374d0ac2d12867",
-  "size": 1820956,
-  "sizeBytes": 1820956,
-  "note": "Published Dec 29 2026 holo shapes. id=root and ota-healthy included.",
+  "version": "v5.10.16-ios",
+  "whatsNew": "Nova v5.10.16: holo creation types. Ask for music, coding, 2D drawing, 3D model, animation, game or document and the hologram assembles that type - notes/waveform/instruments, code shards/files/compiled, canvas/colors, wireframe/parts/axes, frames/timeline keyframes, scene/character/coins/HUD, title/text/chart. Smooth pop-up, orb aside. Preview labelled, real build locked until exam floors + approval. Holo shapes, icon refix, pairing fix included. Steps: Check, Download, Apply v5.10.16 PC and phone, try create music, then code an app. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.10.16.html",
+  "sha256": "8aa22a50610c52b2ed95387c3186eb2da6e851aa74f65f0c492de1d476f2420a",
+  "size": 1829126,
+  "sizeBytes": 1829126,
+  "note": "Published Dec 29 2026 holo creation types. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios"
 }
