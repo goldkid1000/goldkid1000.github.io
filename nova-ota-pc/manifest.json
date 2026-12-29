@@ -1,10 +1,10 @@
 {
-  "version": "v5.9.5-pc",
-  "whatsNew": "Nova v5.9.5 merged: pairing by code through the app native bridge (no more Load failed) PLUS important status strip instead of bottom animation buttons, calm speaking animation, mobile side-sway fixed, silent single startup. New Build/Create animation: hologram shards assemble into a glowing core in a turning ring, no box around her, she stands still. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.9.5.html",
-  "sha256": "a714722159a2252e4ae30dc34092dffe5ade73388b182524b03e8142244d9716",
-  "size": 1737176,
-  "sizeBytes": 1737176,
-  "note": "Published Dec 29 2026 merged pairing+status+build animation. id=root and ota-healthy included.",
+  "version": "v5.9.6-pc",
+  "whatsNew": "Nova v5.9.6: Bugs & errors fixed list added in Settings (PC + mobile) \u2014 what was wrong and what fixed it, newest first: pairing Load failed, mobile sway, speaking animation, bottom buttons, double startup/speaking on open, jumping/box, mobile reverting, incomplete bundle. Island stuck-top fix built, PC install owed, labelled as such. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.9.6.html",
+  "sha256": "af009c8fb37d79b0a082ea759142d8849fc0d04ebd1f2e7ddc10362b6e53481f",
+  "size": 1739803,
+  "sizeBytes": 1739803,
+  "note": "Published Dec 29 2026 bugs & errors fixed changelog in Settings. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios"
 }
