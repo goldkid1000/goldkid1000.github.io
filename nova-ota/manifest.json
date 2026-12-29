@@ -1,10 +1,10 @@
 {
-  "version": "v5.10.6-ios",
-  "whatsNew": "Nova v5.10.6: Dynamic Island menu whole refix - right-click menu stays open until wallpaper click, Esc, its X, or a pick; focus steal and mouse-away no longer close it fast. Bigger menu, all items visible. Idle tray-only text removed. PC old shell: run one-time INSTALL-NOVA-ISLAND-v5106.bat from Settings, then Island fixes ride Check, Download, Apply. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.10.6.html",
-  "sha256": "b22a2f59bb81b738f87dd19cb027be2e524c1095136598e7cf0fa9bb7fa1a1ae",
-  "size": 1779127,
-  "sizeBytes": 1779127,
-  "note": "Published Dec 29 2026 Island menu whole refix, idle tray-only removed. id=root and ota-healthy included.",
+  "version": "v5.10.7-ios",
+  "whatsNew": "Nova v5.10.7: Island install actually lands. Why nothing changed: screen updated but Island shell stayed old, and Island status called any shell version new. Now status shows your real shell version against the exact new shell, and the one-time installer finds every Nova copy + shortcut target, closes Nova, swaps and hash-verifies every copy, and only says SUCCESS when the launched copy is verified. PC: Settings Island status, tap Install Island fix, run INSTALL-NOVA-ISLAND-v5107.bat from Downloads, wait for big SUCCESS. Old shell stays until SUCCESS - device proof owed. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.10.7.html",
+  "sha256": "abaa92b8fa586e788f0305209ca0abd89ad1631f044f175fff4c6b88926b4dd2",
+  "size": 1779808,
+  "sizeBytes": 1779808,
+  "note": "Published Dec 29 2026 Island install fix: exact shell-version status + installer v5107 finds/verifies every Nova copy. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios"
 }

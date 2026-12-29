@@ -1,11 +1,11 @@
 {
-  "version": "v5.10.6-pc",
-  "whatsNew": "Nova v5.10.6: Dynamic Island menu whole refix - right-click menu stays open until wallpaper click, Esc, its X, or a pick; focus steal and mouse-away no longer close it fast. Bigger menu, all items visible. Idle tray-only text removed. PC old shell: run one-time INSTALL-NOVA-ISLAND-v5106.bat from Settings, then Island fixes ride Check, Download, Apply. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.10.6.html",
-  "sha256": "9b6da43aad15b78979ac949c74247d2de3239619a30434038436e98ee9ff2d6b",
-  "size": 1776258,
-  "sizeBytes": 1776258,
-  "note": "Published Dec 29 2026 Island menu whole refix, idle tray-only removed. id=root and ota-healthy included.",
+  "version": "v5.10.7-pc",
+  "whatsNew": "Nova v5.10.7: Island install actually lands. Why nothing changed: screen updated but Island shell stayed old, and Island status called any shell version new. Now status shows your real shell version against the exact new shell, and the one-time installer finds every Nova copy + shortcut target, closes Nova, swaps and hash-verifies every copy, and only says SUCCESS when the launched copy is verified. PC: Settings Island status, tap Install Island fix, run INSTALL-NOVA-ISLAND-v5107.bat from Downloads, wait for big SUCCESS. Old shell stays until SUCCESS - device proof owed. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.10.7.html",
+  "sha256": "35ab104142d9caa19d36c089375ebc8d8e29903bf4a87b81fe4c4abd339a794e",
+  "size": 1777611,
+  "sizeBytes": 1777611,
+  "note": "Published Dec 29 2026 Island install fix: exact shell-version status + installer v5107 finds/verifies every Nova copy. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios",
   "native": {
     "version": "native-20261229-island-refix",
