@@ -1,10 +1,10 @@
 {
-  "version": "v5.11.2-ios",
-  "whatsNew": "Nova v5.11.2: browser hologram fix. The holo shape was collapsing to a tiny diamond in the real UI; now the browser window renders big in the holo panel with address bar, cursor, steps checklist and approval gate, and asks like book a table correctly open Browser Agent. Preview only: browser agent NOT CONFIGURED until brain exam floors plus tool approval. Steps: Check, Download, Apply v5.11.2 PC and phone, ask Nova to book a table for Friday. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.11.2.html",
-  "sha256": "580cfd5cd1d2d9d2de9690155eb45a8eb9dca955e07d49446f45bde31d78b38a",
-  "size": 1873173,
-  "sizeBytes": 1873173,
-  "note": "Published Dec 29 2026 browser holo actual-UI fix. id=root and ota-healthy included.",
+  "version": "v5.12.0-ios",
+  "whatsNew": "Nova v5.12.0: big remodel + Nova Studio. Aurora antimatter remodel, glass dock (Studio / Idea Vault / Focus / Remix), Studio sheet with create cards for sword, music, game, robot, rocket, castle, app, 2D, 3D, animation, document and browser holograms, Remix random combos, Idea Vault saved on your device with one-tap hologram, real focus timer with session count, actual-body poses (idle, wave, thinking, speaking, build), accent themes cyan gold violet rose, export ideas + gallery as JSON, daily check-in, Home Studio strip, training everyday 24/7 goal with Kaggle + PC idle runner switches (runner NOT CONFIGURED until proven), approved-data feed toggles, PC folder permission toggles all starting OFF with secrets always excluded, and a propose-lessons approval queue behind locked exam gates, smoother calm body movement (fluid breathing/tilt, 60fps transform-only, pauses when hidden, reduced-motion respected). Everything local and real. Truth: brain not chat-ready Stage 4 51.0% Stage 8 41.0%, browser agent and live voice NOT CONFIGURED until exam floors + approval. Steps: Check, Download, Apply v5.12.0 PC and phone, tap Studio. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.12.0.html",
+  "sha256": "feebfd93c2a4711dbc2d91dcd5079d2bcd121fccaf23748af70b7b68c56e65a9",
+  "size": 1895130,
+  "sizeBytes": 1895130,
+  "note": "Published Dec 29 2026 remodel + Studio. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios"
 }
