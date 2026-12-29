@@ -1,10 +1,10 @@
 {
-  "version": "v5.10.7-ios",
-  "whatsNew": "Nova v5.10.7: Island install actually lands. Why nothing changed: screen updated but Island shell stayed old, and Island status called any shell version new. Now status shows your real shell version against the exact new shell, and the one-time installer finds every Nova copy + shortcut target, closes Nova, swaps and hash-verifies every copy, and only says SUCCESS when the launched copy is verified. PC: Settings Island status, tap Install Island fix, run INSTALL-NOVA-ISLAND-v5107.bat from Downloads, wait for big SUCCESS. Old shell stays until SUCCESS - device proof owed. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.10.7.html",
-  "sha256": "abaa92b8fa586e788f0305209ca0abd89ad1631f044f175fff4c6b88926b4dd2",
-  "size": 1779808,
-  "sizeBytes": 1779808,
-  "note": "Published Dec 29 2026 Island install fix: exact shell-version status + installer v5107 finds/verifies every Nova copy. id=root and ota-healthy included.",
+  "version": "v5.10.8-ios",
+  "whatsNew": "Nova v5.10.8: Island install button impossible to miss. Why no button showed: it started hidden, only appeared in one shell-check branch, and sat deep in Settings under Connection, while Settings top still said v5.10.4. Now Dynamic Island fix sits right under Updates at the top of Settings, the Install Island fix button is ALWAYS visible (Reinstall / repair if the new shell already reports), and status shows plain lines: Screen (HUD) version, Shell on this PC, New shell needed. PC: Settings top should say Current v5.10.8, then Dynamic Island fix, tap Install Island fix, run INSTALL-NOVA-ISLAND-v5108.bat from Downloads, wait for big SUCCESS. If Settings top does not say v5.10.8, this update has not Applied yet. Update Check cache-busts and shows published version. Old shell stays until installer SUCCESS - device proof owed. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.10.8.html",
+  "sha256": "87a5cdb71597d0e2f36fe807bfa45b2889c8650062da5ffbaa72edc89d5400ce",
+  "size": 1786389,
+  "sizeBytes": 1786389,
+  "note": "Published Dec 29 2026 Island button always visible at top of Settings + plain version lines + cache-busted Check. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios"
 }
