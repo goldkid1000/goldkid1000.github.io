@@ -1,10 +1,10 @@
 {
-  "version": "v5.10.3-ios",
-  "whatsNew": "Nova v5.10.3: black oval ring under Nova removed. On phone, Nova body, title, truth box and status tiles stay on Home only - Brain, Agents, Learn and Settings open clean with no Nova header and no tab-bar overlap. PC layout unchanged. Island installer v2: closes Nova itself, finds the running Nova copy, installs, hash-verifies, reopens Nova, and saves a Desktop log if it fails. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.10.3.html",
-  "sha256": "0697e22655e44c31a35d76431d05291c69a0a700e5fa8fc1001e76b837839d3e",
-  "size": 1772155,
-  "sizeBytes": 1772155,
-  "note": "Published Dec 29 2026 black oval removed, mobile Nova Home only, Island installer v2. id=root and ota-healthy included.",
+  "version": "v5.10.4-ios",
+  "whatsNew": "Nova v5.10.4: startup changed completely. Old startup removed; new silent startup is an antimatter orb forming inside turning rings, then Home - no sound, no old body, no progress bar. Island menu: new shell native-20261229-new-startup carries the stay-open glass menu and the new startup; if Settings still shows old shell, tap Install Island fix once and run the installer from Downloads - it closes Nova itself, installs, verifies and reopens Nova. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.10.4.html",
+  "sha256": "6fd4005bcc1a20446314c0b5f89b8306ad57ac7664bf19737d4968d92ff2abb8",
+  "size": 1774907,
+  "sizeBytes": 1774907,
+  "note": "Published Dec 29 2026 new silent startup, old startup removed, Island menu shell. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios"
 }

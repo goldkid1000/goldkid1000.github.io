@@ -1,16 +1,16 @@
 {
-  "version": "v5.10.3-pc",
-  "whatsNew": "Nova v5.10.3: black oval ring under Nova removed. On phone, Nova body, title, truth box and status tiles stay on Home only - Brain, Agents, Learn and Settings open clean with no Nova header and no tab-bar overlap. PC layout unchanged. Island installer v2: closes Nova itself, finds the running Nova copy, installs, hash-verifies, reopens Nova, and saves a Desktop log if it fails. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.10.3.html",
-  "sha256": "9cf95f452d25933c7003562694daf259acba390b439dd3a73d6600c5f89f5408",
-  "size": 1771413,
-  "sizeBytes": 1771413,
-  "note": "Published Dec 29 2026 black oval removed, mobile Nova Home only, Island installer v2. id=root and ota-healthy included.",
+  "version": "v5.10.4-pc",
+  "whatsNew": "Nova v5.10.4: startup changed completely. Old startup removed; new silent startup is an antimatter orb forming inside turning rings, then Home - no sound, no old body, no progress bar. Island menu: new shell native-20261229-new-startup carries the stay-open glass menu and the new startup; if Settings still shows old shell, tap Install Island fix once and run the installer from Downloads - it closes Nova itself, installs, verifies and reopens Nova. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.10.4.html",
+  "sha256": "d38f3c817be0760071452c9c9b5097afaa3cff77bb4743191e1a925e5c4e552a",
+  "size": 1774161,
+  "sizeBytes": 1774161,
+  "note": "Published Dec 29 2026 new silent startup, old startup removed, Island menu shell. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios",
   "native": {
-    "version": "native-20261229-island-menu",
-    "asarB64Url": "https://goldkid1000.github.io/nova-ota-pc/app-native-20261229.asar.b64",
-    "sha256": "5cd1adde27bec59abc58c4a652dc1ed3ebcd73715ace834b4667ee592fab2cc5",
-    "sizeBytes": 1649344
+    "version": "native-20261229-new-startup",
+    "asarB64Url": "https://goldkid1000.github.io/nova-ota-pc/app-native-20261229-startup.asar.b64",
+    "sha256": "66f9b8bc7d96e8fc9e73dbba0528fa4e2ab279a3ff85cbc8a733d2718efd6e44",
+    "sizeBytes": 1648522
   }
 }
