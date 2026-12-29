@@ -1,16 +1,16 @@
 {
-  "version": "v5.10.13-pc",
-  "whatsNew": "Nova v5.10.13: pairing fix PC + phone. Pairing failed on PC Start pairing and phone claim with no clear reason; backend code tests OK locally, likely cause backend not running or not found on the PC. PC shell now also looks in Desktop Nova nova-backend, OneDrive copy, and beside the app, not only Desktop Nova backend. PC pair box shows Backend status line plus Restart backend button; Start pairing restarts backend once by itself and retries; still failing says plainly backend not running and names the exact folder expected. Phone checks PC answers first, then separates cannot-reach-PC (Nova open on PC, same Wi-Fi or Tailscale on both) from wrong or expired code (once only, 10 minutes, 5 wrong tries cancels). Steps: PC and phone Check, Download, Apply v5.10.13, reopen both. PC Settings pair box must say Backend: running (tap Restart backend if not) and shell native-20261229-pairing-fix, then Start pairing. Phone Settings Pair with PC, enter PC address plus 6-digit code. Device proof owed, not claimed connected. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.10.13.html",
-  "sha256": "536177bd634cb6619308b04cfacd3511457dc02baf264960f655436d72b657f2",
-  "size": 1791619,
-  "sizeBytes": 1791619,
-  "note": "Published Dec 29 2026 pairing fix. id=root and ota-healthy included.",
+  "version": "v5.10.14-pc",
+  "whatsNew": "Nova v5.10.14: icon refix, pairing fix included. Desktop had only the Nova folder generic picture and a dead old shortcut; icon art muddy at small sizes. Tighter antimatter icon 16-256, Nova recreates Desktop and Start shortcuts with that icon every launch and refreshes icon cache. Steps: Check, Download, Apply v5.10.14 PC and phone, reopen Nova once on PC, desktop Nova icon should show antimatter head in cyan ring. Photo proof owed. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.10.14.html",
+  "sha256": "ad1279ab27c5cbe66c55917be8e793e379e067684d84f10db638eabc394d9994",
+  "size": 1792435,
+  "sizeBytes": 1792435,
+  "note": "Published Dec 29 2026 icon refix. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios",
   "native": {
-    "version": "native-20261229-pairing-fix",
-    "asarB64Url": "https://goldkid1000.github.io/nova-ota-pc/app-native-20261229-pairing-fix.asar.b64",
-    "sha256": "9184601d066250a9fc8e99180fbab70d8e2fe08ef2c3bb06dbc5b30527a6159f",
-    "sizeBytes": 1672223
+    "version": "native-20261229-icon-refix",
+    "asarB64Url": "https://goldkid1000.github.io/nova-ota-pc/app-native-20261229-icon-refix.asar.b64",
+    "sha256": "9ba2bf7c21e364e53f4e6a3ff43b8d02877c115803dc4128ba7b8794cf0f4c65",
+    "sizeBytes": 1835382
   }
 }
