@@ -1,11 +1,11 @@
 {
-  "version": "v5.10.16-pc",
-  "whatsNew": "Nova v5.10.16: holo creation types. Ask for music, coding, 2D drawing, 3D model, animation, game or document and the hologram assembles that type - notes/waveform/instruments, code shards/files/compiled, canvas/colors, wireframe/parts/axes, frames/timeline keyframes, scene/character/coins/HUD, title/text/chart. Smooth pop-up, orb aside. Preview labelled, real build locked until exam floors + approval. Holo shapes, icon refix, pairing fix included. Steps: Check, Download, Apply v5.10.16 PC and phone, try create music, then code an app. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.10.16.html",
-  "sha256": "652ac5d10e05cd1e1b4f0899c7e9d7cedc9f9025e1d41192581172676c7366dd",
-  "size": 1823551,
-  "sizeBytes": 1823551,
-  "note": "Published Dec 29 2026 holo creation types. id=root and ota-healthy included.",
+  "version": "v5.10.17-pc",
+  "whatsNew": "Nova v5.10.17: shrink to head-in-ring orb. Ask Nova to create something and her full body shrinks smooth into the small antimatter head inside a cyan and gold ring in the corner while the hologram pops up; close it and she returns full body. Holo types/shapes, icon refix, pairing fix included. Preview labelled, real build locked until exam floors + approval. Steps: Check, Download, Apply v5.10.17 PC and phone, ask create a hologram sword, watch her shrink, close and watch her return. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.10.17.html",
+  "sha256": "8b8163cfaecc45811e5efa32dc7ca2fbb600a82423e9522cd5bbdde65b7cb355",
+  "size": 1843479,
+  "sizeBytes": 1843479,
+  "note": "Published Dec 29 2026 shrink head-in-ring orb. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios",
   "native": {
     "version": "native-20261229-icon-refix",
