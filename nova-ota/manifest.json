@@ -1,10 +1,10 @@
 {
-  "version": "v5.10.2-ios",
-  "whatsNew": "Nova v5.10.2 mobile Home centered: on phone Home only, Nova, title, truth box, status tiles and chat card sit centered in one column. Brain, Agents, Learn, Settings and PC layout unchanged. Includes v5.10.1 clickable agents with the extra agent card removed, and v5.10.0 Island fix inside the update. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.10.2.html",
-  "sha256": "5327b9751b194273f8e59e5dbd4d5517bf86d2b12918072bef9738a0c818de85",
-  "size": 1771416,
-  "sizeBytes": 1771416,
-  "note": "Published Dec 29 2026 mobile Home centered layout only. id=root and ota-healthy included.",
+  "version": "v5.10.3-ios",
+  "whatsNew": "Nova v5.10.3: black oval ring under Nova removed. On phone, Nova body, title, truth box and status tiles stay on Home only - Brain, Agents, Learn and Settings open clean with no Nova header and no tab-bar overlap. PC layout unchanged. Island installer v2: closes Nova itself, finds the running Nova copy, installs, hash-verifies, reopens Nova, and saves a Desktop log if it fails. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.10.3.html",
+  "sha256": "0697e22655e44c31a35d76431d05291c69a0a700e5fa8fc1001e76b837839d3e",
+  "size": 1772155,
+  "sizeBytes": 1772155,
+  "note": "Published Dec 29 2026 black oval removed, mobile Nova Home only, Island installer v2. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios"
 }

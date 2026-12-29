@@ -1,16 +1,16 @@
 {
-  "version": "v5.10.2-pc",
-  "whatsNew": "Nova v5.10.2 mobile Home centered: on phone Home only, Nova, title, truth box, status tiles and chat card sit centered in one column. Brain, Agents, Learn, Settings and PC layout unchanged. Includes v5.10.1 clickable agents with the extra agent card removed, and v5.10.0 Island fix inside the update. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.10.2.html",
-  "sha256": "ae415400879d915ec8985ec5e92f80ba9d5d1e35ae95aecb8ad9811f04f7319f",
-  "size": 1770674,
-  "sizeBytes": 1770674,
+  "version": "v5.10.3-pc",
+  "whatsNew": "Nova v5.10.3: black oval ring under Nova removed. On phone, Nova body, title, truth box and status tiles stay on Home only - Brain, Agents, Learn and Settings open clean with no Nova header and no tab-bar overlap. PC layout unchanged. Island installer v2: closes Nova itself, finds the running Nova copy, installs, hash-verifies, reopens Nova, and saves a Desktop log if it fails. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.10.3.html",
+  "sha256": "9cf95f452d25933c7003562694daf259acba390b439dd3a73d6600c5f89f5408",
+  "size": 1771413,
+  "sizeBytes": 1771413,
+  "note": "Published Dec 29 2026 black oval removed, mobile Nova Home only, Island installer v2. id=root and ota-healthy included.",
+  "minNativeVersion": "v5.3.13-ios",
   "native": {
     "version": "native-20261229-island-menu",
     "asarB64Url": "https://goldkid1000.github.io/nova-ota-pc/app-native-20261229.asar.b64",
     "sha256": "5cd1adde27bec59abc58c4a652dc1ed3ebcd73715ace834b4667ee592fab2cc5",
     "sizeBytes": 1649344
-  },
-  "note": "Published Dec 29 2026 mobile Home centered layout only. id=root and ota-healthy included. Native island shell block unchanged from v5.10.0.",
-  "minNativeVersion": "v5.3.13-ios"
+  }
 }
