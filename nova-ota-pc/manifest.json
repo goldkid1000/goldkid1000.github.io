@@ -1,11 +1,11 @@
 {
-  "version": "v5.10.17-pc",
-  "whatsNew": "Nova v5.10.17: shrink to head-in-ring orb. Ask Nova to create something and her full body shrinks smooth into the small antimatter head inside a cyan and gold ring in the corner while the hologram pops up; close it and she returns full body. Holo types/shapes, icon refix, pairing fix included. Preview labelled, real build locked until exam floors + approval. Steps: Check, Download, Apply v5.10.17 PC and phone, ask create a hologram sword, watch her shrink, close and watch her return. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.10.17.html",
-  "sha256": "8b8163cfaecc45811e5efa32dc7ca2fbb600a82423e9522cd5bbdde65b7cb355",
-  "size": 1843479,
-  "sizeBytes": 1843479,
-  "note": "Published Dec 29 2026 shrink head-in-ring orb. id=root and ota-healthy included.",
+  "version": "v5.11.0-pc",
+  "whatsNew": "Nova v5.11.0: full UI refresh plus brand new features. Antimatter glass across Home, Brain, Agents, Learn, Settings. New creation gallery with replay, quick-create chips, search Nova, notifications center with real events only, training dashboard showing true stage scores and exam floors, pairing and voice status cards, owner data controls, accessibility toggles (bigger text, high contrast), performance mode with real FPS meter, keyboard shortcuts. Holo shrink head-in-ring orb, creation types, icon refix, pairing fix included. Preview labelled, real build locked until exam floors + approval. Steps: Check, Download, Apply v5.11.0 PC and phone, try search, create a hologram sword, open the gallery and replay it. Truth Stage 4 51.0% Stage 8 41.0%, not promoted, not chat-ready, live voice NOT CONFIGURED. Manual Check, Download, Apply only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.11.0.html",
+  "sha256": "4f2ad773a800afae1e5c8dbac8e1c794e0165582ca0ee66cae84320ca66ea1b2",
+  "size": 1864159,
+  "sizeBytes": 1864159,
+  "note": "Published Dec 29 2026 full UI refresh + new features. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios",
   "native": {
     "version": "native-20261229-icon-refix",
