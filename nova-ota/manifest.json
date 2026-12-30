@@ -1,10 +1,10 @@
 {
-  "version": "v5.14.1-ios",
-  "whatsNew": "Nova v5.14.1: clean Home. Example prompts removed, helper-name mentions removed, and the fake 'systems online' line is gone \u2014 Home now just shows Nova, one honest not-chat-ready line, the message box, and Build/Idea Vault/Focus/Remix chips. Ask Nova to build a model in chat and the hologram still pops up. New marketing plan in Learn: approved lessons/data only, not learned yet, exam gates first; marketing is a hologram creation type. Truth unchanged: brain not chat-ready Stage 4 51.0% Stage 8 41.0%, browser and live voice NOT CONFIGURED, Stage 9 GPU quota reset ~Jan 1 7pm EST. Steps: Check, Download, Apply v5.14.1 PC and phone. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.14.1.html",
-  "sha256": "fb70d6e5ec8d3cb2ea3ad58205e2d995e3320e25e9cef2702e8a3c43a77e4004",
-  "size": 1922567,
-  "sizeBytes": 1922567,
-  "note": "Published Dec 29 2026 clean Home: example prompts, helper mentions, fake online status removed. id=root and ota-healthy included.",
+  "version": "v5.14.2-ios",
+  "whatsNew": "Nova v5.14.2: Home chips removed. No Build a model / Idea Vault / Focus / Remix buttons on Home. Creations happen only when you ask in chat, like 'create a model of a frog' or 'character design' \u2014 Nova shrinks to her head-in-ring orb and the hologram pops up. Frog and character holograms added. Truth unchanged: brain not chat-ready Stage 4 51.0% Stage 8 41.0%, browser and live voice NOT CONFIGURED, Stage 9 GPU quota reset ~Jan 1 7pm EST. Steps: Check, Download, Apply v5.14.2 PC and phone. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.14.2.html",
+  "sha256": "a7769b8d383d10fe80c31e7c98e7e7e025b78a084ba76c903d5b419b948640fe",
+  "size": 1925338,
+  "sizeBytes": 1925338,
+  "note": "Published Dec 29 2026 chat-only creations: Home chips removed, frog/character holograms. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios"
 }
