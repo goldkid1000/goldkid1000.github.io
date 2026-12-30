@@ -1,10 +1,10 @@
 {
-  "version": "v5.13.0-ios",
-  "whatsNew": "Nova v5.13.0: mobile full rework, clean layout. The floating Studio dock that overlapped chat, the bottom nav and Settings Download/Apply is gone. Mobile is now: Nova body at the top, one status line (tap it for the full truth), slim search, chat, message box fixed right above ONE bottom nav \u2014 Home, Brain, Agents, Learn, Studio, Settings. Studio, Idea Vault, Focus and Remix live inside the Studio sheet from the nav, not floating over the screen. The four status cards and duplicate tiles are off mobile, Settings scrolls clear of the nav so Download and Apply are always reachable, safe areas respected. PC keeps the same clean nav. Truth unchanged: brain not chat-ready Stage 4 51.0% Stage 8 41.0%, browser and live voice NOT CONFIGURED, Stage 9 GPU quota reset ~Jan 1 7pm EST. Steps: Check, Download, Apply v5.13.0 PC and phone. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.13.0.html",
-  "sha256": "d75f5b5927ce44464a437777766e8d3e2ca00a4203910ce9751cdc21cc8cd4be",
-  "size": 1903210,
-  "sizeBytes": 1903210,
+  "version": "v5.13.1-ios",
+  "whatsNew": "Nova v5.13.1: mobile full rework, clean layout. The floating Studio dock that overlapped chat, the bottom nav and Settings Download/Apply is gone. Mobile is now: Nova body at the top, one status line (tap it for the full truth), slim search, chat, message box fixed right above ONE bottom nav \u2014 Home, Brain, Agents, Learn, Studio, Settings. Studio, Idea Vault, Focus and Remix live inside the Studio sheet from the nav, not floating over the screen. The four status cards and duplicate tiles are off mobile, Settings scrolls clear of the nav so Download and Apply are always reachable, safe areas respected. PC keeps the same clean nav. Truth unchanged: brain not chat-ready Stage 4 51.0% Stage 8 41.0%, browser and live voice NOT CONFIGURED, Stage 9 GPU quota reset ~Jan 1 7pm EST. Steps: Check, Download, Apply v5.13.1 PC and phone. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.13.1.html",
+  "sha256": "8cbe38aa58ae767b87d08aa5444753fa9bf7ad35d8d2d3a4ddc5412fbab68878",
+  "size": 1912026,
+  "sizeBytes": 1912026,
   "note": "Published Dec 29 2026 mobile full rework. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios"
 }
