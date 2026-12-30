@@ -1,11 +1,11 @@
 {
-  "version": "v5.15.0-pc",
-  "whatsNew": "Nova v5.15.0: face-to-face reactions. Nova now reacts like a conversational avatar: Listening when you type (head leans in, eyes bright, hand glows open), Thinking after you send (head tilt, gaze up, curious brow), Speaking when her reply shows (small nods, hand gestures, mouth viseme shapes from the reply text), plus warm / concerned / curious / excited face reactions. Honest placeholder: live voice is still NOT CONFIGURED, so lip-sync is text-driven visemes, not audio-driven, and reactions are display states, not real feelings. Brain still not chat-ready Stage 4 51.0% Stage 8 41.0%. Steps: Check, Download, Apply v5.15.0 PC and phone. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.15.0.html",
-  "sha256": "18846a821f3d393127fb40451ff7d388673231a571925cfcd6900b18ac9090f6",
-  "size": 1929362,
-  "sizeBytes": 1929362,
-  "note": "Published Dec 29 2026 ECA reactions: listening/thinking/speaking face-head-hands, text viseme placeholder, live voice NOT CONFIGURED. id=root and ota-healthy included.",
+  "version": "v5.15.1-pc",
+  "whatsNew": "Nova v5.15.1: speaking pill and waveform removed, smooth movement. No more pill under Nova and no waveform bars. Her movement is now one fluid 60fps motion engine: gentle breathing that never jumps, soft lean-in when listening, slow head tilt when thinking, small nods and hand glows when speaking, subtle face reactions only. Live voice still NOT CONFIGURED, lip-sync still text visemes. Brain still not chat-ready Stage 4 51.0% Stage 8 41.0%. Steps: Check, Download, Apply v5.15.1 PC and phone. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.15.1.html",
+  "sha256": "04e43a195b7f1d670fd7f00865c1c9de0e973d98c33d18658b33088816d2ba6a",
+  "size": 1930155,
+  "sizeBytes": 1930155,
+  "note": "Published Dec 29 2026 smooth movement: speaking pill + waveform removed, one rAF spring motion engine, subtle reactions, live voice NOT CONFIGURED. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios",
   "native": {
     "version": "native-20261229-icon-refix",
