@@ -1,10 +1,10 @@
 {
-  "version": "v5.14.2-ios",
-  "whatsNew": "Nova v5.14.2: Home chips removed. No Build a model / Idea Vault / Focus / Remix buttons on Home. Creations happen only when you ask in chat, like 'create a model of a frog' or 'character design' \u2014 Nova shrinks to her head-in-ring orb and the hologram pops up. Frog and character holograms added. Truth unchanged: brain not chat-ready Stage 4 51.0% Stage 8 41.0%, browser and live voice NOT CONFIGURED, Stage 9 GPU quota reset ~Jan 1 7pm EST. Steps: Check, Download, Apply v5.14.2 PC and phone. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.14.2.html",
-  "sha256": "a7769b8d383d10fe80c31e7c98e7e7e025b78a084ba76c903d5b419b948640fe",
-  "size": 1925338,
-  "sizeBytes": 1925338,
-  "note": "Published Dec 29 2026 chat-only creations: Home chips removed, frog/character holograms. id=root and ota-healthy included.",
+  "version": "v5.15.0-ios",
+  "whatsNew": "Nova v5.15.0: face-to-face reactions. Nova now reacts like a conversational avatar: Listening when you type (head leans in, eyes bright, hand glows open), Thinking after you send (head tilt, gaze up, curious brow), Speaking when her reply shows (small nods, hand gestures, mouth viseme shapes from the reply text), plus warm / concerned / curious / excited face reactions. Honest placeholder: live voice is still NOT CONFIGURED, so lip-sync is text-driven visemes, not audio-driven, and reactions are display states, not real feelings. Brain still not chat-ready Stage 4 51.0% Stage 8 41.0%. Steps: Check, Download, Apply v5.15.0 PC and phone. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.0.html",
+  "sha256": "11fa12902f46ce19c629150db25e2715ecf6d8ffe86790fbf4ab4172a4bde656",
+  "size": 1934937,
+  "sizeBytes": 1934937,
+  "note": "Published Dec 29 2026 ECA reactions: listening/thinking/speaking face-head-hands, text viseme placeholder, live voice NOT CONFIGURED. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios"
 }
