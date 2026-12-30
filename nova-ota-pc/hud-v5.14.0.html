@@ -2264,10 +2264,10 @@ function addOneLine(){
  b.onclick=function(){document.body.classList.toggle('nv-truth-open');};
  truth.parentNode.insertBefore(b,truth);
 }
-function apply(){killDock();addStudioTab();addOneLine();}
+function apply(){killDock();/*v5140 no studio tab*/addOneLine();}
 apply();
 var tabs=document.getElementById('tabs');
-if(tabs&&window.MutationObserver){new MutationObserver(function(){addStudioTab();killDock();})
+if(tabs&&window.MutationObserver){new MutationObserver(function(){/*v5140 no studio tab*/killDock();})
  .observe(tabs,{childList:true});}
 setTimeout(apply,300);setTimeout(apply,1200);
 })();
@@ -2299,10 +2299,10 @@ function addOneLine(){
 }
 function hideDup(){document.querySelectorAll('#panel .nv-sec').forEach(function(x){
  if(/status — real state/i.test(x.textContent))x.classList.add('nv-hide-mobile');});}
-function apply(){killDock();addStudioTab();addOneLine();hideDup();}
+function apply(){killDock();/*v5140 no studio tab*/addOneLine();hideDup();}
 apply();
 var tabs=document.getElementById('tabs');
-if(tabs&&window.MutationObserver){new MutationObserver(function(){addStudioTab();killDock();})
+if(tabs&&window.MutationObserver){new MutationObserver(function(){/*v5140 no studio tab*/killDock();})
  .observe(tabs,{childList:true});}
 setTimeout(apply,300);setTimeout(apply,1200);
 })();
