@@ -1,11 +1,11 @@
 {
-  "version": "v5.14.0-pc",
-  "whatsNew": "Nova v5.14.0: Studio tab removed. Creations happen inside Nova chat now \u2014 ask 'build a model of ...' (or create a sword, music, game, robot) and Nova shrinks to her head-in-ring orb while the hologram pops up beside her. Idea Vault, Focus and Remix are now chips above the message box on Home, not a tab. Nav is Home/Brain/Agents/Learn/Settings. Truth unchanged: brain not chat-ready Stage 4 51.0% Stage 8 41.0%, browser and live voice NOT CONFIGURED, Stage 9 GPU quota reset ~Jan 1 7pm EST. Steps: Check, Download, Apply v5.14.0 PC and phone. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.14.0.html",
-  "sha256": "c2c37610ea7410674e008a04ee0d9d66b8df1a7098e881b4e329904a1e98ec78",
-  "size": 1914746,
-  "sizeBytes": 1914746,
-  "note": "Published Dec 29 2026 no Studio tab, create in chat. id=root and ota-healthy included.",
+  "version": "v5.14.1-pc",
+  "whatsNew": "Nova v5.14.1: clean Home. Example prompts removed, helper-name mentions removed, and the fake 'systems online' line is gone \u2014 Home now just shows Nova, one honest not-chat-ready line, the message box, and Build/Idea Vault/Focus/Remix chips. Ask Nova to build a model in chat and the hologram still pops up. New marketing plan in Learn: approved lessons/data only, not learned yet, exam gates first; marketing is a hologram creation type. Truth unchanged: brain not chat-ready Stage 4 51.0% Stage 8 41.0%, browser and live voice NOT CONFIGURED, Stage 9 GPU quota reset ~Jan 1 7pm EST. Steps: Check, Download, Apply v5.14.1 PC and phone. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.14.1.html",
+  "sha256": "98a582e3772fb70c33f063484e1cb397ca6ab0b2ecffcaacb608238e60424054",
+  "size": 1916992,
+  "sizeBytes": 1916992,
+  "note": "Published Dec 29 2026 clean Home: example prompts, helper mentions, fake online status removed. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios",
   "native": {
     "version": "native-20261229-icon-refix",
