@@ -1,10 +1,10 @@
 {
-  "version": "v5.15.1-ios",
-  "whatsNew": "Nova v5.15.1: speaking pill and waveform removed, smooth movement. No more pill under Nova and no waveform bars. Her movement is now one fluid 60fps motion engine: gentle breathing that never jumps, soft lean-in when listening, slow head tilt when thinking, small nods and hand glows when speaking, subtle face reactions only. Live voice still NOT CONFIGURED, lip-sync still text visemes. Brain still not chat-ready Stage 4 51.0% Stage 8 41.0%. Steps: Check, Download, Apply v5.15.1 PC and phone. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.1.html",
-  "sha256": "0a9143ec829a66b8dbc2cec42bb5fd5a575f3c9f67be3416bd24115d8199df2d",
-  "size": 1935730,
-  "sizeBytes": 1935730,
-  "note": "Published Dec 29 2026 smooth movement: speaking pill + waveform removed, one rAF spring motion engine, subtle reactions, live voice NOT CONFIGURED. id=root and ota-healthy included.",
+  "version": "v5.15.2-ios",
+  "whatsNew": "Nova v5.15.2: Computer Help, OpenSkydive-inspired safe parts. New in Learn: Guide and Dry-run modes, a real local safety gate that checks typed commands (click/type/press/scroll/drag/open/wait/say) and refuses or flags send/delete/pay/password/shell commands, approval preference, doctor readiness checklist, and a local audit log. Nothing executes: live screen, mouse, keyboard and voice are still NOT CONFIGURED until brain exam floors, permissions and your approval. No borrowed brain or model. Steps: Check, Download, Apply v5.15.2 PC and phone. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.2.html",
+  "sha256": "581dcd1d18da7c6942da7ddf6fb16dd63e5c2cd548108dc29f9fd88b5beb857b",
+  "size": 1942293,
+  "sizeBytes": 1942293,
+  "note": "Published Dec 29 2026 Computer Help OpenSkydive-inspired safe parts: Guide/Dry-run safety gate, approval, doctor, audit log. Live control/voice/screen NOT CONFIGURED. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios"
 }
