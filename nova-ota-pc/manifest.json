@@ -1,11 +1,11 @@
 {
-  "version": "v5.15.2-pc",
-  "whatsNew": "Nova v5.15.2: Computer Help, OpenSkydive-inspired safe parts. New in Learn: Guide and Dry-run modes, a real local safety gate that checks typed commands (click/type/press/scroll/drag/open/wait/say) and refuses or flags send/delete/pay/password/shell commands, approval preference, doctor readiness checklist, and a local audit log. Nothing executes: live screen, mouse, keyboard and voice are still NOT CONFIGURED until brain exam floors, permissions and your approval. No borrowed brain or model. Steps: Check, Download, Apply v5.15.2 PC and phone. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.15.2.html",
-  "sha256": "ebf2c92a26e02f909a2b76ec06cb6eac2c14cb6a02f6ebbab168a72791550c16",
-  "size": 1936718,
-  "sizeBytes": 1936718,
-  "note": "Published Dec 29 2026 Computer Help OpenSkydive-inspired safe parts: Guide/Dry-run safety gate, approval, doctor, audit log. Live control/voice/screen NOT CONFIGURED. id=root and ota-healthy included.",
+  "version": "v5.15.3-pc",
+  "whatsNew": "Nova v5.15.3: Computer Help tools grabbed from OpenSkydive ideas, built Nova's own way. New in Learn: Guide step-by-step runner (check each step, Next/Back/Pause, Esc twice stops), element-by-number picker (number your buttons, tap a number to dry-run it), per-app memory notes, session replay table with export, doctor report copy, and Computer Help dropdowns fixed so they no longer overlap. Credit: OpenSkydive MIT / Apache-2.0, no code or brain copied. Still nothing executes: live screen, mouse, keyboard and voice NOT CONFIGURED. Steps: Check, Download, Apply v5.15.3 PC and phone. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.15.3.html",
+  "sha256": "4427ae92adb025df9eb9a229104e2fafa7dbd536a2eeea1437cac24ac09056d9",
+  "size": 1946978,
+  "sizeBytes": 1946978,
+  "note": "Published Dec 29 2026 Computer Help tools from OpenSkydive ideas (MIT/Apache-2.0 credit, own code): Guide runner, element-by-number, per-app memory, replay/export, doctor copy, Esc x2 stop. Executes nothing; live control/voice/screen NOT CONFIGURED. id=root and ota-healthy included.",
   "minNativeVersion": "v5.3.13-ios",
   "native": {
     "version": "native-20261229-icon-refix",
