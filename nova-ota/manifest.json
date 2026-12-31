@@ -1,10 +1,10 @@
 {
   "version": "v5.15.7-ios",
-  "whatsNew": "Nova v5.15.7: ChatGPT Dynamic Island status pill, ported by Muse onto v5.15.6. Orb, live state (Standing by / Listening / Thinking / Speaking / Creating), tap to expand for Open chat, Brain and Agents shortcuts. Pairing sync and the redesign (no scanlines, no floating eyes) kept. Steps: Check, Download, Apply v5.15.7 PC and phone. Manual updates only.",
+  "whatsNew": "Nova v5.15.7: mobile overlap fix (projection bay no longer under the iPhone clock, chat bubbles wrap) plus ChatGPT Dynamic Island status pill, ported by Muse onto v5.15.6. Orb, live state (Standing by / Listening / Thinking / Speaking / Creating), tap to expand for Open chat, Brain and Agents shortcuts. Pairing sync and the redesign (no scanlines, no floating eyes) kept. Steps: Check, Download, Apply v5.15.7 PC and phone. Manual updates only.",
   "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.7.html",
-  "sha256": "6520b922541e29fffaf75c0d02af41a33c6a0eaa8c1c5d8592fef11668e6c4e6",
-  "size": 1983906,
-  "sizeBytes": 1983906,
-  "note": "Staged Dec 30 2026: ChatGPT Dynamic Island status pill ported by Muse onto v5.15.6 (pairing sync + redesign kept); Open chat -> Home + focus fixed; gesture -> Listening; real toggle button (no nested-button toggle). In-HUD pill only; tray island unchanged. Backend unchanged. Not published; device proof owed.",
+  "sha256": "51c259b9792c72ff6a3397311a2efdd0d7676d36fc2a1e28fbc426de7efa6a5b",
+  "size": 1984438,
+  "sizeBytes": 1984438,
+  "note": "Published Dec 30 2026: mobile-overlap fix merged with ChatGPT Dynamic Island port onto v5.15.6 (pairing sync + redesign kept, no scanlines/eyes); Open chat fixed; gesture -> Listening. In-HUD pill only; tray island unchanged. Backend unchanged. Device proof owed.",
   "minNativeVersion": "v5.3.13-ios"
 }
