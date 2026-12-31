@@ -1,10 +1,10 @@
 {
-  "version": "v5.15.6-ios",
-  "whatsNew": "Nova v5.15.6: ChatGPT complete redesign, ported by Muse onto v5.15.5. Projection bay beside chat on Home, glass panels, left nav on desktop. Scanlines and the floating eyes overlay removed as requested. Pairing sync fix kept: PC shows Paired by itself within about 3 seconds. Steps: Check, Download, Apply v5.15.6 PC and phone. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.6.html",
-  "sha256": "09eecddbc08deb78f8346b01ef40e67c5824af5164a84dfad186869b1f4e1b52",
-  "size": 1975171,
-  "sizeBytes": 1975171,
-  "note": "Published Dec 30 2026: ChatGPT complete redesign CSS ported by Muse onto v5.15.5 (pairing sync kept); scanlines and ECA eyes overlay removed per user; non-Home blank column fixed; 1100px breakpoint, nav space reserved; duplicate NOVA removed; labels fixed. Backend unchanged. Device proof owed.",
+  "version": "v5.15.7-ios",
+  "whatsNew": "Nova v5.15.7: ChatGPT Dynamic Island status pill, ported by Muse onto v5.15.6. Orb, live state (Standing by / Listening / Thinking / Speaking / Creating), tap to expand for Open chat, Brain and Agents shortcuts. Pairing sync and the redesign (no scanlines, no floating eyes) kept. Steps: Check, Download, Apply v5.15.7 PC and phone. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.7.html",
+  "sha256": "6520b922541e29fffaf75c0d02af41a33c6a0eaa8c1c5d8592fef11668e6c4e6",
+  "size": 1983906,
+  "sizeBytes": 1983906,
+  "note": "Staged Dec 30 2026: ChatGPT Dynamic Island status pill ported by Muse onto v5.15.6 (pairing sync + redesign kept); Open chat -> Home + focus fixed; gesture -> Listening; real toggle button (no nested-button toggle). In-HUD pill only; tray island unchanged. Backend unchanged. Not published; device proof owed.",
   "minNativeVersion": "v5.3.13-ios"
 }
