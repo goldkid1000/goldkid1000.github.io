@@ -1,11 +1,11 @@
 {
-  "version": "v5.15.3-pc",
-  "whatsNew": "Nova v5.15.3: Computer Help tools grabbed from OpenSkydive ideas, built Nova's own way. New in Learn: Guide step-by-step runner (check each step, Next/Back/Pause, Esc twice stops), element-by-number picker (number your buttons, tap a number to dry-run it), per-app memory notes, session replay table with export, doctor report copy, and Computer Help dropdowns fixed so they no longer overlap. Credit: OpenSkydive MIT / Apache-2.0, no code or brain copied. Still nothing executes: live screen, mouse, keyboard and voice NOT CONFIGURED. Steps: Check, Download, Apply v5.15.3 PC and phone. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.15.3.html",
-  "sha256": "4427ae92adb025df9eb9a229104e2fafa7dbd536a2eeea1437cac24ac09056d9",
-  "size": 1946978,
-  "sizeBytes": 1946978,
-  "note": "Published Dec 29 2026 Computer Help tools from OpenSkydive ideas (MIT/Apache-2.0 credit, own code): Guide runner, element-by-number, per-app memory, replay/export, doctor copy, Esc x2 stop. Executes nothing; live control/voice/screen NOT CONFIGURED. id=root and ota-healthy included.",
+  "version": "v5.15.4-pc",
+  "whatsNew": "Nova v5.15.4: pairing sync fix. The PC pair box now checks pairing every 3 seconds while Settings is open, so when your phone pairs, the PC shows Paired by itself \u2014 no Refresh tap, no leaving Settings. The code countdown can no longer overwrite the paired status. Steps: Check, Download, Apply v5.15.4 PC and phone. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.15.4.html",
+  "sha256": "88235d8e1f1c00518ef5f0b5b03c84344949c32f5273d5ec26935abf2d8afaea",
+  "size": 1947980,
+  "sizeBytes": 1947980,
+  "note": "Published Dec 30 2026 pairing sync fix: PC pair box auto-polls /pair/status every 3s while Settings open + focus refresh; paired devices win over code countdown. Backend unchanged. Device proof owed.",
   "minNativeVersion": "v5.3.13-ios",
   "native": {
     "version": "native-20261229-icon-refix",

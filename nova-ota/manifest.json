@@ -1,10 +1,10 @@
 {
-  "version": "v5.15.3-ios",
-  "whatsNew": "Nova v5.15.3: Computer Help tools grabbed from OpenSkydive ideas, built Nova's own way. New in Learn: Guide step-by-step runner (check each step, Next/Back/Pause, Esc twice stops), element-by-number picker (number your buttons, tap a number to dry-run it), per-app memory notes, session replay table with export, doctor report copy, and Computer Help dropdowns fixed so they no longer overlap. Credit: OpenSkydive MIT / Apache-2.0, no code or brain copied. Still nothing executes: live screen, mouse, keyboard and voice NOT CONFIGURED. Steps: Check, Download, Apply v5.15.3 PC and phone. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.3.html",
-  "sha256": "86f229bf0d6562a8087ada0ed2ff0da77f1f604aae7dba4aef0a7d72321e26e0",
-  "size": 1952553,
-  "sizeBytes": 1952553,
-  "note": "Published Dec 29 2026 Computer Help tools from OpenSkydive ideas (MIT/Apache-2.0 credit, own code): Guide runner, element-by-number, per-app memory, replay/export, doctor copy, Esc x2 stop. Executes nothing; live control/voice/screen NOT CONFIGURED. id=root and ota-healthy included.",
+  "version": "v5.15.4-ios",
+  "whatsNew": "Nova v5.15.4: pairing sync fix. The PC pair box now checks pairing every 3 seconds while Settings is open, so when your phone pairs, the PC shows Paired by itself \u2014 no Refresh tap, no leaving Settings. The code countdown can no longer overwrite the paired status. Steps: Check, Download, Apply v5.15.4 PC and phone. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.4.html",
+  "sha256": "d2b88326c4275750bc59fade0a60d222ada80a510d1581cd0666e4675dfbebd6",
+  "size": 1953555,
+  "sizeBytes": 1953555,
+  "note": "Published Dec 30 2026 pairing sync fix: PC pair box auto-polls /pair/status every 3s while Settings open + focus refresh; paired devices win over code countdown. Backend unchanged. Device proof owed.",
   "minNativeVersion": "v5.3.13-ios"
 }
