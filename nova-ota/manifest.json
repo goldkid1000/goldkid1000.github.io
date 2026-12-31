@@ -1,10 +1,10 @@
 {
-  "version": "v5.15.5-ios",
-  "whatsNew": "Nova v5.15.5: new look by ChatGPT, ported by Muse onto v5.15.4. Dark navy/cyan glass panels, left nav on desktop, chat beside Nova on Home, cleaner composer. Pairing sync fix kept: PC shows Paired by itself within about 3 seconds. Steps: Check, Download, Apply v5.15.5 PC and phone. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.5.html",
-  "sha256": "4d196b5d6a3506a57bd738d00ede1d75a6d72f97c0f91b0b94229b003740b7d9",
-  "size": 1960098,
-  "sizeBytes": 1960098,
-  "note": "Published Dec 30 2026: ChatGPT UI refresh CSS ported by Muse onto v5.15.4 (pairing sync kept); duplicate NOVA removed, labels fixed, 1100px breakpoint, holo clicks preserved. Backend unchanged. Device proof owed.",
+  "version": "v5.15.6-ios",
+  "whatsNew": "Nova v5.15.6: ChatGPT complete redesign, ported by Muse onto v5.15.5. Projection bay beside chat on Home, glass panels, left nav on desktop. Scanlines and the floating eyes overlay removed as requested. Pairing sync fix kept: PC shows Paired by itself within about 3 seconds. Steps: Check, Download, Apply v5.15.6 PC and phone. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.6.html",
+  "sha256": "09eecddbc08deb78f8346b01ef40e67c5824af5164a84dfad186869b1f4e1b52",
+  "size": 1975171,
+  "sizeBytes": 1975171,
+  "note": "Published Dec 30 2026: ChatGPT complete redesign CSS ported by Muse onto v5.15.5 (pairing sync kept); scanlines and ECA eyes overlay removed per user; non-Home blank column fixed; 1100px breakpoint, nav space reserved; duplicate NOVA removed; labels fixed. Backend unchanged. Device proof owed.",
   "minNativeVersion": "v5.3.13-ios"
 }
