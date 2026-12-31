@@ -1,11 +1,11 @@
 {
-  "version": "v5.15.4-pc",
-  "whatsNew": "Nova v5.15.4: pairing sync fix. The PC pair box now checks pairing every 3 seconds while Settings is open, so when your phone pairs, the PC shows Paired by itself \u2014 no Refresh tap, no leaving Settings. The code countdown can no longer overwrite the paired status. Steps: Check, Download, Apply v5.15.4 PC and phone. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.15.4.html",
-  "sha256": "88235d8e1f1c00518ef5f0b5b03c84344949c32f5273d5ec26935abf2d8afaea",
-  "size": 1947980,
-  "sizeBytes": 1947980,
-  "note": "Published Dec 30 2026 pairing sync fix: PC pair box auto-polls /pair/status every 3s while Settings open + focus refresh; paired devices win over code countdown. Backend unchanged. Device proof owed.",
+  "version": "v5.15.5-pc",
+  "whatsNew": "Nova v5.15.5: new look by ChatGPT, ported by Muse onto v5.15.4. Dark navy/cyan glass panels, left nav on desktop, chat beside Nova on Home, cleaner composer. Pairing sync fix kept: PC shows Paired by itself within about 3 seconds. Steps: Check, Download, Apply v5.15.5 PC and phone. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.15.5.html",
+  "sha256": "5e916ac7f56579f24060e407a047cef2f4569016093ac93de10e38c546b9f97c",
+  "size": 1954523,
+  "sizeBytes": 1954523,
+  "note": "Published Dec 30 2026: ChatGPT UI refresh CSS ported by Muse onto v5.15.4 (pairing sync kept); duplicate NOVA removed, labels fixed, 1100px breakpoint, holo clicks preserved. Backend unchanged. Device proof owed.",
   "minNativeVersion": "v5.3.13-ios",
   "native": {
     "version": "native-20261229-icon-refix",
