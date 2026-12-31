@@ -1,11 +1,11 @@
 {
-  "version": "v5.15.9-pc",
-  "whatsNew": "Nova v5.15.9: Dynamic Island pill deleted on mobile (PC keeps it), chat box fixed so Message Nova and Send are no longer clipped, and the Home/Brain/Agents/Learn/Settings nav brought down to the bottom of the phone screen. Pairing sync and redesign (no scanlines, no floating eyes) kept. Steps: Check, Download, Apply v5.15.9 PC and phone. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.15.9.html",
-  "sha256": "21eb2df051a757ef192a084e07f1d569de472f74ce5c8b9494a500f03674976e",
-  "size": 1983255,
-  "sizeBytes": 1983255,
-  "note": "Staged Dec 30 2026: mobile Dynamic Island removed, clipped chat composer fixed, bottom nav brought down to screen bottom. CSS-only <=760px override on published v5.15.8; PC desktop island kept. Backend/body unchanged. Device proof owed.",
+  "version": "v5.15.10-pc",
+  "whatsNew": "Nova v5.15.10: mobile chat fixed after tab switching. Going to Brain/Learn/Settings and back Home no longer drops the Nova status cards into the chat or squeezes it; chat keeps the whole panel and the one-line status bar stays. Mobile island removal, bottom nav, pairing sync and redesign kept. Steps: Check, Download, Apply v5.15.10 PC and phone. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.15.10.html",
+  "sha256": "5c1ed8286795a242297f3a5545ab79fd37ebde4fffacd2de73bcd517c313cd13",
+  "size": 1984553,
+  "sizeBytes": 1984553,
+  "note": "Staged Dec 30 2026: mobile Home chat overlap after tab switching fixed (status cards re-appended per render lost their mobile hide). CSS-only <=760px override on published v5.15.9; PC desktop status cards kept. Backend/body unchanged. Device proof owed.",
   "minNativeVersion": "v5.3.13-ios",
   "native": {
     "version": "native-20261229-icon-refix",
