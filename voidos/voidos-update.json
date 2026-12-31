@@ -1,8 +1,8 @@
 {
-  "version": "0.7.54",
-  "notes": "## VoidOS 0.7.54 \u2014 Click-only notch + Home in pill\n- Notch opens on click only, hover does not open or switch pages\n- Home panel removed: Music, Apps/Search, Files, Shelf, Today, Notes, Tasks, Notifications, Settings in the top pill\n- Shelf Delete/Clear moves real files to Recycle Bin; Copy and drag-out use real files\n- Quick Settings cleaned: no background apps, no Muse line, minimize arrow\n- Bottom Spotify/volume/search/library duplicates removed\n- Manual Check \u2192 Download \u2192 Apply",
-  "size": 8981504,
-  "sha256": "3c0d1ccee55c3c1be0831e50b29416889f152864680813f4794a4727113d9af6",
+  "version": "0.7.55",
+  "notes": "## VoidOS 0.7.55 \u2014 Apps/Search bottom, Spotify in notch\n- Apps/Search back on the bottom bar; notch has 8 pages, no search duplicate\n- Resting notch shows clock beside Spotify lyric/title\n- Spotify Player/Search/Library tabs inside the top notch Music page\n- Quick Settings Spotify row removed\n- Manual Check \u2192 Download \u2192 Apply",
+  "size": 8978432,
+  "sha256": "bdf4fcda097a9beb553f895d4ae2695509f0e09c76a3ecb8bfa2fb89d5a2ace8",
   "parts": 5,
-  "file": "voidos-0.7.54.exe.b64"
+  "file": "voidos-0.7.55.exe.b64"
 }
