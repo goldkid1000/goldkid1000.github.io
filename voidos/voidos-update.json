@@ -1,8 +1,8 @@
 {
-  "version": "0.7.51",
-  "notes": "## VoidOS 0.7.51 \u2014 Looks + Today widget\n- 12 glass Looks (Void cyan/gold default; new Sakura, Forest, Ocean, Ember, Lavender)\n- Home Today widget replaces duplicate System card: tasks, focus, recent file, battery\n- Focus timer stays visible under music; Quick Settings Record opens Game Bar (Win+Alt+R)\n- No notch (removed Dec 25, stays gone)\n- Manual Check \u2192 Download \u2192 Apply",
-  "size": 8939008,
-  "sha256": "75f01a1a4988af34f4d9f2782e9b06b9c10a3560d63245eec116c107bcd58d66",
+  "version": "0.7.52",
+  "notes": "## VoidOS 0.7.52 \u2014 Top notch\n- Top-centre notch alongside the bottom bar: hover expands, hover icons switch Music / Shelf / Today / Settings\n- Music in the notch: real cover/track, synced lyric line (width follows the line), volume slider + scroll wheel volume\n- Shelf: drag files onto the notch, tick-box multi-select, Copy/Delete selected, Clear all keeps pinned\n- Size Small/Normal/Large, Minimal dot pill, on/off in Settings > Bar; auto-hides in fullscreen/game\n- Manual Check \u2192 Download \u2192 Apply",
+  "size": 8998400,
+  "sha256": "39e4dc24e7f8d895a8400a78abe3f879a4c516057e903d33ad048ea2a77c1c85",
   "parts": 5,
-  "file": "voidos-0.7.51.exe.b64"
+  "file": "voidos-0.7.52.exe.b64"
 }
