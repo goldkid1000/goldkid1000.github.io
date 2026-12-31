@@ -1,8 +1,8 @@
 {
-  "version": "0.7.53",
-  "notes": "## VoidOS 0.7.53 \u2014 Notch alerts + declutter\n- Notifications live in the notch: bell Alerts page with count, tap opens, X dismisses, Clear everything\n- Calendar/clock duplicate pills removed \u2014 notch Today shows clock, date, agenda, timer; Weather stays top-right\n- Click the notch to open/pin it; click again, Esc, or outside click closes\n- Quick Settings: minimize arrow top-right, clutter removed (Quiet/Night light in search)\n- Spotify and volume in the top notch only, no bottom duplicates\n- Manual Check \u2192 Download \u2192 Apply",
-  "size": 9002496,
-  "sha256": "7a91b2ac4e1057c88a2615ab00d171f789bc69723e7214fe3308e53dda9c42ed",
+  "version": "0.7.54",
+  "notes": "## VoidOS 0.7.54 \u2014 Click-only notch + Home in pill\n- Notch opens on click only, hover does not open or switch pages\n- Home panel removed: Music, Apps/Search, Files, Shelf, Today, Notes, Tasks, Notifications, Settings in the top pill\n- Shelf Delete/Clear moves real files to Recycle Bin; Copy and drag-out use real files\n- Quick Settings cleaned: no background apps, no Muse line, minimize arrow\n- Bottom Spotify/volume/search/library duplicates removed\n- Manual Check \u2192 Download \u2192 Apply",
+  "size": 8981504,
+  "sha256": "3c0d1ccee55c3c1be0831e50b29416889f152864680813f4794a4727113d9af6",
   "parts": 5,
-  "file": "voidos-0.7.53.exe.b64"
+  "file": "voidos-0.7.54.exe.b64"
 }
