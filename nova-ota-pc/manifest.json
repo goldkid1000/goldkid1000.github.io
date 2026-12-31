@@ -1,11 +1,11 @@
 {
-  "version": "v5.15.7-pc",
-  "whatsNew": "Nova v5.15.7: mobile overlap fix (projection bay no longer under the iPhone clock, chat bubbles wrap) plus ChatGPT Dynamic Island status pill, ported by Muse onto v5.15.6. Orb, live state (Standing by / Listening / Thinking / Speaking / Creating), tap to expand for Open chat, Brain and Agents shortcuts. Pairing sync and the redesign (no scanlines, no floating eyes) kept. Steps: Check, Download, Apply v5.15.7 PC and phone. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.15.7.html",
-  "sha256": "a12b674b638ce7667a3f857bac1fe0584607fec8cd5f1393f021a64fc326e69a",
+  "version": "v5.15.8-pc",
+  "whatsNew": "Nova v5.15.8: same mobile overlap fix + ChatGPT Dynamic Island as v5.15.7, republished with a fresh bundle file to fix the 'Update checksum mismatch' download error on mobile (v5.15.7 was overwritten under the same filename, so phones got a stale cached bundle). Pairing sync and redesign (no scanlines, no floating eyes) kept. Steps: Check, Download, Apply v5.15.8 PC and phone. Manual updates only.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.15.8.html",
+  "sha256": "07bcdd0bc04bfcbf19c8765572a106ae6392d0ae7fbd4b596aa5895ae70b36b2",
   "size": 1978863,
   "sizeBytes": 1978863,
-  "note": "Published Dec 30 2026: mobile-overlap fix merged with ChatGPT Dynamic Island port onto v5.15.6 (pairing sync + redesign kept, no scanlines/eyes); Open chat fixed; gesture -> Listening. In-HUD pill only; tray island unchanged. Backend unchanged. Device proof owed.",
+  "note": "Published Dec 30 2026: checksum-mismatch fix republication of merged v5.15.7 (mobile-overlap fix + Dynamic Island) as v5.15.8 with new bundle filename hud-v5.15.8.html so no stale CDN/device cache can serve the earlier island-only bundle. Backend/body unchanged. Device proof owed.",
   "minNativeVersion": "v5.3.13-ios",
   "native": {
     "version": "native-20261229-icon-refix",
