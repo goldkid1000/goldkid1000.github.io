@@ -1,1 +1,8 @@
-{"version": "0.7.50", "notes": "## VoidOS 0.7.50 \u2014 Voidforge opens again\n- WebView2Loader.dll written beside Voidforge.exe on every Voidforge open (missing loader killed Voidforge before start Dec 30, same failure as VoidOS one folder over)\n- Manual Check \u2192 Download \u2192 Apply, then click Voidforge", "size": 8935936, "sha256": "5488bb54849b52d339b4df3c75c500bb3ae89512fb49e709f1843dd98c343dbc", "parts": 5, "file": "voidos-0.7.50.exe.b64"}
+{
+  "version": "0.7.51",
+  "notes": "## VoidOS 0.7.51 \u2014 Looks + Today widget\n- 12 glass Looks (Void cyan/gold default; new Sakura, Forest, Ocean, Ember, Lavender)\n- Home Today widget replaces duplicate System card: tasks, focus, recent file, battery\n- Focus timer stays visible under music; Quick Settings Record opens Game Bar (Win+Alt+R)\n- No notch (removed Dec 25, stays gone)\n- Manual Check \u2192 Download \u2192 Apply",
+  "size": 8939008,
+  "sha256": "75f01a1a4988af34f4d9f2782e9b06b9c10a3560d63245eec116c107bcd58d66",
+  "parts": 5,
+  "file": "voidos-0.7.51.exe.b64"
+}
