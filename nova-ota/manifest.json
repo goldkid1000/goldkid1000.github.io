@@ -1,10 +1,10 @@
 {
-  "version": "v5.15.12-ios",
-  "whatsNew": "Nova v5.15.12: the Dynamic Island pill inside Nova is removed. It sat over the window buttons on PC saying Standing by; now it is gone on PC and mobile. Live training bar, PC temps, thermal protection and Stop/Start again from v5.15.11 stay. Manual Check, Download, Apply. Device proof owed.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.12.html",
-  "sha256": "059cbd39ff85b53b122e2161e78b239b482c39224aff5bd9dbd5db5d8b6e1e3d",
-  "size": 1996164,
-  "sizeBytes": 1996164,
-  "note": "STAGED Dec 31 2026, NOT published: in-HUD Dynamic Island removed (user request, overlapping window controls). Fresh hud-v5.15.12.html filenames, never overwrite. Publish needs user tap; device proof owed.",
+  "version": "v5.15.13-ios",
+  "whatsNew": "Nova v5.15.13: Learn from my PC toggles (Files, Activity, Gaming, all OFF until you turn them on, secrets always blocked), proposed lessons in Learn for your Approve or Reject, Brain growth timeline, and Kaggle + Colab training sources with big non-overlapping chunks inside Nova. Manual Check, Download, Apply. Device and backend proof owed.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.13.html",
+  "sha256": "6ac631610e54733ad871fac0fbe0077ba97f160a074f2b7afaae301ce3641960",
+  "size": 2003842,
+  "sizeBytes": 2003842,
+  "note": "Published Jan 1 2027 on user tap: PC learning reader + brain growth + Kaggle/Colab sources. Fresh hud-v5.15.13.html filenames, never overwrite. Apply + PC backend wiring proof owed.",
   "minNativeVersion": "v5.3.13-ios"
 }
