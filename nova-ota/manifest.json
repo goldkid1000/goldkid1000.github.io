@@ -1,10 +1,10 @@
 {
-  "version": "v5.15.19-ios",
-  "whatsNew": "Nova v5.15.19: Approve/Reject proposed lessons actually save and card disappears with animation, tabs and clicks animated. Manual Check, Download, Apply. Device proof owed.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.19.html",
-  "sha256": "5205f5aeaca5c846c7cb3db21b5b9726d6176e41c46414467fa10f64a9d99bfb",
-  "size": 2030297,
-  "sizeBytes": 2030297,
-  "note": "Published Jan 1 2027 on user tap: approve animation. Fresh hud-v5.15.19.html filenames, never overwrite. Apply, PC backend decide wiring and device proof owed.",
+  "version": "v5.15.20-ios",
+  "whatsNew": "Nova v5.15.20: compact layout, nav space reserved once, panels close to menu, tighter spacing. Manual Check, Download, Apply. Device proof owed.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.20.html",
+  "sha256": "5987ccac94564353dca779516ae635a5a1b288ea117254fbc1a0eaaa762ac8ef",
+  "size": 2034162,
+  "sizeBytes": 2034162,
+  "note": "Published Jan 1 2027 on user tap: compact layout. Fresh hud-v5.15.20.html filenames, never overwrite. Apply and device proof owed.",
   "minNativeVersion": "v5.3.13-ios"
 }
