@@ -1,10 +1,10 @@
 {
-  "version": "v5.15.16-ios",
-  "whatsNew": "Nova v5.15.16: panels now talk to the PC backend on the right port, so Learn, Brain growth, Train 24/7, Hugging Face, and speaking panels should show real data instead of OFFLINE. Manual Check, Download, Apply. Device proof owed.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.16.html",
-  "sha256": "7d66aef972fcfd63a136356643ea5d202439c8ef1290b71a08ecf45e1800a001",
-  "size": 2016699,
-  "sizeBytes": 2016699,
-  "note": "Published Jan 1 2027 on user tap: fetch-base fix, panels to backend 8765. Fresh hud-v5.15.16.html filenames, never overwrite. Apply + real panel proof owed.",
+  "version": "v5.15.17-ios",
+  "whatsNew": "Nova v5.15.17: Learn page layout fixed, left nav no longer overlaps panels or clips text, toggles show real backend ON state, waiting-for-quota in plain words. Manual Check, Download, Apply. Device proof owed.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.17.html",
+  "sha256": "2c65f4b6bf04a5d9b28e3ed11614a45158a4916d2d6eef1a4e13cb33b81fd140",
+  "size": 2020573,
+  "sizeBytes": 2020573,
+  "note": "Published Jan 1 2027 on user tap: layout/blocker fix. Fresh hud-v5.15.17.html filenames, never overwrite. Apply + device proof owed.",
   "minNativeVersion": "v5.3.13-ios"
 }
