@@ -1,10 +1,10 @@
 {
-  "version": "v5.15.20-ios",
-  "whatsNew": "Nova v5.15.20: compact layout, nav space reserved once, panels close to menu, tighter spacing. Manual Check, Download, Apply. Device proof owed.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.20.html",
-  "sha256": "5987ccac94564353dca779516ae635a5a1b288ea117254fbc1a0eaaa762ac8ef",
-  "size": 2034162,
-  "sizeBytes": 2034162,
-  "note": "Published Jan 1 2027 on user tap: compact layout. Fresh hud-v5.15.20.html filenames, never overwrite. Apply and device proof owed.",
+  "version": "v5.15.21-ios",
+  "whatsNew": "Nova v5.15.21: video-bug fixes, grouped proposals, Approve works, no panel bleed mobile/PC, brain growth shows, training card closes. Manual Check, Download, Apply. Device proof owed.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.21.html",
+  "sha256": "c7305fd54c0b20fe81e0b9cea3fa901a1748258c61b6f0740432fcf3c01351e2",
+  "size": 2038984,
+  "sizeBytes": 2038984,
+  "note": "Published Jan 1 2027 on user tap: video-bug fixes. Fresh hud-v5.15.21.html filenames, never overwrite. Apply and device proof owed.",
   "minNativeVersion": "v5.3.13-ios"
 }
