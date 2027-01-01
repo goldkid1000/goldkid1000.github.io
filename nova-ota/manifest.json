@@ -1,10 +1,10 @@
 {
-  "version": "v5.15.17-ios",
-  "whatsNew": "Nova v5.15.17: Learn page layout fixed, left nav no longer overlaps panels or clips text, toggles show real backend ON state, waiting-for-quota in plain words. Manual Check, Download, Apply. Device proof owed.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.17.html",
-  "sha256": "2c65f4b6bf04a5d9b28e3ed11614a45158a4916d2d6eef1a4e13cb33b81fd140",
-  "size": 2020573,
-  "sizeBytes": 2020573,
-  "note": "Published Jan 1 2027 on user tap: layout/blocker fix. Fresh hud-v5.15.17.html filenames, never overwrite. Apply + device proof owed.",
+  "version": "v5.15.18-ios",
+  "whatsNew": "Nova v5.15.18: Chrome, activity and gaming watchers with counts in Learn, secrets blocked, scan now. Manual Check, Download, Apply. Device proof owed.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.18.html",
+  "sha256": "91d3e29e39c00672687c16a0bf808d746ce53a06abae63a16b97c40f1dd55d3f",
+  "size": 2023115,
+  "sizeBytes": 2023115,
+  "note": "Published Jan 1 2027 on user tap: watchers. Fresh hud-v5.15.18.html filenames, never overwrite. Apply, PC backend wiring and device proof owed.",
   "minNativeVersion": "v5.3.13-ios"
 }
