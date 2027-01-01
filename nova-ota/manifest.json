@@ -1,10 +1,10 @@
 {
-  "version": "v5.15.10-ios",
-  "whatsNew": "Nova v5.15.10: mobile chat fixed after tab switching. Going to Brain/Learn/Settings and back Home no longer drops the Nova status cards into the chat or squeezes it; chat keeps the whole panel and the one-line status bar stays. Mobile island removal, bottom nav, pairing sync and redesign kept. Steps: Check, Download, Apply v5.15.10 PC and phone. Manual updates only.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.10.html",
-  "sha256": "22da421a5bbda294b5cd7a93c70eca50abaaa0beaec43cfbbc9268de8010aaa5",
-  "size": 1990128,
-  "sizeBytes": 1990128,
-  "note": "Staged Dec 30 2026: mobile Home chat overlap after tab switching fixed (status cards re-appended per render lost their mobile hide). CSS-only <=760px override on published v5.15.9; PC desktop status cards kept. Backend/body unchanged. Device proof owed.",
+  "version": "v5.15.11-ios",
+  "whatsNew": "Nova v5.15.11: live training bar. While Nova trains on your PC, Kaggle, or Colab, a live percentage bar pops up in the app with stage, step, time left and finish time (estimate). Not training means no bar; paused training shows honestly in Learn. Manual Check, Download, Apply. Device proof owed.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.11.html",
+  "sha256": "31adb1198f16bc0c89692c6b0746d6b810aa691a489961791a3f0d9c757298b3",
+  "size": 2004377,
+  "sizeBytes": 2004377,
+  "note": "STAGED Dec 31 2026, NOT published: live training bar, pop-up only while running, unified PC/Kaggle/Colab contract. Fresh hud-v5.15.11.html filenames. Publish needs user tap; device proof owed.",
   "minNativeVersion": "v5.3.13-ios"
 }
