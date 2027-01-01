@@ -1,11 +1,11 @@
 {
-  "version": "v5.15.21-pc",
-  "whatsNew": "Nova v5.15.21: video-bug fixes, grouped proposals, Approve works, no panel bleed mobile/PC, brain growth shows, training card closes. Manual Check, Download, Apply. Device proof owed.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.15.21.html",
-  "sha256": "19f259b39ad5a82b6306dbb61a9ad905b640f8c0fff50ca73f7900263fe03396",
-  "size": 2033409,
-  "sizeBytes": 2033409,
-  "note": "Published Jan 1 2027 on user tap: video-bug fixes. Fresh hud-v5.15.21.html filenames, never overwrite. Apply and device proof owed.",
+  "version": "v5.15.22-pc",
+  "whatsNew": "Nova v5.15.22: duplicate Share panel removed, sharing ON/OFF saves across restart. Manual Check, Download, Apply. Device proof owed.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.15.22.html",
+  "sha256": "a826d0b8781f1e824063730cba2b42c7cf4e20cdbddf27f576c4ed05a6475523",
+  "size": 2038616,
+  "sizeBytes": 2038616,
+  "note": "Published Jan 1 2027 on user tap: share-persist fix. Fresh hud-v5.15.22.html filenames, never overwrite. Apply and device proof owed.",
   "minNativeVersion": "v5.3.13-ios",
   "native": {
     "version": "native-20261229-icon-refix",
