@@ -1,11 +1,11 @@
 {
-  "version": "v5.15.15-pc",
-  "whatsNew": "Nova v5.15.15: Speak to me when you want is already ON by default, like you asked. Nova can queue training-done, question, and learned messages, quiet hours 11pm-8am hold them, you can turn it off. Live voice NOT CONFIGURED until PC proof. Manual Check, Download, Apply. Device and backend proof owed.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.15.15.html",
-  "sha256": "dd35f224b80d94d92127a7e6c8960808b430bd37cda5230a44ed7aaeea956dfa",
-  "size": 2010069,
-  "sizeBytes": 2010069,
-  "note": "Published Jan 1 2027 on user tap: proactive speaking ON by default. Fresh hud-v5.15.15.html filenames, never overwrite. Apply + PC backend wiring proof owed.",
+  "version": "v5.15.16-pc",
+  "whatsNew": "Nova v5.15.16: panels now talk to the PC backend on the right port, so Learn, Brain growth, Train 24/7, Hugging Face, and speaking panels should show real data instead of OFFLINE. Manual Check, Download, Apply. Device proof owed.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.15.16.html",
+  "sha256": "0a4b816476648e66258c821f3e513d1beab4eea34be784d5660c19b84f75f76b",
+  "size": 2011124,
+  "sizeBytes": 2011124,
+  "note": "Published Jan 1 2027 on user tap: fetch-base fix, panels to backend 8765. Fresh hud-v5.15.16.html filenames, never overwrite. Apply + real panel proof owed.",
   "minNativeVersion": "v5.3.13-ios",
   "native": {
     "version": "native-20261229-icon-refix",
