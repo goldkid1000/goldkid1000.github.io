@@ -1,11 +1,11 @@
 {
-  "version": "v5.15.11-pc",
-  "whatsNew": "Nova v5.15.11: live training bar. While Nova trains on your PC, Kaggle, or Colab, a live percentage bar pops up in the app with stage, step, time left and finish time (estimate). Not training means no bar; paused training shows honestly in Learn. Manual Check, Download, Apply. Device proof owed.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.15.11.html",
-  "sha256": "fef9d88f98588a7f5500398afe1240dccf115602eac791e9da0eadc01b5e0745",
-  "size": 1998802,
-  "sizeBytes": 1998802,
-  "note": "STAGED Dec 31 2026, NOT published: live training bar, pop-up only while running, unified PC/Kaggle/Colab contract. Fresh hud-v5.15.11.html filenames. Publish needs user tap; device proof owed.",
+  "version": "v5.15.12-pc",
+  "whatsNew": "Nova v5.15.12: the Dynamic Island pill inside Nova is removed. It sat over the window buttons on PC saying Standing by; now it is gone on PC and mobile. Live training bar, PC temps, thermal protection and Stop/Start again from v5.15.11 stay. Manual Check, Download, Apply. Device proof owed.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.15.12.html",
+  "sha256": "d23dcf37acafdc90e3f63fab7f789d283114903e00b8bf9472567dac82660055",
+  "size": 1990589,
+  "sizeBytes": 1990589,
+  "note": "STAGED Dec 31 2026, NOT published: in-HUD Dynamic Island removed (user request, overlapping window controls). Fresh hud-v5.15.12.html filenames, never overwrite. Publish needs user tap; device proof owed.",
   "minNativeVersion": "v5.3.13-ios",
   "native": {
     "version": "native-20261229-icon-refix",
