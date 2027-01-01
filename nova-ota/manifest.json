@@ -1,10 +1,10 @@
 {
-  "version": "v5.15.22-ios",
-  "whatsNew": "Nova v5.15.22: duplicate Share panel removed, sharing ON/OFF saves across restart. Manual Check, Download, Apply. Device proof owed.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.22.html",
-  "sha256": "125aa40061ece2dbcfeb630fd212981797bff2216fa42552f747a6892a0a0a5f",
-  "size": 2044191,
-  "sizeBytes": 2044191,
-  "note": "Published Jan 1 2027 on user tap: share-persist fix. Fresh hud-v5.15.22.html filenames, never overwrite. Apply and device proof owed.",
+  "version": "v5.15.23-ios",
+  "whatsNew": "Nova v5.15.23: only real lessons propose, self/login filtered, temp helper start. Manual Check, Download, Apply. Device proof owed.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.23.html",
+  "sha256": "52e2d13c37e09afe8eb6730ec1b750461edad2f1b35c06e434d3a9969b7e86a0",
+  "size": 2048747,
+  "sizeBytes": 2048747,
+  "note": "Published Jan 1 2027 on user tap: lesson-quality + sensors. Fresh hud-v5.15.23.html filenames, never overwrite. Apply and device proof owed.",
   "minNativeVersion": "v5.3.13-ios"
 }
