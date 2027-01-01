@@ -1,10 +1,10 @@
 {
-  "version": "v5.15.18-ios",
-  "whatsNew": "Nova v5.15.18: Chrome, activity and gaming watchers with counts in Learn, secrets blocked, scan now. Manual Check, Download, Apply. Device proof owed.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.18.html",
-  "sha256": "91d3e29e39c00672687c16a0bf808d746ce53a06abae63a16b97c40f1dd55d3f",
-  "size": 2023115,
-  "sizeBytes": 2023115,
-  "note": "Published Jan 1 2027 on user tap: watchers. Fresh hud-v5.15.18.html filenames, never overwrite. Apply, PC backend wiring and device proof owed.",
+  "version": "v5.15.19-ios",
+  "whatsNew": "Nova v5.15.19: Approve/Reject proposed lessons actually save and card disappears with animation, tabs and clicks animated. Manual Check, Download, Apply. Device proof owed.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.19.html",
+  "sha256": "5205f5aeaca5c846c7cb3db21b5b9726d6176e41c46414467fa10f64a9d99bfb",
+  "size": 2030297,
+  "sizeBytes": 2030297,
+  "note": "Published Jan 1 2027 on user tap: approve animation. Fresh hud-v5.15.19.html filenames, never overwrite. Apply, PC backend decide wiring and device proof owed.",
   "minNativeVersion": "v5.3.13-ios"
 }
