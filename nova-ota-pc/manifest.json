@@ -1,11 +1,11 @@
 {
-  "version": "v5.15.13-pc",
-  "whatsNew": "Nova v5.15.13: Learn from my PC toggles (Files, Activity, Gaming, all OFF until you turn them on, secrets always blocked), proposed lessons in Learn for your Approve or Reject, Brain growth timeline, and Kaggle + Colab training sources with big non-overlapping chunks inside Nova. Manual Check, Download, Apply. Device and backend proof owed.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.15.13.html",
-  "sha256": "6274e961bc593940a1cbfc0b4916e6357f43baeff2e280f2541f9b6f9a29ffc1",
-  "size": 1998267,
-  "sizeBytes": 1998267,
-  "note": "Published Jan 1 2027 on user tap: PC learning reader + brain growth + Kaggle/Colab sources. Fresh hud-v5.15.13.html filenames, never overwrite. Apply + PC backend wiring proof owed.",
+  "version": "v5.15.14-pc",
+  "whatsNew": "Nova v5.15.14: Train 24/7 manager rotating Kaggle chunk, Colab chunk, and Nova herself at home, Nova asks Yes/No before training or new data, Hugging Face dataset proposals with licence checked first, waiting-for-quota shown honestly. Manual Check, Download, Apply. Device and backend proof owed.",
+  "bundleUrl": "https://goldkid1000.github.io/nova-ota-pc/hud-v5.15.14.html",
+  "sha256": "7a62c613bd5fae908d210743fc4cec2fa8f97c7dbaf0e5e4d2ccb603c7b532aa",
+  "size": 2006133,
+  "sizeBytes": 2006133,
+  "note": "Published Jan 1 2027 on user tap: 24/7 training manager + Hugging Face finder. Fresh hud-v5.15.14.html filenames, never overwrite. Apply + PC backend wiring proof owed.",
   "minNativeVersion": "v5.3.13-ios",
   "native": {
     "version": "native-20261229-icon-refix",
