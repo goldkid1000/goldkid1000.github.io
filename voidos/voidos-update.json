@@ -1,8 +1,8 @@
 {
-  "version": "0.7.55",
-  "notes": "## VoidOS 0.7.55 \u2014 Apps/Search bottom, Spotify in notch\n- Apps/Search back on the bottom bar; notch has 8 pages, no search duplicate\n- Resting notch shows clock beside Spotify lyric/title\n- Spotify Player/Search/Library tabs inside the top notch Music page\n- Quick Settings Spotify row removed\n- Manual Check \u2192 Download \u2192 Apply",
-  "size": 8978432,
-  "sha256": "bdf4fcda097a9beb553f895d4ae2695509f0e09c76a3ecb8bfa2fb89d5a2ace8",
+  "version": "0.7.57",
+  "notes": "## VoidOS 0.7.57 \u2014 notch, volume, optimization\n- Overflow ^ hidden icons in Quick Settings\n- AirPods/Bluetooth volume shows VoidOS display in notch\n- Optimization improved: exact profiles, real before/after, Restore all\n- Spotify Search/Library fits notch; Quick minimize dash, Security line fixed\n- Clicking inside notch/Spotify no longer closes it\n- Manual Check \u2192 Download \u2192 Apply",
+  "size": 9008128,
+  "sha256": "2cbc467db0e8e9ac62fb6e5f81ec0611c81d3eaa8d49eecb850e9c9b5ea8b984",
   "parts": 5,
-  "file": "voidos-0.7.55.exe.b64"
+  "file": "voidos-0.7.57.exe.b64"
 }
