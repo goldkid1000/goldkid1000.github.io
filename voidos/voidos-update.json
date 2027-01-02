@@ -1,8 +1,8 @@
 {
-  "version": "0.7.59",
-  "notes": "## VoidOS 0.7.59 — fullscreen fix, pill cleanup\n- Fullscreen/maximised apps fill the whole monitor: strip released and the app expanded into it (games never resized)\n- Settings pill and Screenshot pill removed\n- Trash moved inside the notch Shelf tab with real Recycle Bin count, Open + two-tap Empty; bottom trash pill gone, Clipboard pill is clipboard again\n- Manual Check → Download → Apply",
-  "size": 9021952,
-  "sha256": "53fcfde7d7c5c62ebc06023817c14fe9b563305bea295e2f7899617840d4f61a",
+  "version": "0.7.60",
+  "notes": "## VoidOS 0.7.60 — fullscreen actually fills the monitor\n- Maximised/fullscreen apps re-maximise into the full monitor after the strip releases (v0.7.59 expanded too early and never retried)\n- Custom-caption apps' own fullscreen button detected\n- Games never resized\n- Manual Check → Download → Apply",
+  "size": 9024512,
+  "sha256": "827132fbdc3e965ab14cd363d049fdbf2d2366d3b561a2c681d776b71c46d857",
   "parts": 5,
-  "file": "voidos-0.7.59.exe.b64"
+  "file": "voidos-0.7.60.exe.b64"
 }
