@@ -1,8 +1,8 @@
 {
-  "version": "0.7.57",
-  "notes": "## VoidOS 0.7.57 \u2014 notch, volume, optimization\n- Overflow ^ hidden icons in Quick Settings\n- AirPods/Bluetooth volume shows VoidOS display in notch\n- Optimization improved: exact profiles, real before/after, Restore all\n- Spotify Search/Library fits notch; Quick minimize dash, Security line fixed\n- Clicking inside notch/Spotify no longer closes it\n- Manual Check \u2192 Download \u2192 Apply",
-  "size": 9008128,
-  "sha256": "2cbc467db0e8e9ac62fb6e5f81ec0611c81d3eaa8d49eecb850e9c9b5ea8b984",
+  "version": "0.7.58",
+  "notes": "## VoidOS 0.7.58 \u2014 new look, game/audio fixes, sign-in pop-up\n- NEW VoidOS logo: aperture V on a squircle tile (old pill-ring gone, app icon too); Marketing/Voidforge/Robinhood/Nova/School matching tile set\n- Deeper layered glass, diagonal cyan-to-gold rim, taller pills (44/50), notch+weather aligned 44, Quick Settings wider with squircle chips\n- Sign-in pop-up: after Windows PIN (PIN unchanged, Warframe picture, no tile) pills pop in smoothly, no flicker/black\n- Game: no resize/trim burst/toast over exclusive fullscreen; fullscreen app no bottom strip; per-app audio fixed\n- Search magnifier slot + duplicate switches removed\n- Manual Check \u2192 Download \u2192 Apply",
+  "size": 9019904,
+  "sha256": "14337fd3a116de6ff9cbbd4b0dfb34168b4057b009198211acb6632efe4b392a",
   "parts": 5,
-  "file": "voidos-0.7.57.exe.b64"
+  "file": "voidos-0.7.58.exe.b64"
 }
