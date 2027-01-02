@@ -1,10 +1,10 @@
 {
- "version": "v5.16.1-ios",
- "whatsNew": "Nova v5.16.1: no invented training step, stricter lesson export, exam gate rules.",
- "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.16.1.html",
- "sha256": "e3d260d5c8dc2156636234c59674fc1f437bd51527dbd366684d99764b6fe9cb",
- "size": 2042808,
- "sizeBytes": 2042808,
- "note": "Device proof owed.",
+ "version": "v5.16.2-ios",
+ "whatsNew": "Nova v5.16.2: Train approved lessons button actually starts PC training, Record checkpoint 3,500 button, Learn lessons refresh instead of going stale, checking status never starts training.",
+ "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.16.2.html",
+ "sha256": "d47375edcc9392c5a11a271ee68c8fee1e5c9c5912c1cb2219ae9662e6de30f3",
+ "size": 2044947,
+ "sizeBytes": 2044947,
+ "note": "Device proof owed: Apply, Learn refresh, checkpoint 3500, Train start + live bar.",
  "minNativeVersion": "v5.3.13-ios"
 }
