@@ -1,8 +1,8 @@
 {
-  "version": "0.7.62",
-  "notes": "## VoidOS 0.7.62 \u2014 all-apps fullscreen + notch aside\n- Maximised/fullscreen apps grow directly to full monitor (work-area setting never stuck)\n- Resting notch hides over maximised/fullscreen apps including Muse\n- Games never resized; Manual Check \u2192 Download \u2192 Apply",
-  "size": 9027584,
-  "sha256": "4c1a45fc25185f22dbeb5c1e4e21130f38c7dedfb43561b686937d219c2c4acb",
+  "version": "0.7.63",
+  "notes": "## VoidOS 0.7.63 \u2014 fullscreen: remove the reservation itself\n- Maximised/fullscreen apps stay full monitor, no shrink-back to a bottom strip\n- Explorer taskbar reservation removed only while maximised/fullscreen, exact original restored after\n- Games never resized; Manual Check \u2192 Download \u2192 Apply",
+  "size": 9031680,
+  "sha256": "9746df3be2d6fd100978b1ff5428f43a851254b5d780f44ba382f59d86e072d3",
   "parts": 5,
-  "file": "voidos-0.7.62.exe.b64"
+  "file": "voidos-0.7.63.exe.b64"
 }
