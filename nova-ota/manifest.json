@@ -1,10 +1,10 @@
 {
- "version": "v5.16.0-ios",
- "whatsNew": "Nova v5.16.0: CPU temp no longer includes GPU sensors, junk lessons never export, dead scanline toggle removed.",
- "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.16.0.html",
- "sha256": "985dce85cd78fe751c2bb587026aaaa52ca9024d6c97a48ec6823f7b74611c0c",
- "size": 2042746,
- "sizeBytes": 2042746,
+ "version": "v5.16.1-ios",
+ "whatsNew": "Nova v5.16.1: no invented training step, stricter lesson export, exam gate rules.",
+ "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.16.1.html",
+ "sha256": "e3d260d5c8dc2156636234c59674fc1f437bd51527dbd366684d99764b6fe9cb",
+ "size": 2042808,
+ "sizeBytes": 2042808,
  "note": "Device proof owed.",
  "minNativeVersion": "v5.3.13-ios"
 }
