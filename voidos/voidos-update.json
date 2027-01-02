@@ -1,8 +1,8 @@
 {
-  "version": "0.7.61",
-  "notes": "## VoidOS 0.7.61 \u2014 fullscreen done differently\n- VoidOS sets the usable screen area to the full monitor itself while a maximised/fullscreen app is in front (Explorer never released its 48px strip), restores the original on desktop, re-asserts if Explorer resets it\n- Games never resized; diagnostics.log records workarea set/restore + expand rects\n- Manual Check \u2192 Download \u2192 Apply",
-  "size": 9028096,
-  "sha256": "bbe654b5bab5026ce1d1980abad2ca8061c04da9c2731ad232aa911d68021d0f",
+  "version": "0.7.62",
+  "notes": "## VoidOS 0.7.62 \u2014 all-apps fullscreen + notch aside\n- Maximised/fullscreen apps grow directly to full monitor (work-area setting never stuck)\n- Resting notch hides over maximised/fullscreen apps including Muse\n- Games never resized; Manual Check \u2192 Download \u2192 Apply",
+  "size": 9027584,
+  "sha256": "4c1a45fc25185f22dbeb5c1e4e21130f38c7dedfb43561b686937d219c2c4acb",
   "parts": 5,
-  "file": "voidos-0.7.61.exe.b64"
+  "file": "voidos-0.7.62.exe.b64"
 }
