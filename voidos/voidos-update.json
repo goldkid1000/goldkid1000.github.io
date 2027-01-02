@@ -1,8 +1,8 @@
 {
-  "version": "0.7.60",
-  "notes": "## VoidOS 0.7.60 — fullscreen actually fills the monitor\n- Maximised/fullscreen apps re-maximise into the full monitor after the strip releases (v0.7.59 expanded too early and never retried)\n- Custom-caption apps' own fullscreen button detected\n- Games never resized\n- Manual Check → Download → Apply",
-  "size": 9024512,
-  "sha256": "827132fbdc3e965ab14cd363d049fdbf2d2366d3b561a2c681d776b71c46d857",
+  "version": "0.7.61",
+  "notes": "## VoidOS 0.7.61 \u2014 fullscreen done differently\n- VoidOS sets the usable screen area to the full monitor itself while a maximised/fullscreen app is in front (Explorer never released its 48px strip), restores the original on desktop, re-asserts if Explorer resets it\n- Games never resized; diagnostics.log records workarea set/restore + expand rects\n- Manual Check \u2192 Download \u2192 Apply",
+  "size": 9028096,
+  "sha256": "bbe654b5bab5026ce1d1980abad2ca8061c04da9c2731ad232aa911d68021d0f",
   "parts": 5,
-  "file": "voidos-0.7.60.exe.b64"
+  "file": "voidos-0.7.61.exe.b64"
 }
