@@ -1,10 +1,10 @@
 {
-  "version": "v5.15.23-ios",
-  "whatsNew": "Nova v5.15.23: only real lessons propose, self/login filtered, temp helper start. Manual Check, Download, Apply. Device proof owed.",
-  "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.15.23.html",
-  "sha256": "52e2d13c37e09afe8eb6730ec1b750461edad2f1b35c06e434d3a9969b7e86a0",
-  "size": 2048747,
-  "sizeBytes": 2048747,
-  "note": "Published Jan 1 2027 on user tap: lesson-quality + sensors. Fresh hud-v5.15.23.html filenames, never overwrite. Apply and device proof owed.",
-  "minNativeVersion": "v5.3.13-ios"
+ "version": "v5.16.0-ios",
+ "whatsNew": "Nova v5.16.0: CPU temp no longer includes GPU sensors, junk lessons never export, dead scanline toggle removed.",
+ "bundleUrl": "https://goldkid1000.github.io/nova-ota/hud-v5.16.0.html",
+ "sha256": "985dce85cd78fe751c2bb587026aaaa52ca9024d6c97a48ec6823f7b74611c0c",
+ "size": 2042746,
+ "sizeBytes": 2042746,
+ "note": "Device proof owed.",
+ "minNativeVersion": "v5.3.13-ios"
 }
