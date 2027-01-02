@@ -1,8 +1,8 @@
 {
-  "version": "0.7.58",
-  "notes": "## VoidOS 0.7.58 \u2014 new look, game/audio fixes, sign-in pop-up\n- NEW VoidOS logo: aperture V on a squircle tile (old pill-ring gone, app icon too); Marketing/Voidforge/Robinhood/Nova/School matching tile set\n- Deeper layered glass, diagonal cyan-to-gold rim, taller pills (44/50), notch+weather aligned 44, Quick Settings wider with squircle chips\n- Sign-in pop-up: after Windows PIN (PIN unchanged, Warframe picture, no tile) pills pop in smoothly, no flicker/black\n- Game: no resize/trim burst/toast over exclusive fullscreen; fullscreen app no bottom strip; per-app audio fixed\n- Search magnifier slot + duplicate switches removed\n- Manual Check \u2192 Download \u2192 Apply",
-  "size": 9019904,
-  "sha256": "14337fd3a116de6ff9cbbd4b0dfb34168b4057b009198211acb6632efe4b392a",
+  "version": "0.7.59",
+  "notes": "## VoidOS 0.7.59 — fullscreen fix, pill cleanup\n- Fullscreen/maximised apps fill the whole monitor: strip released and the app expanded into it (games never resized)\n- Settings pill and Screenshot pill removed\n- Trash moved inside the notch Shelf tab with real Recycle Bin count, Open + two-tap Empty; bottom trash pill gone, Clipboard pill is clipboard again\n- Manual Check → Download → Apply",
+  "size": 9021952,
+  "sha256": "53fcfde7d7c5c62ebc06023817c14fe9b563305bea295e2f7899617840d4f61a",
   "parts": 5,
-  "file": "voidos-0.7.58.exe.b64"
+  "file": "voidos-0.7.59.exe.b64"
 }
